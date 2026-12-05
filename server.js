@@ -89,7 +89,7 @@ const server = http.createServer((req, res) => {
     const pages = readRegistry().map(p => ({
       abbr: p.abbr,
       title: p.title,
-      url: `/protocols/${p.file}`,
+      url: `protocols/${p.file}`,
       family: p.family,
       layer: p.layer,
       related: p.related || [],
@@ -109,7 +109,7 @@ const server = http.createServer((req, res) => {
     return sendJSON(res, 200, {
       abbr: found.abbr,
       title: found.title,
-      url: `/protocols/${found.file}`
+      url: `protocols/${found.file}`
     });
   }
 

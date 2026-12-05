@@ -88,7 +88,7 @@ function renderStack(stack) {
 
 function renderRelated(rels) {
   return '<div class="rel-grid">' + rels.map(r =>
-    `<a class="rel-chip" style="--c:${esc(r.color || '#1f639e')}" href="/#p=${encodeURIComponent(r.abbr)}"><span class="rdot"></span>${esc(r.label)}</a>`
+    `<a class="rel-chip" style="--c:${esc(r.color || '#1f639e')}" href="../#p=${encodeURIComponent(r.abbr)}"><span class="rdot"></span>${esc(r.label)}</a>`
   ).join('') + '</div>';
 }
 
@@ -183,12 +183,12 @@ function buildPage(d) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(d.abbr)} · ${esc(d.titleCn)} — 协议全景图</title>
-  <link rel="stylesheet" href="/protocol.css">
+  <link rel="stylesheet" href="../protocol.css">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="back" href="/">
+  <a class="back" href="../">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     返回全景图
   </a>
@@ -222,7 +222,7 @@ function buildPage(d) {
   </footer>
 </main>
 
-<script src="/protocol.js"></script>
+<script src="../protocol.js"></script>
 </body>
 </html>
 `;
@@ -249,3 +249,27 @@ files.forEach(file => {
   }
 });
 console.log(`共生成 ${count} 个页面`);
+
+/* ---------------- 静态 API ----------------
+ * 主页 fetch api/protocols.json 获取详情入口映射。
+ * 预生成为静态文件，GitHub Pages 等纯静态托管也能工作，无需后端。
+ */
+const registryPath = path.join(__dirname, 'protocols', 'registry.json');
+try {
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')).pages || [];
+  const pages = registry.map(p => ({
+    abbr: p.abbr,
+    title: p.title,
+    url: `protocols/${p.file}`,
+    family: p.family,
+    layer: p.layer,
+    related: p.related || [],
+    aliases: p.aliases || []
+  }));
+  const apiDir = path.join(__dirname, 'api');
+  if (!fs.existsSync(apiDir)) fs.mkdirSync(apiDir, { recursive: true });
+  fs.writeFileSync(path.join(apiDir, 'protocols.json'), JSON.stringify({ pages }, null, 2) + '\n', 'utf8');
+  console.log(`已生成 api/protocols.json (${pages.length} 页)`);
+} catch (e) {
+  console.error('生成静态 API 失败:', e.message);
+}

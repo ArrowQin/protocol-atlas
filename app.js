@@ -51,7 +51,7 @@
   }
   async function loadDetailPages() {
     try {
-      const res = await fetch('/api/protocols', { cache: 'no-store' });
+      const res = await fetch('api/protocols.json', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       detailPages = Array.isArray(data.pages) ? data.pages : [];

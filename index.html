@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="网络协议全景图 — 按 OSI 层次与协议族浏览数百种网络协议及其承载关系。">
   <title>网络协议全景图 · Protocol Atlas</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app">
@@ -146,8 +146,8 @@
 
 </div>
 
-<script src="/data.js"></script>
-<script src="/app.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 <script>
   document.getElementById('totalStat').textContent =
     FAMILIES.reduce((s, f) => s + Object.values(DATA[f.id]).reduce((t, a) => t + a.length, 0), 0);
