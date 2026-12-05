@@ -38,16 +38,7 @@
         "1000BASE-T",
         "PPPoE"
       ],
-      "aliases": [
-        "VLAN",
-        "STP",
-        "RSTP",
-        "MSTP",
-        "LACP",
-        "LLDP",
-        "CDP",
-        "VXLAN"
-      ]
+      "aliases": []
     },
     {
       "abbr": "ARP",
@@ -1416,6 +1407,147 @@
       "aliases": [
         "IMS"
       ]
+    },
+    {
+      "abbr": "VLAN",
+      "title": "虚拟局域网",
+      "file": "vlan.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "Ethernet",
+        "VXLAN",
+        "STP",
+        "LACP",
+        "LLDP"
+      ],
+      "aliases": [
+        "802.1Q",
+        "Q-in-Q",
+        "802.1ad"
+      ]
+    },
+    {
+      "abbr": "VXLAN",
+      "title": "虚拟可扩展局域网",
+      "file": "vxlan.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "VLAN",
+        "Ethernet",
+        "UDP",
+        "BGP",
+        "MPLS",
+        "IP"
+      ],
+      "aliases": [
+        "VTEP",
+        "EVPN"
+      ]
+    },
+    {
+      "abbr": "STP",
+      "title": "生成树协议",
+      "file": "stp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "RSTP",
+        "MSTP",
+        "Ethernet",
+        "VLAN",
+        "LLDP"
+      ],
+      "aliases": [
+        "802.1D",
+        "BPDU"
+      ]
+    },
+    {
+      "abbr": "RSTP",
+      "title": "快速生成树协议",
+      "file": "rstp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "STP",
+        "MSTP",
+        "VLAN",
+        "Ethernet"
+      ],
+      "aliases": [
+        "802.1w",
+        "Rapid STP"
+      ]
+    },
+    {
+      "abbr": "MSTP",
+      "title": "多生成树协议",
+      "file": "mstp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "STP",
+        "RSTP",
+        "VLAN",
+        "Ethernet"
+      ],
+      "aliases": [
+        "802.1s",
+        "Multiple STP"
+      ]
+    },
+    {
+      "abbr": "LACP",
+      "title": "链路聚合控制协议",
+      "file": "lacp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "Ethernet",
+        "VLAN",
+        "STP",
+        "LLDP"
+      ],
+      "aliases": [
+        "802.3ad",
+        "802.1AX",
+        "LAG",
+        "EtherChannel",
+        "LACPDU"
+      ]
+    },
+    {
+      "abbr": "LLDP",
+      "title": "链路层发现协议",
+      "file": "lldp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "CDP",
+        "Ethernet",
+        "VLAN",
+        "LACP"
+      ],
+      "aliases": [
+        "802.1AB",
+        "LLDPDU"
+      ]
+    },
+    {
+      "abbr": "CDP",
+      "title": "思科发现协议",
+      "file": "cdp.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "LLDP",
+        "Ethernet",
+        "VLAN",
+        "STP"
+      ],
+      "aliases": []
     }
   ]
 }

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSTP · 快速生成树协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / RSTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Rapid Spanning Tree Protocol · IEEE 802.1w</div>
+      <h1>RSTP <span>快速生成树协议</span></h1>
+      <p class="hero-tagline">STP 的收敛要等 30 秒，RSTP 用主动协商把它压到秒级——链路故障几乎无感切换。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.1w</dd></div><div class="fact-row"><dt>发布</dt><dd>2001 年</dd></div><div class="fact-row"><dt>报文</dt><dd>RST BPDU</dd></div><div class="fact-row"><dt>收敛时间</dt><dd>1–数秒</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RSTP 保留了 STP 的根桥选举与阻塞冗余链路思路，但重新设计了端口角色与协商机制。它把 STP 的五种端口状态压缩成三种（丢弃/学习/转发），并引入边缘端口和链路类型概念。</p><p>最关键的是 <strong>Proposal/Agreement 握手</strong>：指定端口主动向对端提出（proposal）进入转发，对端确认（agreement）后立即响应，无需等待计时器到期。点到点全双工链路上，收敛可在秒级完成。</p></div><div class="callout"><b>向后兼容 STP：</b>RSTP 在收到 STP BPDU（Version=0）的端口上会自动退化为 STP 行为。因此它可以和老设备混合部署，只是那个端口失去快速收敛能力。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RST BPDU 格式</h2><span class="section-en">Rapid STP Bridge Protocol Data Unit</span></div>
+    <div class="prose"><p>RSTP BPDU 版本号为 2，Type 为 0x20。它复用了 STP BPDU 的整体布局，但把 Flags 字节的 8 位全部利用起来，承载端口角色和状态。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RST BPDU · FLAGS 字节全解</div>
+          <div class="diagram-sub">Version=2 · Type=0x20 · 8 bit 全用满</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(34,1fr)"><div class="bit" data-field="proto" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Protocol ID">Protocol ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Version">Ver</span><span class="fbits">1 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Flags">Flags</span><span class="fbits">1 B</span></div><div class="bit" data-field="rest" role="button" tabindex="0" aria-pressed="false" style="--span:19;--c:#8396a9"><span class="fname" title="…">…</span><span class="fbits">—</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(26,1fr)"><div class="bit" data-field="tc" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="TC">TC</span><span class="fbits">1 bit</span></div><div class="bit" data-field="proposal" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Proposal">Proposal</span><span class="fbits">1 bit</span></div><div class="bit" data-field="role" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Port Role">Port Role</span><span class="fbits">2 bit</span></div><div class="bit" data-field="state" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Forwarding/Learning">Fwd/Lrn</span><span class="fbits">2 bit</span></div><div class="bit" data-field="agreement" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Agreement">Agreement</span><span class="fbits">1 bit</span></div><div class="bit" data-field="tca" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="TCA">TCA</span><span class="fbits">1 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rootid" role="button" tabindex="0" aria-pressed="false" style="--span:11;--c:#1f639e"><span class="fname" title="Root ID">Root ID</span><span class="fbits">8 B</span></div><div class="bit" data-field="cost" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#2f7d5b"><span class="fname" title="Path Cost">Path Cost</span><span class="fbits">4 B</span></div><div class="bit" data-field="bridgeid" role="button" tabindex="0" aria-pressed="false" style="--span:11;--c:#25808e"><span class="fname" title="Bridge ID">Bridge ID</span><span class="fbits">8 B</span></div><div class="bit" data-field="portid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Port ID">PID</span><span class="fbits">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>握手确认</span><span style="--c:#25808e"><i></i>端口角色</span><span style="--c:#74569c"><i></i>握手提议</span><span style="--c:#a57322"><i></i>端口状态</span><span style="--c:#2f7d5b"><i></i>拓扑变更</span><span style="--c:#8396a9"><i></i>过时兼容位</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "proto",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定 0x0000，与 STP 相同。",
+      "points": [
+        "固定 0x0000",
+        "协议家族标识"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "RSTP 固定为 <strong>0x02</strong>，这是交换机判断对端运行 RSTP 还是 STP 的依据。",
+      "points": [
+        "RSTP = 0x02",
+        "STP=0 · MSTP=3"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "RSTP 配置为 <strong>0x20</strong>（而非 STP 的 0x00）。收到 0x00 说明对端是 STP 设备，端口自动降级兼容。",
+      "points": [
+        "RSTP = 0x20",
+        "0x00 触发 STP 兼容模式"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志字节",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": "RSTP 把 8 bit 全部用满：TC、Proposal、Port Role(2bit)、Forwarding、Learning、Agreement、TCA。一个字节同时承载端口角色、状态与握手信号。",
+      "points": [
+        "8 bit 全部有意义",
+        "STP 只用了 2 bit"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "TC",
+      "zh": "拓扑变更",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#2f7d5b",
+      "desc": "Topology Change，通知网络拓扑发生变化。RSTP 中拓扑变化的定义更严格——只有非边缘端口进入转发才算。",
+      "points": [
+        "仅非边缘端口转发时置位",
+        "边缘端口变化不触发 TC"
+      ]
+    },
+    {
+      "key": "proposal",
+      "name": "Proposal",
+      "zh": "握手提议",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#74569c",
+      "desc": "指定端口发出的提议，请求对端同意自己进入转发状态。这是 P/A 快速协商的第一步。",
+      "points": [
+        "P/A 握手的发起信号",
+        "点到点链路才有意义"
+      ]
+    },
+    {
+      "key": "role",
+      "name": "Port Role",
+      "zh": "端口角色",
+      "bits": "2 bit",
+      "group": "Flags",
+      "color": "#25808e",
+      "desc": "2 bit 编码四种角色：00=未知、01=根端口、10=指定端口、11=替代/备份端口。替代端口是根端口的备份，备份端口是指定端口的备份。",
+      "points": [
+        "根 / 指定 / 替代 / 备份",
+        "替代与备份提供快速切换路径"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "Port State",
+      "zh": "端口状态",
+      "bits": "2 bit",
+      "group": "Flags",
+      "color": "#a57322",
+      "desc": "由 Forwarding 和 Learning 两个 bit 组合表示三种状态：丢弃、学习、转发。RSTP 把它从 STP 的五种状态简化为三种。",
+      "points": [
+        "丢弃 / 学习 / 转发",
+        "简化状态机"
+      ]
+    },
+    {
+      "key": "agreement",
+      "name": "Agreement",
+      "zh": "握手确认",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#1f639e",
+      "desc": "对端同意提议后回置此位，发送方收到即可立即进入转发。整个 P/A 握手在一个往返内完成，无需等待计时器。",
+      "points": [
+        "P/A 握手的响应信号",
+        "秒级收敛的关键"
+      ]
+    },
+    {
+      "key": "tca",
+      "name": "TCA",
+      "zh": "拓扑变更确认",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#8396a9",
+      "desc": "Topology Change Acknowledgment，收到 TC 后回复确认。在 STP 兼容模式下使用。",
+      "points": [
+        "兼容 STP 的确认位",
+        "RSTP 模式下较少使用"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#1f639e",
+      "desc": "与 STP 语义相同：优先级 + MAC。RSTP 中所有交换机都主动周期性发送自己的 BPDU，而非仅由根桥转发。",
+      "points": [
+        "每台桥都发 BPDU",
+        "不再依赖根桥逐跳转发"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Path Cost",
+      "zh": "路径代价",
+      "bits": "4 B",
+      "group": "拓扑信息",
+      "color": "#2f7d5b",
+      "desc": "到根桥的路径代价，用于选根端口和指定端口。RSTP 建议使用新的代价计算标准，高速链路取值更精细。",
+      "points": [
+        "用于选最优路径",
+        "新标准区分 10G/40G/100G"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#25808e",
+      "desc": "发送该 BPDU 的桥标识。",
+      "points": [
+        "优先级 + MAC",
+        "用于选举与环路检测"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "拓扑信息",
+      "color": "#74569c",
+      "desc": "发送端口的优先级与编号。",
+      "points": [
+        "优先级 + 端口号",
+        "平局决胜字段"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "RST BPDU 中还有版本 1 兼容字段与保留位，本图聚焦快速收敛相关的核心字段，其余以省略号表示。完整格式参见 IEEE 802.1w。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="pa">
+      <div class="section-head"><span class="section-num">03</span><h2>Proposal / Agreement 握手</h2><span class="section-en">Rapid Convergence</span></div><div class="prose"><p>P/A 握手是 RSTP 快速收敛的核心。点到点链路上，指定端口发出 proposal 后对端阻塞非边缘端口、确认 agreement，指定端口随即进入转发——整个过程一次往返即可完成。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>发起方</th><th>动作</th></tr></thead><tbody><tr><td>1</td><td>上游指定端口</td><td>发送 Proposal，请求进入转发</td></tr><tr><td>2</td><td>下游端口</td><td>阻塞非边缘端口，同步状态</td></tr><tr><td>3</td><td>下游端口</td><td>回送 Agreement 确认</td></tr><tr><td>4</td><td>上游指定端口</td><td>立即进入 Forwarding，无需等计时器</td></tr></tbody></table></section>
+  <section class="section" id="roles">
+      <div class="section-head"><span class="section-num">04</span><h2>新增端口角色</h2><span class="section-en">New Port Roles</span></div><div class="prose"><p>RSTP 在 STP 的根端口/指定端口之外，新增了替代端口和备份端口，为故障切换提供现成的备用路径。</p></div><table class="addr-table"><thead><tr><th>角色</th><th>含义</th><th>切换行为</th></tr></thead><tbody><tr><td>Root 根端口</td><td>到根桥最优路径</td><td>故障时替代端口立即接管</td></tr><tr><td>Designated 指定端口</td><td>网段到根桥的转发口</td><td>故障时备份端口接管</td></tr><tr><td>Alternate 替代端口</td><td>根端口的备份路径</td><td>根端口失效可立即转发</td></tr><tr><td>Backup 备份端口</td><td>指定端口的备份</td><td>共享网段上的冗余</td></tr></tbody></table></section>
+  <section class="section" id="edge">
+      <div class="section-head"><span class="section-num">05</span><h2>边缘端口与链路类型</h2><span class="section-en">Edge Ports &amp; Link Types</span></div><div class="prose"><p>连接终端（PC、服务器）的端口可配置为边缘端口：它不参与生成树计算，可直接进入转发，省去侦听/学习等待。但若误接交换机可能形成环路，因此常配合 BPDU Guard 使用。</p></div><div class="callout"><b>P/A 只对点到点链路有效：</b>RSTP 根据端口是否全双工判断链路类型。共享式（半双工）链路无法做 P/A 握手，会退回到类似 STP 的慢收敛。现代网络全双工为主，因此 RSTP 通常能发挥快速收敛优势。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>与 STP 一样，BPDU 直接封装在 802.3 帧中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">不经过 · 二层控制报文</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">RST BPDU ← 当前协议 · Ethernet 802.3</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">全双工点到点链路</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=STP"><span class="rdot"></span>STP · 前代协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=MSTP"><span class="rdot"></span>MSTP · 多实例扩展</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 广播域</a><a class="rel-chip" style="--c:#a57322" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载帧</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.1w</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

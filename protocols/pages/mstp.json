@@ -1,0 +1,486 @@
+{
+  "file": "mstp.html",
+  "abbr": "MSTP",
+  "titleCn": "多生成树协议",
+  "eyebrow": "Multiple Spanning Tree Protocol · IEEE 802.1s",
+  "crumb": "TCP/IP SUITE / LAYER 2 / MSTP",
+  "tagline": "STP 一棵树管所有 VLAN，浪费链路；MSTP 把 VLAN 映射到多个实例，每个实例一棵树，冗余链路也能跑流量。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.1s"
+    ],
+    [
+      "发布",
+      "2002 年"
+    ],
+    [
+      "基础",
+      "RSTP 快速收敛"
+    ],
+    [
+      "核心概念",
+      "MST 域 · VLAN 到实例映射"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "STP/RSTP 全网只有一棵生成树，所有 VLAN 共享同一条转发路径——被阻塞的链路对任何 VLAN 都不能用，带宽浪费严重。MSTP 引入「多生成树实例」：把多个 VLAN 映射到一个实例（MSTI），每个实例独立计算生成树。",
+      "这样不同 VLAN 组可以走不同路径：VLAN 10–20 走链路 A，VLAN 30–40 走链路 B，互为备份又都能承载流量，实现负载均衡。MSTP 基于 RSTP 的 P/A 机制，因此保留秒级收敛能力。"
+    ],
+    "callout": {
+      "title": "MST 域必须配置一致",
+      "text": "同一 MST 域内的所有交换机必须配置相同的域名、修订级别和 VLAN→实例映射表。配置不一致会被视为不同域，域间链路退化为 CST（公共生成树），失去多实例优势。"
+    }
+  },
+  "format": {
+    "title": "MSTP BPDU 格式",
+    "en": "Multiple STP Bridge Protocol Data Unit",
+    "intro": [
+      "MSTP BPDU 版本号为 3，Type 为 0x20。它在 RSTP BPDU 基础上扩展了 MST 域配置标识和每个实例的路径代价字段。"
+    ],
+    "diagramTitle": "MST BPDU · 关键字段",
+    "diagramSub": "Version=3 · MST 域配置 · 多实例状态",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "proto",
+          "name": "Protocol ID",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e",
+          "short": "Ver"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "rest",
+          "name": "…",
+          "bits": "—",
+          "span": 19,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "rootid",
+          "name": "Root ID",
+          "bits": "8 B",
+          "span": 11,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cost",
+          "name": "Path Cost",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "bridgeid",
+          "name": "Bridge ID",
+          "bits": "8 B",
+          "span": 11,
+          "color": "#25808e"
+        },
+        {
+          "key": "portid",
+          "name": "Port ID",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c",
+          "short": "PID"
+        }
+      ],
+      [
+        {
+          "key": "domain",
+          "name": "MST 域标识",
+          "bits": "4 B",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "rev",
+          "name": "修订级别",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "digest",
+          "name": "配置摘要",
+          "bits": "16 B",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "msti",
+          "name": "MSTI 状态字段",
+          "bits": "变长",
+          "span": 32,
+          "color": "#25808e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "根桥标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "多实例状态"
+      },
+      {
+        "color": "#74569c",
+        "label": "域配置"
+      },
+      {
+        "color": "#a57322",
+        "label": "版本与修订"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "路径代价"
+      },
+      {
+        "color": "#8396a9",
+        "label": "协议头与摘要"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "proto",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定 0x0000。",
+      "points": [
+        "固定 0x0000",
+        "与 STP/RSTP 一致"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "MSTP 固定为 <strong>0x03</strong>，区分于 RSTP 的 0x02 与 STP 的 0x00。",
+      "points": [
+        "MSTP = 0x03",
+        "三代生成树版本号"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "配置为 0x20，与 RSTP 相同。",
+      "points": [
+        "0x20 配置 BPDU",
+        "沿用 RSTP 类型值"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志字节",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": "沿用 RSTP 的 8 bit 用法：TC、Proposal、Port Role、Forwarding/Learning、Agreement、TCA。MSTP 的 fast 收敛靠它实现。",
+      "points": [
+        "8 bit 与 RSTP 一致",
+        "P/A 握手信号"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "CST 信息",
+      "color": "#1f639e",
+      "desc": "公共生成树（CST）的根桥 ID，即实例 0（IST）的根。MSTP 把整个域看成一个逻辑桥参与外部 CST 计算。",
+      "points": [
+        "实例 0 的根桥",
+        "IST 对外代表整个域"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Path Cost",
+      "zh": "路径代价",
+      "bits": "4 B",
+      "group": "CST 信息",
+      "color": "#2f7d5b",
+      "desc": "到 CST 根桥的路径代价，用于域间公共树计算。",
+      "points": [
+        "域间路径代价",
+        "CST 层面使用"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "CST 信息",
+      "color": "#25808e",
+      "desc": "发送 BPDU 的交换机标识。",
+      "points": [
+        "优先级 + MAC",
+        "标准桥 ID 格式"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "CST 信息",
+      "color": "#74569c",
+      "desc": "发送端口标识。",
+      "points": [
+        "优先级 + 端口号",
+        "平局决胜"
+      ]
+    },
+    {
+      "key": "domain",
+      "name": "MST 域标识",
+      "zh": "域名",
+      "bits": "4 B",
+      "group": "MST 域配置",
+      "color": "#74569c",
+      "desc": "域名（Configuration Name），32 字节区域，标识这个交换机所属的 MST 域。只有域名、修订级别和 VLAN 映射表完全一致的交换机才属于同一个域。",
+      "points": [
+        "最多 32 字节域名",
+        "三要素之一"
+      ]
+    },
+    {
+      "key": "rev",
+      "name": "修订级别",
+      "zh": "Revision Level",
+      "bits": "2 B",
+      "group": "MST 域配置",
+      "color": "#a57322",
+      "desc": "2 字节手工配置的修订号，用于区分同一域名的不同配置版本。配置变更时应手动递增。",
+      "points": [
+        "0–65535 · 手工配置",
+        "配置变更时递增"
+      ]
+    },
+    {
+      "key": "digest",
+      "name": "配置摘要",
+      "zh": "Configuration Digest",
+      "bits": "16 B",
+      "group": "MST 域配置",
+      "color": "#8396a9",
+      "desc": "VLAN→实例映射表的 MD5 摘要。接收方用它快速判断对端映射表是否与自己一致，无需逐项比较。摘要不同则视图为不同域。",
+      "points": [
+        "16 字节 MD5 摘要",
+        "VLAN 映射表的指纹"
+      ]
+    },
+    {
+      "key": "msti",
+      "name": "MSTI 状态字段",
+      "zh": "实例状态",
+      "bits": "变长",
+      "group": "多实例",
+      "color": "#25808e",
+      "desc": "每个 MST 实例（MSTI）一组状态字段，包含该实例的根桥 ID、路径代价、桥 ID、端口 ID 和 Flags。实例 1–4094 各独立计算生成树。",
+      "points": [
+        "每实例独立路径代价",
+        "实现 VLAN 组负载均衡"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "MST BPDU 还包含版本 1 兼容字段与每实例的扩展状态，本图聚焦域配置与多实例核心字段，其余以省略号表示。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "domain",
+      "num": "03",
+      "title": "MST 域与三要素",
+      "en": "MST Region",
+      "intro": [
+        "MST 域是一组配置完全相同的交换机。判断 Are 否同域靠三个要素：域名、修订级别、VLAN→实例映射表。"
+      ],
+      "table": {
+        "head": [
+          "要素",
+          "来源",
+          "作用"
+        ],
+        "rows": [
+          [
+            "域名",
+            "手工配置字符串",
+            "标识逻辑域"
+          ],
+          [
+            "修订级别",
+            "手工配置数字",
+            "区分配置版本"
+          ],
+          [
+            "VLAN 映射表",
+            "VLAN→MSTI 对应关系",
+            "摘要比对，生成配置摘要"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ist",
+      "num": "04",
+      "title": "IST 与 CST",
+      "en": "IST & CST",
+      "intro": [
+        "MSTP 有两层生成树：域内的 IST（内部生成树，实例 0）和域间的 CST（公共生成树）。整个 MST 域在外部 CST 中表现得像一台逻辑桥。"
+      ],
+      "callout": {
+        "title": "IST 是域内的根",
+        "text": "实例 0 称为 IST（Internal Spanning Tree），它连接域内所有交换机，并通过域名标识向外部宣告。域间只跑一棵 CST，域内才跑多个 MSTI——这种分层设计让 MSTP 可以大规模扩展。"
+      }
+    },
+    {
+      "id": "balance",
+      "num": "05",
+      "title": "VLAN 负载均衡",
+      "en": "Load Balancing",
+      "intro": [
+        "把不同 VLAN 映射到不同 MSTI，每个实例独立选举根桥和阻塞链路，就能让原本闲置的冗余链路承载流量。"
+      ],
+      "table": {
+        "head": [
+          "实例",
+          "VLAN 范围",
+          "根桥",
+          "转发路径"
+        ],
+        "rows": [
+          [
+            "MSTI 1",
+            "VLAN 10–20",
+            "交换机 A",
+            "链路 A 主用"
+          ],
+          [
+            "MSTI 2",
+            "VLAN 30–40",
+            "交换机 B",
+            "链路 B 主用"
+          ],
+          [
+            "失败切换",
+            "任一链路故障",
+            "另一实例接管",
+            "RSTP 秒级收敛"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "MSTP BPDU 封装在 802.3 帧内，不经过 IP 层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · 二层控制报文"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "MST BPDU ← 当前协议 · Ethernet 802.3"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "全双工点到点链路"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "STP",
+      "label": "STP · 单实例前代",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RSTP",
+      "label": "RSTP · 快速收敛基础",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 被映射的广播域",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载帧",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.1s · IEEE 802.1Q"
+}

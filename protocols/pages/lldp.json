@@ -1,0 +1,423 @@
+{
+  "file": "lldp.html",
+  "abbr": "LLDP",
+  "titleCn": "链路层发现协议",
+  "eyebrow": "Link Layer Discovery Protocol · IEEE 802.1AB",
+  "crumb": "TCP/IP SUITE / LAYER 2 / LLDP",
+  "tagline": "让交换机「自我介绍」：我是谁、在哪个端口、支持什么能力——LLDP 自动画出网络拓扑，告别手工记账。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.1AB"
+    ],
+    [
+      "发布",
+      "2005 年"
+    ],
+    [
+      "报文",
+      "LLDPDU"
+    ],
+    [
+      "组播地址",
+      "01-80-C2-00-00-0E"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "LLDP 让网络设备周期性向邻居广播自己的身份与能力：设备名、端口描述、管理地址、VLAN 能力、PoE 供电能力等。邻居收到后存入 MIB 库，网络管理系统据此自动生成拓扑图，无需人工维护端口连接表。",
+      "LLDP 是厂商中立的行业标准，取代了各家私有的发现协议（如 Cisco CDP）。每个 LLDPDU 由一系列 TLV（Type-Length-Value）组成，前四个 TLV 是强制的，后面可按需扩展。"
+    ],
+    "callout": {
+      "title": "被动发现，不改变转发",
+      "text": "LLDP 只做信息通告，不参与生成树计算、不影响数据转发。被阻塞的 STP 端口仍可收发 LLDP。它更像设备的「自我介绍广播」，为运维和自动化提供数据。"
+    }
+  },
+  "format": {
+    "title": "LLDPDU 结构",
+    "en": "LLDP Data Unit · TLV Chain",
+    "intro": [
+      "LLDPDU 由一串 TLV 构成，每个 TLV 前 2 字节编码类型与长度。四个强制 TLV 必须排在最前面，后面跟可选 TLV 与结束标记。"
+    ],
+    "diagramTitle": "LLDPDU · TLV 链",
+    "diagramSub": "强制 TLV × 4 + 可选 TLV + End",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "tlvhead",
+          "name": "TLV Header",
+          "bits": "Type(7b) + Length(9b)",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "chassis",
+          "name": "Chassis ID",
+          "bits": "变长",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "portid",
+          "name": "Port ID TLV",
+          "bits": "变长",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "ttl",
+          "name": "Time to Live TLV",
+          "bits": "2 B",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "end",
+          "name": "End of LLDPDU",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "opt",
+          "name": "可选 TLV",
+          "bits": "变长",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "name",
+          "name": "System Name TLV",
+          "bits": "变长",
+          "span": 10,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "desc",
+          "name": "Port Description TLV",
+          "bits": "变长",
+          "span": 10,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "cap",
+          "name": "System Capabilities TLV",
+          "bits": "4 B",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "TLV 通用头"
+      },
+      {
+        "color": "#25808e",
+        "label": "强制标识类 TLV"
+      },
+      {
+        "color": "#74569c",
+        "label": "存活时间"
+      },
+      {
+        "color": "#a57322",
+        "label": "结束标记"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "描述类可选 TLV"
+      },
+      {
+        "color": "#8396a9",
+        "label": "其他可选 TLV"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "tlvhead",
+      "name": "TLV Header",
+      "zh": "类型与长度",
+      "bits": "16 bit",
+      "group": "TLV 结构",
+      "color": "#1f639e",
+      "desc": "每个 TLV 的前 2 字节：高 7 位为 Type，低 9 位为 Length。解析时先读头，再按长度取出 Value。",
+      "points": [
+        "7 bit Type + 9 bit Length",
+        "所有 TLV 统一格式"
+      ]
+    },
+    {
+      "key": "chassis",
+      "name": "Chassis ID TLV",
+      "zh": "设备标识",
+      "bits": "变长",
+      "group": "强制 TLV",
+      "color": "#25808e",
+      "desc": "Type=1，强制。标识发送设备本身，常见形式为设备 MAC 地址，也可用网络地址、接口名或本地字符串。是邻居识别设备的关键字段。",
+      "points": [
+        "Type=1 · 必须第一个",
+        "通常为设备 MAC"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID TLV",
+      "zh": "端口标识",
+      "bits": "变长",
+      "group": "强制 TLV",
+      "color": "#25808e",
+      "desc": "Type=2，强制。标识发送端口，通常是接口名称或 MAC。与 Chassis ID 组合可唯一定位「哪台设备的哪个端口」。",
+      "points": [
+        "Type=2 · 第二个 TLV",
+        "与 Chassis ID 组合唯一定位"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "Time to Live TLV",
+      "zh": "存活时间",
+      "bits": "2 B",
+      "group": "强制 TLV",
+      "color": "#74569c",
+      "desc": "Type=3，强制。告诉邻居本条 LLDP 信息的有效秒数，默认 120 秒。收到 TTL=0 表示设备即将下线，邻居应立即清除其信息。",
+      "points": [
+        "Type=3 · 默认 120 秒",
+        "TTL=0 表示下线通告"
+      ]
+    },
+    {
+      "key": "end",
+      "name": "End of LLDPDU",
+      "zh": "结束标记",
+      "bits": "2 B",
+      "group": "强制 TLV",
+      "color": "#a57322",
+      "desc": "Type=0，Length=0，强制的最后一个 TLV，标记 LLDPDU 结束。解析器遇到它即停止解析。",
+      "points": [
+        "Type=0 · Length=0",
+        "必须是最后一个 TLV"
+      ]
+    },
+    {
+      "key": "name",
+      "name": "System Name TLV",
+      "zh": "系统名称",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#2f7d5b",
+      "desc": "Type=5，设备的系统名称（hostname）。网络拓扑图通常用它作为节点显示名，比 MAC 地址直观。",
+      "points": [
+        "Type=5 · 设备 hostname",
+        "拓扑图友好显示名"
+      ]
+    },
+    {
+      "key": "desc",
+      "name": "Port Description TLV",
+      "zh": "端口描述",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#2f7d5b",
+      "desc": "Type=4，端口的文本描述，如「GigabitEthernet0/1 · 连接核心交换机」。运维人员可据此理解端口用途。",
+      "points": [
+        "Type=4 · 端口文本说明",
+        "便于人工识别端口"
+      ]
+    },
+    {
+      "key": "cap",
+      "name": "System Capabilities TLV",
+      "zh": "系统能力",
+      "bits": "4 B",
+      "group": "可选 TLV",
+      "color": "#25808e",
+      "desc": "Type=6，用位图声明设备能力：桥接、路由、交换机、WLAN AP、电话等。网管系统据此自动识别设备类型，给拓扑节点画不同图标。",
+      "points": [
+        "Type=6 · 能力位图",
+        "自动识别设备类型"
+      ]
+    },
+    {
+      "key": "opt",
+      "name": "Optional TLVs",
+      "zh": "可选 TLV 集合",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#8396a9",
+      "desc": "除强制四件套外，LLDPDU 可携带管理地址、端口速率、PoE 能力、VLAN 名称等可选 TLV。它们按需追加在 End TLV 之前，让设备能力描述可扩展。",
+      "points": [
+        "按需追加 · End 之前",
+        "新能力靠新增 TLV 类型支持"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "tlv",
+      "num": "03",
+      "title": "TLV 体系",
+      "en": "Type-Length-Value",
+      "intro": [
+        "LLDP 全部信息都用 TLV 编码：类型决定含义，长度决定取值字节数。这种可扩展结构让新能力可以通过新增 TLV 类型加入，无需改动基本格式。"
+      ],
+      "table": {
+        "head": [
+          "TLV",
+          "名称",
+          "是否强制"
+        ],
+        "rows": [
+          [
+            "0",
+            "End of LLDPDU",
+            "强制（末尾）"
+          ],
+          [
+            "1",
+            "Chassis ID",
+            "强制"
+          ],
+          [
+            "2",
+            "Port ID",
+            "强制"
+          ],
+          [
+            "3",
+            "Time to Live",
+            "强制"
+          ],
+          [
+            "4",
+            "Port Description",
+            "可选"
+          ],
+          [
+            "5",
+            "System Name",
+            "可选"
+          ],
+          [
+            "6",
+            "System Capabilities",
+            "可选"
+          ],
+          [
+            "8",
+            "Management Address",
+            "可选"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mib",
+      "num": "04",
+      "title": "邻居信息与拓扑",
+      "en": "Neighbor MIB",
+      "intro": [
+        "收到的 LLDP 信息存入本地 MIB（管理信息库），每条记录以 Chassis ID + Port ID 为索引。网管系统通过 SNMP 或 API 读取这张表，自动生成网络连接拓扑。"
+      ],
+      "callout": {
+        "title": "拓扑自动化的基石",
+        "text": "数据中心布线往往缺乏准确文档。LLDP 让网管系统直接读出「A 设备 3 口连着 B 设备 7 口」，自动生成拓扑图——这是网络自动化和故障定位的重要数据源。"
+      }
+    },
+    {
+      "id": "vs-cdp",
+      "num": "05",
+      "title": "LLDP 与 CDP",
+      "en": "Vendor Neutral",
+      "intro": [
+        "CDP 是 Cisco 私有协议，只在 Cisco 设备间工作。LLDP 是 IEEE 标准，各家设备都支持。很多设备可同时运行两者，但信息互不兼容。"
+      ],
+      "table": {
+        "head": [
+          "对比",
+          "LLDP",
+          "CDP"
+        ],
+        "rows": [
+          [
+            "标准化",
+            "IEEE 802.1AB 国际标准",
+            "Cisco 私有"
+          ],
+          [
+            "兼容性",
+            "跨厂商通用",
+            "仅 Cisco 设备"
+          ],
+          [
+            "组播地址",
+            "01-80-C2-00-00-0E",
+            "01-00-0C-CC-CC-CC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "LLDPDU 直接封装在 802.3 帧中， EtherType 0x88CC。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · 二层发现协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "LLDPDU ← 当前协议 · EtherType 0x88CC"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "直连链路"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "CDP",
+      "label": "CDP · Cisco 私有对应协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载帧",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 可通告的能力",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LACP",
+      "label": "LACP · 链路聚合邻居",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.1AB"
+}

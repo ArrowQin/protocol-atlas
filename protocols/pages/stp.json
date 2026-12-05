@@ -1,0 +1,495 @@
+{
+  "file": "stp.html",
+  "abbr": "STP",
+  "titleCn": "生成树协议",
+  "eyebrow": "Spanning Tree Protocol · IEEE 802.1D",
+  "crumb": "TCP/IP SUITE / LAYER 2 / STP",
+  "tagline": "以太网最怕环路，STP 用一棵树把冗余链路「逻辑阻塞」，故障时再自动唤醒——冗余与防环两全。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.1D"
+    ],
+    [
+      "发布",
+      "1990 年"
+    ],
+    [
+      "报文",
+      "BPDU · 桥协议数据单元"
+    ],
+    [
+      "收敛时间",
+      "30–50 秒"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "交换机之间接冗余链路本是为了容错，但二层帧没有 TTL，环路一旦形成就会无限转发，瞬间把网络打垮。STP 通过选举根桥、计算最短路径，把冗余端口置为阻塞状态，从逻辑上把环形拓扑修剪成一棵树。",
+      "交换机周期性发送 BPDU（Bridge Protocol Data Unit）交换拓扑信息。当活动链路故障时，阻塞端口被重新激活，网络在数十秒内恢复连通。"
+    ],
+    "callout": {
+      "title": "被阻塞的端口仍在收听",
+      "text": "阻塞端口不转发用户帧，但继续接收 BPDU。一旦它不再收到根桥的 BPDU，就知道路径断了，会经过侦听和学习状态最终进入转发——这就是 STP 的故障切换机制。"
+    }
+  },
+  "format": {
+    "title": "STP BPDU 格式",
+    "en": "Bridge Protocol Data Unit",
+    "intro": [
+      "BPDU 承载在 802.3 帧中，目的 MAC 是组播 01-80-C2-00-00-00。配置 BPDU 的核心字段用于根桥选举与路径代价计算。"
+    ],
+    "diagramTitle": "STP CONFIG BPDU · 关键字段",
+    "diagramSub": "根桥 ID · 路径代价 · 桥 ID · 端口 ID",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "pid",
+          "name": "Protocol ID",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e",
+          "short": "Ver"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "rest",
+          "name": "…",
+          "bits": "—",
+          "span": 17,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "rootid",
+          "name": "Root Bridge ID",
+          "bits": "8 B",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cost",
+          "name": "Root Path Cost",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "bridgeid",
+          "name": "Bridge ID",
+          "bits": "8 B",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "portid",
+          "name": "Port ID",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "age",
+          "name": "Message Age",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "maxage",
+          "name": "Max Age",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "hello",
+          "name": "Hello Time",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#8396a9"
+        },
+        {
+          "key": "fdelay",
+          "name": "Fwd Delay",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "根桥标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "本桥与计时器"
+      },
+      {
+        "color": "#74569c",
+        "label": "端口标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "报文标志与年龄"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "路径代价"
+      },
+      {
+        "color": "#8396a9",
+        "label": "协议头与保留"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "pid",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定为 0x0000，标识这是生成树协议的 BPDU。",
+      "points": [
+        "固定 0x0000",
+        "IEEE 802.1D 定义"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "STP 为 0x00，RSTP 为 0x02，MSTP 为 0x03。通过版本号可区分三代生成树协议。",
+      "points": [
+        "STP=0 · RSTP=2 · MSTP=3",
+        "兼容旧设备的关键字段"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "0x00 为配置 BPDU（正常拓扑通告），0x80 为拓扑变更通知（TCN）。不同类型触发不同的状态机处理。",
+      "points": [
+        "0x00 配置 · 0x80 TCN",
+        "TCN 用于通知拓扑变化"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": " STP 只用最低位（TC）和最高位（TCA）；RSTP 用满 8 位承载端口角色与状态信息，这是 RSTP 快速收敛的关键。",
+      "points": [
+        "TC/TCA · RSTP 扩展端口角色",
+        "RSTP 靠它实现快速协商"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root Bridge ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#1f639e",
+      "desc": "由 2 字节优先级 + 6 字节 MAC 地址组成。优先级最小（可配）的桥成为根桥，优先级相同时 MAC 地址小的胜出。所有交换机一致认同同一个根桥。",
+      "points": [
+        "优先级 + MAC · 最小者胜出",
+        "Priority 默认 32768"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Root Path Cost",
+      "zh": "根路径代价",
+      "bits": "4 B",
+      "group": "拓扑信息",
+      "color": "#2f7d5b",
+      "desc": "本桥到根桥的路径代价总和，按沿途链路带宽累加。交换机用它选择最优路径：代价小的端口成为根端口，负责向根桥方向转发。",
+      "points": [
+        "带宽越高代价越小",
+        "10Gbps 代价小于 1Gbps"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#25808e",
+      "desc": "发送该 BPDU 的交换机标识，同样是优先级 + MAC。与 Root ID 比较可判断自己是否就是根桥，也可检测环路。",
+      "points": [
+        "本桥优先级 + MAC",
+        "用于根桥选举比较"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "拓扑信息",
+      "color": "#74569c",
+      "desc": "发送端口的标识，由 1 字节优先级 + 1 字节端口号组成。在路径代价相同时作为打破平局的依据。",
+      "points": [
+        "优先级 + 端口编号",
+        "等价路径时的决胜字段"
+      ]
+    },
+    {
+      "key": "age",
+      "name": "Message Age",
+      "zh": "报文年龄",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#a57322",
+      "desc": "BPDU 从根桥发出后经过的跳数，每经过一个桥加一。超过 Max Age 就被丢弃，防止过期拓扑信息污染网络。",
+      "points": [
+        "以 1/256 秒为单位",
+        "超过 Max Age 视为失效"
+      ]
+    },
+    {
+      "key": "maxage",
+      "name": "Max Age",
+      "zh": "最大存活时间",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#2f7d5b",
+      "desc": "BPDU 的有效期，默认 20 秒。若根端口在这个时间内收不到 BPDU，就认为根桥路径失效，触发重新收敛。",
+      "points": [
+        "默认 20 秒",
+        "用于检测链路故障"
+      ]
+    },
+    {
+      "key": "hello",
+      "name": "Hello Time",
+      "zh": "问候间隔",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#8396a9",
+      "desc": "根桥发送配置 BPDU 的周期，默认 2 秒。其他桥收到后转发，形成全网的周期性拓扑通告。",
+      "points": [
+        "默认 2 秒",
+        "由根桥统一设置"
+      ]
+    },
+    {
+      "key": "fdelay",
+      "name": "Fwd Delay",
+      "zh": "转发延迟",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#25808e",
+      "desc": "端口在侦听和学习状态各停留的时间，默认 15 秒。两段相加使 STP 收敛需要 30 秒以上——这也是 RSTP 要改进的地方。",
+      "points": [
+        "默认 15 秒 × 2 段",
+        "STP 慢收敛的主因"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "BPDU 中还有若干保留与扩展字段，本图聚焦根桥选举与路径计算的核心字段，其余部分以省略号表示。完整格式参见 IEEE 802.1D 规范。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "election",
+      "num": "03",
+      "title": "根桥选举与端口角色",
+      "en": "Root Election & Port Roles",
+      "intro": [
+        "STP 先选出一个根桥，再由每台交换机基于到根桥的最短路径确定各端口角色。"
+      ],
+      "table": {
+        "head": [
+          "端口角色",
+          "职责",
+          "状态"
+        ],
+        "rows": [
+          [
+            "Root 根端口",
+            "朝根桥方向转发",
+            "Forwarding"
+          ],
+          [
+            "Designated 指定端口",
+            "每个网段向根桥转发",
+            "Forwarding"
+          ],
+          [
+            "Blocked 阻塞端口",
+            "冗余链路，不转发用户帧",
+            "Blocking"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "states",
+      "num": "04",
+      "title": "端口状态机",
+      "en": "Port States",
+      "intro": [
+        "STP 定义了五种端口状态，端口从故障恢复到转发需依次经过侦听和学习，这是收敛慢的原因。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "接收 BPDU",
+          "学习 MAC",
+          "转发帧"
+        ],
+        "rows": [
+          [
+            "Disabled 禁用",
+            "否",
+            "否",
+            "否"
+          ],
+          [
+            "Blocking 阻塞",
+            "是",
+            "否",
+            "否"
+          ],
+          [
+            "Listening 侦听",
+            "是",
+            "否",
+            "否"
+          ],
+          [
+            "Learning 学习",
+            "是",
+            "是",
+            "否"
+          ],
+          [
+            "Forwarding 转发",
+            "是",
+            "是",
+            "是"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tcn",
+      "num": "05",
+      "title": "拓扑变更通知",
+      "en": "Topology Change",
+      "intro": [
+        "当端口状态变化时，交换机会向根桥方向发送 TCN BPDU。根桥收到后广播设置 TC 位的配置 BPDU，让全网缩短 MAC 地址表的老化时间，尽快适应新拓扑。"
+      ],
+      "callout": {
+        "title": "为什么需要 TCN",
+        "text": "交换机靠 MAC 地址表转发。拓扑变了但表项没更新时，帧会被发往已失效的端口。TCN 触发全网把 MAC 表老化时间从 300 秒临时降到 15 秒，加速收敛。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "BPDU 是直接封装在以太网帧里的二层控制报文，不经过 IP 层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · BPDU 是二层报文"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "STP BPDU ← 当前协议 · Ethernet 802.3"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "以太网物理层"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载 BPDU",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RSTP",
+      "label": "RSTP · 快速收敛版本",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 广播域分段",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LLDP",
+      "label": "LLDP · 邻居发现",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.1D"
+}

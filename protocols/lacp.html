@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LACP · 链路聚合控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / LACP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Link Aggregation Control Protocol · IEEE 802.3ad</div>
+      <h1>LACP <span>链路聚合控制协议</span></h1>
+      <p class="hero-tagline">把多条物理链路绑成一条逻辑链路，带宽叠加、互为备份——LACP 让「加网线」变成「加带宽」。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.3ad / 802.1AX</dd></div><div class="fact-row"><dt>发布</dt><dd>2000 年</dd></div><div class="fact-row"><dt>报文</dt><dd>LACPDU</dd></div><div class="fact-row"><dt>组播地址</dt><dd>01-80-C2-00-00-02</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>单条以太网链路带宽有限，链路聚合把多条物理链路捆绑成一个逻辑接口（Aggregate Port / LAG），对上层表现为一条高带宽链路。流量按哈希分担到各成员链路，某条链路故障时其余链路自动接管。</p><p>LACP 是链路聚合的<strong>动态协商协议</strong>：两端通过交换 LACPDU 自动发现可用成员、检测链路故障、确认双方配置一致。相比静态手工聚合，它能防止错接（一端聚合另一端未聚合导致的环路）并支持故障自动切换。</p></div><div class="callout"><b>聚合不是简单的带宽相加：</b>LACP 按流（flow）做哈希分担：同一 TCP 连接的所有帧走同一条成员链路，保证不乱序。单条大流仍受限于单链路带宽，只有多流并发才能用满聚合带宽。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LACPDU 格式</h2><span class="section-en">Link Aggregation Control Protocol Data Unit</span></div>
+    <div class="prose"><p>LACPDU 是以太网慢协议帧（Slow Protocols，EtherType 0x8809），目的地址 01-80-C2-00-00-02。它在成员链路上周期性发送，用于协商和维护聚合组。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LACPDU · 关键字段</div>
+          <div class="diagram-sub">系统优先级 · 端口优先级 · 激活/同步/聚合状态</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">1 B</span></div><div class="bit" data-field="actor" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Actor Type">Actor</span><span class="fbits">1 B</span></div><div class="bit" data-field="actorlen" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Actor Length">Len</span><span class="fbits">1 B</span></div><div class="bit" data-field="syspri" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Actor System Priority">Sys Pri</span><span class="fbits">2 B</span></div><div class="bit" data-field="sysid" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#8396a9"><span class="fname" title="Actor System ID">Actor System ID</span><span class="fbits">6 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="key" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Actor Key">Actor Key</span><span class="fbits">2 B</span></div><div class="bit" data-field="portpri" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Actor Port Priority">Port Pri</span><span class="fbits">2 B</span></div><div class="bit" data-field="portno" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Actor Port Number">Port No</span><span class="fbits">2 B</span></div><div class="bit" data-field="state" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="Actor State">State</span><span class="fbits">1 B</span></div><div class="bit" data-field="rest" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#8396a9"><span class="fname" title="…">…</span><span class="fbits">—</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="peer" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Partner 信息">Partner 信息</span><span class="fbits">多字节</span></div><div class="bit" data-field="peerstate" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="Partner State">Peer St</span><span class="fbits">1 B</span></div><div class="bit" data-field="timeout" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Timeout">Timeout</span><span class="fbits">2 B</span></div><div class="bit" data-field="churn" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Churn">Churn</span><span class="fbits">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>本端/对端系统标识</span><span style="--c:#25808e"><i></i>端口优先级</span><span style="--c:#74569c"><i></i>端口编号与超时</span><span style="--c:#a57322"><i></i>操作 Key</span><span style="--c:#2f7d5b"><i></i>状态位</span><span style="--c:#8396a9"><i></i>协议头与保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#1f639e",
+      "desc": "LACP 版本号，当前为 1。",
+      "points": [
+        "当前版本 = 1",
+        "慢协议帧"
+      ]
+    },
+    {
+      "key": "actor",
+      "name": "Actor Type",
+      "zh": "发送方类型",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#25808e",
+      "desc": "值 1 表示 Actor 信息，2 表示 Partner 信息。LACPDU 同时携带本端和对端的信息。",
+      "points": [
+        "1=Actor · 2=Partner",
+        "成对出现"
+      ]
+    },
+    {
+      "key": "actorlen",
+      "name": "Actor Length",
+      "zh": "信息长度",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#74569c",
+      "desc": "Actor 信息 TLV 的长度，固定为 20 字节。",
+      "points": [
+        "固定 20 字节",
+        "TLV 结构"
+      ]
+    },
+    {
+      "key": "syspri",
+      "name": "System Priority",
+      "zh": "系统优先级",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#a57322",
+      "desc": "本端设备的 LACP 优先级，与系统 MAC 一起构成 LACP 系统 ID。优先级数值小的设备在聚合协商中占主导——决定哪端选择活动端口。",
+      "points": [
+        "数值小者优先",
+        "默认 32768"
+      ]
+    },
+    {
+      "key": "sysid",
+      "name": "System ID",
+      "zh": "系统标识",
+      "bits": "6 B",
+      "group": "Actor 信息",
+      "color": "#8396a9",
+      "desc": "通常是设备的 MAC 地址。与系统优先级组合成全局唯一的 LACP 系统 ID，用于识别对端是否同一台设备。",
+      "points": [
+        "设备 MAC 地址",
+        "与优先级构成系统 ID"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "Actor Key",
+      "zh": "操作 Key",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#a57322",
+      "desc": "标识端口属于哪个聚合组。Key 相同的端口可以被聚合到一起。它由设备根据端口速率、双工模式等能力自动生成。",
+      "points": [
+        "同 Key 才能聚合",
+        "速率/双工决定 Key 值"
+      ]
+    },
+    {
+      "key": "portpri",
+      "name": "Port Priority",
+      "zh": "端口优先级",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#25808e",
+      "desc": "本端端口的优先级，数值小的端口优先被选为活动端口（当成员数超过聚合上限时）。",
+      "points": [
+        "数值小者优先",
+        "用于选择活动端口"
+      ]
+    },
+    {
+      "key": "portno",
+      "name": "Port Number",
+      "zh": "端口号",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#74569c",
+      "desc": "本端端口的编号。与端口优先级组合成端口标识。",
+      "points": [
+        "端口物理编号",
+        "唯一标识成员端口"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "Actor State",
+      "zh": "状态位",
+      "bits": "1 B",
+      "group": "Actor 信息",
+      "color": "#2f7d5b",
+      "desc": "5 个标志位：LACP_Activity（主动/被动）、Synchronization（同步完成）、Aggregation（可聚合）、Collecting/Distributing（收发状态）、Defaulted（使用默认配置）。",
+      "points": [
+        "活动/同步/聚合/收发",
+        "5 bit 状态机"
+      ]
+    },
+    {
+      "key": "peer",
+      "name": "Partner 信息",
+      "zh": "对端系统信息",
+      "bits": "多字节",
+      "group": "Partner 信息",
+      "color": "#1f639e",
+      "desc": "对端设备通过 LACPDU 告知的系统优先级、系统 ID、Key、端口优先级与端口号。两端信息比对一致，聚合组才算协商成功。",
+      "points": [
+        "对端 LACP 系统 ID 与 Key",
+        "双方信息必须匹配"
+      ]
+    },
+    {
+      "key": "peerstate",
+      "name": "Partner State",
+      "zh": "对端状态",
+      "bits": "1 B",
+      "group": "Partner 信息",
+      "color": "#2f7d5b",
+      "desc": "对端报告的状态位，本端据此判断对端是否已同步、是否愿意聚合。",
+      "points": [
+        "对端 5 bit 状态",
+        "确认双端一致"
+      ]
+    },
+    {
+      "key": "timeout",
+      "name": "Timeout",
+      "zh": "超时时间",
+      "bits": "2 B",
+      "group": "聚合参数",
+      "color": "#74569c",
+      "desc": "LACPDU 发送周期：短超时（1 秒，快检测）或长超时（30 秒，省开销）。超时未收到对端 LACPDU 则认为链路失效。",
+      "points": [
+        "短=1s · 长=30s",
+        "快检测适合关键链路"
+      ]
+    },
+    {
+      "key": "churn",
+      "name": "Churn",
+      "zh": "抖动计数",
+      "bits": "2 B",
+      "group": "聚合参数",
+      "color": "#8396a9",
+      "desc": "聚合组变化的频繁程度，用于网络管理统计。频繁变化（churn）通常意味着链路不稳定或配置错误。",
+      "points": [
+        "统计聚合组变更次数",
+        "运维排障指标"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "LACPDU 还包含 Partner 端口信息与若干保留字节，本图聚焦 Actor 侧协商字段，其余以省略号表示。完整格式参见 IEEE 802.1AX。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="mode">
+      <div class="section-head"><span class="section-num">03</span><h2>主动模式与被动模式</h2><span class="section-en">Active &amp; Passive</span></div><div class="prose"><p>LACP 端口有主动（Active）和被动（Passive）两种模式：主动端周期性发送 LACPDU，被动端只在收到 LACPDU 时才回应。两端至少有一方是主动模式，聚合才能建立。</p></div><table class="addr-table"><thead><tr><th>本端 \ 对端</th><th>Active</th><th>Passive</th></tr></thead><tbody><tr><td>Active</td><td>建立聚合 ✓</td><td>建立聚合 ✓</td></tr><tr><td>Passive</td><td>建立聚合 ✓</td><td>不建立 ✗</td></tr></tbody></table></section>
+  <section class="section" id="hash">
+      <div class="section-head"><span class="section-num">04</span><h2>流量分担机制</h2><span class="section-en">Load Balancing</span></div><div class="prose"><p>聚合链路上，流量按哈希算法分担到各成员。常见哈希因子包括源/目的 MAC、源/目的 IP、源/目的端口及其组合。同一「流」的帧走同一条成员链路，避免乱序。</p></div><div class="callout"><b>哈希不对称问题：</b>如果哈希因子选得不好（比如只用源 MAC），大量流量可能集中到同一条成员链路。生产环境常用「源 IP + 目的 IP + 端口」五元组哈希，让分担更均匀。</div></section>
+  <section class="section" id="failover">
+      <div class="section-head"><span class="section-num">05</span><h2>故障检测与切换</h2><span class="section-en">Failure Detection</span></div><div class="prose"><p>LACP 通过 LACPDU 超时检测链路故障。短超时模式下 1 秒收不到就标记链路失效，流量立即切到其他成员。成员链路恢复后重新参与协商并加入聚合组。</p></div><table class="addr-table"><thead><tr><th>事件</th><th>LACP 动作</th><th>业务影响</th></tr></thead><tbody><tr><td>成员链路 down</td><td>标记端口不可用，流量重哈希</td><td>毫秒级切换</td></tr><tr><td>LACPDU 超时</td><td>判定对端失效，退出聚合</td><td>秒级切换</td></tr><tr><td>成员恢复</td><td>重新协商，加入聚合组</td><td>自动纳入分担</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>LACPDU 是慢协议帧， EtherType 0x8809，不经过 IP 层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">不经过 · 二层慢协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">LACPDU ← 当前协议 · 802.3 慢协议 0x8809</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">多条成员物理链路</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 被聚合的链路</a><a class="rel-chip" style="--c:#25808e" href="../#p=VLAN"><span class="rdot"></span>VLAN · 逻辑分段</a><a class="rel-chip" style="--c:#74569c" href="../#p=STP"><span class="rdot"></span>STP · 聚合后被视作单链路</a><a class="rel-chip" style="--c:#a57322" href="../#p=LLDP"><span class="rdot"></span>LLDP · 邻居发现</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.3ad · IEEE 802.1AX</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

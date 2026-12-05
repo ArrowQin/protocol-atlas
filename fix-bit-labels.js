@@ -21,7 +21,22 @@ const SHORT_BY_CELL = {
   'quic:form': 'Hdr Form',
   'webrtc:usecand': 'USE-CAND',
   'webrtc:fingerprint': 'FP',
-  'zigbee:sec': 'Aux Sec'
+  'zigbee:sec': 'Aux Sec',
+  // L2 拆分批次
+  'vlan:dei': 'D',
+  'stp:ver': 'Ver',
+  'rstp:ver': 'Ver',
+  'rstp:state': 'Fwd/Lrn',
+  'rstp:portid': 'PID',
+  'mstp:ver': 'Ver',
+  'mstp:portid': 'PID',
+  'lacp:actor': 'Actor',
+  'lacp:actorlen': 'Len',
+  'lacp:syspri': 'Sys Pri',
+  'lacp:portpri': 'Port Pri',
+  'lacp:portno': 'Port No',
+  'lacp:state': 'State',
+  'lacp:peerstate': 'Peer St'
 };
 
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.json'));

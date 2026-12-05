@@ -1,0 +1,531 @@
+{
+  "file": "rstp.html",
+  "abbr": "RSTP",
+  "titleCn": "快速生成树协议",
+  "eyebrow": "Rapid Spanning Tree Protocol · IEEE 802.1w",
+  "crumb": "TCP/IP SUITE / LAYER 2 / RSTP",
+  "tagline": "STP 的收敛要等 30 秒，RSTP 用主动协商把它压到秒级——链路故障几乎无感切换。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.1w"
+    ],
+    [
+      "发布",
+      "2001 年"
+    ],
+    [
+      "报文",
+      "RST BPDU"
+    ],
+    [
+      "收敛时间",
+      "1–数秒"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RSTP 保留了 STP 的根桥选举与阻塞冗余链路思路，但重新设计了端口角色与协商机制。它把 STP 的五种端口状态压缩成三种（丢弃/学习/转发），并引入边缘端口和链路类型概念。",
+      "最关键的是 <strong>Proposal/Agreement 握手</strong>：指定端口主动向对端提出（proposal）进入转发，对端确认（agreement）后立即响应，无需等待计时器到期。点到点全双工链路上，收敛可在秒级完成。"
+    ],
+    "callout": {
+      "title": "向后兼容 STP",
+      "text": "RSTP 在收到 STP BPDU（Version=0）的端口上会自动退化为 STP 行为。因此它可以和老设备混合部署，只是那个端口失去快速收敛能力。"
+    }
+  },
+  "format": {
+    "title": "RST BPDU 格式",
+    "en": "Rapid STP Bridge Protocol Data Unit",
+    "intro": [
+      "RSTP BPDU 版本号为 2，Type 为 0x20。它复用了 STP BPDU 的整体布局，但把 Flags 字节的 8 位全部利用起来，承载端口角色和状态。"
+    ],
+    "diagramTitle": "RST BPDU · FLAGS 字节全解",
+    "diagramSub": "Version=2 · Type=0x20 · 8 bit 全用满",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "proto",
+          "name": "Protocol ID",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e",
+          "short": "Ver"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "rest",
+          "name": "…",
+          "bits": "—",
+          "span": 19,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "tc",
+          "name": "TC",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "proposal",
+          "name": "Proposal",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "role",
+          "name": "Port Role",
+          "bits": "2 bit",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "state",
+          "name": "Forwarding/Learning",
+          "bits": "2 bit",
+          "span": 5,
+          "color": "#a57322",
+          "short": "Fwd/Lrn"
+        },
+        {
+          "key": "agreement",
+          "name": "Agreement",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tca",
+          "name": "TCA",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "rootid",
+          "name": "Root ID",
+          "bits": "8 B",
+          "span": 11,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cost",
+          "name": "Path Cost",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "bridgeid",
+          "name": "Bridge ID",
+          "bits": "8 B",
+          "span": 11,
+          "color": "#25808e"
+        },
+        {
+          "key": "portid",
+          "name": "Port ID",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c",
+          "short": "PID"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "握手确认"
+      },
+      {
+        "color": "#25808e",
+        "label": "端口角色"
+      },
+      {
+        "color": "#74569c",
+        "label": "握手提议"
+      },
+      {
+        "color": "#a57322",
+        "label": "端口状态"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "拓扑变更"
+      },
+      {
+        "color": "#8396a9",
+        "label": "过时兼容位"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "proto",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定 0x0000，与 STP 相同。",
+      "points": [
+        "固定 0x0000",
+        "协议家族标识"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "RSTP 固定为 <strong>0x02</strong>，这是交换机判断对端运行 RSTP 还是 STP 的依据。",
+      "points": [
+        "RSTP = 0x02",
+        "STP=0 · MSTP=3"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "RSTP 配置为 <strong>0x20</strong>（而非 STP 的 0x00）。收到 0x00 说明对端是 STP 设备，端口自动降级兼容。",
+      "points": [
+        "RSTP = 0x20",
+        "0x00 触发 STP 兼容模式"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志字节",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": "RSTP 把 8 bit 全部用满：TC、Proposal、Port Role(2bit)、Forwarding、Learning、Agreement、TCA。一个字节同时承载端口角色、状态与握手信号。",
+      "points": [
+        "8 bit 全部有意义",
+        "STP 只用了 2 bit"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "TC",
+      "zh": "拓扑变更",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#2f7d5b",
+      "desc": "Topology Change，通知网络拓扑发生变化。RSTP 中拓扑变化的定义更严格——只有非边缘端口进入转发才算。",
+      "points": [
+        "仅非边缘端口转发时置位",
+        "边缘端口变化不触发 TC"
+      ]
+    },
+    {
+      "key": "proposal",
+      "name": "Proposal",
+      "zh": "握手提议",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#74569c",
+      "desc": "指定端口发出的提议，请求对端同意自己进入转发状态。这是 P/A 快速协商的第一步。",
+      "points": [
+        "P/A 握手的发起信号",
+        "点到点链路才有意义"
+      ]
+    },
+    {
+      "key": "role",
+      "name": "Port Role",
+      "zh": "端口角色",
+      "bits": "2 bit",
+      "group": "Flags",
+      "color": "#25808e",
+      "desc": "2 bit 编码四种角色：00=未知、01=根端口、10=指定端口、11=替代/备份端口。替代端口是根端口的备份，备份端口是指定端口的备份。",
+      "points": [
+        "根 / 指定 / 替代 / 备份",
+        "替代与备份提供快速切换路径"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "Port State",
+      "zh": "端口状态",
+      "bits": "2 bit",
+      "group": "Flags",
+      "color": "#a57322",
+      "desc": "由 Forwarding 和 Learning 两个 bit 组合表示三种状态：丢弃、学习、转发。RSTP 把它从 STP 的五种状态简化为三种。",
+      "points": [
+        "丢弃 / 学习 / 转发",
+        "简化状态机"
+      ]
+    },
+    {
+      "key": "agreement",
+      "name": "Agreement",
+      "zh": "握手确认",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#1f639e",
+      "desc": "对端同意提议后回置此位，发送方收到即可立即进入转发。整个 P/A 握手在一个往返内完成，无需等待计时器。",
+      "points": [
+        "P/A 握手的响应信号",
+        "秒级收敛的关键"
+      ]
+    },
+    {
+      "key": "tca",
+      "name": "TCA",
+      "zh": "拓扑变更确认",
+      "bits": "1 bit",
+      "group": "Flags",
+      "color": "#8396a9",
+      "desc": "Topology Change Acknowledgment，收到 TC 后回复确认。在 STP 兼容模式下使用。",
+      "points": [
+        "兼容 STP 的确认位",
+        "RSTP 模式下较少使用"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#1f639e",
+      "desc": "与 STP 语义相同：优先级 + MAC。RSTP 中所有交换机都主动周期性发送自己的 BPDU，而非仅由根桥转发。",
+      "points": [
+        "每台桥都发 BPDU",
+        "不再依赖根桥逐跳转发"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Path Cost",
+      "zh": "路径代价",
+      "bits": "4 B",
+      "group": "拓扑信息",
+      "color": "#2f7d5b",
+      "desc": "到根桥的路径代价，用于选根端口和指定端口。RSTP 建议使用新的代价计算标准，高速链路取值更精细。",
+      "points": [
+        "用于选最优路径",
+        "新标准区分 10G/40G/100G"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#25808e",
+      "desc": "发送该 BPDU 的桥标识。",
+      "points": [
+        "优先级 + MAC",
+        "用于选举与环路检测"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "拓扑信息",
+      "color": "#74569c",
+      "desc": "发送端口的优先级与编号。",
+      "points": [
+        "优先级 + 端口号",
+        "平局决胜字段"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "RST BPDU 中还有版本 1 兼容字段与保留位，本图聚焦快速收敛相关的核心字段，其余以省略号表示。完整格式参见 IEEE 802.1w。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pa",
+      "num": "03",
+      "title": "Proposal / Agreement 握手",
+      "en": "Rapid Convergence",
+      "intro": [
+        "P/A 握手是 RSTP 快速收敛的核心。点到点链路上，指定端口发出 proposal 后对端阻塞非边缘端口、确认 agreement，指定端口随即进入转发——整个过程一次往返即可完成。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "发起方",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "上游指定端口",
+            "发送 Proposal，请求进入转发"
+          ],
+          [
+            "2",
+            "下游端口",
+            "阻塞非边缘端口，同步状态"
+          ],
+          [
+            "3",
+            "下游端口",
+            "回送 Agreement 确认"
+          ],
+          [
+            "4",
+            "上游指定端口",
+            "立即进入 Forwarding，无需等计时器"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "num": "04",
+      "title": "新增端口角色",
+      "en": "New Port Roles",
+      "intro": [
+        "RSTP 在 STP 的根端口/指定端口之外，新增了替代端口和备份端口，为故障切换提供现成的备用路径。"
+      ],
+      "table": {
+        "head": [
+          "角色",
+          "含义",
+          "切换行为"
+        ],
+        "rows": [
+          [
+            "Root 根端口",
+            "到根桥最优路径",
+            "故障时替代端口立即接管"
+          ],
+          [
+            "Designated 指定端口",
+            "网段到根桥的转发口",
+            "故障时备份端口接管"
+          ],
+          [
+            "Alternate 替代端口",
+            "根端口的备份路径",
+            "根端口失效可立即转发"
+          ],
+          [
+            "Backup 备份端口",
+            "指定端口的备份",
+            "共享网段上的冗余"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "edge",
+      "num": "05",
+      "title": "边缘端口与链路类型",
+      "en": "Edge Ports & Link Types",
+      "intro": [
+        "连接终端（PC、服务器）的端口可配置为边缘端口：它不参与生成树计算，可直接进入转发，省去侦听/学习等待。但若误接交换机可能形成环路，因此常配合 BPDU Guard 使用。"
+      ],
+      "callout": {
+        "title": "P/A 只对点到点链路有效",
+        "text": "RSTP 根据端口是否全双工判断链路类型。共享式（半双工）链路无法做 P/A 握手，会退回到类似 STP 的慢收敛。现代网络全双工为主，因此 RSTP 通常能发挥快速收敛优势。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "与 STP 一样，BPDU 直接封装在 802.3 帧中。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · 二层控制报文"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "RST BPDU ← 当前协议 · Ethernet 802.3"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "全双工点到点链路"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "STP",
+      "label": "STP · 前代协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "MSTP",
+      "label": "MSTP · 多实例扩展",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 广播域",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载帧",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.1w"
+}

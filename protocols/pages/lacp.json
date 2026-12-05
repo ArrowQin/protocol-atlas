@@ -1,0 +1,500 @@
+{
+  "file": "lacp.html",
+  "abbr": "LACP",
+  "titleCn": "链路聚合控制协议",
+  "eyebrow": "Link Aggregation Control Protocol · IEEE 802.3ad",
+  "crumb": "TCP/IP SUITE / LAYER 2 / LACP",
+  "tagline": "把多条物理链路绑成一条逻辑链路，带宽叠加、互为备份——LACP 让「加网线」变成「加带宽」。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.3ad / 802.1AX"
+    ],
+    [
+      "发布",
+      "2000 年"
+    ],
+    [
+      "报文",
+      "LACPDU"
+    ],
+    [
+      "组播地址",
+      "01-80-C2-00-00-02"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "单条以太网链路带宽有限，链路聚合把多条物理链路捆绑成一个逻辑接口（Aggregate Port / LAG），对上层表现为一条高带宽链路。流量按哈希分担到各成员链路，某条链路故障时其余链路自动接管。",
+      "LACP 是链路聚合的<strong>动态协商协议</strong>：两端通过交换 LACPDU 自动发现可用成员、检测链路故障、确认双方配置一致。相比静态手工聚合，它能防止错接（一端聚合另一端未聚合导致的环路）并支持故障自动切换。"
+    ],
+    "callout": {
+      "title": "聚合不是简单的带宽相加",
+      "text": "LACP 按流（flow）做哈希分担：同一 TCP 连接的所有帧走同一条成员链路，保证不乱序。单条大流仍受限于单链路带宽，只有多流并发才能用满聚合带宽。"
+    }
+  },
+  "format": {
+    "title": "LACPDU 格式",
+    "en": "Link Aggregation Control Protocol Data Unit",
+    "intro": [
+      "LACPDU 是以太网慢协议帧（Slow Protocols，EtherType 0x8809），目的地址 01-80-C2-00-00-02。它在成员链路上周期性发送，用于协商和维护聚合组。"
+    ],
+    "diagramTitle": "LACPDU · 关键字段",
+    "diagramSub": "系统优先级 · 端口优先级 · 激活/同步/聚合状态",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "actor",
+          "name": "Actor Type",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e",
+          "short": "Actor"
+        },
+        {
+          "key": "actorlen",
+          "name": "Actor Length",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#74569c",
+          "short": "Len"
+        },
+        {
+          "key": "syspri",
+          "name": "Actor System Priority",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322",
+          "short": "Sys Pri"
+        },
+        {
+          "key": "sysid",
+          "name": "Actor System ID",
+          "bits": "6 B",
+          "span": 14,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "key",
+          "name": "Actor Key",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "portpri",
+          "name": "Actor Port Priority",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e",
+          "short": "Port Pri"
+        },
+        {
+          "key": "portno",
+          "name": "Actor Port Number",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#74569c",
+          "short": "Port No"
+        },
+        {
+          "key": "state",
+          "name": "Actor State",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#2f7d5b",
+          "short": "State"
+        },
+        {
+          "key": "rest",
+          "name": "…",
+          "bits": "—",
+          "span": 10,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "peer",
+          "name": "Partner 信息",
+          "bits": "多字节",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "peerstate",
+          "name": "Partner State",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#2f7d5b",
+          "short": "Peer St"
+        },
+        {
+          "key": "timeout",
+          "name": "Timeout",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "churn",
+          "name": "Churn",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "本端/对端系统标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "端口优先级"
+      },
+      {
+        "color": "#74569c",
+        "label": "端口编号与超时"
+      },
+      {
+        "color": "#a57322",
+        "label": "操作 Key"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "状态位"
+      },
+      {
+        "color": "#8396a9",
+        "label": "协议头与保留"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#1f639e",
+      "desc": "LACP 版本号，当前为 1。",
+      "points": [
+        "当前版本 = 1",
+        "慢协议帧"
+      ]
+    },
+    {
+      "key": "actor",
+      "name": "Actor Type",
+      "zh": "发送方类型",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#25808e",
+      "desc": "值 1 表示 Actor 信息，2 表示 Partner 信息。LACPDU 同时携带本端和对端的信息。",
+      "points": [
+        "1=Actor · 2=Partner",
+        "成对出现"
+      ]
+    },
+    {
+      "key": "actorlen",
+      "name": "Actor Length",
+      "zh": "信息长度",
+      "bits": "1 B",
+      "group": "LACPDU 头",
+      "color": "#74569c",
+      "desc": "Actor 信息 TLV 的长度，固定为 20 字节。",
+      "points": [
+        "固定 20 字节",
+        "TLV 结构"
+      ]
+    },
+    {
+      "key": "syspri",
+      "name": "System Priority",
+      "zh": "系统优先级",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#a57322",
+      "desc": "本端设备的 LACP 优先级，与系统 MAC 一起构成 LACP 系统 ID。优先级数值小的设备在聚合协商中占主导——决定哪端选择活动端口。",
+      "points": [
+        "数值小者优先",
+        "默认 32768"
+      ]
+    },
+    {
+      "key": "sysid",
+      "name": "System ID",
+      "zh": "系统标识",
+      "bits": "6 B",
+      "group": "Actor 信息",
+      "color": "#8396a9",
+      "desc": "通常是设备的 MAC 地址。与系统优先级组合成全局唯一的 LACP 系统 ID，用于识别对端是否同一台设备。",
+      "points": [
+        "设备 MAC 地址",
+        "与优先级构成系统 ID"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "Actor Key",
+      "zh": "操作 Key",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#a57322",
+      "desc": "标识端口属于哪个聚合组。Key 相同的端口可以被聚合到一起。它由设备根据端口速率、双工模式等能力自动生成。",
+      "points": [
+        "同 Key 才能聚合",
+        "速率/双工决定 Key 值"
+      ]
+    },
+    {
+      "key": "portpri",
+      "name": "Port Priority",
+      "zh": "端口优先级",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#25808e",
+      "desc": "本端端口的优先级，数值小的端口优先被选为活动端口（当成员数超过聚合上限时）。",
+      "points": [
+        "数值小者优先",
+        "用于选择活动端口"
+      ]
+    },
+    {
+      "key": "portno",
+      "name": "Port Number",
+      "zh": "端口号",
+      "bits": "2 B",
+      "group": "Actor 信息",
+      "color": "#74569c",
+      "desc": "本端端口的编号。与端口优先级组合成端口标识。",
+      "points": [
+        "端口物理编号",
+        "唯一标识成员端口"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "Actor State",
+      "zh": "状态位",
+      "bits": "1 B",
+      "group": "Actor 信息",
+      "color": "#2f7d5b",
+      "desc": "5 个标志位：LACP_Activity（主动/被动）、Synchronization（同步完成）、Aggregation（可聚合）、Collecting/Distributing（收发状态）、Defaulted（使用默认配置）。",
+      "points": [
+        "活动/同步/聚合/收发",
+        "5 bit 状态机"
+      ]
+    },
+    {
+      "key": "peer",
+      "name": "Partner 信息",
+      "zh": "对端系统信息",
+      "bits": "多字节",
+      "group": "Partner 信息",
+      "color": "#1f639e",
+      "desc": "对端设备通过 LACPDU 告知的系统优先级、系统 ID、Key、端口优先级与端口号。两端信息比对一致，聚合组才算协商成功。",
+      "points": [
+        "对端 LACP 系统 ID 与 Key",
+        "双方信息必须匹配"
+      ]
+    },
+    {
+      "key": "peerstate",
+      "name": "Partner State",
+      "zh": "对端状态",
+      "bits": "1 B",
+      "group": "Partner 信息",
+      "color": "#2f7d5b",
+      "desc": "对端报告的状态位，本端据此判断对端是否已同步、是否愿意聚合。",
+      "points": [
+        "对端 5 bit 状态",
+        "确认双端一致"
+      ]
+    },
+    {
+      "key": "timeout",
+      "name": "Timeout",
+      "zh": "超时时间",
+      "bits": "2 B",
+      "group": "聚合参数",
+      "color": "#74569c",
+      "desc": "LACPDU 发送周期：短超时（1 秒，快检测）或长超时（30 秒，省开销）。超时未收到对端 LACPDU 则认为链路失效。",
+      "points": [
+        "短=1s · 长=30s",
+        "快检测适合关键链路"
+      ]
+    },
+    {
+      "key": "churn",
+      "name": "Churn",
+      "zh": "抖动计数",
+      "bits": "2 B",
+      "group": "聚合参数",
+      "color": "#8396a9",
+      "desc": "聚合组变化的频繁程度，用于网络管理统计。频繁变化（churn）通常意味着链路不稳定或配置错误。",
+      "points": [
+        "统计聚合组变更次数",
+        "运维排障指标"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "LACPDU 还包含 Partner 端口信息与若干保留字节，本图聚焦 Actor 侧协商字段，其余以省略号表示。完整格式参见 IEEE 802.1AX。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "mode",
+      "num": "03",
+      "title": "主动模式与被动模式",
+      "en": "Active & Passive",
+      "intro": [
+        "LACP 端口有主动（Active）和被动（Passive）两种模式：主动端周期性发送 LACPDU，被动端只在收到 LACPDU 时才回应。两端至少有一方是主动模式，聚合才能建立。"
+      ],
+      "table": {
+        "head": [
+          "本端 \\ 对端",
+          "Active",
+          "Passive"
+        ],
+        "rows": [
+          [
+            "Active",
+            "建立聚合 ✓",
+            "建立聚合 ✓"
+          ],
+          [
+            "Passive",
+            "建立聚合 ✓",
+            "不建立 ✗"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hash",
+      "num": "04",
+      "title": "流量分担机制",
+      "en": "Load Balancing",
+      "intro": [
+        "聚合链路上，流量按哈希算法分担到各成员。常见哈希因子包括源/目的 MAC、源/目的 IP、源/目的端口及其组合。同一「流」的帧走同一条成员链路，避免乱序。"
+      ],
+      "callout": {
+        "title": "哈希不对称问题",
+        "text": "如果哈希因子选得不好（比如只用源 MAC），大量流量可能集中到同一条成员链路。生产环境常用「源 IP + 目的 IP + 端口」五元组哈希，让分担更均匀。"
+      }
+    },
+    {
+      "id": "failover",
+      "num": "05",
+      "title": "故障检测与切换",
+      "en": "Failure Detection",
+      "intro": [
+        "LACP 通过 LACPDU 超时检测链路故障。短超时模式下 1 秒收不到就标记链路失效，流量立即切到其他成员。成员链路恢复后重新参与协商并加入聚合组。"
+      ],
+      "table": {
+        "head": [
+          "事件",
+          "LACP 动作",
+          "业务影响"
+        ],
+        "rows": [
+          [
+            "成员链路 down",
+            "标记端口不可用，流量重哈希",
+            "毫秒级切换"
+          ],
+          [
+            "LACPDU 超时",
+            "判定对端失效，退出聚合",
+            "秒级切换"
+          ],
+          [
+            "成员恢复",
+            "重新协商，加入聚合组",
+            "自动纳入分担"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "LACPDU 是慢协议帧， EtherType 0x8809，不经过 IP 层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · 二层慢协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "LACPDU ← 当前协议 · 802.3 慢协议 0x8809"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "多条成员物理链路"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 被聚合的链路",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 逻辑分段",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "STP",
+      "label": "STP · 聚合后被视作单链路",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LLDP",
+      "label": "LLDP · 邻居发现",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.3ad · IEEE 802.1AX"
+}

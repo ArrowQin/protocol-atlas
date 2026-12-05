@@ -1,0 +1,358 @@
+{
+  "file": "vxlan.html",
+  "abbr": "VXLAN",
+  "titleCn": "虚拟可扩展局域网",
+  "eyebrow": "Virtual eXtensible Local Area Network · RFC 7348",
+  "crumb": "TCP/IP SUITE / LAYER 2 / VXLAN",
+  "tagline": "把二层帧装进 UDP 包里，让虚拟机跨物理网络迁移时仍像在同一个局域网。云计算数据中心的覆盖网络基石。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层（覆盖网络）"
+    ],
+    [
+      "标准",
+      "RFC 7348"
+    ],
+    [
+      "发布",
+      "2014 年"
+    ],
+    [
+      "封装",
+      "UDP · 目的端口 4789"
+    ],
+    [
+      "VNI 空间",
+      "24 bit · 约 1600 万段"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "传统 VLAN 只有 4094 个 ID，撑不起多租户云。VXLAN 把整个二层以太网帧封装进 UDP，外层用 IP 在物理网络上传输，内层保留原始帧。这样二层域不再受物理网络限制，虚拟机可以跨三层网络迁移而 IP 不变。",
+      "VXLAN 用 24 bit 的 VNI（VXLAN Network Identifier）标识逻辑网络，约 1600 万个——比 VLAN 的 4094 个多出三个数量级。封装由 VTEP（VXLAN Tunnel Endpoint）完成，通常位于服务器虚拟交换机或支持 VXLAN 的物理交换机上。"
+    ],
+    "callout": {
+      "title": "MAC in UDP",
+      "text": "VXLAN 的本质是 MAC-in-UDP：内层是完整的以太网帧（含内层 MAC），外层是 UDP/IP。物理网络只看见普通 UDP 包，靠外层 IP 路由把帧送到对端 VTEP，再由它解封装还原二层帧。"
+    }
+  },
+  "format": {
+    "title": "VXLAN 头部与封装",
+    "en": "VXLAN Header & Encapsulation",
+    "intro": [
+      "VXLAN 头只有 8 字节，其中 24 bit 的 VNI 是核心。整帧封装在 UDP 数据报内，目的端口固定 4789（IANA 分配）。"
+    ],
+    "diagramTitle": "VXLAN HEADER · 64 BIT",
+    "diagramSub": "8 字节固定头 + 外层 UDP/IP 封装",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "reserved1",
+          "name": "Reserved",
+          "bits": "24 bit",
+          "span": 24,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "vni",
+          "name": "VNI",
+          "bits": "24 bit",
+          "span": 24,
+          "color": "#25808e"
+        },
+        {
+          "key": "reserved2",
+          "name": "Reserved",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "outer",
+          "name": "外层 UDP/IP 头",
+          "bits": "—",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "inner",
+          "name": "内层以太网帧",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "标志位"
+      },
+      {
+        "color": "#25808e",
+        "label": "VXLAN 网络标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "外层传输封装"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "被封装的二层帧"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "8 bit",
+      "group": "VXLAN 头",
+      "color": "#1f639e",
+      "desc": "8 bit 标志位，RFC 7348 规定「I」位（第 5 位）必须为 1，表示 VNI 字段有效，其余位保留置 0。实现时应忽略未定义的标志位以兼容未来扩展。",
+      "points": [
+        "I 位必须为 1 · 其余置 0",
+        "8 bit 对齐到字节边界"
+      ]
+    },
+    {
+      "key": "reserved1",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "24 bit",
+      "group": "VXLAN 头",
+      "color": "#8396a9",
+      "desc": "三个字节的保留位，必须置 0。为将来的协议扩展留出空间，当前实现收到非零值也应忽略。",
+      "points": [
+        "24 bit · 必须为 0",
+        "预留扩展空间"
+      ]
+    },
+    {
+      "key": "vni",
+      "name": "VNI",
+      "zh": "VXLAN 网络标识",
+      "bits": "24 bit",
+      "group": "VXLAN 头",
+      "color": "#25808e",
+      "desc": "VXLAN Network Identifier，24 bit，是 VXLAN 的核心。它标识一个逻辑二层网络，只有 VNI 相同的 VTEP 才能互相通信。约 1600 万个取值，解决了 VLAN ID 只有 4094 个的规模瓶颈。",
+      "points": [
+        "24 bit · 约 1677 万段",
+        "替代 VLAN ID 的租户隔离标识"
+      ]
+    },
+    {
+      "key": "reserved2",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "8 bit",
+      "group": "VXLAN 头",
+      "color": "#8396a9",
+      "desc": "最后一个字节的保留位，同样必须置 0。它与前面的保留字段一起，让 VXLAN 头凑齐 8 字节。",
+      "points": [
+        "8 bit · 必须为 0",
+        "收齐 8 字节固定头"
+      ]
+    },
+    {
+      "key": "outer",
+      "name": "Outer UDP/IP",
+      "zh": "外层传输封装",
+      "bits": "—",
+      "group": "封装",
+      "color": "#a57322",
+      "desc": "VXLAN 头连同内层帧作为 UDP 载荷，目的端口 4789，源端口通常由内层帧哈希算出以支持 ECMP 负载分担。外层 IP 头负责在物理 Underlay 网络上路由。",
+      "points": [
+        "UDP 4789 · 源端口哈希",
+        "Underlay 只需支持普通 IP 路由"
+      ]
+    },
+    {
+      "key": "inner",
+      "name": "Inner Ethernet",
+      "zh": "内层以太网帧",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "完整的原始二层帧，包括内层 MAC 地址、VLAN 标签（若启用）与 IP 分组。VTEP 解封装后把它原样投递给目标虚拟机，内层设备感知不到自己被封装过。",
+      "points": [
+        "完整二层帧 · 对 VM 透明",
+        "典型 MTU 需预留 50 字节开销"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "vtep",
+      "num": "03",
+      "title": "VTEP 与隧道",
+      "en": "VTEP & Tunnels",
+      "intro": [
+        "VTEP 是 VXLAN 的端点，负责封装和解封装。它维护一张 VNI 到远端 VTEP 的映射表，把内层 MAC 地址解析为外层 IP 地址。"
+      ],
+      "table": {
+        "head": [
+          "环节",
+          "动作",
+          "查表依据"
+        ],
+        "rows": [
+          [
+            "封装",
+            "VTEP 给帧加 VXLAN 头 + 外层 UDP/IP",
+            "目的 MAC → 远端 VTEP IP"
+          ],
+          [
+            "传输",
+            "Underlay 网络按外层 IP 路由",
+            "普通 IP 转发表"
+          ],
+          [
+            "解封装",
+            "远端 VTEP 剥去外层，还原二层帧",
+            "VNI + 目的 MAC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flood",
+      "num": "04",
+      "title": "泛洪与学习",
+      "en": "Flood & Learn",
+      "intro": [
+        "早期 VXLAN 纯靠组播泛洪来发现远端 MAC：未知目的地址时把帧发到组播组，所有 VTEP 都能收到并学习源 MAC。现代实现更多借助控制平面（如 EVPN）分发 MAC 表，避免泛洪。"
+      ],
+      "callout": {
+        "title": "EVPN 是更优的控制平面",
+        "text": "BGP EVPN 把 MAC 地址作为路由在 VTEP 间分发，未知单播不再依赖泛洪。它是当前数据中心 VXLAN 的主流控制平面，与 VXLAN 数据平面配合构成现代overlay方案。"
+      }
+    },
+    {
+      "id": "mtu",
+      "num": "05",
+      "title": "MTU 与性能",
+      "en": "MTU Considerations",
+      "intro": [
+        "VXLAN 封装增加了 50 字节开销（外层以太网 14 + IP 20 + UDP 8 + VXLAN 8）。若 Underlay MTU 仍是 1500，内层 1500 字节的帧会被分片。生产环境应把 Underlay MTU 调到 1600 以上（jumbo frame），避免分片开销。"
+      ],
+      "table": {
+        "head": [
+          "项目",
+          "字节数",
+          "说明"
+        ],
+        "rows": [
+          [
+            "外层以太网头",
+            "14",
+            "Underlay 二层帧"
+          ],
+          [
+            "外层 IP 头",
+            "20",
+            "IPv4 无选项"
+          ],
+          [
+            "UDP 头",
+            "8",
+            "目的端口 4789"
+          ],
+          [
+            "VXLAN 头",
+            "8",
+            "含 VNI"
+          ],
+          [
+            "总开销",
+            "50",
+            "建议 MTU ≥ 1550"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "VXLAN 是典型的覆盖网络：把二层帧藏在 UDP 里，用三层网络承载二层逻辑。"
+      ],
+      "stack": [
+        {
+          "label": "Overlay · 内层",
+          "names": "内层以太网帧 · VLAN · VM MAC"
+        },
+        {
+          "label": "L2 · VXLAN",
+          "names": "VXLAN 头 ← 当前协议 · VNI"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 4789"
+        },
+        {
+          "label": "Underlay · 外层",
+          "names": "外层 IP 网络 · 物理路由"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 传统二层分段",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 被封装的帧",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载封装",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP EVPN · 控制平面",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MPLS",
+      "label": "MPLS · 另一种覆盖技术",
+      "color": "#2f7d5b"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · Underlay 承载",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "RFC 7348 · RFC 8365 (EVPN)"
+}

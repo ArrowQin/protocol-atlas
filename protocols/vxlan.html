@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VXLAN · 虚拟可扩展局域网 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / VXLAN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Virtual eXtensible Local Area Network · RFC 7348</div>
+      <h1>VXLAN <span>虚拟可扩展局域网</span></h1>
+      <p class="hero-tagline">把二层帧装进 UDP 包里，让虚拟机跨物理网络迁移时仍像在同一个局域网。云计算数据中心的覆盖网络基石。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层（覆盖网络）</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 7348</dd></div><div class="fact-row"><dt>发布</dt><dd>2014 年</dd></div><div class="fact-row"><dt>封装</dt><dd>UDP · 目的端口 4789</dd></div><div class="fact-row"><dt>VNI 空间</dt><dd>24 bit · 约 1600 万段</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>传统 VLAN 只有 4094 个 ID，撑不起多租户云。VXLAN 把整个二层以太网帧封装进 UDP，外层用 IP 在物理网络上传输，内层保留原始帧。这样二层域不再受物理网络限制，虚拟机可以跨三层网络迁移而 IP 不变。</p><p>VXLAN 用 24 bit 的 VNI（VXLAN Network Identifier）标识逻辑网络，约 1600 万个——比 VLAN 的 4094 个多出三个数量级。封装由 VTEP（VXLAN Tunnel Endpoint）完成，通常位于服务器虚拟交换机或支持 VXLAN 的物理交换机上。</p></div><div class="callout"><b>MAC in UDP：</b>VXLAN 的本质是 MAC-in-UDP：内层是完整的以太网帧（含内层 MAC），外层是 UDP/IP。物理网络只看见普通 UDP 包，靠外层 IP 路由把帧送到对端 VTEP，再由它解封装还原二层帧。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>VXLAN 头部与封装</h2><span class="section-en">VXLAN Header &amp; Encapsulation</span></div>
+    <div class="prose"><p>VXLAN 头只有 8 字节，其中 24 bit 的 VNI 是核心。整帧封装在 UDP 数据报内，目的端口固定 4789（IANA 分配）。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">VXLAN HEADER · 64 BIT</div>
+          <div class="diagram-sub">8 字节固定头 + 外层 UDP/IP 封装</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits">8 bit</span></div><div class="bit" data-field="reserved1" role="button" tabindex="0" aria-pressed="false" style="--span:24;--c:#8396a9"><span class="fname" title="Reserved">Reserved</span><span class="fbits">24 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="vni" role="button" tabindex="0" aria-pressed="false" style="--span:24;--c:#25808e"><span class="fname" title="VNI">VNI</span><span class="fbits">24 bit</span></div><div class="bit" data-field="reserved2" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Reserved">Reserved</span><span class="fbits">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="outer" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="外层 UDP/IP 头">外层 UDP/IP 头</span><span class="fbits">—</span></div><div class="bit" data-field="inner" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="内层以太网帧">内层以太网帧</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>标志位</span><span style="--c:#25808e"><i></i>VXLAN 网络标识</span><span style="--c:#a57322"><i></i>外层传输封装</span><span style="--c:#2f7d5b"><i></i>被封装的二层帧</span><span style="--c:#8396a9"><i></i>保留字段</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "8 bit",
+      "group": "VXLAN 头",
+      "color": "#1f639e",
+      "desc": "8 bit 标志位，RFC 7348 规定「I」位（第 5 位）必须为 1，表示 VNI 字段有效，其余位保留置 0。实现时应忽略未定义的标志位以兼容未来扩展。",
+      "points": [
+        "I 位必须为 1 · 其余置 0",
+        "8 bit 对齐到字节边界"
+      ]
+    },
+    {
+      "key": "reserved1",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "24 bit",
+      "group": "VXLAN 头",
+      "color": "#8396a9",
+      "desc": "三个字节的保留位，必须置 0。为将来的协议扩展留出空间，当前实现收到非零值也应忽略。",
+      "points": [
+        "24 bit · 必须为 0",
+        "预留扩展空间"
+      ]
+    },
+    {
+      "key": "vni",
+      "name": "VNI",
+      "zh": "VXLAN 网络标识",
+      "bits": "24 bit",
+      "group": "VXLAN 头",
+      "color": "#25808e",
+      "desc": "VXLAN Network Identifier，24 bit，是 VXLAN 的核心。它标识一个逻辑二层网络，只有 VNI 相同的 VTEP 才能互相通信。约 1600 万个取值，解决了 VLAN ID 只有 4094 个的规模瓶颈。",
+      "points": [
+        "24 bit · 约 1677 万段",
+        "替代 VLAN ID 的租户隔离标识"
+      ]
+    },
+    {
+      "key": "reserved2",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "8 bit",
+      "group": "VXLAN 头",
+      "color": "#8396a9",
+      "desc": "最后一个字节的保留位，同样必须置 0。它与前面的保留字段一起，让 VXLAN 头凑齐 8 字节。",
+      "points": [
+        "8 bit · 必须为 0",
+        "收齐 8 字节固定头"
+      ]
+    },
+    {
+      "key": "outer",
+      "name": "Outer UDP/IP",
+      "zh": "外层传输封装",
+      "bits": "—",
+      "group": "封装",
+      "color": "#a57322",
+      "desc": "VXLAN 头连同内层帧作为 UDP 载荷，目的端口 4789，源端口通常由内层帧哈希算出以支持 ECMP 负载分担。外层 IP 头负责在物理 Underlay 网络上路由。",
+      "points": [
+        "UDP 4789 · 源端口哈希",
+        "Underlay 只需支持普通 IP 路由"
+      ]
+    },
+    {
+      "key": "inner",
+      "name": "Inner Ethernet",
+      "zh": "内层以太网帧",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "完整的原始二层帧，包括内层 MAC 地址、VLAN 标签（若启用）与 IP 分组。VTEP 解封装后把它原样投递给目标虚拟机，内层设备感知不到自己被封装过。",
+      "points": [
+        "完整二层帧 · 对 VM 透明",
+        "典型 MTU 需预留 50 字节开销"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="vtep">
+      <div class="section-head"><span class="section-num">03</span><h2>VTEP 与隧道</h2><span class="section-en">VTEP &amp; Tunnels</span></div><div class="prose"><p>VTEP 是 VXLAN 的端点，负责封装和解封装。它维护一张 VNI 到远端 VTEP 的映射表，把内层 MAC 地址解析为外层 IP 地址。</p></div><table class="addr-table"><thead><tr><th>环节</th><th>动作</th><th>查表依据</th></tr></thead><tbody><tr><td>封装</td><td>VTEP 给帧加 VXLAN 头 + 外层 UDP/IP</td><td>目的 MAC → 远端 VTEP IP</td></tr><tr><td>传输</td><td>Underlay 网络按外层 IP 路由</td><td>普通 IP 转发表</td></tr><tr><td>解封装</td><td>远端 VTEP 剥去外层，还原二层帧</td><td>VNI + 目的 MAC</td></tr></tbody></table></section>
+  <section class="section" id="flood">
+      <div class="section-head"><span class="section-num">04</span><h2>泛洪与学习</h2><span class="section-en">Flood &amp; Learn</span></div><div class="prose"><p>早期 VXLAN 纯靠组播泛洪来发现远端 MAC：未知目的地址时把帧发到组播组，所有 VTEP 都能收到并学习源 MAC。现代实现更多借助控制平面（如 EVPN）分发 MAC 表，避免泛洪。</p></div><div class="callout"><b>EVPN 是更优的控制平面：</b>BGP EVPN 把 MAC 地址作为路由在 VTEP 间分发，未知单播不再依赖泛洪。它是当前数据中心 VXLAN 的主流控制平面，与 VXLAN 数据平面配合构成现代overlay方案。</div></section>
+  <section class="section" id="mtu">
+      <div class="section-head"><span class="section-num">05</span><h2>MTU 与性能</h2><span class="section-en">MTU Considerations</span></div><div class="prose"><p>VXLAN 封装增加了 50 字节开销（外层以太网 14 + IP 20 + UDP 8 + VXLAN 8）。若 Underlay MTU 仍是 1500，内层 1500 字节的帧会被分片。生产环境应把 Underlay MTU 调到 1600 以上（jumbo frame），避免分片开销。</p></div><table class="addr-table"><thead><tr><th>项目</th><th>字节数</th><th>说明</th></tr></thead><tbody><tr><td>外层以太网头</td><td>14</td><td>Underlay 二层帧</td></tr><tr><td>外层 IP 头</td><td>20</td><td>IPv4 无选项</td></tr><tr><td>UDP 头</td><td>8</td><td>目的端口 4789</td></tr><tr><td>VXLAN 头</td><td>8</td><td>含 VNI</td></tr><tr><td>总开销</td><td>50</td><td>建议 MTU ≥ 1550</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>VXLAN 是典型的覆盖网络：把二层帧藏在 UDP 里，用三层网络承载二层逻辑。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">Overlay · 内层</span><span class="snames">内层以太网帧 · VLAN · VM MAC</span></div><div class="stack-layer"><span class="slabel">L2 · VXLAN</span><span class="snames">VXLAN 头 ← 当前协议 · VNI</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 4789</span></div><div class="stack-layer"><span class="slabel">Underlay · 外层</span><span class="snames">外层 IP 网络 · 物理路由</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=VLAN"><span class="rdot"></span>VLAN · 传统二层分段</a><a class="rel-chip" style="--c:#25808e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 被封装的帧</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载封装</a><a class="rel-chip" style="--c:#74569c" href="../#p=BGP"><span class="rdot"></span>BGP EVPN · 控制平面</a><a class="rel-chip" style="--c:#2f7d5b" href="../#p=MPLS"><span class="rdot"></span>MPLS · 另一种覆盖技术</a><a class="rel-chip" style="--c:#1f639e" href="../#p=IP"><span class="rdot"></span>IP · Underlay 承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 7348 · RFC 8365 (EVPN)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

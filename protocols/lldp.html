@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLDP · 链路层发现协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / LLDP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Link Layer Discovery Protocol · IEEE 802.1AB</div>
+      <h1>LLDP <span>链路层发现协议</span></h1>
+      <p class="hero-tagline">让交换机「自我介绍」：我是谁、在哪个端口、支持什么能力——LLDP 自动画出网络拓扑，告别手工记账。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.1AB</dd></div><div class="fact-row"><dt>发布</dt><dd>2005 年</dd></div><div class="fact-row"><dt>报文</dt><dd>LLDPDU</dd></div><div class="fact-row"><dt>组播地址</dt><dd>01-80-C2-00-00-0E</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LLDP 让网络设备周期性向邻居广播自己的身份与能力：设备名、端口描述、管理地址、VLAN 能力、PoE 供电能力等。邻居收到后存入 MIB 库，网络管理系统据此自动生成拓扑图，无需人工维护端口连接表。</p><p>LLDP 是厂商中立的行业标准，取代了各家私有的发现协议（如 Cisco CDP）。每个 LLDPDU 由一系列 TLV（Type-Length-Value）组成，前四个 TLV 是强制的，后面可按需扩展。</p></div><div class="callout"><b>被动发现，不改变转发：</b>LLDP 只做信息通告，不参与生成树计算、不影响数据转发。被阻塞的 STP 端口仍可收发 LLDP。它更像设备的「自我介绍广播」，为运维和自动化提供数据。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LLDPDU 结构</h2><span class="section-en">LLDP Data Unit · TLV Chain</span></div>
+    <div class="prose"><p>LLDPDU 由一串 TLV 构成，每个 TLV 前 2 字节编码类型与长度。四个强制 TLV 必须排在最前面，后面跟可选 TLV 与结束标记。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LLDPDU · TLV 链</div>
+          <div class="diagram-sub">强制 TLV × 4 + 可选 TLV + End</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="tlvhead" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="TLV Header">TLV Header</span><span class="fbits">Type(7b) + Length(9b)</span></div><div class="bit" data-field="chassis" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Chassis ID">Chassis ID</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="portid" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Port ID TLV">Port ID TLV</span><span class="fbits">变长</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Time to Live TLV">Time to Live TLV</span><span class="fbits">2 B</span></div><div class="bit" data-field="end" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="End of LLDPDU">End of LLDPDU</span><span class="fbits">2 B</span></div><div class="bit" data-field="opt" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="可选 TLV">可选 TLV</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="name" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="System Name TLV">System Name TLV</span><span class="fbits">变长</span></div><div class="bit" data-field="desc" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="Port Description TLV">Port Description TLV</span><span class="fbits">变长</span></div><div class="bit" data-field="cap" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="System Capabilities TLV">System Capabilities TLV</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>TLV 通用头</span><span style="--c:#25808e"><i></i>强制标识类 TLV</span><span style="--c:#74569c"><i></i>存活时间</span><span style="--c:#a57322"><i></i>结束标记</span><span style="--c:#2f7d5b"><i></i>描述类可选 TLV</span><span style="--c:#8396a9"><i></i>其他可选 TLV</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "tlvhead",
+      "name": "TLV Header",
+      "zh": "类型与长度",
+      "bits": "16 bit",
+      "group": "TLV 结构",
+      "color": "#1f639e",
+      "desc": "每个 TLV 的前 2 字节：高 7 位为 Type，低 9 位为 Length。解析时先读头，再按长度取出 Value。",
+      "points": [
+        "7 bit Type + 9 bit Length",
+        "所有 TLV 统一格式"
+      ]
+    },
+    {
+      "key": "chassis",
+      "name": "Chassis ID TLV",
+      "zh": "设备标识",
+      "bits": "变长",
+      "group": "强制 TLV",
+      "color": "#25808e",
+      "desc": "Type=1，强制。标识发送设备本身，常见形式为设备 MAC 地址，也可用网络地址、接口名或本地字符串。是邻居识别设备的关键字段。",
+      "points": [
+        "Type=1 · 必须第一个",
+        "通常为设备 MAC"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID TLV",
+      "zh": "端口标识",
+      "bits": "变长",
+      "group": "强制 TLV",
+      "color": "#25808e",
+      "desc": "Type=2，强制。标识发送端口，通常是接口名称或 MAC。与 Chassis ID 组合可唯一定位「哪台设备的哪个端口」。",
+      "points": [
+        "Type=2 · 第二个 TLV",
+        "与 Chassis ID 组合唯一定位"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "Time to Live TLV",
+      "zh": "存活时间",
+      "bits": "2 B",
+      "group": "强制 TLV",
+      "color": "#74569c",
+      "desc": "Type=3，强制。告诉邻居本条 LLDP 信息的有效秒数，默认 120 秒。收到 TTL=0 表示设备即将下线，邻居应立即清除其信息。",
+      "points": [
+        "Type=3 · 默认 120 秒",
+        "TTL=0 表示下线通告"
+      ]
+    },
+    {
+      "key": "end",
+      "name": "End of LLDPDU",
+      "zh": "结束标记",
+      "bits": "2 B",
+      "group": "强制 TLV",
+      "color": "#a57322",
+      "desc": "Type=0，Length=0，强制的最后一个 TLV，标记 LLDPDU 结束。解析器遇到它即停止解析。",
+      "points": [
+        "Type=0 · Length=0",
+        "必须是最后一个 TLV"
+      ]
+    },
+    {
+      "key": "name",
+      "name": "System Name TLV",
+      "zh": "系统名称",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#2f7d5b",
+      "desc": "Type=5，设备的系统名称（hostname）。网络拓扑图通常用它作为节点显示名，比 MAC 地址直观。",
+      "points": [
+        "Type=5 · 设备 hostname",
+        "拓扑图友好显示名"
+      ]
+    },
+    {
+      "key": "desc",
+      "name": "Port Description TLV",
+      "zh": "端口描述",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#2f7d5b",
+      "desc": "Type=4，端口的文本描述，如「GigabitEthernet0/1 · 连接核心交换机」。运维人员可据此理解端口用途。",
+      "points": [
+        "Type=4 · 端口文本说明",
+        "便于人工识别端口"
+      ]
+    },
+    {
+      "key": "cap",
+      "name": "System Capabilities TLV",
+      "zh": "系统能力",
+      "bits": "4 B",
+      "group": "可选 TLV",
+      "color": "#25808e",
+      "desc": "Type=6，用位图声明设备能力：桥接、路由、交换机、WLAN AP、电话等。网管系统据此自动识别设备类型，给拓扑节点画不同图标。",
+      "points": [
+        "Type=6 · 能力位图",
+        "自动识别设备类型"
+      ]
+    },
+    {
+      "key": "opt",
+      "name": "Optional TLVs",
+      "zh": "可选 TLV 集合",
+      "bits": "变长",
+      "group": "可选 TLV",
+      "color": "#8396a9",
+      "desc": "除强制四件套外，LLDPDU 可携带管理地址、端口速率、PoE 能力、VLAN 名称等可选 TLV。它们按需追加在 End TLV 之前，让设备能力描述可扩展。",
+      "points": [
+        "按需追加 · End 之前",
+        "新能力靠新增 TLV 类型支持"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="tlv">
+      <div class="section-head"><span class="section-num">03</span><h2>TLV 体系</h2><span class="section-en">Type-Length-Value</span></div><div class="prose"><p>LLDP 全部信息都用 TLV 编码：类型决定含义，长度决定取值字节数。这种可扩展结构让新能力可以通过新增 TLV 类型加入，无需改动基本格式。</p></div><table class="addr-table"><thead><tr><th>TLV</th><th>名称</th><th>是否强制</th></tr></thead><tbody><tr><td>0</td><td>End of LLDPDU</td><td>强制（末尾）</td></tr><tr><td>1</td><td>Chassis ID</td><td>强制</td></tr><tr><td>2</td><td>Port ID</td><td>强制</td></tr><tr><td>3</td><td>Time to Live</td><td>强制</td></tr><tr><td>4</td><td>Port Description</td><td>可选</td></tr><tr><td>5</td><td>System Name</td><td>可选</td></tr><tr><td>6</td><td>System Capabilities</td><td>可选</td></tr><tr><td>8</td><td>Management Address</td><td>可选</td></tr></tbody></table></section>
+  <section class="section" id="mib">
+      <div class="section-head"><span class="section-num">04</span><h2>邻居信息与拓扑</h2><span class="section-en">Neighbor MIB</span></div><div class="prose"><p>收到的 LLDP 信息存入本地 MIB（管理信息库），每条记录以 Chassis ID + Port ID 为索引。网管系统通过 SNMP 或 API 读取这张表，自动生成网络连接拓扑。</p></div><div class="callout"><b>拓扑自动化的基石：</b>数据中心布线往往缺乏准确文档。LLDP 让网管系统直接读出「A 设备 3 口连着 B 设备 7 口」，自动生成拓扑图——这是网络自动化和故障定位的重要数据源。</div></section>
+  <section class="section" id="vs-cdp">
+      <div class="section-head"><span class="section-num">05</span><h2>LLDP 与 CDP</h2><span class="section-en">Vendor Neutral</span></div><div class="prose"><p>CDP 是 Cisco 私有协议，只在 Cisco 设备间工作。LLDP 是 IEEE 标准，各家设备都支持。很多设备可同时运行两者，但信息互不兼容。</p></div><table class="addr-table"><thead><tr><th>对比</th><th>LLDP</th><th>CDP</th></tr></thead><tbody><tr><td>标准化</td><td>IEEE 802.1AB 国际标准</td><td>Cisco 私有</td></tr><tr><td>兼容性</td><td>跨厂商通用</td><td>仅 Cisco 设备</td></tr><tr><td>组播地址</td><td>01-80-C2-00-00-0E</td><td>01-00-0C-CC-CC-CC</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>LLDPDU 直接封装在 802.3 帧中， EtherType 0x88CC。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">不经过 · 二层发现协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">LLDPDU ← 当前协议 · EtherType 0x88CC</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">直连链路</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=CDP"><span class="rdot"></span>CDP · Cisco 私有对应协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载帧</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 可通告的能力</a><a class="rel-chip" style="--c:#a57322" href="../#p=LACP"><span class="rdot"></span>LACP · 链路聚合邻居</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.1AB</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

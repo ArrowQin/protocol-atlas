@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSTP · 多生成树协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / MSTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Multiple Spanning Tree Protocol · IEEE 802.1s</div>
+      <h1>MSTP <span>多生成树协议</span></h1>
+      <p class="hero-tagline">STP 一棵树管所有 VLAN，浪费链路；MSTP 把 VLAN 映射到多个实例，每个实例一棵树，冗余链路也能跑流量。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.1s</dd></div><div class="fact-row"><dt>发布</dt><dd>2002 年</dd></div><div class="fact-row"><dt>基础</dt><dd>RSTP 快速收敛</dd></div><div class="fact-row"><dt>核心概念</dt><dd>MST 域 · VLAN 到实例映射</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>STP/RSTP 全网只有一棵生成树，所有 VLAN 共享同一条转发路径——被阻塞的链路对任何 VLAN 都不能用，带宽浪费严重。MSTP 引入「多生成树实例」：把多个 VLAN 映射到一个实例（MSTI），每个实例独立计算生成树。</p><p>这样不同 VLAN 组可以走不同路径：VLAN 10–20 走链路 A，VLAN 30–40 走链路 B，互为备份又都能承载流量，实现负载均衡。MSTP 基于 RSTP 的 P/A 机制，因此保留秒级收敛能力。</p></div><div class="callout"><b>MST 域必须配置一致：</b>同一 MST 域内的所有交换机必须配置相同的域名、修订级别和 VLAN→实例映射表。配置不一致会被视为不同域，域间链路退化为 CST（公共生成树），失去多实例优势。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MSTP BPDU 格式</h2><span class="section-en">Multiple STP Bridge Protocol Data Unit</span></div>
+    <div class="prose"><p>MSTP BPDU 版本号为 3，Type 为 0x20。它在 RSTP BPDU 基础上扩展了 MST 域配置标识和每个实例的路径代价字段。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MST BPDU · 关键字段</div>
+          <div class="diagram-sub">Version=3 · MST 域配置 · 多实例状态</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(34,1fr)"><div class="bit" data-field="proto" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Protocol ID">Protocol ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Version">Ver</span><span class="fbits">1 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Flags">Flags</span><span class="fbits">1 B</span></div><div class="bit" data-field="rest" role="button" tabindex="0" aria-pressed="false" style="--span:19;--c:#8396a9"><span class="fname" title="…">…</span><span class="fbits">—</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rootid" role="button" tabindex="0" aria-pressed="false" style="--span:11;--c:#1f639e"><span class="fname" title="Root ID">Root ID</span><span class="fbits">8 B</span></div><div class="bit" data-field="cost" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#2f7d5b"><span class="fname" title="Path Cost">Path Cost</span><span class="fbits">4 B</span></div><div class="bit" data-field="bridgeid" role="button" tabindex="0" aria-pressed="false" style="--span:11;--c:#25808e"><span class="fname" title="Bridge ID">Bridge ID</span><span class="fbits">8 B</span></div><div class="bit" data-field="portid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Port ID">PID</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="domain" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="MST 域标识">MST 域标识</span><span class="fbits">4 B</span></div><div class="bit" data-field="rev" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="修订级别">修订级别</span><span class="fbits">2 B</span></div><div class="bit" data-field="digest" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="配置摘要">配置摘要</span><span class="fbits">16 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="msti" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="MSTI 状态字段">MSTI 状态字段</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>根桥标识</span><span style="--c:#25808e"><i></i>多实例状态</span><span style="--c:#74569c"><i></i>域配置</span><span style="--c:#a57322"><i></i>版本与修订</span><span style="--c:#2f7d5b"><i></i>路径代价</span><span style="--c:#8396a9"><i></i>协议头与摘要</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "proto",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定 0x0000。",
+      "points": [
+        "固定 0x0000",
+        "与 STP/RSTP 一致"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "MSTP 固定为 <strong>0x03</strong>，区分于 RSTP 的 0x02 与 STP 的 0x00。",
+      "points": [
+        "MSTP = 0x03",
+        "三代生成树版本号"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "配置为 0x20，与 RSTP 相同。",
+      "points": [
+        "0x20 配置 BPDU",
+        "沿用 RSTP 类型值"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志字节",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": "沿用 RSTP 的 8 bit 用法：TC、Proposal、Port Role、Forwarding/Learning、Agreement、TCA。MSTP 的 fast 收敛靠它实现。",
+      "points": [
+        "8 bit 与 RSTP 一致",
+        "P/A 握手信号"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "CST 信息",
+      "color": "#1f639e",
+      "desc": "公共生成树（CST）的根桥 ID，即实例 0（IST）的根。MSTP 把整个域看成一个逻辑桥参与外部 CST 计算。",
+      "points": [
+        "实例 0 的根桥",
+        "IST 对外代表整个域"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Path Cost",
+      "zh": "路径代价",
+      "bits": "4 B",
+      "group": "CST 信息",
+      "color": "#2f7d5b",
+      "desc": "到 CST 根桥的路径代价，用于域间公共树计算。",
+      "points": [
+        "域间路径代价",
+        "CST 层面使用"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "CST 信息",
+      "color": "#25808e",
+      "desc": "发送 BPDU 的交换机标识。",
+      "points": [
+        "优先级 + MAC",
+        "标准桥 ID 格式"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "CST 信息",
+      "color": "#74569c",
+      "desc": "发送端口标识。",
+      "points": [
+        "优先级 + 端口号",
+        "平局决胜"
+      ]
+    },
+    {
+      "key": "domain",
+      "name": "MST 域标识",
+      "zh": "域名",
+      "bits": "4 B",
+      "group": "MST 域配置",
+      "color": "#74569c",
+      "desc": "域名（Configuration Name），32 字节区域，标识这个交换机所属的 MST 域。只有域名、修订级别和 VLAN 映射表完全一致的交换机才属于同一个域。",
+      "points": [
+        "最多 32 字节域名",
+        "三要素之一"
+      ]
+    },
+    {
+      "key": "rev",
+      "name": "修订级别",
+      "zh": "Revision Level",
+      "bits": "2 B",
+      "group": "MST 域配置",
+      "color": "#a57322",
+      "desc": "2 字节手工配置的修订号，用于区分同一域名的不同配置版本。配置变更时应手动递增。",
+      "points": [
+        "0–65535 · 手工配置",
+        "配置变更时递增"
+      ]
+    },
+    {
+      "key": "digest",
+      "name": "配置摘要",
+      "zh": "Configuration Digest",
+      "bits": "16 B",
+      "group": "MST 域配置",
+      "color": "#8396a9",
+      "desc": "VLAN→实例映射表的 MD5 摘要。接收方用它快速判断对端映射表是否与自己一致，无需逐项比较。摘要不同则视图为不同域。",
+      "points": [
+        "16 字节 MD5 摘要",
+        "VLAN 映射表的指纹"
+      ]
+    },
+    {
+      "key": "msti",
+      "name": "MSTI 状态字段",
+      "zh": "实例状态",
+      "bits": "变长",
+      "group": "多实例",
+      "color": "#25808e",
+      "desc": "每个 MST 实例（MSTI）一组状态字段，包含该实例的根桥 ID、路径代价、桥 ID、端口 ID 和 Flags。实例 1–4094 各独立计算生成树。",
+      "points": [
+        "每实例独立路径代价",
+        "实现 VLAN 组负载均衡"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "MST BPDU 还包含版本 1 兼容字段与每实例的扩展状态，本图聚焦域配置与多实例核心字段，其余以省略号表示。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="domain">
+      <div class="section-head"><span class="section-num">03</span><h2>MST 域与三要素</h2><span class="section-en">MST Region</span></div><div class="prose"><p>MST 域是一组配置完全相同的交换机。判断 Are 否同域靠三个要素：域名、修订级别、VLAN→实例映射表。</p></div><table class="addr-table"><thead><tr><th>要素</th><th>来源</th><th>作用</th></tr></thead><tbody><tr><td>域名</td><td>手工配置字符串</td><td>标识逻辑域</td></tr><tr><td>修订级别</td><td>手工配置数字</td><td>区分配置版本</td></tr><tr><td>VLAN 映射表</td><td>VLAN→MSTI 对应关系</td><td>摘要比对，生成配置摘要</td></tr></tbody></table></section>
+  <section class="section" id="ist">
+      <div class="section-head"><span class="section-num">04</span><h2>IST 与 CST</h2><span class="section-en">IST &amp; CST</span></div><div class="prose"><p>MSTP 有两层生成树：域内的 IST（内部生成树，实例 0）和域间的 CST（公共生成树）。整个 MST 域在外部 CST 中表现得像一台逻辑桥。</p></div><div class="callout"><b>IST 是域内的根：</b>实例 0 称为 IST（Internal Spanning Tree），它连接域内所有交换机，并通过域名标识向外部宣告。域间只跑一棵 CST，域内才跑多个 MSTI——这种分层设计让 MSTP 可以大规模扩展。</div></section>
+  <section class="section" id="balance">
+      <div class="section-head"><span class="section-num">05</span><h2>VLAN 负载均衡</h2><span class="section-en">Load Balancing</span></div><div class="prose"><p>把不同 VLAN 映射到不同 MSTI，每个实例独立选举根桥和阻塞链路，就能让原本闲置的冗余链路承载流量。</p></div><table class="addr-table"><thead><tr><th>实例</th><th>VLAN 范围</th><th>根桥</th><th>转发路径</th></tr></thead><tbody><tr><td>MSTI 1</td><td>VLAN 10–20</td><td>交换机 A</td><td>链路 A 主用</td></tr><tr><td>MSTI 2</td><td>VLAN 30–40</td><td>交换机 B</td><td>链路 B 主用</td></tr><tr><td>失败切换</td><td>任一链路故障</td><td>另一实例接管</td><td>RSTP 秒级收敛</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>MSTP BPDU 封装在 802.3 帧内，不经过 IP 层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">不经过 · 二层控制报文</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">MST BPDU ← 当前协议 · Ethernet 802.3</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">全双工点到点链路</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=STP"><span class="rdot"></span>STP · 单实例前代</a><a class="rel-chip" style="--c:#25808e" href="../#p=RSTP"><span class="rdot"></span>RSTP · 快速收敛基础</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 被映射的广播域</a><a class="rel-chip" style="--c:#a57322" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载帧</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.1s · IEEE 802.1Q</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

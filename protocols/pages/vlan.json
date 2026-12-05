@@ -1,0 +1,338 @@
+{
+  "file": "vlan.html",
+  "abbr": "VLAN",
+  "titleCn": "虚拟局域网",
+  "eyebrow": "Virtual Local Area Network · IEEE 802.1Q",
+  "crumb": "TCP/IP SUITE / LAYER 2 / VLAN",
+  "tagline": "在一根网线上切出多个逻辑网络。VLAN 让广播域不再被物理位置绑死，是二层分段的基本功。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.1Q"
+    ],
+    [
+      "发布",
+      "1998 年"
+    ],
+    [
+      "标签长度",
+      "4 字节 · 32 bit"
+    ],
+    [
+      "VLAN 数",
+      "4094 个可用 ID"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "以太网默认是共享广播域：一台机器发广播，同网段所有端口都能收到。VLAN 在以太网帧头里插入一个 <strong>4 字节标签</strong>，把端口按逻辑分组，不同 VLAN 的帧即使走同一根线也互不相通。",
+      "交换机端口分为接入（Access）和中继（Trunk）两种：接入端口属于单一 VLAN，帧不带标签；中继端口承载多个 VLAN，帧必须带 802.1Q 标签才能区分归属。"
+    ],
+    "callout": {
+      "title": "标签插在哪里",
+      "text": "802.1Q 标签插在源 MAC 地址之后、类型字段之前，携带 12 bit 的 VLAN ID。交换机靠它判断帧属于哪个广播域，转发时再按端口配置决定保留还是剥离标签。"
+    }
+  },
+  "format": {
+    "title": "802.1Q 标签格式",
+    "en": "IEEE 802.1Q Tag",
+    "intro": [
+      "标签共 4 字节，插在以太网帧的源 MAC 与长度/类型字段之间。TPID 固定为 0x8100，用来告诉交换机「后面跟的是标签」。"
+    ],
+    "diagramTitle": "802.1Q TAG · 32 BIT",
+    "diagramSub": "TPID 0x8100 · 12 bit VLAN ID · 3 bit 优先级",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "tpid",
+          "name": "TPID",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tci",
+          "name": "TCI",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "pcp",
+          "name": "PCP",
+          "bits": "3 bit",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "dei",
+          "name": "DEI",
+          "bits": "1 bit",
+          "span": 2,
+          "color": "#74569c",
+          "short": "D"
+        },
+        {
+          "key": "vid",
+          "name": "VLAN ID",
+          "bits": "12 bit",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rest",
+          "name": "后续帧头",
+          "bits": "—",
+          "span": 15,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "VLAN 标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "优先级与标签控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "丢弃资格"
+      },
+      {
+        "color": "#8396a9",
+        "label": "原以太网帧剩余部分"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "tpid",
+      "name": "TPID",
+      "zh": "标签协议标识",
+      "bits": "16 bit",
+      "group": "标签头",
+      "color": "#1f639e",
+      "desc": "固定值 <strong>0x8100</strong>。交换机看到这个值与常规 EthernetType 不同，就知道接下来是 802.1Q 标签，而非 IPv4 或 ARP。也正因为这个固定值，带标签帧的「类型字段」被后移了 4 字节。",
+      "points": [
+        "固定 0x8100 · 与以太网类型字段同位置",
+        "老设备会把它误读为长度 > 1500 的帧"
+      ]
+    },
+    {
+      "key": "tci",
+      "name": "TCI",
+      "zh": "标签控制信息",
+      "bits": "16 bit",
+      "group": "标签头",
+      "color": "#25808e",
+      "desc": "Tag Control Information，由优先级、丢弃资格和 VLAN ID 三部分构成。它把「属于哪个 VLAN」和「多拥塞时谁优先」打包进同一个 16 bit 字段。",
+      "points": [
+        "PCP + DEI + VID 三段",
+        "是 802.1Q 的核心载荷"
+      ]
+    },
+    {
+      "key": "pcp",
+      "name": "PCP",
+      "zh": "优先级码点",
+      "bits": "3 bit",
+      "group": "标签控制",
+      "color": "#25808e",
+      "desc": "Priority Code Point，802.1p 优先级，取值 0–7。交换机按它把帧放进不同队列：语音、视频等业务可享受低时延转发，普通上网走尽力而为队列。",
+      "points": [
+        "3 bit · 8 个优先级",
+        "常用于 QoS 队列映射"
+      ]
+    },
+    {
+      "key": "dei",
+      "name": "DEI",
+      "zh": "丢弃资格指示",
+      "bits": "1 bit",
+      "group": "标签控制",
+      "color": "#74569c",
+      "desc": "Drop Eligible Indicator，早期叫 CFI。拥塞时交换机可优先丢弃 DEI=1 的帧，用于承载可容忍丢包的尽力而为流量。",
+      "points": [
+        "1 bit · 拥塞时优先丢弃",
+        "早期用于令牌环/以太网桥接兼容"
+      ]
+    },
+    {
+      "key": "vid",
+      "name": "VLAN ID",
+      "zh": "虚拟局域网标识",
+      "bits": "12 bit",
+      "group": "标签控制",
+      "color": "#1f639e",
+      "desc": "12 bit 的 VLAN 编号，范围 1–4094（0 与 4095 保留）。交换机按 VID 隔离广播域：不同 VID 的帧不能互相转发，除非经过路由或单臂路由。",
+      "points": [
+        "12 bit · 4094 个可用 VLAN",
+        "VID=0 表示仅含优先级信息"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Payload",
+      "zh": "原以太网帧",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "标签之后的原始以太网帧内容——源/目的 MAC、类型字段（IPv4=0x0800 等）与数据。对交换机而言，插入和剥离标签不改变内层帧的任何字节。",
+      "points": [
+        "原 EthernetType 与数据载荷",
+        "MTU 需相应增加 4 字节"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "ports",
+      "num": "03",
+      "title": "接入端口与中继端口",
+      "en": "Access & Trunk Ports",
+      "intro": [
+        "理解 VLAN 的关键是区分两种端口角色：接入端口连接终端，帧不带标签；中继端口连接交换机，帧带标签以区分 VLAN 归属。"
+      ],
+      "table": {
+        "head": [
+          "端口类型",
+          "典型连接",
+          "帧是否带标签",
+          "行为"
+        ],
+        "rows": [
+          [
+            "Access 接入",
+            "PC、打印机、服务器",
+            "不带",
+            "收发时剥离/添加默认 VLAN 标签"
+          ],
+          [
+            "Trunk 中继",
+            "交换机、路由器、AP",
+            "带标签",
+            "允许多个 VLAN 的帧通过"
+          ],
+          [
+            "Hybrid 混合",
+            "复杂组网场景",
+            "可带可不带",
+            "按 VLAN 配置决定是否打标签"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "num": "04",
+      "title": "VLAN 间路由",
+      "en": "Inter-VLAN Routing",
+      "intro": [
+        "不同 VLAN 默认二层隔离，要通信必须经过三层。常见做法有三种，性能与成本各不相同。"
+      ],
+      "table": {
+        "head": [
+          "方案",
+          "实现方式",
+          "适用场景"
+        ],
+        "rows": [
+          [
+            "传统路由",
+            "每个 VLAN 占一个物理网口",
+            "早期设备，端口充足"
+          ],
+          [
+            "单臂路由",
+            "一个物理口配多个子接口（802.1Q）",
+            "小型网络，预算有限"
+          ],
+          [
+            "三层交换机",
+            "硬件 SVI 接口线速转发",
+            "企业园区网主流方案"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qinq",
+      "num": "05",
+      "title": "Q-in-Q 与 VLAN 扩展",
+      "en": "VLAN Stacking",
+      "intro": [
+        "运营商 nets 需要把客户的 VLAN 透传，于是在原有 802.1Q 标签外再套一层标签（S-Tag / C-Tag），这就是 802.1ad Q-in-Q。它把可用的 VLAN 空间扩展到两层嵌套，也让不同客户的 VLAN ID 可以重复。"
+      ],
+      "callout": {
+        "title": "标签可以叠加",
+        "text": "Q-in-Q 外层标签（Service Tag）由运营商分配，用于区分客户；内层标签（Customer Tag）由客户自己管理。转发时只看外层，客户的 VLAN 规划对运营商透明。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "VLAN 标签紧贴以太网帧头，对上层 IP 完全透明。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6 · ARP"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "802.1Q VLAN Tag ← 当前协议 · Ethernet MAC"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "1000BASE-T · 10GBASE-R"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载帧",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "VXLAN",
+      "label": "VXLAN · 覆盖网络扩展",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "STP",
+      "label": "STP · 防止二层环路",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "LACP",
+      "label": "LACP · 链路聚合",
+      "color": "#2f7d5b"
+    },
+    {
+      "abbr": "LLDP",
+      "label": "LLDP · 邻居发现",
+      "color": "#74569c"
+    }
+  ],
+  "reference": "IEEE 802.1Q · IEEE 802.1p · IEEE 802.1ad"
+}

@@ -1,0 +1,438 @@
+{
+  "file": "cdp.html",
+  "abbr": "CDP",
+  "titleCn": "思科发现协议",
+  "eyebrow": "Cisco Discovery Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 2 / CDP",
+  "tagline": "LLDP 的思科私有前身。在纯 Cisco 网络里，CDP 自动发现邻居设备与端口，为排障和拓扑提供第一手信息。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "Cisco 私有"
+    ],
+    [
+      "发布",
+      "1990 年代"
+    ],
+    [
+      "报文",
+      "CDP 帧"
+    ],
+    [
+      "组播地址",
+      "01-00-0C-CC-CC-CC"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "CDP 是 Cisco 在 LLDP 标准化之前推出的邻居发现协议，工作在二层，运行在 Cisco 设备之间。它周期性向直连邻居广播设备标识、端口、能力、IP 地址、IOS 版本等信息。",
+      "CDP 的报文由一系列 TLV 构成，与 LLDP 思路相似但编码格式不同（长度字段只有 1 字节）。虽然 CDP 是私有协议，但它在 Cisco 生态里根深蒂固，很多排障命令（如 show cdp neighbors）至今仍是运维日常。"
+    ],
+    "callout": {
+      "title": "安全提示：CDP 会泄露信息",
+      "text": "CDP 明文广播设备型号、IOS 版本、管理 IP 等敏感信息，且无认证机制。在面向不可信设备的端口上应关闭 CDP（no cdp enable），避免被攻击者利用。LLDP 同样有此风险，生产环境按需启用。"
+    }
+  },
+  "format": {
+    "title": "CDP 帧格式",
+    "en": "Cisco Discovery Protocol Frame",
+    "intro": [
+      "CDP 帧封装在 802.3/SNAP 帧中，目的地址 01-00-0C-CC-CC-CC。头部之后是一串 TLV，每个 TLV 前 4 字节为类型与长度。"
+    ],
+    "diagramTitle": "CDP FRAME · TLV 结构",
+    "diagramSub": "版本 · 存活时间 · 校验和 · TLV 链",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ttl",
+          "name": "TTL",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "checksum",
+          "name": "Checksum",
+          "bits": "2 B",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "devid",
+          "name": "Device ID TLV",
+          "bits": "变长",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "addr",
+          "name": "Addresses TLV",
+          "bits": "变长",
+          "span": 12,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "port",
+          "name": "Port ID TLV",
+          "bits": "变长",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "cap",
+          "name": "Capabilities TLV",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "platform",
+          "name": "Platform TLV",
+          "bits": "变长",
+          "span": 12,
+          "color": "#8396a9"
+        },
+        {
+          "key": "ios",
+          "name": "Software Version",
+          "bits": "变长",
+          "span": 12,
+          "color": "#8396a9"
+        },
+        {
+          "key": "duplex",
+          "name": "Duplex TLV",
+          "bits": "1 B",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本与能力"
+      },
+      {
+        "color": "#25808e",
+        "label": "设备与端口标识"
+      },
+      {
+        "color": "#74569c",
+        "label": "存活时间"
+      },
+      {
+        "color": "#a57322",
+        "label": "校验与双工"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "地址列表"
+      },
+      {
+        "color": "#8396a9",
+        "label": "平台与软件版本"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "CDP 头",
+      "color": "#1f639e",
+      "desc": "CDP 版本号，当前为 2。",
+      "points": [
+        "当前版本 = 2",
+        "与 LLDP 版本独立"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "存活时间",
+      "bits": "1 B",
+      "group": "CDP 头",
+      "color": "#74569c",
+      "desc": "邻居信息的有效秒数，默认 180 秒。超时未收到更新则清除该邻居记录。",
+      "points": [
+        "默认 180 秒",
+        "TTL=0 表示下线"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 B",
+      "group": "CDP 头",
+      "color": "#a57322",
+      "desc": "CDP 帧的校验和，用于检测报文损坏。",
+      "points": [
+        "16 bit 校验和",
+        "保证报文完整性"
+      ]
+    },
+    {
+      "key": "devid",
+      "name": "Device ID TLV",
+      "zh": "设备标识",
+      "bits": "变长",
+      "group": "CDP TLV",
+      "color": "#25808e",
+      "desc": "Type=1，发送设备的名称（hostname）。是识别邻居的核心字段。",
+      "points": [
+        "Type=1 · 设备名",
+        "对应 LLDP 的 System Name"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Addresses TLV",
+      "zh": "地址列表",
+      "bits": "变长",
+      "group": "CDP TLV",
+      "color": "#2f7d5b",
+      "desc": "Type=2，设备的一个或多个网络层地址（通常是管理 IP）。运维可据此远程登录邻居设备。",
+      "points": [
+        "Type=2 · 管理 IP 列表",
+        "便于直接 SSH 到邻居"
+      ]
+    },
+    {
+      "key": "port",
+      "name": "Port ID TLV",
+      "zh": "端口标识",
+      "bits": "变长",
+      "group": "CDP TLV",
+      "color": "#25808e",
+      "desc": "Type=3，发送端口的名称，如 GigabitEthernet0/1。与 Device ID 组合定位拓扑连接。",
+      "points": [
+        "Type=3 · 接口名",
+        "对应 LLDP 的 Port ID"
+      ]
+    },
+    {
+      "key": "cap",
+      "name": "Capabilities TLV",
+      "zh": "能力位图",
+      "bits": "4 B",
+      "group": "CDP TLV",
+      "color": "#1f639e",
+      "desc": "Type=4，声明设备能力：路由器、交换机、网桥、主机等。Cisco 设备据此识别邻居类型。",
+      "points": [
+        "Type=4 · 能力位图",
+        "类似 LLDP 能力 TLV"
+      ]
+    },
+    {
+      "key": "platform",
+      "name": "Platform TLV",
+      "zh": "平台型号",
+      "bits": "变长",
+      "group": "CDP TLV",
+      "color": "#8396a9",
+      "desc": "Type=5，设备的硬件型号，如 Catalyst 3750、Nexus 9000。",
+      "points": [
+        "Type=5 · 硬件型号",
+        "用于资产识别"
+      ]
+    },
+    {
+      "key": "ios",
+      "name": "Software Version",
+      "zh": "软件版本",
+      "bits": "变长",
+      "group": "CDP TLV",
+      "color": "#8396a9",
+      "desc": "Type=6，设备运行的 IOS/NX-OS 版本字符串。安全审计时可用于识别需要升级的设备。",
+      "points": [
+        "Type=6 · IOS 版本",
+        "版本审计信息"
+      ]
+    },
+    {
+      "key": "duplex",
+      "name": "Duplex TLV",
+      "zh": "双工模式",
+      "bits": "1 B",
+      "group": "CDP TLV",
+      "color": "#a57322",
+      "desc": "Type=9，端口工作模式：半双工、全双工或自动协商。用于排查双工不匹配问题。",
+      "points": [
+        "Type=9 · 半/全双工",
+        "排障常用字段"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "tlv",
+      "num": "03",
+      "title": "CDP TLV 类型",
+      "en": "TLV Types",
+      "intro": [
+        "CDP 报文由 TLV 链组成，类型字段标识信息类别，长度字段只有 1 字节（LLDP 是 9 bit）。"
+      ],
+      "table": {
+        "head": [
+          "Type",
+          "名称",
+          "含义"
+        ],
+        "rows": [
+          [
+            "1",
+            "Device ID",
+            "设备名"
+          ],
+          [
+            "2",
+            "Addresses",
+            "地址列表"
+          ],
+          [
+            "3",
+            "Port ID",
+            "端口名"
+          ],
+          [
+            "4",
+            "Capabilities",
+            "能力位图"
+          ],
+          [
+            "5",
+            "Platform",
+            "硬件平台"
+          ],
+          [
+            "6",
+            "Software Version",
+            "IOS 版本"
+          ],
+          [
+            "9",
+            "Duplex",
+            "双工模式"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "commands",
+      "num": "04",
+      "title": "常用排障命令",
+      "en": "Troubleshooting",
+      "intro": [
+        "CDP 的价值在于把拓扑信息直接呈现给运维人员，几条命令就能看到直连邻居的情况。"
+      ],
+      "table": {
+        "head": [
+          "命令",
+          "作用"
+        ],
+        "rows": [
+          [
+            "show cdp neighbors",
+            "显示直连邻居摘要（设备/端口/能力/平台）"
+          ],
+          [
+            "show cdp neighbors detail",
+            "显示详细信息（含管理 IP、IOS 版本）"
+          ],
+          [
+            "show cdp traffic",
+            "查看 CDP 报文收发统计"
+          ],
+          [
+            "no cdp enable",
+            "在端口上关闭 CDP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lldp",
+      "num": "05",
+      "title": "CDP 与 LLDP 的取舍",
+      "en": "CDP vs LLDP",
+      "intro": [
+        "现代网络推荐优先使用标准 LLDP——跨厂商兼容、同样被主流网管系统支持。纯 Cisco 环境可同时运行两者，或按需只保留一个。"
+      ],
+      "callout": {
+        "title": "混合厂商环境的现实",
+        "text": "在 Cisco 与华为、H3C 等设备混跑的网络里，CDP 只能发现 Cisco 设备，LLDP 才能发现全部。因此很多运维会同时启用两者，用 LLDP 做全局拓扑，CDP 辅助 Cisco 设备细节。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "CDP 帧在二层发送，不经过 IP 层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "不经过 · 二层发现协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "CDP 帧 ← 当前协议 · SNAP 封装"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "直连链路"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "LLDP",
+      "label": "LLDP · 标准化替代协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载帧",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 逻辑分段",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "STP",
+      "label": "STP · 生成树",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Cisco Discovery Protocol Specification"
+}

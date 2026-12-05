@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STP · 生成树协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / STP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Spanning Tree Protocol · IEEE 802.1D</div>
+      <h1>STP <span>生成树协议</span></h1>
+      <p class="hero-tagline">以太网最怕环路，STP 用一棵树把冗余链路「逻辑阻塞」，故障时再自动唤醒——冗余与防环两全。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.1D</dd></div><div class="fact-row"><dt>发布</dt><dd>1990 年</dd></div><div class="fact-row"><dt>报文</dt><dd>BPDU · 桥协议数据单元</dd></div><div class="fact-row"><dt>收敛时间</dt><dd>30–50 秒</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>交换机之间接冗余链路本是为了容错，但二层帧没有 TTL，环路一旦形成就会无限转发，瞬间把网络打垮。STP 通过选举根桥、计算最短路径，把冗余端口置为阻塞状态，从逻辑上把环形拓扑修剪成一棵树。</p><p>交换机周期性发送 BPDU（Bridge Protocol Data Unit）交换拓扑信息。当活动链路故障时，阻塞端口被重新激活，网络在数十秒内恢复连通。</p></div><div class="callout"><b>被阻塞的端口仍在收听：</b>阻塞端口不转发用户帧，但继续接收 BPDU。一旦它不再收到根桥的 BPDU，就知道路径断了，会经过侦听和学习状态最终进入转发——这就是 STP 的故障切换机制。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>STP BPDU 格式</h2><span class="section-en">Bridge Protocol Data Unit</span></div>
+    <div class="prose"><p>BPDU 承载在 802.3 帧中，目的 MAC 是组播 01-80-C2-00-00-00。配置 BPDU 的核心字段用于根桥选举与路径代价计算。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">STP CONFIG BPDU · 关键字段</div>
+          <div class="diagram-sub">根桥 ID · 路径代价 · 桥 ID · 端口 ID</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="pid" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Protocol ID">Protocol ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Version">Ver</span><span class="fbits">1 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Flags">Flags</span><span class="fbits">1 B</span></div><div class="bit" data-field="rest" role="button" tabindex="0" aria-pressed="false" style="--span:17;--c:#8396a9"><span class="fname" title="…">…</span><span class="fbits">—</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rootid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Root Bridge ID">Root Bridge ID</span><span class="fbits">8 B</span></div><div class="bit" data-field="cost" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="Root Path Cost">Root Path Cost</span><span class="fbits">4 B</span></div><div class="bit" data-field="bridgeid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Bridge ID">Bridge ID</span><span class="fbits">8 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(30,1fr)"><div class="bit" data-field="portid" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Port ID">Port ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="age" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Message Age">Message Age</span><span class="fbits">2 B</span></div><div class="bit" data-field="maxage" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="Max Age">Max Age</span><span class="fbits">2 B</span></div><div class="bit" data-field="hello" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Hello Time">Hello Time</span><span class="fbits">2 B</span></div><div class="bit" data-field="fdelay" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Fwd Delay">Fwd Delay</span><span class="fbits">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>根桥标识</span><span style="--c:#25808e"><i></i>本桥与计时器</span><span style="--c:#74569c"><i></i>端口标识</span><span style="--c:#a57322"><i></i>报文标志与年龄</span><span style="--c:#2f7d5b"><i></i>路径代价</span><span style="--c:#8396a9"><i></i>协议头与保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "pid",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "2 B",
+      "group": "BPDU 头",
+      "color": "#1f639e",
+      "desc": "固定为 0x0000，标识这是生成树协议的 BPDU。",
+      "points": [
+        "固定 0x0000",
+        "IEEE 802.1D 定义"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#25808e",
+      "desc": "STP 为 0x00，RSTP 为 0x02，MSTP 为 0x03。通过版本号可区分三代生成树协议。",
+      "points": [
+        "STP=0 · RSTP=2 · MSTP=3",
+        "兼容旧设备的关键字段"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "BPDU 类型",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#74569c",
+      "desc": "0x00 为配置 BPDU（正常拓扑通告），0x80 为拓扑变更通知（TCN）。不同类型触发不同的状态机处理。",
+      "points": [
+        "0x00 配置 · 0x80 TCN",
+        "TCN 用于通知拓扑变化"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 B",
+      "group": "BPDU 头",
+      "color": "#a57322",
+      "desc": " STP 只用最低位（TC）和最高位（TCA）；RSTP 用满 8 位承载端口角色与状态信息，这是 RSTP 快速收敛的关键。",
+      "points": [
+        "TC/TCA · RSTP 扩展端口角色",
+        "RSTP 靠它实现快速协商"
+      ]
+    },
+    {
+      "key": "rootid",
+      "name": "Root Bridge ID",
+      "zh": "根桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#1f639e",
+      "desc": "由 2 字节优先级 + 6 字节 MAC 地址组成。优先级最小（可配）的桥成为根桥，优先级相同时 MAC 地址小的胜出。所有交换机一致认同同一个根桥。",
+      "points": [
+        "优先级 + MAC · 最小者胜出",
+        "Priority 默认 32768"
+      ]
+    },
+    {
+      "key": "cost",
+      "name": "Root Path Cost",
+      "zh": "根路径代价",
+      "bits": "4 B",
+      "group": "拓扑信息",
+      "color": "#2f7d5b",
+      "desc": "本桥到根桥的路径代价总和，按沿途链路带宽累加。交换机用它选择最优路径：代价小的端口成为根端口，负责向根桥方向转发。",
+      "points": [
+        "带宽越高代价越小",
+        "10Gbps 代价小于 1Gbps"
+      ]
+    },
+    {
+      "key": "bridgeid",
+      "name": "Bridge ID",
+      "zh": "发送桥标识",
+      "bits": "8 B",
+      "group": "拓扑信息",
+      "color": "#25808e",
+      "desc": "发送该 BPDU 的交换机标识，同样是优先级 + MAC。与 Root ID 比较可判断自己是否就是根桥，也可检测环路。",
+      "points": [
+        "本桥优先级 + MAC",
+        "用于根桥选举比较"
+      ]
+    },
+    {
+      "key": "portid",
+      "name": "Port ID",
+      "zh": "端口标识",
+      "bits": "2 B",
+      "group": "拓扑信息",
+      "color": "#74569c",
+      "desc": "发送端口的标识，由 1 字节优先级 + 1 字节端口号组成。在路径代价相同时作为打破平局的依据。",
+      "points": [
+        "优先级 + 端口编号",
+        "等价路径时的决胜字段"
+      ]
+    },
+    {
+      "key": "age",
+      "name": "Message Age",
+      "zh": "报文年龄",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#a57322",
+      "desc": "BPDU 从根桥发出后经过的跳数，每经过一个桥加一。超过 Max Age 就被丢弃，防止过期拓扑信息污染网络。",
+      "points": [
+        "以 1/256 秒为单位",
+        "超过 Max Age 视为失效"
+      ]
+    },
+    {
+      "key": "maxage",
+      "name": "Max Age",
+      "zh": "最大存活时间",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#2f7d5b",
+      "desc": "BPDU 的有效期，默认 20 秒。若根端口在这个时间内收不到 BPDU，就认为根桥路径失效，触发重新收敛。",
+      "points": [
+        "默认 20 秒",
+        "用于检测链路故障"
+      ]
+    },
+    {
+      "key": "hello",
+      "name": "Hello Time",
+      "zh": "问候间隔",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#8396a9",
+      "desc": "根桥发送配置 BPDU 的周期，默认 2 秒。其他桥收到后转发，形成全网的周期性拓扑通告。",
+      "points": [
+        "默认 2 秒",
+        "由根桥统一设置"
+      ]
+    },
+    {
+      "key": "fdelay",
+      "name": "Fwd Delay",
+      "zh": "转发延迟",
+      "bits": "2 B",
+      "group": "计时器",
+      "color": "#25808e",
+      "desc": "端口在侦听和学习状态各停留的时间，默认 15 秒。两段相加使 STP 收敛需要 30 秒以上——这也是 RSTP 要改进的地方。",
+      "points": [
+        "默认 15 秒 × 2 段",
+        "STP 慢收敛的主因"
+      ]
+    },
+    {
+      "key": "rest",
+      "name": "Reserved",
+      "zh": "未展开字段",
+      "bits": "—",
+      "group": "保留",
+      "color": "#8396a9",
+      "desc": "BPDU 中还有若干保留与扩展字段，本图聚焦根桥选举与路径计算的核心字段，其余部分以省略号表示。完整格式参见 IEEE 802.1D 规范。",
+      "points": [
+        "本图未逐一展开",
+        "省略不代表不存在"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="election">
+      <div class="section-head"><span class="section-num">03</span><h2>根桥选举与端口角色</h2><span class="section-en">Root Election &amp; Port Roles</span></div><div class="prose"><p>STP 先选出一个根桥，再由每台交换机基于到根桥的最短路径确定各端口角色。</p></div><table class="addr-table"><thead><tr><th>端口角色</th><th>职责</th><th>状态</th></tr></thead><tbody><tr><td>Root 根端口</td><td>朝根桥方向转发</td><td>Forwarding</td></tr><tr><td>Designated 指定端口</td><td>每个网段向根桥转发</td><td>Forwarding</td></tr><tr><td>Blocked 阻塞端口</td><td>冗余链路，不转发用户帧</td><td>Blocking</td></tr></tbody></table></section>
+  <section class="section" id="states">
+      <div class="section-head"><span class="section-num">04</span><h2>端口状态机</h2><span class="section-en">Port States</span></div><div class="prose"><p>STP 定义了五种端口状态，端口从故障恢复到转发需依次经过侦听和学习，这是收敛慢的原因。</p></div><table class="addr-table"><thead><tr><th>状态</th><th>接收 BPDU</th><th>学习 MAC</th><th>转发帧</th></tr></thead><tbody><tr><td>Disabled 禁用</td><td>否</td><td>否</td><td>否</td></tr><tr><td>Blocking 阻塞</td><td>是</td><td>否</td><td>否</td></tr><tr><td>Listening 侦听</td><td>是</td><td>否</td><td>否</td></tr><tr><td>Learning 学习</td><td>是</td><td>是</td><td>否</td></tr><tr><td>Forwarding 转发</td><td>是</td><td>是</td><td>是</td></tr></tbody></table></section>
+  <section class="section" id="tcn">
+      <div class="section-head"><span class="section-num">05</span><h2>拓扑变更通知</h2><span class="section-en">Topology Change</span></div><div class="prose"><p>当端口状态变化时，交换机会向根桥方向发送 TCN BPDU。根桥收到后广播设置 TC 位的配置 BPDU，让全网缩短 MAC 地址表的老化时间，尽快适应新拓扑。</p></div><div class="callout"><b>为什么需要 TCN：</b>交换机靠 MAC 地址表转发。拓扑变了但表项没更新时，帧会被发往已失效的端口。TCN 触发全网把 MAC 表老化时间从 300 秒临时降到 15 秒，加速收敛。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>BPDU 是直接封装在以太网帧里的二层控制报文，不经过 IP 层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">不经过 · BPDU 是二层报文</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">STP BPDU ← 当前协议 · Ethernet 802.3</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">以太网物理层</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载 BPDU</a><a class="rel-chip" style="--c:#25808e" href="../#p=RSTP"><span class="rdot"></span>RSTP · 快速收敛版本</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 广播域分段</a><a class="rel-chip" style="--c:#a57322" href="../#p=LLDP"><span class="rdot"></span>LLDP · 邻居发现</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.1D</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>
