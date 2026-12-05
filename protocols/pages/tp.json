@@ -1,0 +1,377 @@
+{
+  "file": "tp.html",
+  "abbr": "TP0–TP4",
+  "titleCn": "OSI 传输层协议",
+  "eyebrow": "TP0–TP4: OSI Transport Protocols",
+  "crumb": "ISO / OSI / LAYER 4 / TP0–TP4",
+  "tagline": "OSI 定义的五种传输协议。从最简单的 TP0 到最健壮的 TP4，它们展示了「网络越不可靠，传输层越复杂」这一经典设计原则。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层 · 传输"
+    ],
+    [
+      "标准",
+      "ISO 8072 / 8073"
+    ],
+    [
+      "协议数量",
+      "5 种（TP0–TP4）"
+    ],
+    [
+      "承载网络",
+      "CONS 或 CLNS"
+    ],
+    [
+      "设计原则",
+      "按网络质量分级"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "ISO 为适配不同质量的网络，定义了 <strong>TP0 到 TP4 五种传输协议</strong>。它们提供相同的传输服务接口，但差错恢复、流控与复用能力逐级增强，让上层应用无需关心底层网络的可靠性。",
+      "<strong>TP0</strong> 最简单，假设网络几乎无差错，只做分段；<strong>TP1</strong> 增加基本差错恢复；<strong>TP2</strong> 支持复用与分流；<strong>TP3</strong> 结合 TP1 与 TP2；<strong>TP4</strong> 最完整，面向不可靠的 CLNS 网络，提供完整的检错、重传与流控，功能接近 TCP。",
+      "TP0–TP2 运行在面向连接的 CONS（如 X.25）之上，TP4 运行在无连接的 CLNS 之上。虽然 OSI 协议栈未成为主流，但 TP0–TP4 的分级思想深刻影响了后来的传输层设计。"
+    ],
+    "callout": {
+      "title": "TP4 与 TCP 的相似",
+      "text": "TP4 与 TCP 都面向不可靠网络，提供可靠、面向连接的服务，使用序号、确认、滑动窗口与重传。差别主要在细节（如 TP4 的连接释放三次握手与 CR-TPDU 的处理）。"
+    }
+  },
+  "format": {
+    "title": "TPDU 通用结构",
+    "en": "TPDU Structure",
+    "intro": [
+      "OSI 传输层的数据单元称为 <strong>TPDU（Transport Protocol Data Unit）</strong>。它由长度指示、TPDU 类型码、可变头字段与用户数据组成，不同 TPDU 类型（CR/CC/DT/AK 等）有不同的头结构。"
+    ],
+    "diagramTitle": "TPDU GENERAL FORMAT · ISO 8073",
+    "diagramSub": "长度 · 类型 · 可变头 · 用户数据 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "code",
+          "name": "TPDU Code",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "credit",
+          "name": "Credit",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "eot",
+          "name": "EOT",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "srcRef",
+          "name": "Src Ref",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "dstRef",
+          "name": "Dst Ref",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "data",
+          "name": "User Data",
+          "bits": "变长",
+          "span": 6,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "长度与类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "流控字段"
+      },
+      {
+        "color": "#74569c",
+        "label": "连接标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "用户数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length Indicator",
+      "zh": "长度指示",
+      "bits": "1 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "表示 TPDU 头（不含用户数据）的长度，至少为 2（长度字节 + 类型码）。接收方据此定位用户数据的起始位置。",
+      "points": [
+        "头长度，至少为 2",
+        "用于定位载荷"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "TPDU Code",
+      "zh": "TPDU 类型码",
+      "bits": "1 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "高 4 位为类型：CR（连接请求）、CC（连接确认）、DR（断开请求）、DC（断开确认）、DT（数据）、AK（确认）、ER（错误报告）。低 4 位含附加标志。",
+      "points": [
+        "CR/CC/DT/AK/DR",
+        "高 4 位标识类型"
+      ]
+    },
+    {
+      "key": "credit",
+      "name": "Credit",
+      "zh": "信用量",
+      "bits": "1 字节",
+      "group": "流控字段",
+      "color": "#25808e",
+      "desc": "流控窗口大小，表示接收方允许发送方在未收到确认前发送的 TPDU 数量。类似 TCP 的窗口字段。",
+      "points": [
+        "流控窗口",
+        "类似 TCP 窗口"
+      ]
+    },
+    {
+      "key": "eot",
+      "name": "EOT",
+      "zh": "结束标志",
+      "bits": "1 字节",
+      "group": "流控字段",
+      "color": "#25808e",
+      "desc": "End of Transmission 标志，用于用户数据分段时指示是否为最后一段。在 TP0/TP1 的 DT TPDU 中使用。",
+      "points": [
+        "标识最后分段",
+        "用于消息重组"
+      ]
+    },
+    {
+      "key": "srcRef",
+      "name": "Source Reference",
+      "zh": "源引用",
+      "bits": "2 字节",
+      "group": "连接标识",
+      "color": "#74569c",
+      "desc": "连接建立时由发起方分配的本地连接标识，在连接存续期间标识该连接。类似 TCP 的四元组作用。",
+      "points": [
+        "本地连接标识",
+        "标识连接"
+      ]
+    },
+    {
+      "key": "dstRef",
+      "name": "Destination Reference",
+      "zh": "目的引用",
+      "bits": "2 字节",
+      "group": "连接标识",
+      "color": "#74569c",
+      "desc": "对端的连接引用，在连接确认时返回。双方用一对引用唯一标识一条传输连接。",
+      "points": [
+        "对端连接标识",
+        "与源引用配对"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "User Data",
+      "zh": "用户数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "上层交付的数据。连接建立类 TPDU（CR/CC）也可携带少量用户数据，用于协商服务质量（QOS）参数。",
+      "points": [
+        "载荷或 QOS 参数",
+        "CR/CC 可带协商参数"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "classes",
+      "num": "03",
+      "title": "五种传输协议对比",
+      "en": "Five Classes",
+      "intro": [
+        "TP0–TP4 的核心区别在于对网络差错的假设与由此带来的机制复杂度。"
+      ],
+      "callout": {
+        "title": "分层设计的教科书案例",
+        "text": "TP0–TP4 完美展示了「传输层复杂度与网络可靠性成反比」：网络越可靠（CONS/X.25），传输层越简单；网络越不可靠（CLNS），传输层越需要自己承担可靠性职责。"
+      },
+      "table": {
+        "head": [
+          "协议",
+          "承载网络",
+          "差错恢复",
+          "复用",
+          "特点"
+        ],
+        "rows": [
+          [
+            "TP0",
+            "CONS（可靠）",
+            "无",
+            "无",
+            "最简单，仅分段与拼接"
+          ],
+          [
+            "TP1",
+            "CONS",
+            "基本",
+            "无",
+            "增加差错恢复与加速数据"
+          ],
+          [
+            "TP2",
+            "CONS",
+            "无",
+            "有",
+            "支持多路复用与分流"
+          ],
+          [
+            "TP3",
+            "CONS",
+            "基本",
+            "有",
+            "TP1 + TP2 的组合"
+          ],
+          [
+            "TP4",
+            "CLNS（不可靠）",
+            "完整",
+            "有",
+            "最健壮，接近 TCP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qos",
+      "num": "04",
+      "title": "服务质量协商",
+      "en": "QOS Negotiation",
+      "intro": [
+        "连接建立时，传输层通过 CR/CC TPDU 协商<strong>服务质量（QOS）</strong>参数：吞吐量、时延、连接建立/释放延迟、差错率、连接优先级与安全性等。",
+        "协商不是强制的——双方可以在能力范围内妥协，也可拒绝无法满足的请求。这种灵活性是 OSI 传输服务接口的重要特性。"
+      ]
+    },
+    {
+      "id": "legacy",
+      "num": "05",
+      "title": "历史影响与遗留",
+      "en": "Legacy",
+      "intro": [
+        "虽然 OSI 协议栈整体未能取代 TCP/IP，TP0–TP4 的设计思想被广泛研究，成为网络教材中的经典内容。TP4 尤其被视为与 TCP 对照的典型案例。",
+        "在电信领域的一些 OSI 网络（如航空 ACARS、部分政务专网）中，TP0/TP4 仍有遗留部署，理解它们对维护这类系统有价值。"
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "TCP",
+      "label": "TCP · 功能对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CLNP",
+      "label": "CLNP · TP4 承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "X.25",
+      "label": "X.25 · CONS 基础",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 无连接对照",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "SCTP",
+      "label": "SCTP · 现代传输协议",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "IS-IS",
+      "label": "IS-IS · CLNS 路由",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 OSI 传输层紧密相关，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "CONS",
+        "面向连接的网络服务",
+        "基于 X.25 提供可靠的网络层连接，是 TP0–TP3 的承载。",
+        "ISO 8878"
+      ],
+      [
+        "CLNS",
+        "无连接网络服务",
+        "基于 CLNP 提供数据报服务，是 TP4 的承载。",
+        "ISO 8473"
+      ],
+      [
+        "ISO 8327",
+        "面向连接的会话协议",
+        "ISO 的会话层协议，在传输连接之上建立和管理会话，提供对话控制与同步点。",
+        "ISO 8327"
+      ],
+      [
+        "ACSE",
+        "应用连接控制服务元素",
+        "OSI 应用层的基本服务元素，负责建立与释放应用关联，为 X.400、FTAM 等提供连接控制。",
+        "ISO 8649/8650"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "ISO 8072 · ISO 8073 · X.224"
+}

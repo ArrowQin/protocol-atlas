@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMB · 服务器消息块 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 5–7 / SMB</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">SMB: Server Message Block</div>
+      <h1>SMB <span>服务器消息块</span></h1>
+      <p class="hero-tagline">Windows 文件与打印机共享的基石。SMB 把远程文件当作本地资源访问，从 NetBIOS 时代一路演进到 SMB3 的多通道与加密。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5–7 层 · 会话/表示/应用</dd></div><div class="fact-row"><dt>标准</dt><dd>MS-SMB2 · RFC 1001</dd></div><div class="fact-row"><dt>默认端口</dt><dd>445 / TCP（SMB2/3）</dd></div><div class="fact-row"><dt>认证</dt><dd>NTLM · Kerberos</dd></div><div class="fact-row"><dt>当前版本</dt><dd>SMB 3.1.1</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SMB 是<strong>客户端—服务器架构的文件共享协议</strong>，也用于打印机、命名管道与进程间通信。它最早由 IBM 开发，后经 Microsoft 大幅扩展，成为 Windows 网络的事实标准。</p><p>SMB 的工作方式是「远程过程调用式」的：客户端发送 <em>SMB 命令</em>（如 Create、Read、Write、Close），服务器返回对应响应。上层应用看到的仍是普通文件路径（如 <code>\\server\share\file.txt</code>），完全感知不到网络细节。</p><p>SMB1 因设计老旧、漏洞频发（EternalBlue 等）已被废弃；SMB2 大幅精简命令集，SMB3 引入多通道、SMB Direct（RDMA）、透明故障转移与端到端加密。</p></div><div class="callout"><b>端口 139 与 445 的区别：</b>SMB1 早期跑在 NetBIOS 会话服务（TCP 139）之上；SMB2 起直接使用 TCP 445，不再依赖 NetBIOS。现代环境只需开放 445。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SMB2 报文头格式</h2><span class="section-en">SMB2 Header Format</span></div>
+    <div class="prose"><p>所有 SMB2 报文以一个<strong>固定 64 字节头部</strong>开始，之后跟特定命令的结构体。头部携带命令类型、消息 ID、会话与树连接标识，服务器据此把请求分派到正确的会话与共享目录。</p><p>下图为 SMB2 头部布局，方块宽度为视觉跨度。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SMB2 HEADER · MS-SMB2</div>
+          <div class="diagram-sub">固定 64 字节 · 命令分派与会话寻址 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="protocol" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="ProtocolId">ProtocolId</span><span class="fbits">4 B</span></div><div class="bit" data-field="struct" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="StructureSize">StructureSize</span><span class="fbits">2 B</span></div><div class="bit" data-field="credit" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="CreditCharge">CreditCharge</span><span class="fbits">2 B</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Status">Status</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="command" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Command">Command</span><span class="fbits">2 B</span></div><div class="bit" data-field="creditResp" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="CreditResponse">CreditResponse</span><span class="fbits">2 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Flags">Flags</span><span class="fbits">4 B</span></div><div class="bit" data-field="next" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="NextCommand">NextCommand</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="msgId" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="MessageId">MessageId</span><span class="fbits">8 B</span></div><div class="bit" data-field="processId" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="ProcessId">ProcessId</span><span class="fbits">4 B</span></div><div class="bit" data-field="treeId" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="TreeId">TreeId</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="sessionId" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="SessionId">SessionId</span><span class="fbits">8 B</span></div><div class="bit" data-field="signature" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="Signature">Signature</span><span class="fbits">16 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>协议标识与长度</span><span style="--c:#25808e"><i></i>返回状态</span><span style="--c:#74569c"><i></i>命令与流控</span><span style="--c:#a57322"><i></i>会话身份</span><span style="--c:#8396a9"><i></i>进程与树连接</span><span style="--c:#2f7d5b"><i></i>完整性签名</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "protocol",
+      "name": "ProtocolId",
+      "zh": "协议标识",
+      "bits": "4 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "固定为 0xFF 53 4D 42（\"SMB\" 的 ASCII 码加高位标志）。接收方用它快速确认这是一个 SMB2 报文，而不是其它协议。",
+      "points": [
+        "固定值 0xFF534D42",
+        "SMB1 以 0xFF 开头"
+      ]
+    },
+    {
+      "key": "struct",
+      "name": "StructureSize",
+      "zh": "结构大小",
+      "bits": "2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "该头部结构体的字节数，SMB2 头部固定为 64。若值不匹配，接收方直接拒绝，避免版本错配。",
+      "points": [
+        "SMB2 头部固定 64",
+        "用于版本校验"
+      ]
+    },
+    {
+      "key": "credit",
+      "name": "CreditCharge",
+      "zh": "信用点数",
+      "bits": "2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "Credits 流控机制：一个请求消耗多少信用点。大读写操作需要更多信用点，服务器通过 CreditResponse 补充。",
+      "points": [
+        "大 IO 消耗更多信用",
+        "防止客户端无限并发"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "返回状态码",
+      "bits": "4 字节",
+      "group": "返回状态",
+      "color": "#25808e",
+      "desc": "仅响应报文有效，表示请求处理结果：0 为 success，其余为 NTSTATUS 错误码（如 STATUS_ACCESS_DENIED）。",
+      "points": [
+        "0 = 成功",
+        "NTSTATUS 错误编码"
+      ]
+    },
+    {
+      "key": "command",
+      "name": "Command",
+      "zh": "命令码",
+      "bits": "2 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "指明要执行的操作：NEGOTIATE(0)、SESSION_SETUP(1)、TREE_CONNECT(3)、CREATE(5)、READ(8)、WRITE(9)、CLOSE(6) 等。",
+      "points": [
+        "协商/会话/文件操作",
+        "决定后续结构体类型"
+      ]
+    },
+    {
+      "key": "creditResp",
+      "name": "CreditResponse",
+      "zh": "信用响应",
+      "bits": "2 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "服务器授予客户端的信用点数。客户端据此控制并发请求数量，实现端到端流控。",
+      "points": [
+        "由服务器授予",
+        "控制并发窗口"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "4 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "最重要的一位是 SMB2_FLAGS_SIGNED，表示报文带有有效签名；其它位用于指明是否来自服务器、是否可压缩（SMB3.1.1）。",
+      "points": [
+        "SIGNED 位标识签名",
+        "支持压缩标志（3.1.1）"
+      ]
+    },
+    {
+      "key": "next",
+      "name": "NextCommand",
+      "zh": "下一命令偏移",
+      "bits": "4 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "指向链中下一个 SMB2 报文的偏移量，为 0 表示这是最后一个。多个命令可打包在同一个 TCP 段中，减少往返。",
+      "points": [
+        "0 = 链尾",
+        "支持命令链（compound）"
+      ]
+    },
+    {
+      "key": "msgId",
+      "name": "MessageId",
+      "zh": "消息编号",
+      "bits": "8 字节",
+      "group": "会话身份",
+      "color": "#a57322",
+      "desc": "客户端为每个请求分配的单调递增序号。服务器用它检测重放与乱序，异步响应也用它关联原请求。",
+      "points": [
+        "单调递增",
+        "用于重放检测"
+      ]
+    },
+    {
+      "key": "processId",
+      "name": "ProcessId",
+      "zh": "进程标识",
+      "bits": "4 字节",
+      "group": "进程与树连接",
+      "color": "#8396a9",
+      "desc": "标识发起请求的客户端进程，主要用于调试与披露跟踪（Lease breaking 场景）。",
+      "points": [
+        "标识调用进程",
+        "SMB2 中多为保留用途"
+      ]
+    },
+    {
+      "key": "treeId",
+      "name": "TreeId",
+      "zh": "树连接标识",
+      "bits": "4 字节",
+      "group": "进程与树连接",
+      "color": "#8396a9",
+      "desc": "TREE_CONNECT 成功后服务器返回的句柄，代表一个已挂载的共享目录。后续文件操作都带这个 ID。",
+      "points": [
+        "指向已挂载共享",
+        "由服务器分配"
+      ]
+    },
+    {
+      "key": "sessionId",
+      "name": "SessionId",
+      "zh": "会话标识",
+      "bits": "8 字节",
+      "group": "会话身份",
+      "color": "#a57322",
+      "desc": "SESSION_SETUP 认证成功后返回的会话句柄，关联用户身份与密钥。所有后续请求必须携带。",
+      "points": [
+        "关联认证用户",
+        "用于密钥派生"
+      ]
+    },
+    {
+      "key": "signature",
+      "name": "Signature",
+      "zh": "签名",
+      "bits": "16 字节",
+      "group": "完整性",
+      "color": "#2f7d5b",
+      "desc": "对除签名本身外的整个报文做 HMAC（NTLM 会话密钥）或 AES-CMAC（Kerberos），防止中间人篡改。SMB3 还可对整个报文加密。",
+      "points": [
+        "HMAC-SHA256 / AES-CMAC",
+        "SMB3 支持全报文加密"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="session">
+      <div class="section-head"><span class="section-num">03</span><h2>一次文件访问的完整流程</h2><span class="section-en">Session Lifecycle</span></div><div class="prose"><p>SMB 连接建立需要四个阶段，任何一步失败都无法访问共享资源：</p><p><strong>NEGOTIATE</strong> → <strong>SESSION_SETUP</strong> → <strong>TREE_CONNECT</strong> → <strong>CREATE / READ / WRITE / CLOSE</strong>。</p></div><div class="callout"><b>命名管道与 IPC$：</b>SMB 不只传文件。命名管道通过 <code>\IPC$</code> 共享承载 RPC 通信，是 MSRPC、WMI、打印服务等大量 Windows 管理协议的实际传输通道。</div><table class="addr-table"><thead><tr><th>阶段</th><th>命令</th><th>作用</th><th>关键结果</th></tr></thead><tbody><tr><td>1 · 协商</td><td>NEGOTIATE</td><td>客户端列出支持的 SMB 方言，服务器选定一个</td><td>确定 SMB 3.1.1 等版本</td></tr><tr><td>2 · 认证</td><td>SESSION_SETUP</td><td>交换 NTLM/Kerberos 凭据</td><td>获得 SessionId 与会话密钥</td></tr><tr><td>3 · 挂载</td><td>TREE_CONNECT</td><td>指定共享名（如 IPC$、C$）</td><td>获得 TreeId</td></tr><tr><td>4 · 操作</td><td>CREATE / READ / WRITE</td><td>打开句柄并读写文件</td><td>获得 FileId，传输数据</td></tr><tr><td>5 · 断开</td><td>CLOSE / LOGOFF</td><td>关闭句柄与会话</td><td>释放资源</td></tr></tbody></table></section>
+  <section class="section" id="dialects">
+      <div class="section-head"><span class="section-num">04</span><h2>方言演进与安全</h2><span class="section-en">Dialects &amp; Security</span></div><div class="prose"><p>SMB 用「方言（dialect）」描述版本。每次连接都要协商，双方取交集中最高的版本。版本差异直接决定可用特性与安全强度。</p></div><div class="callout"><b>为什么必须禁用 SMB1：</b>SMB1 存在著名的 EternalBlue（MS17-010）漏洞，WannaCry 勒索软件借此全球爆发。现代 Windows 默认关闭 SMB1，企业环境应显式确认其已禁用。</div><table class="addr-table"><thead><tr><th>方言</th><th>年份</th><th>关键特性</th><th>现状</th></tr></thead><tbody><tr><td>SMB 1.0</td><td>1990s</td><td>命令繁多、效率低下</td><td>已废弃，高危（EternalBlue）</td></tr><tr><td>SMB 2.0</td><td>2006</td><td>命令数从 100+ 降到 19，命令链</td><td>主流基线</td></tr><tr><td>SMB 2.1</td><td>2009</td><td>更大的读写缓冲、租约</td><td>Windows 7 起</td></tr><tr><td>SMB 3.0</td><td>2012</td><td>多通道、RDMA、加密、透明故障转移</td><td>Windows 8 / Server 2012</td></tr><tr><td>SMB 3.1.1</td><td>2015</td><td>AES-GCM 加密、预认证完整性、压缩</td><td>Windows 10 起，当前推荐</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>SMB 是应用层协议，其报文最终由 TCP 承载。不同方言的承载方式不同，理解这一点有助于排错与防火墙配置。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">文件/打印服务、命名管道、MSRPC ← 当前层</span></div><div class="stack-layer"><span class="slabel">SMB</span><span class="snames">SMB2 头部 · 命令结构 · 认证 · 签名</span></div><div class="stack-layer"><span class="slabel">L5 · 会话</span><span class="snames">NetBIOS（旧） / 直连 TCP（现代）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 445（SMB2/3） · 或 TCP 139（SMB1 over NetBIOS）</span></div><div class="stack-layer"><span class="slabel">可选</span><span class="snames">SMB over QUIC：UDP 443 + TLS 1.3</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>下列协议都是 SMB 家族的成员或变体，在全景图中点击节点会直接跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SMB2/3</td><td>SMB 第二/三代</td><td>SMB 的现代版本，命令精简、支持多通道与加密，是当前实际使用的 SMB。</td><td>MS-SMB2</td></tr><tr><td>CIFS</td><td>通用互联网文件系统</td><td>SMB1 的公开化名称，曾用于 Unix 与 Windows 互操作，现多作为 SMB 的旧称。</td><td>RFC 1001</td></tr><tr><td>SMB over QUIC</td><td>基于 QUIC 的 SMB</td><td>用 UDP 443 + TLS 1.3 封装 SMB，适用于公网与不可信网络，无入站端口暴露。</td><td>MS-SMB2</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=NTLM"><span class="rdot"></span>NTLM · 认证机制</a><a class="rel-chip" style="--c:#25808e" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 域认证</a><a class="rel-chip" style="--c:#74569c" href="/#p=MSRPC"><span class="rdot"></span>MSRPC · IPC$ 承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=NetBIOS"><span class="rdot"></span>NetBIOS · 早期承载</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · 传输层</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=TLS"><span class="rdot"></span>TLS · SMB over QUIC</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：MS-SMB2 · MS-SMB · RFC 1001 · SMB2/3 Protocol Specification</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

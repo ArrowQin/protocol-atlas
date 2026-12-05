@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAT · 网络地址转换 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3-4 / NAT</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Network Address Translation</div>
+      <h1>NAT <span>网络地址转换</span></h1>
+      <p class="hero-tagline">整个内网共享一个公网 IP 上网——NAT 用一张转换表重写地址与端口，延缓了 IPv4 耗尽，也悄悄改写了互联网的端到端原则。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 / 4 层 · 边界设备</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3022</dd></div><div class="fact-row"><dt>发布</dt><dd>2001 年 1 月</dd></div><div class="fact-row"><dt>核心功能</dt><dd>私网 ↔ 公网地址转换</dd></div><div class="fact-row"><dt>典型形态</dt><dd>NAPT / PAT（端口复用）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>NAT 让整个内网共享少量公网 IP 上网，是延缓 IPv4 地址耗尽的关键技术。它在网络边界重写数据报的源 / 目的地址（以及传输层端口），并维护一张<strong>转换表</strong>记住映射关系。</p><p>最常见的形态是 <strong>NAPT</strong>（也叫 PAT）：用「公网 IP + 不同端口」区分上千条内网会话，实现多对一转换。家用路由器几乎都在用它。</p></div><div class="callout"><b>破坏了端到端原则：</b>IP 的设计初衷是每台主机都有唯一地址、可直接通信。NAT 让内网主机<strong>对外部不可见</strong>，外部无法主动发起连接——P2P、VoIP 等应用因此需要 STUN / TURN 等穿透技术。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>NAPT 转换表项</h2><span class="section-en">NAPT Mapping Entry</span></div>
+    <div class="prose"><p>NAT 没有独立的线上报文格式，它通过<strong>改写 IP 与 TCP/UDP 头部字段</strong>实现转换。下图展示 NAPT 转换表的一条映射项——这是 NAT 设备的核心数据结构，记录了内网会话与外部地址的对应关系。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NAPT TRANSLATION ENTRY · LOGICAL STRUCTURE</div>
+          <div class="diagram-sub">逻辑结构示意 · 地址字段标注真实位宽 · 非线上报文格式</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="inside-local" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Inside Local IP">Inside Local IP</span><span class="fbits">32 bit</span></div><div class="bit" data-field="inside-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Inside Port">Inside Port</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="inside-global" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Inside Global IP">Inside Global IP</span><span class="fbits">32 bit</span></div><div class="bit" data-field="global-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Global Port">Global Port</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="outside-ip" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Outside Global IP">Outside Global IP</span><span class="fbits">32 bit</span></div><div class="bit" data-field="outside-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Outside Port">Outside Port</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="protocol" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Protocol">Protocol</span><span class="fbits">8 bit</span></div><div class="bit" data-field="timer" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Timer">Timer</span><span class="fbits">16 bit</span></div><div class="bit" data-field="zone-flags" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Flags / Zone">Flags / Zone</span><span class="fbits">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>内部侧</span><span style="--c:#25808e"><i></i>映射侧</span><span style="--c:#74569c"><i></i>外部侧</span><span style="--c:#8396a9"><i></i>管理字段</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "inside-local",
+      "name": "Inside Local",
+      "zh": "内部本地地址",
+      "bits": "32 bit",
+      "group": "内部侧",
+      "color": "#1f639e",
+      "desc": "内网主机的私网 IP 地址，如 <em>192.168.1.10</em>。这是数据包离开内网前的原始源地址，位于 RFC 1918 保留的私有地址段。",
+      "points": [
+        "RFC 1918 私有地址",
+        "在公网上不可路由"
+      ]
+    },
+    {
+      "key": "inside-port",
+      "name": "Inside Local Port",
+      "zh": "内部本地端口",
+      "bits": "16 bit",
+      "group": "内部侧",
+      "color": "#1f639e",
+      "desc": "内网主机使用的源端口，与私网 IP 共同标识一条内网会话。",
+      "points": [
+        "与私网 IP 组成会话标识",
+        "通常是操作系统随机分配的高端口"
+      ]
+    },
+    {
+      "key": "inside-global",
+      "name": "Inside Global",
+      "zh": "内部全局地址",
+      "bits": "32 bit",
+      "group": "映射侧",
+      "color": "#25808e",
+      "desc": "NAT 设备对外的公网 IP，即内网主机在外部世界「呈现」的地址。多条会话可以共享同一个公网 IP。",
+      "points": [
+        "通常是路由器公网接口地址",
+        "多条会话可共享"
+      ]
+    },
+    {
+      "key": "global-port",
+      "name": "Inside Global Port",
+      "zh": "全局端口",
+      "bits": "16 bit",
+      "group": "映射侧",
+      "color": "#25808e",
+      "desc": "NAT 为这条会话分配的公网端口。NAPT 正是靠它区分共享同一公网 IP 的不同会话，是端口复用的关键。",
+      "points": [
+        "区分复用同一公网 IP 的会话",
+        "NAPT 的核心机制"
+      ]
+    },
+    {
+      "key": "outside-ip",
+      "name": "Outside Global",
+      "zh": "外部全局地址",
+      "bits": "32 bit",
+      "group": "外部侧",
+      "color": "#74569c",
+      "desc": "通信对端的公网 IP 地址。记录它可以让映射项只用于特定对端，提高安全性。",
+      "points": [
+        "对端公网地址",
+        "可限制映射的适用范围"
+      ]
+    },
+    {
+      "key": "outside-port",
+      "name": "Outside Port",
+      "zh": "外部端口",
+      "bits": "16 bit",
+      "group": "外部侧",
+      "color": "#74569c",
+      "desc": "通信对端的端口号，与对端 IP 一起构成完整的会话目标。",
+      "points": [
+        "对端端口",
+        "与对端 IP 配对"
+      ]
+    },
+    {
+      "key": "protocol",
+      "name": "Protocol",
+      "zh": "传输层协议",
+      "bits": "8 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "传输层协议类型（TCP / UDP）。由于端口空间按协议独立，映射项必须区分协议——TCP 的 5000 端口与 UDP 的 5000 端口是两条不同的映射。",
+      "points": [
+        "TCP = 6 · UDP = 17",
+        "端口空间按协议隔离"
+      ]
+    },
+    {
+      "key": "timer",
+      "name": "Timer",
+      "zh": "老化计时器",
+      "bits": "16 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "映射项的老化计时器。一段时间无流量后条目被回收，释放公网端口供其他会话使用。TCP 与 UDP 的默认超时时长不同。",
+      "points": [
+        "超时回收端口",
+        "TCP / UDP 超时时长不同"
+      ]
+    },
+    {
+      "key": "zone-flags",
+      "name": "Flags / Zone",
+      "zh": "标志与区域",
+      "bits": "16 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "记录转换方向、地址池区域等管理信息，用于区分入站 / 出站规则，并把映射项关联到相应的地址池。",
+      "points": [
+        "区分入站 / 出站",
+        "关联地址池"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">03</span><h2>三种 NAT 类型</h2><span class="section-en">NAT Types</span></div><div class="prose"><p>静态 NAT 用于对外提供服务的服务器；动态 NAT 从地址池临时分配公网地址；而 NAPT 用端口复用让上千台主机共享一个公网 IP，是家用路由器和企业出口的主流选择。</p></div><table class="addr-table"><thead><tr><th>类型</th><th>别名</th><th>映射方式</th></tr></thead><tbody><tr><td>静态 NAT</td><td>Static NAT</td><td>一个私网地址固定映射一个公网地址</td></tr><tr><td>动态 NAT</td><td>Dynamic NAT</td><td>从地址池动态分配公网地址</td></tr><tr><td>端口复用</td><td>NAPT / PAT / Overload</td><td>多私网地址 + 端口映射到一个公网 IP</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>出站与入站流程</h2><span class="section-en">Translation Flow</span></div><div class="prose"><p>出站时，NAT 用「私网 IP + 源端口」查表，找到映射后把源地址改写为公网 IP:端口，并重新计算校验和。回包到达时，用「公网 IP + 目的端口」反查表，还原为内网地址后再转发给主机。</p></div><div class="callout"><b>校验和必须重算：</b>因为 IP 地址与端口都被改写，<strong>IP 头部校验和与 TCP/UDP 校验和都要重算</strong>——这是 NAT 设备每包必须付出的处理成本。</div></section>
+  <section class="section" id="traversal">
+      <div class="section-head"><span class="section-num">05</span><h2>NAT 穿越</h2><span class="section-en">NAT Traversal</span></div><div class="prose"><p>NAT 让内网主机对外部不可见，P2P 和实时通信因此难以建立直连。常用对策包括：<strong>STUN</strong> 探测自身的公网映射地址；<strong>TURN</strong> 通过中继服务器转发；<strong>ICE</strong> 综合两者选择最佳路径；<strong>UPnP / NAT-PMP</strong> 让应用自动请求端口映射。</p></div><div class="callout"><b>IPv6 的意义：</b>IPv6 恢复充足的端到端地址，理论上不再需要 NAT。过渡期仍有 NAT64 等转换机制，但设计目标已转向消除地址转换。</div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>NAT 工作在<strong>网络层与传输层的交界</strong>：改写 IPv4 头部的地址字段（L3），同时改写 TCP/UDP 的端口字段（L4）。它通常运行在路由器或防火墙上，是网络边界设备的功能。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · SIP · P2P</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP（端口被改写）</span></div><div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · NAT ← 当前协议 · 地址被改写</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · PPPoE</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>PAT（端口地址转换）是最常见的 NAT 形式，让多台内网主机共享一个公网 IP。日常语境里的「NAT 上网」几乎都是 PAT。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>PAT</td><td>端口地址转换</td><td>NAT 的多路复用形式，即 NAT 过载。</td><td>RFC 3022</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">8</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 被改写的地址</a><a class="rel-chip" style="--c:#25808e" href="/#p=PAT"><span class="rdot"></span>PAT · 端口地址转换</a><a class="rel-chip" style="--c:#74569c" href="/#p=NAT-T"><span class="rdot"></span>NAT-T · IPsec 穿越</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=STUN"><span class="rdot"></span>STUN · 地址探测</a><a class="rel-chip" style="--c:#a84270" href="/#p=TURN"><span class="rdot"></span>TURN · 中继穿越</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · 端到端回归</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3022 · RFC 2663</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

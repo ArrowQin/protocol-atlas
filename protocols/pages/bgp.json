@@ -1,0 +1,597 @@
+{
+  "file": "bgp.html",
+  "abbr": "BGP",
+  "titleCn": "边界网关协议",
+  "eyebrow": "Border Gateway Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 3 / BGP",
+  "tagline": "互联网的路由黏合剂。BGP 在自治系统之间交换可达性信息，用路径矢量而不是最短距离，决定数据包该走哪条跨国公路。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 / 7 层 · 控制平面"
+    ],
+    [
+      "标准",
+      "RFC 4271（BGP-4）"
+    ],
+    [
+      "发布",
+      "1994 年（BGP-4）"
+    ],
+    [
+      "默认端口",
+      "TCP 179"
+    ],
+    [
+      "算法",
+      "路径矢量 · 策略驱动"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "BGP 是互联网<strong>唯一的域间路由协议</strong>。它把网络划分为自治系统（AS），各 AS 的边界路由器通过 TCP 连接交换「我能到达哪些前缀」的信息。与 OSPF 追求最短路径不同，BGP 的核心是<strong>策略</strong>——路由选择由运营商的商业关系决定。",
+      "每条 BGP 路由都携带 <strong>AS_PATH</strong>，列出经过的自治系统序列。这既用于环路避免，也是选路的重要依据。"
+    ],
+    "callout": {
+      "title": "控制平面，不是数据平面",
+      "text": "BGP 自己<strong>不转发用户数据包</strong>。它只计算并下发路由表，真正的数据包仍由 IP 转发。因此 BGP 收敛慢一点不会中断已有流量，但会改变后续流量的走向。"
+    }
+  },
+  "format": {
+    "title": "BGP 报文与 UPDATE 结构",
+    "en": "BGP Message and UPDATE Format",
+    "intro": [
+      "所有 BGP 报文共享 19 字节通用头：<strong>16 字节 Marker</strong>（全 1）、2 字节长度、1 字节类型。类型 2 是 UPDATE，承载路由增删；路径属性以 TLV 形式描述路由的 AS_PATH、LOCAL_PREF、MED 等特征。",
+      "下图上半部是通用头与 UPDATE 各区段，下半部展开一条路径属性的结构，均为<strong>视觉跨度</strong>。"
+    ],
+    "diagramTitle": "BGP UPDATE · HEADER + WITHDRAWN + ATTRIBUTES + NLRI",
+    "diagramSub": "上半：通用头与 UPDATE 主体 · 下半：单条 Path Attribute 的 TLV 结构",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "marker",
+          "name": "Marker（16 字节全 1）",
+          "bits": "128 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "withdrawn-len",
+          "name": "Withdrawn Routes Length",
+          "bits": "16 bit",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "withdrawn-routes",
+          "name": "Withdrawn Routes",
+          "bits": "变长",
+          "span": 20,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "total-attr-len",
+          "name": "Total Path Attribute Length",
+          "bits": "16 bit",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "path-attrs",
+          "name": "Path Attributes",
+          "bits": "变长",
+          "span": 20,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "nlri",
+          "name": "NLRI（可达前缀）",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "attr-flags",
+          "name": "Flags",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "attr-type",
+          "name": "Type Code",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "attr-len",
+          "name": "Length",
+          "bits": "8/16 bit",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "attr-value",
+          "name": "Value",
+          "bits": "变长",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "通用报文头"
+      },
+      {
+        "color": "#25808e",
+        "label": "撤销路由"
+      },
+      {
+        "color": "#74569c",
+        "label": "路径属性"
+      },
+      {
+        "color": "#a84270",
+        "label": "网络层可达信息"
+      },
+      {
+        "color": "#8396a9",
+        "label": "属性 TLV"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "marker",
+      "name": "Marker",
+      "zh": "标记",
+      "bits": "16 字节",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "16 字节全为 1 的同步标记。启用认证时，Marker 可被用来承载认证数据。接收方靠它确认报文边界——TCP 是字节流，需要明确的帧定界。",
+      "points": [
+        "通常全为 1",
+        "认证时可承载认证信息"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "整个 BGP 报文的长度，含 19 字节头部，范围 19–4096。接收方据此从 TCP 字节流中切出完整报文。",
+      "points": [
+        "含头部，最小 19",
+        "最大 4096 字节"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "<em>1</em>=OPEN（建立会话）、<em>2</em>=UPDATE（发布/撤销路由）、<em>3</em>=NOTIFICATION（错误通告）、<em>4</em>=KEEPALIVE（保活）、<em>5</em>=ROUTE_REFRESH（请求重发）。",
+      "points": [
+        "2 = UPDATE，承载路由信息",
+        "4 = KEEPALIVE，仅 19 字节"
+      ]
+    },
+    {
+      "key": "withdrawn-len",
+      "name": "Withdrawn Routes Length",
+      "zh": "撤销路由长度",
+      "bits": "16 bit",
+      "group": "撤销路由",
+      "color": "#25808e",
+      "desc": "紧随其后的撤销路由列表的总字节数。为 0 表示本条 UPDATE 不撤销任何路由——只发布新路由。",
+      "points": [
+        "0 表示无撤销",
+        "以字节为单位"
+      ]
+    },
+    {
+      "key": "withdrawn-routes",
+      "name": "Withdrawn Routes",
+      "zh": "撤销路由列表",
+      "bits": "变长",
+      "group": "撤销路由",
+      "color": "#25808e",
+      "desc": "要撤回的前缀列表，每项由前缀长度（1 字节）加前缀字节组成。链路故障或策略变更时，BGP 用 UPDATE 把不可达的前缀通知邻居。",
+      "points": [
+        "用前缀长度 + 前缀编码",
+        "故障收敛时大量出现"
+      ]
+    },
+    {
+      "key": "total-attr-len",
+      "name": "Total Path Attribute Length",
+      "zh": "属性总长度",
+      "bits": "16 bit",
+      "group": "路径属性",
+      "color": "#74569c",
+      "desc": "Path Attributes 区的总字节数。为 0 表示这是一条纯撤销报文。接收方靠它把属性区与后面的 NLRI 区分开。",
+      "points": [
+        "0 表示纯撤销报文",
+        "用于分隔属性区与 NLRI"
+      ]
+    },
+    {
+      "key": "path-attrs",
+      "name": "Path Attributes",
+      "zh": "路径属性",
+      "bits": "变长",
+      "group": "路径属性",
+      "color": "#74569c",
+      "desc": "一串 TLV 属性，描述路由的<strong>来源、AS 路径、下一跳、本地优先级、MED、团体属性</strong>等。它们是 BGP 选路与策略控制的全部依据。",
+      "points": [
+        "AS_PATH / LOCAL_PREF / MED 都在这里",
+        "BGP 策略的核心载体"
+      ]
+    },
+    {
+      "key": "nlri",
+      "name": "NLRI",
+      "zh": "网络层可达信息",
+      "bits": "变长",
+      "group": "网络层可达信息",
+      "color": "#a84270",
+      "desc": "本条 UPDATE 新发布的可达前缀列表，同样用「长度 + 前缀」编码。对 IPv4 单播之外的地址族（IPv6、VPNv4），需通过 MP_REACH_NLRI 属性承载。",
+      "points": [
+        "列出新宣告的前缀",
+        "非 IPv4 需 MP-BGP 扩展"
+      ]
+    },
+    {
+      "key": "attr-flags",
+      "name": "Attribute Flags",
+      "zh": "属性标志",
+      "bits": "8 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "标志位说明属性是否<strong>可选</strong>（O）、是否<strong>过渡</strong>（T，向 eBGP 邻居转发）、是否<strong>部分</strong>（P）、长度是否为 <strong>2 字节</strong>（E）。未知的可选非过渡属性可忽略。",
+      "points": [
+        "O/T/P/E 四个标志",
+        "决定未知属性如何处理"
+      ]
+    },
+    {
+      "key": "attr-type",
+      "name": "Attribute Type Code",
+      "zh": "属性类型码",
+      "bits": "8 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "属性编号：<em>1</em>=ORIGIN、<em>2</em>=AS_PATH、<em>3</em>=NEXT_HOP、<em>4</em>=MED、<em>5</em>=LOCAL_PREF、<em>8</em>=COMMUNITY、<em>15</em>=MP_REACH_NLRI。",
+      "points": [
+        "2 = AS_PATH · 5 = LOCAL_PREF",
+        "15 用于 MP-BGP"
+      ]
+    },
+    {
+      "key": "attr-len",
+      "name": "Attribute Length",
+      "zh": "属性长度",
+      "bits": "8/16 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "Value 字段的字节数。标志位 E=0 时为 1 字节（最大 255），E=1 时为 2 字节。解析器必须先读标志位才能正确解释长度。",
+      "points": [
+        "由 E 标志决定 1 或 2 字节",
+        "长度不含 Flags/Type/Length 自身"
+      ]
+    },
+    {
+      "key": "attr-value",
+      "name": "Attribute Value",
+      "zh": "属性值",
+      "bits": "变长",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "属性的具体内容。AS_PATH 是一串 AS 号序列；LOCAL_PREF 是 32 位整数；COMMUNITY 是 4 字节标签。不同属性的值格式完全不同。",
+      "points": [
+        "格式由 Type Code 决定",
+        "AS_PATH 决定环路避免与选路"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pathvector",
+      "num": "03",
+      "title": "路径矢量与环路避免",
+      "en": "Path Vector and Loop Prevention",
+      "intro": [
+        "BGP 把每条路由看作<strong>经过的 AS 序列</strong>。路由器收到路由后检查 AS_PATH 中是否已有自己的 AS 号——如果有，说明这条路径会形成环路，直接丢弃。",
+        "这种机制不依赖全网的链路状态视图，因此能扩展到数万个自治系统——这是距离矢量与链路状态协议都难以做到的。"
+      ],
+      "callout": {
+        "title": "AS_PATH 预置成为策略工具",
+        "text": "运营商常用 <strong>AS_PATH Prepending</strong> 人为增加路径长度（重复写入自己的 AS 号），让某条链路在选路中<strong>显得更差</strong>，从而实现主备链路的流量工程。"
+      }
+    },
+    {
+      "id": "peering",
+      "num": "04",
+      "title": "对等体与状态机",
+      "en": "Peering and State Machine",
+      "intro": [
+        "BGP 邻居（Peer）通过 TCP 179 建立会话。两个 AS 之间若直接互联称为 <strong>eBGP</strong>，同一 AS 内部称为 <strong>iBGP</strong>。会话建立要经历一系列状态迁移。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "行为",
+          "失败后"
+        ],
+        "rows": [
+          [
+            "Idle",
+            "初始状态，等待启动事件",
+            "重试定时器"
+          ],
+          [
+            "Connect",
+            "尝试建立 TCP 连接",
+            "进入 Active"
+          ],
+          [
+            "Active",
+            "主动重连，等待 TCP 成功",
+            "回到 Connect"
+          ],
+          [
+            "OpenSent",
+            "TCP 已建立，发送 OPEN",
+            "发 NOTIFICATION"
+          ],
+          [
+            "OpenConfirm",
+            "收到 OPEN，等待 KEEPALIVE",
+            "回到 Idle"
+          ],
+          [
+            "Established",
+            "会话就绪，交换 UPDATE",
+            "收到错误回 Idle"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "selection",
+      "num": "05",
+      "title": "路由属性与选路",
+      "en": "Attributes and Best Path",
+      "intro": [
+        "到达同一前缀往往有多条路径。BGP 按<strong>严格的属性优先级</strong>逐项比较，直到选出唯一最佳路径。这里没有「最短」，只有「最符合策略」。"
+      ],
+      "table": {
+        "head": [
+          "顺序",
+          "属性",
+          "偏好"
+        ],
+        "rows": [
+          [
+            "1",
+            "Weight（Cisco 私有）",
+            "越大越优，仅本地有效"
+          ],
+          [
+            "2",
+            "LOCAL_PREF",
+            "越大越优，AS 内传播"
+          ],
+          [
+            "3",
+            "本地起源 / AS_PATH 长度",
+            "本地生成优先；路径越短越好"
+          ],
+          [
+            "4",
+            "ORIGIN 类型",
+            "IGP &gt; EGP &gt; Incomplete"
+          ],
+          [
+            "5",
+            "MED",
+            "越小越优，影响邻居进入本 AS"
+          ],
+          [
+            "6",
+            "eBGP vs iBGP",
+            "eBGP 优先"
+          ],
+          [
+            "7",
+            "IGP 度量 / Router ID",
+            "到下一跳最近，ID 最小"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scale",
+      "num": "06",
+      "title": "大规模部署",
+      "en": "Scaling the Internet",
+      "intro": [
+        "iBGP 要求全互联（Full Mesh），但上百台路由器时不可行。<strong>路由反射器（RR）</strong>允许一台设备向多个客户端反射路由，大幅减少会话数；<strong>联盟（Confederation）</strong>则把一个大 AS 拆成多个小 AS。",
+        "MP-BGP 通过新地址族扩展，除了 IPv4 还能承载 IPv6、VPNv4、组播与 EVPN 路由，成为现代数据中心网络控制面的基础。"
+      ],
+      "table": {
+        "head": [
+          "扩展",
+          "解决什么问题"
+        ],
+        "rows": [
+          [
+            "路由反射器",
+            "避免 iBGP 全互联的 N² 会话爆炸"
+          ],
+          [
+            "联盟",
+            "在大型 AS 内划分为多个子 AS"
+          ],
+          [
+            "MP-BGP",
+            "支持 IPv6 / VPN / EVPN 等多地址族"
+          ],
+          [
+            "BGPsec",
+            "用密码学签名验证 AS_PATH 真实性"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "07",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "BGP 用 TCP 作为可靠传输（端口 179），但属于<strong>网络层控制平面</strong>：它计算路由，IP 层负责按路由转发数据。这种「控制与转发分离」是现代路由器的基本架构。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "BGP ← 当前协议（控制平面）",
+          "focus": true
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 179 · 可靠会话"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 / IPv6 · 被计算的可达性",
+          "focus": true
+        },
+        {
+          "label": "数据平面",
+          "names": "IP 转发 ← 按 BGP 下发的路由表工作"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "9",
+  "related": [
+    {
+      "abbr": "TCP",
+      "label": "TCP · 可靠会话",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "OSPF",
+      "label": "OSPF · 域内路由",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RIP",
+      "label": "RIP · 距离矢量",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "IS-IS",
+      "label": "IS-IS · 链路状态",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 被宣告的前缀",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · MP-BGP 扩展",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "EIGRP",
+      "label": "EIGRP · 高级距离矢量",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 4271 · RFC 4760 · RFC 6793",
+  "variants": {
+    "num": "8",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "OSPF、RIP、EIGRP 是<strong>自治系统内部</strong>的路由协议，BGP 负责自治系统之间；VRRP 与 HSRP 解决的则是网关高可用，与路由计算互补。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "OSPF",
+        "开放最短路径优先",
+        "基于链路状态的域内路由协议。",
+        "RFC 2328"
+      ],
+      [
+        "RIP",
+        "路由信息协议",
+        "基于距离矢量的早期内部网关协议。",
+        "RFC 2453"
+      ],
+      [
+        "EIGRP",
+        "增强型内部网关路由",
+        "Cisco 的高级距离矢量路由协议。",
+        "Cisco"
+      ],
+      [
+        "VRRP",
+        "虚拟路由冗余协议",
+        "为默认网关提供高可用。",
+        "RFC 5798"
+      ],
+      [
+        "HSRP",
+        "热备份路由协议",
+        "Cisco 的网关冗余协议。",
+        "Cisco"
+      ]
+    ]
+  }
+}

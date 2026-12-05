@@ -1,0 +1,435 @@
+{
+  "file": "rdp.html",
+  "abbr": "RDP",
+  "titleCn": "远程桌面协议",
+  "eyebrow": "RDP: Remote Desktop Protocol",
+  "crumb": "MICROSOFT / LAYER 5–7 / RDP",
+  "tagline": "把整台 Windows 桌面「搬」到本地。RDP 传输图形界面、键鼠输入、音频与剪贴板，是远程办公与服务器运维的核心协议。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft"
+    ],
+    [
+      "OSI 层次",
+      "第 5–7 层 · 会话/应用"
+    ],
+    [
+      "标准",
+      "MS-RDPBCGR"
+    ],
+    [
+      "默认端口",
+      "3389 / TCP"
+    ],
+    [
+      "加密",
+      "TLS 1.2/1.3 + NLA"
+    ],
+    [
+      "图形",
+      "H.264 / H.265 / AVC"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RDP 是 Microsoft 开发的<strong>远程显示与输入协议</strong>。它把服务器端的屏幕变化编码后传给客户端，再把客户端的键盘、鼠标、触摸事件回传，形成完整的交互式远程桌面体验。",
+      "RDP 采用<strong>多层协议栈</strong>：底层用 TPKT 与 X.224 分帧，中间用 MCS（多点通信服务）建立虚拟通道，上层是 RDP 安全层与图形/输入/设备重定向等若干「静态虚拟通道」。剪贴板、打印机、驱动器重定向都是独立通道。",
+      "现代 RDP 默认启用 <strong>NLA（网络级认证）</strong>：在建立桌面会话前先用 CredSSP 完成用户认证，有效抵御中间人与暴力破解。"
+    ],
+    "callout": {
+      "title": "3389 端口不该直接暴露公网",
+      "text": "RDP 长期是勒索软件与暴力破解的头号目标。应通过 VPN 或堡垒机访问，启用 NLA 与账户锁定策略，并考虑更换端口只是「 security by obscurity」，不能替代真正的访问控制。"
+    }
+  },
+  "format": {
+    "title": "RDP 数据单元封装",
+    "en": "RDP PDU Encapsulation",
+    "intro": [
+      "RDP 报文有严格的分层封装：TPKT 提供长度分帧，X.224 提供连接导向传输，MCS 提供虚拟通道，最后才是 RDP 安全头与具体 PDU。下图展示从外到内的封装层次与关键字段。"
+    ],
+    "diagramTitle": "RDP PDU ENCAPSULATION · MS-RDPBCGR",
+    "diagramSub": "TPKT → X.224 → MCS → 安全层 → RDP PDU · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "tpkt",
+          "name": "TPKT Header",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "x224",
+          "name": "X.224",
+          "bits": "3–7 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "mcs",
+          "name": "MCS Header",
+          "bits": "~8 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "sec",
+          "name": "Security Header",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "ptype",
+          "name": "PDU Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "len",
+          "name": "PDU Length",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#a57322"
+        },
+        {
+          "key": "chan",
+          "name": "ChannelId",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#8396a9"
+        },
+        {
+          "key": "data",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 6,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "传输分帧"
+      },
+      {
+        "color": "#25808e",
+        "label": "多点通信"
+      },
+      {
+        "color": "#74569c",
+        "label": "安全层"
+      },
+      {
+        "color": "#a57322",
+        "label": "PDU 头"
+      },
+      {
+        "color": "#8396a9",
+        "label": "虚拟通道"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "载荷"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "tpkt",
+      "name": "TPKT Header",
+      "zh": "TPKT 头",
+      "bits": "4 字节",
+      "group": "传输分帧",
+      "color": "#1f639e",
+      "desc": "RDP 最外层封装，含版本号(0x03)、保留字节与 2 字节总长度。它让接收方能在 TCP 字节流中切出完整的数据单元。",
+      "points": [
+        "版本 0x03",
+        "提供长度分帧"
+      ]
+    },
+    {
+      "key": "x224",
+      "name": "X.224",
+      "zh": "X.224 头",
+      "bits": "3–7 字节",
+      "group": "传输分帧",
+      "color": "#1f639e",
+      "desc": "来自 OSI 传输协议的连接请求/确认结构，在 RDP 中只用于协商与保活，实际数据阶段多为简化的 DT TPDU。",
+      "points": [
+        "连接建立阶段使用",
+        "源自 OSI 协议栈"
+      ]
+    },
+    {
+      "key": "mcs",
+      "name": "MCS Header",
+      "zh": "MCS 头",
+      "bits": "约 8 字节",
+      "group": "多点通信",
+      "color": "#25808e",
+      "desc": "多点通信服务头，携带虚拟通道 ID 与用户 ID。RDP 用它把图形、输入、剪贴板等数据复用到不同通道。",
+      "points": [
+        "标识虚拟通道",
+        "支持多路复用"
+      ]
+    },
+    {
+      "key": "sec",
+      "name": "Security Header",
+      "zh": "安全头",
+      "bits": "变长",
+      "group": "安全层",
+      "color": "#74569c",
+      "desc": "包含签名与加密标志。根据协商的加密级别，可能是基本（仅 RC4）、签名或 FIPS/HYBRID（TLS + AES）模式。",
+      "points": [
+        "加密与签名标志",
+        "现代用 TLS + AES"
+      ]
+    },
+    {
+      "key": "ptype",
+      "name": "PDU Type",
+      "zh": "PDU 类型",
+      "bits": "1 字节",
+      "group": "PDU 头",
+      "color": "#a57322",
+      "desc": "指明 RDP PDU 类型：ConnectInitial、ConnectResponse、Set Keyboard Layout、FastPath Update、Input 等。",
+      "points": [
+        "控制/图形/输入",
+        "决定后续结构"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "PDU Length",
+      "zh": "PDU 长度",
+      "bits": "4 字节",
+      "group": "PDU 头",
+      "color": "#a57322",
+      "desc": "PDU 中数据部分的长度。FastPath 更新使用变长编码以节省带宽。",
+      "points": [
+        "标识数据长度",
+        "FastPath 用变长编码"
+      ]
+    },
+    {
+      "key": "chan",
+      "name": "ChannelId",
+      "zh": "通道标识",
+      "bits": "2 字节",
+      "group": "虚拟通道",
+      "color": "#8396a9",
+      "desc": "静态虚拟通道 ID（如 cliprdr 剪贴板、rdpdr 设备重定向）或动态通道 ID，指明数据归属。",
+      "points": [
+        "剪贴板/打印/磁盘",
+        "支持设备重定向"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "具体内容：位图更新、鼠标键盘事件、剪贴板格式、重定向数据等。图形数据常经 H.264/AVC 或远程FX 编码压缩。",
+      "points": [
+        "图形/输入/设备数据",
+        "支持图形编解码器"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pipeline",
+      "num": "03",
+      "title": "连接建立流程",
+      "en": "Connection Sequence",
+      "intro": [
+        "RDP 连接建立涉及 X.224 连接、MCS 协商、安全协商与 NLA 认证，之后才进入图形会话。"
+      ],
+      "callout": {
+        "title": "NLA 为什么重要",
+        "text": "没有 NLA 时，任何人都可以在 TLS 握手上成功建立会话并看到登录界面，从而在线猜测密码。NLA 要求在建立会话前先完成认证，失败的连接不会消耗桌面会话资源。"
+      },
+      "table": {
+        "head": [
+          "阶段",
+          "内容",
+          "关键点"
+        ],
+        "rows": [
+          [
+            "1 · 传输连接",
+            "TCP 三次握手到 3389",
+            "可被负载均衡器终止"
+          ],
+          [
+            "2 · X.224 连接",
+            "Connection Request / Confirm",
+            "协商 Class 0 传输"
+          ],
+          [
+            "3 · MCS 协商",
+            "ConnectInitial / ConnectResponse",
+            "分配用户 ID 与通道 ID"
+          ],
+          [
+            "4 · 安全协商",
+            "请求 TLS、交换证书",
+            "服务器身份验证"
+          ],
+          [
+            "5 · NLA 认证",
+            "CredSSP + NTLM/Kerberos",
+            "在会话前验证用户，抵御暴力破解"
+          ],
+          [
+            "6 · 会话启动",
+            "能力交换、通道连接、激活",
+            "进入图形与输入交互"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "channels",
+      "num": "04",
+      "title": "虚拟通道与设备重定向",
+      "en": "Virtual Channels",
+      "intro": [
+        "RDP 的强大之处在于<strong>虚拟通道</strong>：在一条 TCP 连接里复用多种逻辑数据流。静态通道在连接时协商，动态通道（DVC）按需创建。",
+        "常见的静态通道包括 <code>cliprdr</code>（剪贴板）、<code>rdpdr</code>（驱动器/打印机/智能卡重定向）、<code>rdpsnd</code>（音频输出）、<code>MS_T120</code>（曾经的安全漏洞入口）。"
+      ],
+      "table": {
+        "head": [
+          "通道",
+          "用途",
+          "方向"
+        ],
+        "rows": [
+          [
+            "cliprdr",
+            "剪贴板文本/文件共享",
+            "双向"
+          ],
+          [
+            "rdpdr",
+            "本地磁盘、打印机、串口重定向",
+            "双向"
+          ],
+          [
+            "rdpsnd / audin",
+            "音频播放 / 麦克风输入",
+            "下行 / 上行"
+          ],
+          [
+            "MS_RDP_DRIVE",
+            "驱动器重定向（新版）",
+            "双向"
+          ],
+          [
+            "Graphics Pipeline",
+            "图形命令与位图更新",
+            "下行"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "RDP 是典型的「协议栈中的协议」，理解各层职责有助于分析抓包。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "远程桌面、应用发布、会话集合"
+        },
+        {
+          "label": "RDP",
+          "names": "图形更新 · 输入 · 虚拟通道 · 安全性"
+        },
+        {
+          "label": "MCS",
+          "names": "多点通信服务 · 虚拟通道复用"
+        },
+        {
+          "label": "X.224 / TPKT",
+          "names": "连接传输与长度分帧"
+        },
+        {
+          "label": "TLS / TCP",
+          "names": "TLS 1.2/1.3 加密 · TCP 3389"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "TLS",
+      "label": "TLS · 传输加密",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "NTLM",
+      "label": "NTLM · NLA 认证",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · CredSSP",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载传输",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "SMB",
+      "label": "SMB · 驱动器重定向",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "QUIC",
+      "label": "QUIC · RDP over QUIC",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 RDP 同属 Microsoft 远程访问生态，或部分场景可由 RDP 网关承载。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "DirectAccess",
+        "直接访问",
+        "基于 IPsec 的无缝内网接入，让域内主机自动连回公司网络，常与远程桌面配合使用。",
+        "MS-DA"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "MS-RDPBCGR · MS-RDPERP · MS-RDPEFS · MS-CREDSSP"
+}

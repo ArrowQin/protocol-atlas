@@ -1,0 +1,407 @@
+{
+  "file": "ppp.html",
+  "abbr": "PPP",
+  "titleCn": "点对点协议",
+  "eyebrow": "Point-to-Point Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 2 / PPP",
+  "tagline": "两台设备之间的一条专线，如何承载起整个互联网。PPP 用一套帧格式和协商机制，让串口、ISDN、ADSL 都能跑 IP。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层 · 数据链路"
+    ],
+    [
+      "标准",
+      "RFC 1661 / 1662"
+    ],
+    [
+      "发布",
+      "1994 年（RFC 1661）"
+    ],
+    [
+      "典型承载",
+      "串口 · ISDN · ADSL"
+    ],
+    [
+      "前身",
+      "SLIP"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "PPP 是<strong>点到点链路</strong>上的数据链路层协议：通信双方只有一条直连通道，不需要 MAC 寻址，也不需要处理介质争用。它的任务是把上层分组（通常是 IP）封装成帧，并在链路建立时协商好参数。",
+      "相比早年的 SLIP，PPP 带来了三件关键能力：<strong>链路建立与认证</strong>（LCP）、<strong>网络层协商</strong>（NCP）、以及<strong>错误检测</strong>。这让拨号上网、 leased line 和后来的宽带接入都能用同一套机制。"
+    ],
+    "callout": {
+      "title": "PPP 至今仍在服役",
+      "text": "光纤与以太网普及后，纯串口 PPP 少了，但它的化身仍在：家用宽带的 <strong>PPPoE</strong> 就是把 PPP 帧放进以太网，沿用 PPP 的会话、认证与计费模型。"
+    }
+  },
+  "format": {
+    "title": "PPP 帧格式",
+    "en": "PPP Frame Format",
+    "intro": [
+      "PPP 帧以标志字节 <code>0x7E</code> 开始和结束，中间依次是地址、控制、协议、信息与校验字段。地址字段固定为 <code>0xFF</code>（广播），因为点到点链路只有一个对端——它的存在只是为了兼容 HDLC 的血统。"
+    ],
+    "diagramTitle": "PPP FRAME · RFC 1662",
+    "diagramSub": "面向字节 · 0x7E 定界 · 默认无序号无确认",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "flag1",
+          "name": "Flag",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "addr",
+          "name": "Address",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "ctrl",
+          "name": "Control",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "proto",
+          "name": "Protocol",
+          "bits": "1–2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "info",
+          "name": "Information",
+          "bits": "变长",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flag2",
+          "name": "Flag",
+          "bits": "1 B",
+          "span": 1,
+          "color": "#8396a9",
+          "short": "F"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "上层数据"
+      },
+      {
+        "color": "#74569c",
+        "label": "校验"
+      },
+      {
+        "color": "#8396a9",
+        "label": "定界与固定字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "帧定界符",
+      "bits": "1 字节",
+      "group": "定界",
+      "color": "#8396a9",
+      "desc": "固定为二进制 <code>01111110</code>（0x7E），标记一帧的开始。连续两个定界符之间为空帧，可用于链路空闲填充。",
+      "points": [
+        "固定值 0x7E",
+        "连续发送表示链路空闲"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址字段",
+      "bits": "1 字节",
+      "group": "固定字段",
+      "color": "#8396a9",
+      "desc": "固定为 <code>0xFF</code>（全站广播地址）。点到点链路只有唯一对端，无需寻址；保留该字段是为了与 HDLC 帧结构兼容。",
+      "points": [
+        "固定 0xFF",
+        "继承 HDLC 的历史遗留"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制字段",
+      "bits": "1 字节",
+      "group": "固定字段",
+      "color": "#8396a9",
+      "desc": "默认 <code>0x00</code>，表示无编号信息帧（UI）。PPP 默认不提供序号与确认，可靠性交给上层协议；需要时可通过 LCP 协商启用编号模式。",
+      "points": [
+        "默认 0x00 无编号帧",
+        "可靠传输交给 TCP 等上层"
+      ]
+    },
+    {
+      "key": "proto",
+      "name": "Protocol",
+      "zh": "协议类型",
+      "bits": "1–2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "指明信息字段承载的是哪种协议：<code>0x0021</code> 是 IPv4，<code>0x0057</code> 是 IPv6，<code>0xC021</code> 是 LCP，<code>0xC023</code> 是 PAP 认证。",
+      "points": [
+        "0x0021 = IPv4",
+        "0xC021 = LCP",
+        "奇数为单字节压缩形式"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Information",
+      "zh": "信息字段",
+      "bits": "0–1500 字节",
+      "group": "上层数据",
+      "color": "#25808e",
+      "desc": "真正要传的数据，默认是完整的上层分组。若 LCP 协商了字段压缩，可省去重复的协议前缀或控制字段。",
+      "points": [
+        "默认承载完整 IP 包",
+        "最大长度由 MRU 协商决定"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "2 字节",
+      "group": "校验",
+      "color": "#74569c",
+      "desc": "16 位循环冗余校验（CRC-16），覆盖地址、控制、协议与信息字段。接收方校验失败即静默丢帧——PPP 不重传，靠上层处理丢包。",
+      "points": [
+        "CRC-16 检错",
+        "错帧直接丢弃，不重传"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "帧结束符",
+      "bits": "1 字节",
+      "group": "定界",
+      "color": "#8396a9",
+      "desc": "另一个 0x7E 标记帧尾。为避免信息中出现 0x7E 造成误判，PPP 使用<strong>字节填充</strong>：把 0x7E 转义为 0x7D 5E，0x7D 转义为 0x7D 5D。",
+      "points": [
+        "字节填充避免定界冲突",
+        "0x7E → 0x7D 5E"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "phases",
+      "num": "03",
+      "title": "链路生命周期",
+      "en": "Link Phases",
+      "intro": [
+        "PPP 把一条链路的建立拆成明确的阶段：先由 LCP 协商物理与帧参数，再做认证，最后由各个 NCP 分别协商网络层。任何阶段失败都会回到链路关闭状态。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "主要协议",
+          "做什么"
+        ],
+        "rows": [
+          [
+            "链路建立",
+            "LCP",
+            "协商 MRU、认证协议、压缩、魔术字"
+          ],
+          [
+            "认证（可选）",
+            "PAP / CHAP",
+            "验证对端身份，CHAP 不传明文口令"
+          ],
+          [
+            "网络层协商",
+            "IPCP / IPv6CP",
+            "分配 IP 地址、协商 DNS 等参数"
+          ],
+          [
+            "数据传送",
+            "—",
+            "封装并传输上层分组，持续监测链路质量"
+          ],
+          [
+            "链路终止",
+            "LCP",
+            "交换 Terminate-Request / Ack 后关闭"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "auth",
+      "num": "04",
+      "title": "认证：PAP 与 CHAP",
+      "en": "Authentication",
+      "intro": [
+        "PAP 把用户名与口令<strong>明文</strong>发给对端，只在链路建立时发一次，容易被嗅探。CHAP 则采用挑战—响应：验证方发随机挑战，对端用口令做哈希后回传，口令本身不上线。"
+      ],
+      "callout": {
+        "title": "CHAP 也不等于绝对安全",
+        "text": "CHAP 依赖共享密钥与哈希，能防重放（挑战值每次不同），但弱口令仍可被离线字典攻击。现代宽带里 PPP 的认证常被封装在更外层的加密隧道中。"
+      }
+    },
+    {
+      "id": "pppoe",
+      "num": "05",
+      "title": "PPPoE：宽带里的 PPP",
+      "en": "PPP over Ethernet",
+      "intro": [
+        "以太网本身是广播介质，没有点到点链路。PPPoE 用发现阶段（PADI/PADO/PADR/PADS）在以太网中找到接入服务器并建立会话，之后把 PPP 帧封装进以太网帧传输。",
+        "这解释了为什么家用宽带要「拨号」、要输入账号密码、还要注意 MTU 通常设为 1492——那是 1500 字节以太网帧头减去 PPPoE 与 PPP 头的余量。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "报文",
+          "作用"
+        ],
+        "rows": [
+          [
+            "发现",
+            "PADI → PADO → PADR → PADS",
+            "发现接入集中器并分配会话 ID"
+          ],
+          [
+            "会话",
+            "PPP 帧封装在以太网中",
+            "走 LCP / 认证 / IPCP 全流程"
+          ],
+          [
+            "终止",
+            "PADT",
+            "拆除会话"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "PPP 在串口上直接跑字节流；在以太网上要通过 PPPoE 做一层会话封装。两种情况下它向上都只提供「一条可靠的点到点通道」。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · 各类应用"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6 · IPCP 协商"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "PPP ← 当前协议 · LCP · PAP · CHAP"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "RS-232 · ISDN · DSL · 以太网（PPPoE）"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "SLIP 是 PPP 的前身，只做最简单的 IP 封装；HDLC 是 PPP 帧结构的源头；PPPoE 则把 PPP 搬进以太网。它们与 PPP 共享点到点封装的核心思想。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "PPPoE",
+        "以太网上的 PPP",
+        "宽带接入中常见的会话封装。",
+        "RFC 2516"
+      ],
+      [
+        "HDLC",
+        "高级数据链路控制",
+        "同步串行链路的位透明帧协议。",
+        "ISO 13209"
+      ],
+      [
+        "SLIP",
+        "串行线路 IP",
+        "早期串行 IP 封装，已被 PPP 取代。",
+        "RFC 1055"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "PPPoE",
+      "label": "PPPoE · 宽带封装",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HDLC",
+      "label": "HDLC · 帧结构源头",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "L2TP",
+      "label": "L2TP · 隧道中的 PPP",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 承载的网络层",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DSL",
+      "label": "DSL · 物理接入",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 以太网络",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 1661 · RFC 1662 · RFC 2516 · RFC 1334"
+}

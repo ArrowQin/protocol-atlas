@@ -1,0 +1,563 @@
+{
+  "file": "smb.html",
+  "abbr": "SMB",
+  "titleCn": "服务器消息块",
+  "eyebrow": "SMB: Server Message Block",
+  "crumb": "MICROSOFT / LAYER 5–7 / SMB",
+  "tagline": "Windows 文件与打印机共享的基石。SMB 把远程文件当作本地资源访问，从 NetBIOS 时代一路演进到 SMB3 的多通道与加密。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft"
+    ],
+    [
+      "OSI 层次",
+      "第 5–7 层 · 会话/表示/应用"
+    ],
+    [
+      "标准",
+      "MS-SMB2 · RFC 1001"
+    ],
+    [
+      "默认端口",
+      "445 / TCP（SMB2/3）"
+    ],
+    [
+      "认证",
+      "NTLM · Kerberos"
+    ],
+    [
+      "当前版本",
+      "SMB 3.1.1"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SMB 是<strong>客户端—服务器架构的文件共享协议</strong>，也用于打印机、命名管道与进程间通信。它最早由 IBM 开发，后经 Microsoft 大幅扩展，成为 Windows 网络的事实标准。",
+      "SMB 的工作方式是「远程过程调用式」的：客户端发送 <em>SMB 命令</em>（如 Create、Read、Write、Close），服务器返回对应响应。上层应用看到的仍是普通文件路径（如 <code>\\\\server\\share\\file.txt</code>），完全感知不到网络细节。",
+      "SMB1 因设计老旧、漏洞频发（EternalBlue 等）已被废弃；SMB2 大幅精简命令集，SMB3 引入多通道、SMB Direct（RDMA）、透明故障转移与端到端加密。"
+    ],
+    "callout": {
+      "title": "端口 139 与 445 的区别",
+      "text": "SMB1 早期跑在 NetBIOS 会话服务（TCP 139）之上；SMB2 起直接使用 TCP 445，不再依赖 NetBIOS。现代环境只需开放 445。"
+    }
+  },
+  "format": {
+    "title": "SMB2 报文头格式",
+    "en": "SMB2 Header Format",
+    "intro": [
+      "所有 SMB2 报文以一个<strong>固定 64 字节头部</strong>开始，之后跟特定命令的结构体。头部携带命令类型、消息 ID、会话与树连接标识，服务器据此把请求分派到正确的会话与共享目录。",
+      "下图为 SMB2 头部布局，方块宽度为视觉跨度。"
+    ],
+    "diagramTitle": "SMB2 HEADER · MS-SMB2",
+    "diagramSub": "固定 64 字节 · 命令分派与会话寻址 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "protocol",
+          "name": "ProtocolId",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "struct",
+          "name": "StructureSize",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "credit",
+          "name": "CreditCharge",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "status",
+          "name": "Status",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "command",
+          "name": "Command",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "creditResp",
+          "name": "CreditResponse",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "next",
+          "name": "NextCommand",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "msgId",
+          "name": "MessageId",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "processId",
+          "name": "ProcessId",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "treeId",
+          "name": "TreeId",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "sessionId",
+          "name": "SessionId",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "signature",
+          "name": "Signature",
+          "bits": "16 B",
+          "span": 8,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议标识与长度"
+      },
+      {
+        "color": "#25808e",
+        "label": "返回状态"
+      },
+      {
+        "color": "#74569c",
+        "label": "命令与流控"
+      },
+      {
+        "color": "#a57322",
+        "label": "会话身份"
+      },
+      {
+        "color": "#8396a9",
+        "label": "进程与树连接"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "完整性签名"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "protocol",
+      "name": "ProtocolId",
+      "zh": "协议标识",
+      "bits": "4 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "固定为 0xFF 53 4D 42（\"SMB\" 的 ASCII 码加高位标志）。接收方用它快速确认这是一个 SMB2 报文，而不是其它协议。",
+      "points": [
+        "固定值 0xFF534D42",
+        "SMB1 以 0xFF 开头"
+      ]
+    },
+    {
+      "key": "struct",
+      "name": "StructureSize",
+      "zh": "结构大小",
+      "bits": "2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "该头部结构体的字节数，SMB2 头部固定为 64。若值不匹配，接收方直接拒绝，避免版本错配。",
+      "points": [
+        "SMB2 头部固定 64",
+        "用于版本校验"
+      ]
+    },
+    {
+      "key": "credit",
+      "name": "CreditCharge",
+      "zh": "信用点数",
+      "bits": "2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "Credits 流控机制：一个请求消耗多少信用点。大读写操作需要更多信用点，服务器通过 CreditResponse 补充。",
+      "points": [
+        "大 IO 消耗更多信用",
+        "防止客户端无限并发"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "返回状态码",
+      "bits": "4 字节",
+      "group": "返回状态",
+      "color": "#25808e",
+      "desc": "仅响应报文有效，表示请求处理结果：0 为 success，其余为 NTSTATUS 错误码（如 STATUS_ACCESS_DENIED）。",
+      "points": [
+        "0 = 成功",
+        "NTSTATUS 错误编码"
+      ]
+    },
+    {
+      "key": "command",
+      "name": "Command",
+      "zh": "命令码",
+      "bits": "2 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "指明要执行的操作：NEGOTIATE(0)、SESSION_SETUP(1)、TREE_CONNECT(3)、CREATE(5)、READ(8)、WRITE(9)、CLOSE(6) 等。",
+      "points": [
+        "协商/会话/文件操作",
+        "决定后续结构体类型"
+      ]
+    },
+    {
+      "key": "creditResp",
+      "name": "CreditResponse",
+      "zh": "信用响应",
+      "bits": "2 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "服务器授予客户端的信用点数。客户端据此控制并发请求数量，实现端到端流控。",
+      "points": [
+        "由服务器授予",
+        "控制并发窗口"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "4 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "最重要的一位是 SMB2_FLAGS_SIGNED，表示报文带有有效签名；其它位用于指明是否来自服务器、是否可压缩（SMB3.1.1）。",
+      "points": [
+        "SIGNED 位标识签名",
+        "支持压缩标志（3.1.1）"
+      ]
+    },
+    {
+      "key": "next",
+      "name": "NextCommand",
+      "zh": "下一命令偏移",
+      "bits": "4 字节",
+      "group": "命令与流控",
+      "color": "#74569c",
+      "desc": "指向链中下一个 SMB2 报文的偏移量，为 0 表示这是最后一个。多个命令可打包在同一个 TCP 段中，减少往返。",
+      "points": [
+        "0 = 链尾",
+        "支持命令链（compound）"
+      ]
+    },
+    {
+      "key": "msgId",
+      "name": "MessageId",
+      "zh": "消息编号",
+      "bits": "8 字节",
+      "group": "会话身份",
+      "color": "#a57322",
+      "desc": "客户端为每个请求分配的单调递增序号。服务器用它检测重放与乱序，异步响应也用它关联原请求。",
+      "points": [
+        "单调递增",
+        "用于重放检测"
+      ]
+    },
+    {
+      "key": "processId",
+      "name": "ProcessId",
+      "zh": "进程标识",
+      "bits": "4 字节",
+      "group": "进程与树连接",
+      "color": "#8396a9",
+      "desc": "标识发起请求的客户端进程，主要用于调试与披露跟踪（Lease breaking 场景）。",
+      "points": [
+        "标识调用进程",
+        "SMB2 中多为保留用途"
+      ]
+    },
+    {
+      "key": "treeId",
+      "name": "TreeId",
+      "zh": "树连接标识",
+      "bits": "4 字节",
+      "group": "进程与树连接",
+      "color": "#8396a9",
+      "desc": "TREE_CONNECT 成功后服务器返回的句柄，代表一个已挂载的共享目录。后续文件操作都带这个 ID。",
+      "points": [
+        "指向已挂载共享",
+        "由服务器分配"
+      ]
+    },
+    {
+      "key": "sessionId",
+      "name": "SessionId",
+      "zh": "会话标识",
+      "bits": "8 字节",
+      "group": "会话身份",
+      "color": "#a57322",
+      "desc": "SESSION_SETUP 认证成功后返回的会话句柄，关联用户身份与密钥。所有后续请求必须携带。",
+      "points": [
+        "关联认证用户",
+        "用于密钥派生"
+      ]
+    },
+    {
+      "key": "signature",
+      "name": "Signature",
+      "zh": "签名",
+      "bits": "16 字节",
+      "group": "完整性",
+      "color": "#2f7d5b",
+      "desc": "对除签名本身外的整个报文做 HMAC（NTLM 会话密钥）或 AES-CMAC（Kerberos），防止中间人篡改。SMB3 还可对整个报文加密。",
+      "points": [
+        "HMAC-SHA256 / AES-CMAC",
+        "SMB3 支持全报文加密"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "session",
+      "num": "03",
+      "title": "一次文件访问的完整流程",
+      "en": "Session Lifecycle",
+      "intro": [
+        "SMB 连接建立需要四个阶段，任何一步失败都无法访问共享资源：",
+        "<strong>NEGOTIATE</strong> → <strong>SESSION_SETUP</strong> → <strong>TREE_CONNECT</strong> → <strong>CREATE / READ / WRITE / CLOSE</strong>。"
+      ],
+      "callout": {
+        "title": "命名管道与 IPC$",
+        "text": "SMB 不只传文件。命名管道通过 <code>\\IPC$</code> 共享承载 RPC 通信，是 MSRPC、WMI、打印服务等大量 Windows 管理协议的实际传输通道。"
+      },
+      "table": {
+        "head": [
+          "阶段",
+          "命令",
+          "作用",
+          "关键结果"
+        ],
+        "rows": [
+          [
+            "1 · 协商",
+            "NEGOTIATE",
+            "客户端列出支持的 SMB 方言，服务器选定一个",
+            "确定 SMB 3.1.1 等版本"
+          ],
+          [
+            "2 · 认证",
+            "SESSION_SETUP",
+            "交换 NTLM/Kerberos 凭据",
+            "获得 SessionId 与会话密钥"
+          ],
+          [
+            "3 · 挂载",
+            "TREE_CONNECT",
+            "指定共享名（如 IPC$、C$）",
+            "获得 TreeId"
+          ],
+          [
+            "4 · 操作",
+            "CREATE / READ / WRITE",
+            "打开句柄并读写文件",
+            "获得 FileId，传输数据"
+          ],
+          [
+            "5 · 断开",
+            "CLOSE / LOGOFF",
+            "关闭句柄与会话",
+            "释放资源"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dialects",
+      "num": "04",
+      "title": "方言演进与安全",
+      "en": "Dialects & Security",
+      "intro": [
+        "SMB 用「方言（dialect）」描述版本。每次连接都要协商，双方取交集中最高的版本。版本差异直接决定可用特性与安全强度。"
+      ],
+      "callout": {
+        "title": "为什么必须禁用 SMB1",
+        "text": "SMB1 存在著名的 EternalBlue（MS17-010）漏洞，WannaCry 勒索软件借此全球爆发。现代 Windows 默认关闭 SMB1，企业环境应显式确认其已禁用。"
+      },
+      "table": {
+        "head": [
+          "方言",
+          "年份",
+          "关键特性",
+          "现状"
+        ],
+        "rows": [
+          [
+            "SMB 1.0",
+            "1990s",
+            "命令繁多、效率低下",
+            "已废弃，高危（EternalBlue）"
+          ],
+          [
+            "SMB 2.0",
+            "2006",
+            "命令数从 100+ 降到 19，命令链",
+            "主流基线"
+          ],
+          [
+            "SMB 2.1",
+            "2009",
+            "更大的读写缓冲、租约",
+            "Windows 7 起"
+          ],
+          [
+            "SMB 3.0",
+            "2012",
+            "多通道、RDMA、加密、透明故障转移",
+            "Windows 8 / Server 2012"
+          ],
+          [
+            "SMB 3.1.1",
+            "2015",
+            "AES-GCM 加密、预认证完整性、压缩",
+            "Windows 10 起，当前推荐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "SMB 是应用层协议，其报文最终由 TCP 承载。不同方言的承载方式不同，理解这一点有助于排错与防火墙配置。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "文件/打印服务、命名管道、MSRPC ← 当前层"
+        },
+        {
+          "label": "SMB",
+          "names": "SMB2 头部 · 命令结构 · 认证 · 签名"
+        },
+        {
+          "label": "L5 · 会话",
+          "names": "NetBIOS（旧） / 直连 TCP（现代）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 445（SMB2/3） · 或 TCP 139（SMB1 over NetBIOS）"
+        },
+        {
+          "label": "可选",
+          "names": "SMB over QUIC：UDP 443 + TLS 1.3"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "NTLM",
+      "label": "NTLM · 认证机制",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 域认证",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "MSRPC",
+      "label": "MSRPC · IPC$ 承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "NetBIOS",
+      "label": "NetBIOS · 早期承载",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 传输层",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · SMB over QUIC",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "下列协议都是 SMB 家族的成员或变体，在全景图中点击节点会直接跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "SMB2/3",
+        "SMB 第二/三代",
+        "SMB 的现代版本，命令精简、支持多通道与加密，是当前实际使用的 SMB。",
+        "MS-SMB2"
+      ],
+      [
+        "CIFS",
+        "通用互联网文件系统",
+        "SMB1 的公开化名称，曾用于 Unix 与 Windows 互操作，现多作为 SMB 的旧称。",
+        "RFC 1001"
+      ],
+      [
+        "SMB over QUIC",
+        "基于 QUIC 的 SMB",
+        "用 UDP 443 + TLS 1.3 封装 SMB，适用于公网与不可信网络，无入站端口暴露。",
+        "MS-SMB2"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "MS-SMB2 · MS-SMB · RFC 1001 · SMB2/3 Protocol Specification"
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DRDA · 分布式关系数据库架构 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / MAINFRAME / LAYER 7 / DRDA</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">DRDA: Distributed Relational Database Architecture</div>
+      <h1>DRDA <span>分布式关系数据库架构</span></h1>
+      <p class="hero-tagline">IBM DB2 的「SQL 语言」。DRDA 定义了客户端与远程 DB2 之间如何建立会话、绑定 SQL 语句与获取结果集，是大型机数据库访问的核心协议。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>IBM DRDA · DDM</dd></div><div class="fact-row"><dt>默认端口</dt><dd>50000 / TCP（DB2 LUW）</dd></div><div class="fact-row"><dt>数据格式</dt><dd>DDM（分布式数据管理）</dd></div><div class="fact-row"><dt>典型应用</dt><dd>DB2 · z/OS 大型机</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DRDA 是 IBM 制定的<strong>分布式数据库访问协议</strong>，让客户端访问远程 DB2 数据库就像访问本地一样。它定义了从连接建立、SQL 语句准备与执行，到结果集返回与事务管理的完整流程。</p><p>DRDA 基于 <strong>DDM（Distributed Data Management）</strong>架构，用一种分层的命令—响应模型：客户端发送 DDM 命令（如 ACCSEC、BIND、EXCSQLSTT），服务器返回对应的响应与数据。SQL 语句与参数用 DRDA 的数据类型编码。</p><p>DRDA 支持<strong>两阶段提交（2PC）</strong>，可协调跨多个 DB2 实例的分布式事务。它是 IBM 大型机数据库生态的关键，与 Microsoft 的 TDS（SQL Server）形成对应。</p></div><div class="callout"><b>DRDA 与 TDS 的对应：</b>DRDA 之于 DB2，正如 TDS 之于 SQL Server：都是数据库客户端—服务器协议，都处理连接、SQL 执行与结果返回。但 DRDA 基于 DDM 架构，编码方式不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DDM 命令结构</h2><span class="section-en">DDM Command Structure</span></div>
+    <div class="prose"><p>DRDA 的报文基于 <strong>DDM（Distributed Data Management）</strong>命令格式：每个命令由长度、魔术字节、格式类型、命令码与参数组成，参数本身也是嵌套的 DDM 结构。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DDM COMMAND · DRDA</div>
+          <div class="diagram-sub">长度 · 命令码 · 嵌套参数 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">4 B</span></div><div class="bit" data-field="magic" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="Magic">Magic</span><span class="fbits">1 B</span></div><div class="bit" data-field="fmt" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="Format">Format</span><span class="fbits">1 B</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Command">Command</span><span class="fbits">6 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="rdbnam" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="RDBNAM">RDBNAM</span><span class="fbits">变长</span></div><div class="bit" data-field="sqlstt" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="SQLSTT">SQLSTT</span><span class="fbits">变长</span></div><div class="bit" data-field="parms" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Parameters">Parameters</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>DDM 头</span><span style="--c:#25808e"><i></i>命令码</span><span style="--c:#74569c"><i></i>关键参数</span><span style="--c:#a57322"><i></i>嵌套参数</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "4 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "整个 DDM 命令的长度（含自身）。DDM 用长度前缀分帧，接收方据此从 TCP 流中切出完整命令。",
+      "points": [
+        "含头的命令长度",
+        "用于 TCP 分帧"
+      ]
+    },
+    {
+      "key": "magic",
+      "name": "Magic",
+      "zh": "魔术字节",
+      "bits": "1 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "固定为 0x0A（D0 的编码），标识这是一个 DDM 数据流。接收方据此识别 DRDA 协议。",
+      "points": [
+        "固定值 0x0A",
+        "标识 DDM 流"
+      ]
+    },
+    {
+      "key": "fmt",
+      "name": "Format",
+      "zh": "格式类型",
+      "bits": "1 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "指明命令的格式类别（如 DDM 命令、SQL 子命令等），决定后续命令码的解释方式。",
+      "points": [
+        "决定命令解析",
+        "影响命令码含义"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令码",
+      "bits": "6 字节",
+      "group": "命令码",
+      "color": "#25808e",
+      "desc": "DDM 命令的唯一标识，如 0x200A（ACCSEC 安全协商）、0x2408（BIND）、0x240D（EXCSQLSTT 执行 SQL）。",
+      "points": [
+        "如 EXCSQLSTT",
+        "决定操作类型"
+      ]
+    },
+    {
+      "key": "rdbnam",
+      "name": "RDBNAM",
+      "zh": "关系数据库名",
+      "bits": "变长",
+      "group": "关键参数",
+      "color": "#74569c",
+      "desc": "目标数据库的名称（Relational Database Name），用于标识要访问的 DB2 实例，特别是跨系统访问时。",
+      "points": [
+        "目标 DB2 实例",
+        "用于数据库定位"
+      ]
+    },
+    {
+      "key": "sqlstt",
+      "name": "SQLSTT",
+      "zh": "SQL 语句",
+      "bits": "变长",
+      "group": "关键参数",
+      "color": "#74569c",
+      "desc": "要执行的 SQL 语句文本（或预处理后的语句），在 EXCSQLSTT 等命令中携带。支持参数化查询。",
+      "points": [
+        "SQL 文本",
+        "执行的核心内容"
+      ]
+    },
+    {
+      "key": "parms",
+      "name": "Parameters",
+      "zh": "参数",
+      "bits": "变长",
+      "group": "嵌套参数",
+      "color": "#a57322",
+      "desc": "命令的参数集合，每个参数本身是嵌套的 DDM 结构（带长度与类型）。这种递归结构让 DDM 高度可扩展。",
+      "points": [
+        "嵌套的 DDM 结构",
+        "递归可扩展"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>DRDA 会话流程</h2><span class="section-en">Session Flow</span></div><div class="prose"><p>一次 DRDA 数据库访问经过安全协商、会话建立、SQL 绑定与执行、结果返回几个阶段。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>DDM 命令</th><th>作用</th></tr></thead><tbody><tr><td>1 · 安全协商</td><td>ACCSEC / ACCSEC RM</td><td>客户端与服务器协商认证方式与加密级别</td></tr><tr><td>2 · 建立会话</td><td>BIND</td><td>建立 RDB 会话，交换产品与能力信息</td></tr><tr><td>3 · 准备 SQL</td><td>PREPARE / BIND</td><td>准备 SQL 语句，生成访问计划</td></tr><tr><td>4 · 执行</td><td>EXCSQLSTT / EXCSQLIMM</td><td>执行语句（带参数或不带）</td></tr><tr><td>5 · 取结果</td><td>FETCH / QRYDSC</td><td>获取结果集描述与行数据</td></tr><tr><td>6 · 提交</td><td>RDBCMM / RDBRLLBCK</td><td>提交或回滚事务</td></tr></tbody></table></section>
+  <section class="section" id="twophase">
+      <div class="section-head"><span class="section-num">04</span><h2>分布式事务与两阶段提交</h2><span class="section-en">Distributed Transaction</span></div><div class="prose"><p>DRDA 支持跨多个 DB2 实例的<strong>分布式事务</strong>：一个事务可以更新多个数据库，通过两阶段提交（2PC）保证所有节点要么全部提交、要么全部回滚。</p><p>协调者（通常是客户端所在的应用服务器）先向所有参与者发送 PREPARE，收集投票；全部同意后再发送 COMMIT。这个过程由 DRDA 的同步点管理器（Sync Point Manager）协调。</p></div><div class="callout"><b>2PC 的经典问题：</b>两阶段提交在网络分区时可能阻塞：如果协调者在发出 COMMIT 前崩溃，参与者处于「不确定」状态。XA 与三阶段提交等机制试图缓解这些问题。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与其它数据库协议对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>DRDA 是数据库协议家族中的 IBM 代表，与其它协议各有生态。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>数据库</th><th>特点</th></tr></thead><tbody><tr><td>DRDA</td><td>IBM DB2</td><td>基于 DDM，支持 2PC，大型机核心</td></tr><tr><td>TDS</td><td>Microsoft SQL Server</td><td>令牌流编码，TDS 8.0 强制 TLS</td></tr><tr><td>PostgreSQL 协议</td><td>PostgreSQL</td><td>简洁的消息格式，开源生态</td></tr><tr><td>MySQL 协议</td><td>MySQL</td><td>紧凑的二进制协议</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">6</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TDS"><span class="rdot"></span>TDS · SQL Server 对应</a><a class="rel-chip" style="--c:#25808e" href="/#p=SNA"><span class="rdot"></span>SNA · 大型机网络</a><a class="rel-chip" style="--c:#74569c" href="/#p=IBM%20MQ"><span class="rdot"></span>IBM MQ · 消息中间件</a><a class="rel-chip" style="--c:#a57322" href="/#p=CICS"><span class="rdot"></span>CICS · 事务处理</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · 承载传输</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=TLS"><span class="rdot"></span>TLS · 加密通道</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IBM DRDA · DDM Architecture · DB2 Protocol</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

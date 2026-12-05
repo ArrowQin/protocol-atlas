@@ -1,0 +1,151 @@
+{
+  "file": "sctp.html",
+  "abbr": "SCTP",
+  "titleCn": "流控制传输协议",
+  "eyebrow": "Stream Control Transmission Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 4 / SCTP",
+  "tagline": "它像 TCP 一样可靠，却用「关联」取代连接、用「多流」避免队头阻塞、用「多宿主」扛住链路故障——为电信信令而生的传输层第三选择。",
+  "facts": [
+    ["协议族", "TCP/IP"],
+    ["OSI 层次", "第 4 层 · 传输层"],
+    ["标准", "RFC 4960"],
+    ["发布", "2007 年 9 月"],
+    ["连接方式", "面向关联 · 可靠交付"],
+    ["头部长度", "通用头 12 字节 + 数据块"]
+  ],
+  "overview": {
+    "paras": [
+      "SCTP 是传输层的第三种主流协议，最初为在 IP 网上承载<strong>电话信令（SS7）</strong>而设计。它保留了 TCP 的可靠性，却针对电信场景补上了三个关键能力。",
+      "它用<strong>多流</strong>避免一条流的数据丢失阻塞其他流，用<strong>多宿主</strong>让一个关联跨越多个 IP 地址、在主路径故障时无缝切换，并用<strong>消息边界保留</strong>替代 TCP 的字节流语义。"
+    ],
+    "callout": {
+      "title": "生不逢时",
+      "text": "SCTP 技术上很先进，但在通用互联网中应用有限，主要活跃于电信核心网（如 Diameter、SIGTRAN）。Web 领域后来用 QUIC 实现了类似的多流思路。"
+    }
+  },
+  "format": {
+    "title": "SCTP 通用头部",
+    "en": "Common Header",
+    "intro": [
+      "SCTP 报文由<strong>通用头 + 若干数据块（Chunk）</strong>组成。通用头固定 12 字节， Verification Tag 用于防止旧报文误入新关联，Checksum 采用 CRC-32c。"
+    ],
+    "diagramTitle": "SCTP COMMON HEADER · 12 BYTES",
+    "diagramSub": "每格 1 bit · 每行 32 bit · 其后跟随可变数量的 Chunk",
+    "maxBits": 32,
+    "rows": [
+      [
+        { "key": "source-port", "name": "Source Port", "bits": "16 bit", "span": 16, "color": "#1f639e" },
+        { "key": "dest-port", "name": "Destination Port", "bits": "16 bit", "span": 16, "color": "#1f639e" }
+      ],
+      [
+        { "key": "verification", "name": "Verification Tag", "bits": "32 bit", "span": 32, "color": "#25808e" }
+      ],
+      [
+        { "key": "checksum", "name": "Checksum（CRC-32c）", "bits": "32 bit", "span": 32, "color": "#a84270" }
+      ],
+      [
+        { "key": "chunks", "name": "Chunks（数据块，可变）", "bits": "变长", "span": 32, "color": "#8396a9", "optional": true }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "端口寻址" },
+      { "color": "#25808e", "label": "关联标识" },
+      { "color": "#a84270", "label": "校验" },
+      { "color": "#8396a9", "label": "数据块" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "source-port", "name": "Source Port", "zh": "源端口", "bits": "16 bit", "group": "端口寻址", "color": "#1f639e",
+      "desc": "发送方端口号。与 TCP/UDP 共用 16 位端口空间，但 SCTP 的「关联」概念不等同于连接。",
+      "points": ["16 位端口号", "与目的端口构成关联端点"]
+    },
+    {
+      "key": "dest-port", "name": "Destination Port", "zh": "目的端口", "bits": "16 bit", "group": "端口寻址", "color": "#1f639e",
+      "desc": "接收方端口号。电信信令中常见专用端口，如 Diameter 使用 3868。",
+      "points": ["指明目标应用", "Diameter 常用 3868"]
+    },
+    {
+      "key": "verification", "name": "Verification Tag", "zh": "验证标签", "bits": "32 bit", "group": "关联标识", "color": "#25808e",
+      "desc": "关联建立时双方各自随机生成并交换。每个报文都携带对方分配的标签，<strong>标签不匹配就丢弃</strong>——这防止了旧关联的延迟报文误入新关联。",
+      "points": ["关联建立时随机交换", "防止旧报文误入新关联"]
+    },
+    {
+      "key": "checksum", "name": "Checksum", "zh": "校验和", "bits": "32 bit", "group": "校验", "color": "#a84270",
+      "desc": "采用 <strong>CRC-32c</strong> 校验整个报文。相比 TCP/UDP 的 16 位反码校验和，检错能力更强——这是电信级可靠性的要求。",
+      "points": ["CRC-32c，比 16 位校验更强", "覆盖整个 SCTP 报文"]
+    },
+    {
+      "key": "chunks", "name": "Chunks", "zh": "数据块", "bits": "变长", "group": "数据块", "color": "#8396a9",
+      "desc": "通用头之后跟随多个 Chunk，每个有自己的类型、标志、长度和内容。数据用 DATA 块承载，控制用 INIT / SACK / HEARTBEAT 等块——这种结构化设计便于扩展。",
+      "points": ["DATA 块传数据，SACK 块确认", "类型-长度-值结构，易扩展"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "association", "num": "03", "title": "关联与四次握手", "en": "Association Setup",
+      "intro": [
+        "SCTP 用<strong>关联（Association）</strong>取代 TCP 的「连接」，因为它允许多地址参与。建立用四次握手：INIT → INIT ACK → COOKIE ECHO → COOKIE ACK。",
+        "引入 <strong>Cookie</strong> 机制是关键：服务端在 INIT ACK 中把状态信息编码成 Cookie 发回，自己不分配资源；直到收到 COOKIE ECHO 才建立状态。这从根本上防御了 SYN Flood 攻击。"
+      ],
+      "callout": {
+        "title": "Cookie 的价值",
+        "text": "TCP 的 SYN Flood 之所以有效，是因为服务端一收到 SYN 就分配半开连接。SCTP 让服务端<strong>先保持无状态</strong>，用 Cookie 把状态回传给客户端保管，杜绝了这类资源耗尽攻击。"
+      }
+    },
+    {
+      "id": "multistream", "num": "04", "title": "多流与多宿主", "en": "Multi-streaming and Multi-homing",
+      "intro": [
+        "<strong>多流</strong>：一个关联内可包含多条独立的流，每条流有自己的序列号。某条流的数据丢失只影响该流，不会像 TCP 那样阻塞后续所有数据——避免了队头阻塞。",
+        "<strong>多宿主</strong>：关联的两端都可以绑定多个 IP 地址。主路径故障时，SCTP 自动把流量切换到备用地址，无需重新建立关联——这对电信级可用性至关重要。"
+      ],
+      "protoGrid": [
+        { "num": "INIT", "nm": "关联初始化请求" },
+        { "num": "SACK", "nm": "选择性确认（可确认非连续块）" },
+        { "num": "DATA", "nm": "用户数据块" },
+        { "num": "HEARTBEAT", "nm": "心跳 · 探测路径可用性" },
+        { "num": "ERROR", "nm": "错误通知" },
+        { "num": "SHUTDOWN", "nm": "正常关闭关联" }
+      ]
+    },
+    {
+      "id": "compare", "num": "05", "title": "与 TCP / UDP 的对比", "en": "Comparison",
+      "intro": [
+        "SCTP 结合了 TCP 的可靠与 UDP 的消息导向：它可靠传输，但<strong>保留消息边界</strong>（应用层写一条消息，对端就收到一条，不会像 TCP 那样粘包）。"
+      ],
+      "table": {
+        "head": ["特性", "TCP", "UDP", "SCTP"],
+        "rows": [
+          ["可靠性", "可靠", "不可靠", "可靠"],
+          ["数据模型", "字节流", "数据报", "消息流"],
+          ["多流", "无", "无", "支持"],
+          ["多宿主", "无", "无", "支持"],
+          ["抗 SYN Flood", "弱", "不适用", "Cookie 防御"],
+          ["头部开销", "20+ 字节", "8 字节", "12+ 字节"]
+        ]
+      }
+    },
+    {
+      "id": "encap", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "SCTP 处于传输层，可直接封装在 IPv4 / IPv6 中（IP 协议号 132），也可运行在 UDP 之上。它主要用于承载电信信令协议。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "SIGTRAN · Diameter · WebRTC（可选）" },
+        { "label": "L4 · 传输", "names": "TCP · UDP · SCTP ← 当前协议", "focus": true },
+        { "label": "L3 · 网络", "names": "IPv4 · IPv6" },
+        { "label": "L2 · 链路", "names": "Ethernet · Wi-Fi" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "TCP", "label": "TCP · 字节流可靠传输", "color": "#1f639e" },
+    { "abbr": "UDP", "label": "UDP · 数据报传输", "color": "#25808e" },
+    { "abbr": "QUIC", "label": "QUIC · 多流现代方案", "color": "#a57322" },
+    { "abbr": "IPv4", "label": "IPv4 · 承载 SCTP", "color": "#4a64ad" },
+    { "abbr": "TLS", "label": "TLS · 加密层", "color": "#a84270" },
+    { "abbr": "SIP", "label": "SIP · 信令协议", "color": "#74569c" }
+  ],
+  "reference": "RFC 4960 · RFC 9260"
+}

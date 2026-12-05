@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SNA · 系统网络架构 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / MAINFRAME / LAYER 2–7 / SNA</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">SNA: Systems Network Architecture</div>
+      <h1>SNA <span>系统网络架构</span></h1>
+      <p class="hero-tagline">IBM 大型机网络的完整协议体系。SNA 不只是一种协议，而是一整套分层架构，定义了从物理链路到应用会话的全部规则。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2–7 层 · 完整架构</dd></div><div class="fact-row"><dt>标准</dt><dd>IBM SNA · LU 6.2</dd></div><div class="fact-row"><dt>核心设备</dt><dd>VTAM · 通信控制器</dd></div><div class="fact-row"><dt>地址</dt><dd>NAU 网络可寻址单元</dd></div><div class="fact-row"><dt>现状</dt><dd>遗留大型机网络</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SNA 是 IBM 在 1970 年代开发的<strong>完整网络架构</strong>，涵盖物理层到应用层的全部层次。它比 OSI 参考模型更早提出分层思想，定义了节点、链路、路由与会话的完整规则，是 IBM 大型机生态的网络基础。</p><p>SNA 的核心概念是 <strong>NAU（网络可寻址单元）</strong>：网络中的每个可通信实体（终端、打印机、应用进程）都有一个 NAU 地址。会话（Session）在两个 NAU 之间建立，数据传输在会话内进行。</p><p>SNA  network 由<strong>主机（Host）、通信控制器与终端</strong>组成，采用集中式管理：主机上的 VTAM 负责会话建立与网络控制。虽然 SNA 已被 TCP/IP 大规模取代，但全球仍有大量金融、保险核心系统运行在 IBM 大型机上，通过 SNA 或其现代化封装（如 Enterprise Extender）通信。</p></div><div class="callout"><b>SNA 与 OSI 的关系：</b>SNA 的分层（物理层、数据链路层、网络层、传输层、会话层、表示层、应用层）与 OSI 高度对应，但细节不同。SNA 是具体实现，OSI 是后来的通用参考模型，两者互相借鉴。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SNA 基本链路单元（BIU）</h2><span class="section-en">Basic Information Unit</span></div>
+    <div class="prose"><p>SNA 的基本传输单元 BIU 由<strong>传输头（TH）与请求/响应头（RH）</strong>加上用户数据组成。TH 负责路由与序列控制，RH 负责会话与请求类型标识。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SNA BIU · TRANSMISSION HEADER</div>
+          <div class="diagram-sub">TH + RH + 用户数据 · 分层寻址 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="fid" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="FID">FID</span><span class="fbits">4 bit</span></div><div class="bit" data-field="thlen" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="TH Length">TH Length</span><span class="fbits">1 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Sequence">Sequence</span><span class="fbits">2 B</span></div><div class="bit" data-field="dafs" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="DAF/SAF">DAF/SAF</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="rhtype" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="RH Type">RH Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="rhfmt" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="RH Format">RH Format</span><span class="fbits">1 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="User Data">User Data</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>传输头标识</span><span style="--c:#25808e"><i></i>序列控制</span><span style="--c:#74569c"><i></i>目标/源地址</span><span style="--c:#a57322"><i></i>请求头</span><span style="--c:#8396a9"><i></i>用户数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "fid",
+      "name": "FID",
+      "zh": "格式标识",
+      "bits": "4 bit",
+      "group": "传输头标识",
+      "color": "#1f639e",
+      "desc": "Transmission Header 的格式类型（FID0–FID4），决定 TH 的具体布局与寻址方式。不同网络拓扑使用不同 FID 类型。",
+      "points": [
+        "FID0–FID4",
+        "决定 TH 结构"
+      ]
+    },
+    {
+      "key": "thlen",
+      "name": "TH Length",
+      "zh": "传输头长度",
+      "bits": "1 字节",
+      "group": "传输头标识",
+      "color": "#1f639e",
+      "desc": "传输头的字节数，用于接收方确定 RH 的起始位置。长度随 FID 类型与地址字段长度变化。",
+      "points": [
+        "TH 的字节数",
+        "用于定位 RH"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "2 字节",
+      "group": "序列控制",
+      "color": "#25808e",
+      "desc": "数据包的序号，用于会话内的排序、确认与流量控制，功能类似 TCP 的序列号。",
+      "points": [
+        "会话内序号",
+        "排序与流控"
+      ]
+    },
+    {
+      "key": "dafs",
+      "name": "DAF / SAF",
+      "zh": "目的/源地址字段",
+      "bits": "变长",
+      "group": "目标/源地址",
+      "color": "#74569c",
+      "desc": "目标与源 NAU 地址，网络节点据此路由 BIU 到正确的 NAU。地址长度与格式由 FID 类型决定。",
+      "points": [
+        "NAU 地址",
+        "用于网络路由"
+      ]
+    },
+    {
+      "key": "rhtype",
+      "name": "RH Type",
+      "zh": "请求头类型",
+      "bits": "1 字节",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "标识这是请求（Request）还是响应（Response），以及是否期望响应、是否为异常响应等控制信息。",
+      "points": [
+        "请求/响应",
+        "控制会话交互"
+      ]
+    },
+    {
+      "key": "rhfmt",
+      "name": "RH Format",
+      "zh": "请求头格式",
+      "bits": "1 字节",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "指明 RH 的格式类型（FMH），决定后续字段的含义，如是否包含功能管理头（Function Management Header）。",
+      "points": [
+        "决定 RH 布局",
+        "影响 FMH 解析"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "User Data",
+      "zh": "用户数据",
+      "bits": "变长",
+      "group": "用户数据",
+      "color": "#8396a9",
+      "desc": "上层应用的数据。对于 LU 6.2 会话，这里承载 APPC 的动词与参数；对于终端会话，则是 3270 数据流。",
+      "points": [
+        "APPC 或 3270 数据",
+        "承载应用信息"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="nau">
+      <div class="section-head"><span class="section-num">03</span><h2>NAU 与会话模型</h2><span class="section-en">NAU &amp; Sessions</span></div><div class="prose"><p>SNA 用 NAU 与会话构建整个网络的通信模型，所有通信都发生在两个 NAU 之间的会话中。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>英文</th><th>说明</th></tr></thead><tbody><tr><td>网络可寻址单元</td><td>NAU</td><td>网络中可通信的实体：LU（逻辑单元）、PU（物理单元）、SSCP（系统服务控制点）</td></tr><tr><td>逻辑单元</td><td>LU</td><td>应用与终端之间的接口，LU 6.2 支持程序间通信</td></tr><tr><td>物理单元</td><td>PU</td><td>节点的管理实体，负责链路与资源配置</td></tr><tr><td>会话</td><td>Session</td><td>两个 NAU 之间的逻辑连接，数据传输的前提</td></tr><tr><td>VTAM</td><td>VTAM</td><td>主机上的 SNA 核心软件，管理会话与网络资源</td></tr></tbody></table></section>
+  <section class="section" id="lu62">
+      <div class="section-head"><span class="section-num">04</span><h2>LU 6.2 与 APPC</h2><span class="section-en">LU 6.2 &amp; APPC</span></div><div class="prose"><p>LU 6.2 是 SNA 中最重要的逻辑单元类型，支持<strong>程序到程序的对等通信</strong>（APPC，Advanced Program-to-Program Communication）。它不同于早期的主机—终端模式，允许两个应用程序直接对话。</p><p>APPC 用「动词」（Verb）定义操作，如 ALLOCATE（分配会话）、SEND（发送数据）、RECEIVE（接收）、CONFIRM（确认）、DEALLOCATE（释放）。它支持事务 semantics 与同步点控制，是 DB2、CICS 等 IBM 产品互操作的基础。</p></div><div class="callout"><b>APPC 的现代回声：</b>APPC 的对等通信与事务模型可视为现代 RPC 与消息队列的早期形态。理解它有助于把握 IBM 大型机应用集成的历史脉络。</div></section>
+  <section class="section" id="modern">
+      <div class="section-head"><span class="section-num">05</span><h2>现代化与遗留</h2><span class="section-en">Modernization</span></div><div class="prose"><p>随着 TCP/IP 普及，SNA 网络逐步迁移。<strong>Enterprise Extender（EE）</strong>把 SNA 的 LU 6.2 流量封装在 UDP/IP 中（RFC 1390/2353），让 SNA 会话穿越 IP 网络，成为大型机网络现代化的主流方案。</p><p>DLSw（Data Link Switching）则通过 TCP 隧道桥接远端 SNA 与 NetBIOS 流量。这些技术让遗留大型机系统在现代 IP 网络中继续运行，保护了巨额的投资。</p></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议都是 SNA 生态的组成部分，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SDLC</td><td>同步数据链路控制</td><td>SNA 的数据链路层协议，HDLC 的前身，提供面向比特的可靠帧传输。</td><td>IBM SDLC</td></tr><tr><td>Token Ring</td><td>令牌环</td><td>IBM 主导的局域网技术，SNA 网络常见的链路层承载。</td><td>IEEE 802.5</td></tr><tr><td>VTAM</td><td>虚拟远程通信访问方法</td><td>主机上的 SNA 核心软件，管理会话、NAU 与网络资源。</td><td>IBM VTAM</td></tr><tr><td>SNA Routing</td><td>SNA 路由</td><td>SNA 网络中的路径选择与拓扑更新机制。</td><td>IBM SNA</td></tr><tr><td>APPC</td><td>高级程序间通信</td><td>基于 LU 6.2 的对等程序通信接口，用动词定义会话操作。</td><td>IBM APPC</td></tr><tr><td>LU 6.2</td><td>逻辑单元类型 6.2</td><td>支持程序间通信的 LU 类型，APPC 的底层会话基础。</td><td>IBM LU 6.2</td></tr><tr><td>APPN</td><td>高级对等网络</td><td>SNA 的对等网络扩展，支持动态路由与分布式会话管理。</td><td>IBM APPN</td></tr><tr><td>HPR</td><td>高性能路由</td><td>APPN 的增强路由协议，提供快速会话建立与自适应路由。</td><td>IBM HPR</td></tr><tr><td>AnyNet</td><td>任意网络</td><td>IBM 的 SNA/IP 互通方案，让 SNA 应用运行在 TCP/IP 网络上。</td><td>IBM AnyNet</td></tr><tr><td>DLSw</td><td>数据链路交换</td><td>通过 TCP 隧道桥接远端 SNA/NetBIOS 流量，实现跨 IP 网络的链路层互联。</td><td>RFC 1795</td></tr><tr><td>Enterprise Extender</td><td>企业扩展器</td><td>把 LU 6.2 流量封装在 UDP/IP 中，让 SNA 穿越现代 IP 网络。</td><td>RFC 2353</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=IBM%20MQ"><span class="rdot"></span>IBM MQ · 消息中间件</a><a class="rel-chip" style="--c:#25808e" href="/#p=DRDA"><span class="rdot"></span>DRDA · 数据库访问</a><a class="rel-chip" style="--c:#74569c" href="/#p=TN3270"><span class="rdot"></span>TN3270 · 终端仿真</a><a class="rel-chip" style="--c:#a57322" href="/#p=CICS"><span class="rdot"></span>CICS · 事务处理</a><a class="rel-chip" style="--c:#8396a9" href="/#p=SDLC"><span class="rdot"></span>SDLC · 链路层</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=Token%20Ring"><span class="rdot"></span>Token Ring · 局域网</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IBM SNA Reference · LU 6.2 · RFC 2353 (Enterprise Extender)</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X.25 · 分组交换数据网接口 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / OSI / LAYER 2–3 / X.25</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">X.25: Packet Switched Data Network</div>
+      <h1>X.25 <span>分组交换数据网接口</span></h1>
+      <p class="hero-tagline">在数字电话网上建「虚拟电路」。X.25 定义了 DTE 与 DCE 之间的分组交换接口，用逐跳差错控制在不可靠链路上提供可靠传输。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO / OSI · ITU-T</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2–3 层 · 链路/网络</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T X.25</dd></div><div class="fact-row"><dt>典型速率</dt><dd>9.6 / 64 kbit/s</dd></div><div class="fact-row"><dt>寻址</dt><dd>LCN 逻辑信道号（12 bit）</dd></div><div class="fact-row"><dt>现状</dt><dd>已由帧中继/IP 取代</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>X.25 是 ITU-T 制定的<strong>分组交换网络接口协议</strong>，规定了数据终端设备（DTE，如主机）与数据电路终接设备（DCE，如调制解调器）之间如何交换分组。它在 1970–1990 年代是广域网的主流，支撑了早期的公共分组交换网。</p><p>X.25 的核心思想是<strong>虚拟电路</strong>：通信前先建立一条逻辑连接（SVC 交换虚电路或 PVC 永久虚电路），所有分组沿同一路径传输，用 12 位的逻辑信道号（LCN）标识。</p><p>X.25 每一跳都做差错与流量控制（由下层的 LAPB 完成），这在当年铜线质量差的环境中是优点，但也带来高开销与高延迟。当光纤普及、链路误码率大幅下降后，帧中继与 IP 以其轻量优势取代了 X.25。</p></div><div class="callout"><b>为什么 X.25 慢：</b>逐跳确认、窗口流控与复杂的状态机让 X.25 开销很大。帧中继把这些可靠性保障交给端到端的高层协议，只做检错丢弃，因此吞吐显著更高。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>X.25 分组层包头</h2><span class="section-en">X.25 Packet Layer Header</span></div>
+    <div class="prose"><p>X.25 分组层在 LAPB 帧的信息字段中承载，包头<strong>至少 3 字节</strong>：第一字节含 Q/D 位与逻辑信道号高位，第二字节是 LCN 低位，第三字节含 P(R)/P(S) 与分组类型。</p><p>下图为数据分组的标准三字节头，方块宽度为视觉跨度。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">X.25 PACKET HEADER · ITU-T X.25</div>
+          <div class="diagram-sub">3 字节分组头 · 逻辑信道与序列号 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(10,1fr)"><div class="bit" data-field="q" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="Q">Q</span><span class="fbits">1 bit</span></div><div class="bit" data-field="d" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="D">D</span><span class="fbits">1 bit</span></div><div class="bit" data-field="mod" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Mod">Mod</span><span class="fbits">4 bit</span></div><div class="bit" data-field="lcnHi" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="LCN 高位">LCN 高位</span><span class="fbits">4 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="lcnLo" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="LCN 低位">LCN 低位</span><span class="fbits">8 bit</span></div><div class="bit" data-field="pr" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="P(R)">P(R)</span><span class="fbits">3 bit</span></div><div class="bit" data-field="m" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="M">M</span><span class="fbits">1 bit</span></div><div class="bit" data-field="ps" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="P(S)">P(S)</span><span class="fbits">3 bit</span></div><div class="bit" data-field="ptype" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="Type">Type</span><span class="fbits">1 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>限定与模数</span><span style="--c:#25808e"><i></i>逻辑信道号</span><span style="--c:#74569c"><i></i>序列号与类型</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "q",
+      "name": "Q 位",
+      "zh": "数据限定符",
+      "bits": "1 bit",
+      "group": "限定与模数",
+      "color": "#1f639e",
+      "desc": "Q=1 表示该分组携带的是用户数据（如 TCP/IP 报文），Q=0 表示是 X.25 本身的分组层控制信息。用于区分用户面与控制面。",
+      "points": [
+        "1 = 用户数据",
+        "0 = 控制分组"
+      ]
+    },
+    {
+      "key": "d",
+      "name": "D 位",
+      "zh": "投递确认位",
+      "bits": "1 bit",
+      "group": "限定与模数",
+      "color": "#1f639e",
+      "desc": "D 位用于端到端的投递确认（delivery confirmation），在注册与呼叫控制分组中有特定含义，普通数据分组中通常为 0。",
+      "points": [
+        "与投递确认相关",
+        "多数情况为 0"
+      ]
+    },
+    {
+      "key": "mod",
+      "name": "模数",
+      "zh": "序列号模数",
+      "bits": "4 bit",
+      "group": "限定与模数",
+      "color": "#1f639e",
+      "desc": "指明分组序列号的模数：模 8（3 bit 序号）或模 128（7 bit 序号）。它决定窗口大小与扩展序列号的用法。",
+      "points": [
+        "模 8 或 128",
+        "决定序号位数"
+      ]
+    },
+    {
+      "key": "lcnHi",
+      "name": "LCN 高位",
+      "zh": "逻辑信道号高 4 位",
+      "bits": "4 bit",
+      "group": "逻辑信道号",
+      "color": "#25808e",
+      "desc": "与低 8 位合起来构成 12 位逻辑信道号（1–4095），标识当前 DTE-DCE 链路上的一条虚电路。0 保留给控制分组。",
+      "points": [
+        "12 位虚电路标识",
+        "0 保留给控制"
+      ]
+    },
+    {
+      "key": "lcnLo",
+      "name": "LCN 低位",
+      "zh": "逻辑信道号低 8 位",
+      "bits": "8 bit",
+      "group": "逻辑信道号",
+      "color": "#25808e",
+      "desc": "LCN 的低 8 位。同一条物理线路上可同时复用数千条虚电路，每条由独立的 LCN 标识并维护自己的状态。",
+      "points": [
+        "与高位组成 12 位 LCN",
+        "支持大量并发虚电路"
+      ]
+    },
+    {
+      "key": "pr",
+      "name": "P(R)",
+      "zh": "接收序列号",
+      "bits": "3 bit",
+      "group": "序列号与类型",
+      "color": "#74569c",
+      "desc": "分组发送方对已接收分组的确认序号（piggyback 确认），用于滑动窗口流控。表示期望收到的下一个分组编号。",
+      "points": [
+        "捎带确认",
+        "滑动窗口流控"
+      ]
+    },
+    {
+      "key": "m",
+      "name": "M 位",
+      "zh": "更多数据位",
+      "bits": "1 bit",
+      "group": "序列号与类型",
+      "color": "#74569c",
+      "desc": "M=1 表示后面还有属于同一报文的分组（类似 IP 分片的 MF 位），接收方据此重组完整的用户消息。",
+      "points": [
+        "1 = 后续还有分组",
+        "用于消息重组"
+      ]
+    },
+    {
+      "key": "ps",
+      "name": "P(S)",
+      "zh": "发送序列号",
+      "bits": "3 bit",
+      "group": "序列号与类型",
+      "color": "#74569c",
+      "desc": "当前数据分组的发送序号，与 P(R) 一起实现模 8 的滑动窗口（窗口默认 2）流控。序号循环使用。",
+      "points": [
+        "当前分组序号",
+        "默认窗口较小"
+      ]
+    },
+    {
+      "key": "ptype",
+      "name": "分组类型位",
+      "zh": "类型标志",
+      "bits": "1 bit",
+      "group": "序列号与类型",
+      "color": "#74569c",
+      "desc": "在含 P(R)/P(S) 的数据分组中，该位固定为 0 以区别于其它分组类型（如 RR、RNR 等控制分组的类型编码）。",
+      "points": [
+        "数据分组为 0",
+        "区分数据与 RR/RNR"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="circuit">
+      <div class="section-head"><span class="section-num">03</span><h2>虚电路与通信阶段</h2><span class="section-en">Virtual Circuits</span></div><div class="prose"><p>X.25 通信分三个阶段：建立虚电路、数据传输、清除虚电路。SVC 按需建立，PVC 由网络预先配置。</p></div><div class="callout"><b>LCN 只在本地有效：</b>逻辑信道号是 DTE 与 DCE 之间的本地标识，端到端路径上每一跳的 LCN 可以不同。网络在交换机内部完成 LCN 的映射与转换。</div><table class="addr-table"><thead><tr><th>阶段</th><th>分组类型</th><th>作用</th></tr></thead><tbody><tr><td>建立</td><td>Call Request / Call Accepted</td><td>主叫方请求建立 SVC，被叫方接受后分配 LCN</td></tr><tr><td>数据传输</td><td>Data / RR / RNR</td><td>数据分组携带序号，RR/RNR 做流量控制</td></tr><tr><td>流控</td><td>RR / RNR</td><td>接收方用 RNR 暂停发送，用 RR 恢复</td></tr><tr><td>清除</td><td>Clear Request / Clear Confirm</td><td>任一方发起断开，释放 LCN 供复用</td></tr></tbody></table></section>
+  <section class="section" id="lapb">
+      <div class="section-head"><span class="section-num">04</span><h2>LAPB 与链路层</h2><span class="section-en">Link Access Procedure Balanced</span></div><div class="prose"><p>X.25 的数据链路层使用 <strong>LAPB</strong>（平衡型链路访问规程），是 HDLC 的一个子集。LAPB 在 DTE 与 DCE 之间提供可靠、面向比特的帧传输，负责差错检测、确认与重传。</p><p>LAPB 使用平衡模式（ABM），通信双方地位对等，都可发起传输。它采用 CRC-16 检错与选择重传，在误码率高的模拟线路上保证了 X.25 分组的可靠投递。</p></div><div class="callout"><b>分层可靠性：</b>X.25 在链路层（LAPB）与分组层都做流控与差错控制，双层保障换来可靠但也带来延迟。这是它与只做检错的帧中继最关键的区别。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与帧中继 / IP 的对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>随着链路质量改善，X.25 的逐跳可靠性变成了负担，更轻量的技术取而代之。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>X.25</th><th>帧中继</th><th>IP</th></tr></thead><tbody><tr><td>差错控制</td><td>逐跳确认 + 重传</td><td>仅 CRC 检错丢弃</td><td>由 TCP 端到端处理</td></tr><tr><td>流控</td><td>逐跳窗口</td><td>拥塞通知</td><td>TCP 拥塞控制</td></tr><tr><td>典型速率</td><td>≤ 64 kbit/s</td><td>64 kbit/s – 2 Mbit/s</td><td>高</td></tr><tr><td>开销</td><td>高</td><td>中</td><td>低</td></tr></tbody></table></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议与 X.25 同属分组交换与广域网接入家族，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>LAPB</td><td>平衡型链路访问规程</td><td>X.25 的数据链路层协议，HDLC 子集，负责逐帧的差错控制与确认。</td><td>ITU-T X.25</td></tr><tr><td>X.21</td><td>X.21 接口</td><td>X.25 常用的数字物理层接口标准，定义 DTE-DCE 的电气与规程特性。</td><td>ITU-T X.21</td></tr><tr><td>V.35</td><td>V.35 接口</td><td>高速串行通信的物理层标准，常用于连接路由器与 CSU/DSU，承载 X.25/帧中继。</td><td>ITU-T V.35</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=LAPB"><span class="rdot"></span>LAPB · 链路层</a><a class="rel-chip" style="--c:#25808e" href="/#p=Frame%20Relay"><span class="rdot"></span>帧中继 · 后继技术</a><a class="rel-chip" style="--c:#74569c" href="/#p=HDLC"><span class="rdot"></span>HDLC · LAPB 基础</a><a class="rel-chip" style="--c:#a57322" href="/#p=PPP"><span class="rdot"></span>PPP · 广域网封装</a><a class="rel-chip" style="--c:#8396a9" href="/#p=ISDN"><span class="rdot"></span>ISDN · 承载网络</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=IP"><span class="rdot"></span>IP · 网络层</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T X.25 · X.21 · V.35 · ISO 8208</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

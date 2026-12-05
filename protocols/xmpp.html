@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XMPP · 可扩展消息与存在协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / XMPP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Extensible Messaging and Presence Protocol</div>
+      <h1>XMPP <span>可扩展消息与存在协议</span></h1>
+      <p class="hero-tagline">用 XML 写成的实时通信语言。XMPP 把消息、在线状态与请求—应答都装进同一种 stanza，让不同厂商的 IM 系统能够互通。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6120 / 6121</dd></div><div class="fact-row"><dt>默认端口</dt><dd>5222（客户端）· 5269（服务器）</dd></div><div class="fact-row"><dt>报文形式</dt><dd>XML stanza</dd></div><div class="fact-row"><dt>扩展机制</dt><dd>XEP 系列</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>XMPP 是一种<strong>基于 XML 流</strong>的开放式实时通信协议。客户端与服务器之间建立长连接，双方持续交换短小的 XML 片段（stanza），因此消息延迟极低，也天然支持在线状态与离线消息。</p><p>它的核心只定义三种 stanza：message 传内容、presence 报告在线状态、iq 做请求—应答。其余能力——群聊、文件传输、多端同步——都通过 XEP 扩展逐层叠加，协议主干保持稳定。</p></div><div class="callout"><b>XMPP 是协议，不是某个 App：</b>很多人以为 XMPP 是一款聊天软件。其实它是<strong>开放的通信协议</strong>，可以自由选择服务器与客户端；不同实现只要遵守同样的 stanza 定义，就能互相发消息。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>XMPP Stanza 结构</h2><span class="section-en">XMPP Stanza</span></div>
+    <div class="prose"><p>一条 stanza 是一个 XML 元素：元素名决定类型，from / to 指明收发双方的 JID，type 描述语义，id 用于配对应答，子元素携带正文或扩展数据。</p><p>三类 stanza 共享同一套属性骨架，区别主要在子元素。下图把骨架与三类典型内容放在一张对照图里，方块宽度是<strong>视觉跨度</strong>。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">XMPP STANZA · RFC 6120</div>
+          <div class="diagram-sub">XML 流 · from / to / type / id · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="stanza" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="message">message</span><span class="fbits">元素名</span></div><div class="bit" data-field="from" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="from">from</span><span class="fbits">JID</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="to">to</span><span class="fbits">JID</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="type">type</span><span class="fbits">枚举</span></div><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="id">id</span><span class="fbits">字符串</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="body">body</span><span class="fbits">正文</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="presence" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="presence">presence</span><span class="fbits">状态</span></div><div class="bit" data-field="iq" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="iq">iq</span><span class="fbits">请求应答</span></div><div class="bit" data-field="roster" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="query">query</span><span class="fbits">花名册</span></div><div class="bit" data-field="xep" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="扩展元素">扩展元素</span><span class="fbits">XEP</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>寻址属性</span><span style="--c:#25808e"><i></i>语义控制</span><span style="--c:#74569c"><i></i>另外两类 stanza</span><span style="--c:#a57322"><i></i>内容与扩展</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "stanza",
+      "name": "Stanza Name",
+      "zh": "stanza 类型",
+      "bits": "元素名",
+      "group": "消息类型",
+      "color": "#1f639e",
+      "desc": "顶层元素只能是 message、presence 或 iq 三者之一。服务器根据元素名决定路由与投递策略，扩展内容必须放在子元素里，不能另起顶层元素。",
+      "points": [
+        "只有三种顶层元素",
+        "服务器据此决定路由"
+      ]
+    },
+    {
+      "key": "from",
+      "name": "from",
+      "zh": "发送方 JID",
+      "bits": "JID",
+      "group": "寻址属性",
+      "color": "#1f639e",
+      "desc": "发件人的 JID，如 <code>alice@example.com/mobile</code>。客户端发出的 stanza 通常省略 from，由服务器补上经过认证的真实地址，防止伪造。",
+      "points": [
+        "客户端可省略，服务器补全",
+        "防止身份伪造"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "to",
+      "zh": "接收方 JID",
+      "bits": "JID",
+      "group": "寻址属性",
+      "color": "#1f639e",
+      "desc": "目标 JID。省略时由服务器按语义处理：presence 广播给所有联系人，iq 视为发给服务器自身。JID 可带 resource 段，用来区分同一账号的多个设备。",
+      "points": [
+        "省略时行为依类型而定",
+        "resource 区分多端设备"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "type",
+      "zh": "语义类型",
+      "bits": "枚举值",
+      "group": "语义控制",
+      "color": "#25808e",
+      "desc": "message 的 type 有 normal / chat / groupchat / headline / error；presence 有 available / unavailable / subscribe 等；iq 有 get / set / result / error。",
+      "points": [
+        "message 区分私聊与群聊",
+        "iq 区分请求与响应"
+      ]
+    },
+    {
+      "key": "id",
+      "name": "id",
+      "zh": "消息标识",
+      "bits": "字符串",
+      "group": "语义控制",
+      "color": "#25808e",
+      "desc": "客户端生成的唯一标识，iq 请求与其响应必须使用同一个 id。message 与 presence 中它是可选的，常用于消息回执与去重。",
+      "points": [
+        "iq 请求与响应必须匹配",
+        "可用于回执与去重"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "body",
+      "zh": "消息正文",
+      "bits": "子元素",
+      "group": "消息内容",
+      "color": "#a57322",
+      "desc": "message 的文本内容，可以有多个 body 并用 xml:lang 区分语言。除正文外，message 还可携带 subject、thread 与任意扩展元素。",
+      "points": [
+        "可多语言并存",
+        "thread 标记会话线索"
+      ]
+    },
+    {
+      "key": "presence",
+      "name": "presence",
+      "zh": "在线状态",
+      "bits": "stanza",
+      "group": "另外两类",
+      "color": "#74569c",
+      "desc": "报告可用性：缺省 type 表示在线，unavailable 表示离线，subscribe / subscribed / unsubscribe 系列用于管理联系人订阅关系。可带 show 与 status 描述状态细节。",
+      "points": [
+        "在线 / 离线 / 订阅管理",
+        "show 与 status 描述状态"
+      ]
+    },
+    {
+      "key": "iq",
+      "name": "iq / Query",
+      "zh": "请求应答",
+      "bits": "stanza",
+      "group": "另外两类",
+      "color": "#74569c",
+      "desc": "Info/Query 提供请求—应答语义：get 查询信息，set 修改状态，对方以 result 或 error 回应。获取花名册、绑定资源、发起服务发现都走 iq。",
+      "points": [
+        "get / set → result / error",
+        "花名册与资源绑定都靠它"
+      ]
+    },
+    {
+      "key": "roster",
+      "name": "Roster Query",
+      "zh": "花名册查询",
+      "bits": "扩展子元素",
+      "group": "内容与扩展",
+      "color": "#a57322",
+      "desc": "联系人列表存放在服务器端，客户端用 <code>&lt;query xmlns='jabber:iq:roster'/&gt;</code> 读取。订阅状态决定谁能看到谁的在线状态。",
+      "points": [
+        "名单存在服务器",
+        "订阅与可见性分离"
+      ]
+    },
+    {
+      "key": "xep",
+      "name": "XEP Extensions",
+      "zh": "协议扩展",
+      "bits": "命名空间",
+      "group": "内容与扩展",
+      "color": "#8396a9",
+      "desc": "XMPP 扩展提案（XEP）用独立的 XML 命名空间定义新能力，如 XEP-0045 多用户聊天、XEP-0166 Jingle 音视频。核心服务器不必理解所有扩展即可转发。",
+      "points": [
+        "靠命名空间隔离",
+        "核心协议保持稳定"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="jid">
+      <div class="section-head"><span class="section-num">03</span><h2>JID 寻址</h2><span class="section-en">Jabber Identifier</span></div><div class="prose"><p>JID 形如 <code>本地部分@域名/资源</code>。本地部分是用户名，域名决定由哪台服务器负责，资源标识同一账号的具体连接（手机、网页、桌面客户端）。</p><p>服务器只解析到域名部分并负责投递，资源则由目标客户端所在服务器决定如何分发——这让一个账号多端在线成为可能。</p></div><table class="addr-table"><thead><tr><th>形式</th><th>例子</th><th>含义</th></tr></thead><tbody><tr><td>裸 JID</td><td>alice@example.com</td><td>账号本身，不含具体设备</td></tr><tr><td>完整 JID</td><td>alice@example.com/mobile</td><td>账号的某一个在线连接</td></tr><tr><td>域 JID</td><td>conference.example.com</td><td>服务或组件，如聊天室服务器</td></tr><tr><td>群聊 JID</td><td>room@conference.example.com/nick</td><td>多用户聊天中的某个昵称</td></tr></tbody></table></section>
+  <section class="section" id="stanzas">
+      <div class="section-head"><span class="section-num">04</span><h2>三类 stanza 的分工</h2><span class="section-en">Three Stanza Types</span></div><div class="prose"><p>XMPP 把实时通信中几乎所有交互都归到三种 stanza。这种精简设计让服务器实现简单，也让扩展可以在不改动主干的前提下叠加。</p></div><div class="callout"><b>为什么说 XMPP 是「流」协议：</b>客户端登录后与服务器保持一条长连接，stanza 在这条流上双向持续流动。服务器可以主动推送消息，不必像 HTTP 那样反复轮询。</div><table class="addr-table"><thead><tr><th>类型</th><th>语义</th><th>典型用途</th></tr></thead><tbody><tr><td>message</td><td>推送，无需响应</td><td>聊天消息、群聊、系统公告</td></tr><tr><td>presence</td><td>广播状态</td><td>上线、离开、离线、订阅请求</td></tr><tr><td>iq</td><td>请求—应答</td><td>登录绑定、花名册、服务发现、文件传输协商</td></tr></tbody></table></section>
+  <section class="section" id="routing">
+      <div class="section-head"><span class="section-num">05</span><h2>服务器间路由</h2><span class="section-en">Federation</span></div><div class="prose"><p>当收件人在别的域名时，本地服务器通过 DNS SRV 记录找到对方服务器（端口 5269），用 TLS 建立服务器到服务器的连接，再转发 stanza。这就是 XMPP 联邦——不同运营方之间无需中心机构即可互通。</p><p>服务器证书同时用于域名校验，防止 stanza 被投递到冒名的服务器。</p></div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>XMPP 基于 TCP 长连接，通常在外层加 TLS 加密。现代实现还支持通过 WebSocket 承载，以便在浏览器里使用。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">客户端 · 多端同步 · XEP 扩展</span></div><div class="stack-layer"><span class="slabel">XMPP</span><span class="snames">XML 流 · message / presence / iq ← 当前协议</span></div><div class="stack-layer"><span class="slabel">安全层</span><span class="snames">TLS（STARTTLS 或直连 5223）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 5222 / 5269 · WebSocket</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=DNS"><span class="rdot"></span>DNS SRV · 服务器发现</a><a class="rel-chip" style="--c:#25808e" href="/#p=TLS"><span class="rdot"></span>TLS · 流加密</a><a class="rel-chip" style="--c:#74569c" href="/#p=SIP"><span class="rdot"></span>SIP · 另一种会话信令</a><a class="rel-chip" style="--c:#a57322" href="/#p=MQTT"><span class="rdot"></span>MQTT · 发布订阅消息</a><a class="rel-chip" style="--c:#1f639e" href="/#p=HTTP"><span class="rdot"></span>HTTP · WebSocket 承载</a><a class="rel-chip" style="--c:#25808e" href="/#p=TCP"><span class="rdot"></span>TCP · 长连接底座</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6120 · RFC 6121 · RFC 7622 · XEP-0001</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

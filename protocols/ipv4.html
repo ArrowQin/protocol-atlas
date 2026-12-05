@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPv4 · 网际协议第 4 版 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / IPv4</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#address">地址体系</a>
+    <a class="toc-link" href="#fragment">分片</a>
+    <a class="toc-link" href="#encap">封装</a>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Internet Protocol version 4</div>
+      <h1>IPv4 <span>网际协议第 4 版</span></h1>
+      <p class="hero-tagline">互联网的核心网络层协议。把数据包从源主机送到目的主机，提供无连接、尽力而为的交付——不保证送达、不保证顺序、不保证完整，可靠性交给上层协议。</p>
+    </div>
+    <dl class="fact-card">
+      <div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div>
+      <div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层 · 网络层</dd></div>
+      <div class="fact-row"><dt>标准</dt><dd>RFC 791</dd></div>
+      <div class="fact-row"><dt>发布</dt><dd>1981 年 9 月</dd></div>
+      <div class="fact-row"><dt>地址长度</dt><dd>32 bit（4 字节）</dd></div>
+      <div class="fact-row"><dt>状态</dt><dd>现役 · 逐步向 IPv6 迁移</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>协议概览</h2>
+      <span class="section-en">Overview</span>
+    </div>
+    <div class="prose">
+      <p>IPv4 于 1981 年由 Jon Postel 在 <strong>RFC 791</strong> 中定义，是第一个被广泛部署的网际协议版本。它在 OSI 模型中位于<strong>网络层</strong>，向上层隐藏底层网络的差异，向下通过链路层把比特送到下一跳。</p>
+      <p>IPv4 的核心职责只有两件：<strong>寻址</strong>——用 32 位地址标识网络接口；<strong>路由</strong>——让路由器依据目的地址逐跳转发数据报。它本身不建立连接，也不维护状态，每个数据报独立处理。</p>
+      <div class="callout">
+        <b>设计取舍：</b>尽力而为（best-effort）意味着路由器在拥塞时可以直接丢弃数据报，不通知发送方。丢失、乱序、重复都由上层处理——这正是 TCP 存在的理由，也是 UDP 使用者的责任。
+      </div>
+      <p>32 位地址空间提供约 43 亿个地址。随着设备数量爆发，地址早在 2011 年前后耗尽，催生了 <strong>NAT</strong> 作为过渡手段，以及最终替代它的 <strong>IPv6</strong>（128 位地址）。今天 IPv4 仍承载互联网的大部分流量。</p>
+    </div>
+  </section>
+
+  <section class="section" id="format">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>数据报格式</h2>
+      <span class="section-en">Datagram Format</span>
+    </div>
+    <div class="prose">
+      <p>一个 IPv4 数据报由<strong>头部</strong>和<strong>数据载荷</strong>组成。头部长度可变，但固定部分为 20 字节；可选字段最多再增加 40 字节，因此头部总长在 20–60 字节之间。</p>
+    </div>
+
+    <!-- 交互提示 -->
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+
+    <div class="format-layout">
+      <div class="format-left">
+    <div class="diagram-wrap" style="margin-top:18px">
+      <div class="diagram-title">IPv4 HEADER · 32-BIT WORDS</div>
+      <div class="diagram-sub">每格代表 1 bit · 按字段真实位数占格 · 自上而下每行为 32 bit</div>
+
+      <div class="bit-grid">
+        <div class="ruler">
+          <span style="left:0%">0</span>
+          <span class="major" style="left:12.5%">4</span>
+          <span class="major" style="left:25%">8</span>
+          <span class="major" style="left:50%">16</span>
+          <span class="major" style="left:75%">24</span>
+          <span class="major" style="left:100%">31</span>
+        </div>
+
+        <!-- 第 1 行：版本 / IHL / DSCP+ECN / 总长度 -->
+        <div class="bit-row">
+          <div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname">Version</span><span class="fbits">4 bit</span></div>
+          <div class="bit" data-field="ihl" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname">IHL</span><span class="fbits">4 bit</span></div>
+          <div class="bit" data-field="dscp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname">DSCP / ECN</span><span class="fbits">8 bit</span></div>
+          <div class="bit" data-field="total-length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#4a64ad"><span class="fname">Total Length</span><span class="fbits">16 bit</span></div>
+        </div>
+        <!-- 第 2 行：标识 / 标志 / 片偏移 -->
+        <div class="bit-row">
+          <div class="bit" data-field="identification" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname">Identification</span><span class="fbits">16 bit</span></div>
+          <div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname">Flags</span><span class="fbits">3 bit</span></div>
+          <div class="bit" data-field="frag-offset" role="button" tabindex="0" aria-pressed="false" style="--span:13;--c:#74569c"><span class="fname">Fragment Offset</span><span class="fbits">13 bit</span></div>
+        </div>
+        <!-- 第 3 行：TTL / 协议 / 校验和 -->
+        <div class="bit-row">
+          <div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a84270"><span class="fname">TTL</span><span class="fbits">8 bit</span></div>
+          <div class="bit" data-field="protocol" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a84270"><span class="fname">Protocol</span><span class="fbits">8 bit</span></div>
+          <div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a84270"><span class="fname">Header Checksum</span><span class="fbits">16 bit</span></div>
+        </div>
+        <!-- 第 4 行：源地址 -->
+        <div class="bit-row">
+          <div class="bit" data-field="source" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#1f639e"><span class="fname">Source IP Address</span><span class="fbits">32 bit</span></div>
+        </div>
+        <!-- 第 5 行：目的地址 -->
+        <div class="bit-row">
+          <div class="bit" data-field="dest" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#1f639e"><span class="fname">Destination IP Address</span><span class="fbits">32 bit</span></div>
+        </div>
+        <!-- 第 6 行：选项 + 填充 -->
+        <div class="bit-row">
+          <div class="bit opt" data-field="options" role="button" tabindex="0" aria-pressed="false" style="--span:28;--c:#8396a9"><span class="fname">Options（可选，0–40 字节）</span><span class="fbits">变长</span></div>
+          <div class="bit opt" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname">Padding</span><span class="fbits">补齐 32 bit</span></div>
+        </div>
+      </div>
+
+      <div class="diagram-legend">
+        <span style="--c:#1f639e"><i></i>版本与寻址</span>
+        <span style="--c:#25808e"><i></i>服务类型</span>
+        <span style="--c:#4a64ad"><i></i>长度</span>
+        <span style="--c:#74569c"><i></i>分片相关</span>
+        <span style="--c:#a84270"><i></i>传输控制</span>
+      </div>
+    </div>
+      </div>
+
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head">
+          <span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span>
+          <span class="fp-index" id="fpIndex">01 / 14</span>
+        </div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">Version</div>
+          <div class="fp-zh" id="fpZh">版本</div>
+          <div class="fp-tags">
+            <span class="fp-tag fp-tag-bits" id="fpBits">4 bit</span>
+            <span class="fp-tag" id="fpGroup">版本与寻址</span>
+          </div>
+        </div>
+
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            上一个
+          </button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">
+            下一个
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="application/json" id="fieldData">
+    {"fields":[
+      {"key":"version","name":"Version","zh":"版本","bits":"4 bit","group":"版本与寻址","color":"#1f639e","desc":"标识协议版本，IPv4 的值固定为 <em>0100（4）</em>。路由器读取最前 4 位，据此决定按哪种 IP 格式解析整个头部。","points":["IPv4 = 4，IPv6 = 6","位于数据报最起始位置，是所有 IP 解析的第一个判据"]},
+      {"key":"ihl","name":"IHL","zh":"头部长度","bits":"4 bit","group":"版本与寻址","color":"#1f639e","desc":"以 <em>4 字节</em>为单位表示头部长度。最小值 5（即 20 字节），最大值 15（60 字节）。接收方据此定位载荷起点。","points":["头部长度必须是 4 字节的整数倍","固定部分 20 字节对应 IHL=5，含 Options 时更大"]},
+      {"key":"dscp","name":"DSCP / ECN","zh":"区分服务 / 显式拥塞通知","bits":"8 bit","group":"服务类型","color":"#25808e","desc":"前 6 位为 DSCP，用于 QoS 分类标记；后 2 位为 ECN，让路由器可以标记“即将拥塞”而不直接丢包。早期规范中称为 TOS。","points":["DSCP 决定队列调度与丢弃优先级","ECN 让拥塞可控而不必等到丢包"]},
+      {"key":"total-length","name":"Total Length","zh":"总长度","bits":"16 bit","group":"长度","color":"#4a64ad","desc":"整个数据报（头部 + 载荷）的字节数，最大 <em>65535 字节</em>。载荷长度 = 总长度 − 头部长度。","points":["16 位上限是 IPv4 数据报大小的根本约束","分片后每片的总长度各自独立计算"]},
+      {"key":"identification","name":"Identification","zh":"标识","bits":"16 bit","group":"分片相关","color":"#74569c","desc":"由发送方为每个数据报分配的值。分片时所有片共享同一标识，接收方据此把散片重组回原数据报。","points":["同一原始数据报的所有分片标识相同","与源地址、目的地址、协议号共同确定一个重组上下文"]},
+      {"key":"flags","name":"Flags","zh":"标志","bits":"3 bit","group":"分片相关","color":"#74569c","desc":"实际使用 2 位：<em>DF</em>（Don't Fragment，禁止分片）与 <em>MF</em>（More Fragments，后面还有分片）。第三位保留。","points":["DF=1 时若超过 MTU，设备丢弃并回送 ICMP 不可达","除最后一片外，所有分片 MF=1"]},
+      {"key":"frag-offset","name":"Fragment Offset","zh":"片偏移","bits":"13 bit","group":"分片相关","color":"#74569c","desc":"本片在原数据报中的相对位置，以 <em>8 字节</em>为单位。13 位意味着单片最大偏移约为 65528 字节。","points":["以 8 字节为单位，因此除末片外分片长度必须是 8 的倍数","接收方按偏移顺序重组原始数据报"]},
+      {"key":"ttl","name":"TTL","zh":"生存时间","bits":"8 bit","group":"传输控制","color":"#a84270","desc":"每经过一台路由器减 1；减到 0 时数据报被丢弃，并向源端发送 ICMP 超时报文。作用是防止路由环路中的数据包无限循环。","points":["Windows 默认 128，Linux 默认 64","traceroute 正是利用 TTL 递减与 ICMP 超时来探测路径"]},
+      {"key":"protocol","name":"Protocol","zh":"上层协议","bits":"8 bit","group":"传输控制","color":"#a84270","desc":"指明载荷应交给哪个上层协议处理。常见值：<em>1 = ICMP、6 = TCP、17 = UDP、47 = GRE、89 = OSPF</em>。完整列表由 IANA 维护。","points":["这是 IP 层实现协议复用的关键字段","与 ICMP、IGMP 报文中用协议号区分上层是同一套编号空间"]},
+      {"key":"checksum","name":"Header Checksum","zh":"头部校验和","bits":"16 bit","group":"传输控制","color":"#a84270","desc":"仅对<strong>头部</strong>计算的校验和。每台路由器转发时都要重算——因为 TTL 递减会改变头部内容。载荷的正确性由上层协议负责。","points":["校验失败的数据报直接丢弃，不发送错误通知","只覆盖头部，TCP/UDP 各自校验自己的载荷"]},
+      {"key":"source","name":"Source Address","zh":"源地址","bits":"32 bit","group":"版本与寻址","color":"#1f639e","desc":"发送方的 32 位 IPv4 地址。通常写作点分十进制，如 <em>192.168.1.10</em>。源地址在转发过程中保持不变。","points":["路由器一般不修改源地址，NAT 是例外","与目的地址一起构成端到端通信的标识"]},
+      {"key":"dest","name":"Destination Address","zh":"目的地址","bits":"32 bit","group":"版本与寻址","color":"#1f639e","desc":"接收方的 32 位 IPv4 地址。路由器逐跳根据目的地址查路由表决定下一跳，直到数据报抵达目标网络。","points":["逐跳转发依据是目的地址，而非源地址","组播地址（224.0.0.0/4）对应一对多交付"]},
+      {"key":"options","name":"Options","zh":"可选字段","bits":"0–40 字节","group":"服务类型","color":"#8396a9","desc":"用于时间戳、记录路由、源站选路等扩展功能。实际网络中很少使用，因为会增加处理开销并带来安全风险。","points":["长度可变，必须补齐到 32 位边界","现代网络中常被路由器丢弃以规避源站选路攻击"]},
+      {"key":"padding","name":"Padding","zh":"填充","bits":"变长","group":"服务类型","color":"#8396a9","desc":"当 Options 长度不是 4 字节的整数倍时，用全零字节补齐，保证头部总长始终是 32 bit 的倍数。","points":["填充值必须为 0","IHL 字段把 Padding 计入头部长度"]}
+    ]}
+    </script>
+  </section>
+
+  <section class="section" id="address">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>地址体系</h2>
+      <span class="section-en">Addressing</span>
+    </div>
+    <div class="prose">
+      <p>IPv4 地址是 32 位二进制数，通常写成<strong>点分十进制</strong>：四个 8 位组用点分隔，如 <code>192.168.1.10</code>。每个地址由<strong>网络位</strong>和<strong>主机位</strong>两部分组成，子网掩码用来划分二者的边界。</p>
+      <p>早期采用分类编址，把地址空间切成五类。这种固定划分浪费严重——一个 B 类地址能容纳 6 万多台主机，多数组织用不完。后来被 <strong>CIDR</strong>（无类别域间路由）和 <strong>VLSM</strong> 取代，网络前缀长度可以任意指定。</p>
+    </div>
+
+    <div class="class-bar">
+      <div class="class-seg" style="--c:#1f639e"><div class="cls">A</div><div class="range">1.0.0.0 – 126.255.255.255</div><div class="use">大型网络 · /8 · 首位为 0</div></div>
+      <div class="class-seg" style="--c:#25808e"><div class="cls">B</div><div class="range">128.0.0.0 – 191.255.255.255</div><div class="use">中型网络 · /16 · 前两位 10</div></div>
+      <div class="class-seg" style="--c:#4a64ad"><div class="cls">C</div><div class="range">192.0.0.0 – 223.255.255.255</div><div class="use">小型网络 · /24 · 前三位 110</div></div>
+      <div class="class-seg" style="--c:#74569c"><div class="cls">D</div><div class="range">224.0.0.0 – 239.255.255.255</div><div class="use">组播地址 · 前四位 1110</div></div>
+      <div class="class-seg" style="--c:#8396a9"><div class="cls">E</div><div class="range">240.0.0.0 – 255.255.255.255</div><div class="use">实验保留 · 前四位 1111</div></div>
+    </div>
+
+    <table class="addr-table">
+      <thead><tr><th>地址段</th><th>用途</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>10.0.0.0/8</td><td>私有地址</td><td>企业内部网络，不在公网路由</td></tr>
+        <tr><td>172.16.0.0/12</td><td>私有地址</td><td>172.16.x.x – 172.31.x.x</td></tr>
+        <tr><td>192.168.0.0/16</td><td>私有地址</td><td>家庭与小型办公室最常用</td></tr>
+        <tr><td>127.0.0.0/8</td><td>回环地址</td><td>指向本机，通常写作 127.0.0.1</td></tr>
+        <tr><td>169.254.0.0/16</td><td>链路本地</td><td>DHCP 失败时自动配置的地址</td></tr>
+        <tr><td>224.0.0.0/4</td><td>组播</td><td>一对多通信，如 OSPF、IGMP</td></tr>
+        <tr><td>255.255.255.255</td><td>受限广播</td><td>仅在本链路内广播，路由器不转发</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>NAT 与地址耗尽：</b>私有地址在访问公网时由 NAT 设备转换成少量公网地址，并靠端口号区分不同会话（即 PAT）。这延长了 IPv4 的寿命，但破坏了端到端可达性，也让 P2P 应用必须依赖打洞或中继。
+    </div>
+  </section>
+
+  <section class="section" id="fragment">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>分片与重组</h2>
+      <span class="section-en">Fragmentation</span>
+    </div>
+    <div class="prose">
+      <p>不同链路的<strong>最大传输单元（MTU）</strong>不同，以太网通常是 1500 字节。当数据报大于出接口的 MTU 时，路由器或主机把它切成多个分片。<strong>重组只在目的主机进行</strong>，中间路由器不负责拼回去。</p>
+      <p>三个头部字段协同工作：<code>Identification</code> 标记同一次分片，<code>MF</code> 表示后面还有分片，<code>Fragment Offset</code> 指出本片在原数据报中的位置（以 8 字节为单位）。若设置了 <code>DF</code> 位而数据报又超过 MTU，设备会丢弃它并向源端发回 ICMP“需要分片”报文——这正是 <strong>Path MTU Discovery</strong> 的工作原理。</p>
+      <div class="callout">
+        <b>为什么分片不受欢迎：</b>任一分片丢失就要重传整个数据报；分片增加路由器与目的主机的处理负担；经过 NAT 或防火墙时容易被丢弃。现代应用更倾向于在传输层就把报文控制在 MTU 之内，例如 TCP 的 MSS 协商。
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proto-numbers">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>常见协议号</h2>
+      <span class="section-en">Protocol Numbers</span>
+    </div>
+    <div class="prose">
+      <p>头部的 <code>Protocol</code> 字段长 8 位，取值由 IANA 统一分配，指明载荷交给哪个上层协议。</p>
+    </div>
+    <div class="proto-grid" style="margin-top:16px">
+      <div class="proto-cell"><span class="num">1</span><span class="nm">ICMP · 互联网控制报文</span></div>
+      <div class="proto-cell"><span class="num">2</span><span class="nm">IGMP · 组播管理</span></div>
+      <div class="proto-cell"><span class="num">6</span><span class="nm">TCP · 传输控制</span></div>
+      <div class="proto-cell"><span class="num">17</span><span class="nm">UDP · 用户数据报</span></div>
+      <div class="proto-cell"><span class="num">41</span><span class="nm">IPv6 · 隧道封装</span></div>
+      <div class="proto-cell"><span class="num">47</span><span class="nm">GRE · 通用路由封装</span></div>
+      <div class="proto-cell"><span class="num">50</span><span class="nm">ESP · IPsec 加密载荷</span></div>
+      <div class="proto-cell"><span class="num">51</span><span class="nm">AH · IPsec 认证头</span></div>
+      <div class="proto-cell"><span class="num">89</span><span class="nm">OSPF · 链路状态路由</span></div>
+      <div class="proto-cell"><span class="num">132</span><span class="nm">SCTP · 流控制传输</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="encap">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>协议栈中的位置</h2>
+      <span class="section-en">Encapsulation</span>
+    </div>
+    <div class="prose">
+      <p>IPv4 处在传输层与链路层之间：它接收 TCP/UDP 等协议交来的报文段，加上自己的头部封装成数据报，再交给以太网、PPP 或 Wi-Fi 等链路层协议送到下一跳。</p>
+    </div>
+    <div class="stack" style="margin-top:16px">
+      <div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · SMTP · MQTT · SIP</span></div>
+      <div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP · SCTP · DCCP</span></div>
+      <div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPv4  ← 当前协议 · 邻居：ICMP · IGMP · IPsec · BGP · OSPF</span></div>
+      <div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · VLAN · PPP · Wi-Fi · MPLS</span></div>
+      <div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">1000BASE-T · 10GBASE-T · SONET · 光纤</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="variants">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <h2>同族协议与变体</h2>
+      <span class="section-en">Family &amp; Variants</span>
+    </div>
+    <div class="prose">
+      <p>IP 是协议总称，IPv4 是它的第 4 版实现；CIDR 则解决了早期分类地址的浪费与路由表膨胀问题。三者是<strong>同一地址体系的不同层次</strong>。</p>
+    </div>
+    <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+    <table class="addr-table">
+      <thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead>
+      <tbody>
+        <tr><td>IP</td><td>互联网协议</td><td>核心分组交换协议，尽力而为寻址与路由。</td><td>RFC 791</td></tr>
+        <tr><td>CIDR</td><td>无类别域间路由</td><td>可变长前缀的地址分配与路由聚合。</td><td>RFC 4632</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="related">
+    <div class="section-head">
+      <span class="section-num">08</span>
+      <h2>相关协议</h2>
+      <span class="section-en">Related Protocols</span>
+    </div>
+    <div class="rel-grid">
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · 后继版本</a>
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=ICMP"><span class="rdot"></span>ICMP · 诊断报文</a>
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=ARP"><span class="rdot"></span>ARP · 地址解析</a>
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=DHCP"><span class="rdot"></span>DHCP · 地址分配</a>
+      <a class="rel-chip" style="--c:#a57322" href="/#p=NAT"><span class="rdot"></span>NAT / PAT · 地址转换</a>
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=BGP"><span class="rdot"></span>BGP · 自治系统路由</a>
+      <a class="rel-chip" style="--c:#1f639e" href="/#p=OSPF"><span class="rdot"></span>OSPF · 域内路由</a>
+      <a class="rel-chip" style="--c:#a57322" href="/#p=IPsec"><span class="rdot"></span>IPsec · IP 层加密</a>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 791 · IANA Protocol Numbers Registry</span>
+  </footer>
+
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

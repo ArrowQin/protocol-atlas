@@ -1,0 +1,187 @@
+{
+  "file": "wireguard.html",
+  "abbr": "WireGuard",
+  "titleCn": "WireGuard VPN",
+  "eyebrow": "WireGuard: High Performance VPN",
+  "crumb": "VPN / SECURITY / LAYER 4 / WIREGUARD",
+  "tagline": "用几千行代码重写 VPN。WireGuard 基于 Noise 框架与现代化密码学，把密钥交换做得极简、快速、可审计。",
+  "facts": [
+    ["协议族", "VPN / 安全"],
+    ["OSI 层次", "第 4 层 · 传输"],
+    ["标准", "RFC 9579"],
+    ["默认端口", "51820 / UDP"],
+    ["密码学", "Noise_IK · Curve25519"],
+    ["代码量", "约 4000 行"]
+  ],
+  "overview": {
+    "paras": [
+      "WireGuard 是<strong>现代 VPN 协议</strong>，在内核态运行，用 UDP 封装加密流量。它基于 Noise 协议框架的 IK 模式，使用 Curve25519、ChaCha20、Poly1305、BLAKE2s 等现代算法，代码量只有传统 VPN 的零头。",
+      "配置模型极其简单：每个对等体只有一对公私钥与一个允许的 IP 段。没有复杂的连接状态机、证书体系或协商选项——能跑通的组合只有一种，因此几乎不会配错。"
+    ],
+    "callout": {
+      "title": "「静默」是设计特性",
+      "text": "WireGuard 对无效或未知来源的包<strong>直接静默丢弃</strong>，不回应任何错误。这让端口扫描无法探知服务存在，但也意味着排错时要先看握手计数与最后握手时间。"
+    }
+  },
+  "format": {
+    "title": "WireGuard 报文类型",
+    "en": "WireGuard Message Format",
+    "intro": [
+      "WireGuard 只有四种报文：握手发起（type 1）、握手响应（type 2）、传输数据（type 3）与 Cookie 回复（type 4）。下图用统一结构展示它们的字段布局。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "WIREGUARD MESSAGES · RFC 9579",
+    "diagramSub": "四种报文类型 · 统一消息结构 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "type", "name": "Type", "bits": "1 B", "span": 4, "color": "#1f639e" },
+        { "key": "reserved", "name": "Reserved", "bits": "3 B", "span": 4, "color": "#1f639e" },
+        { "key": "receiver", "name": "Receiver", "bits": "4 B", "span": 6, "color": "#25808e" },
+        { "key": "sender", "name": "Sender", "bits": "4 B", "span": 6, "color": "#25808e" },
+        { "key": "payload", "name": "Payload", "bits": "变长", "span": 12, "color": "#74569c" }
+      ],
+      [
+        { "key": "ephemeral", "name": "Ephemeral Key", "bits": "32 B", "span": 8, "color": "#a57322" },
+        { "key": "static", "name": "Static Key", "bits": "32 B 加密", "span": 8, "color": "#a57322" },
+        { "key": "timestamp", "name": "Timestamp", "bits": "12 B 加密", "span": 8, "color": "#8396a9" },
+        { "key": "mac", "name": "MAC", "bits": "16 B", "span": 8, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "消息头" },
+      { "color": "#25808e", "label": "索引标识" },
+      { "color": "#74569c", "label": "消息体" },
+      { "color": "#a57322", "label": "握手密钥材料" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type", "name": "Message Type", "zh": "报文类型", "bits": "1 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "1=握手发起，2=握手响应，3=传输数据，4=Cookie 回复。接收方按类型分派处理，类型不匹配直接丢弃。",
+      "points": ["1 发起 · 2 响应", "3 数据 · 4 Cookie"]
+    },
+    {
+      "key": "reserved", "name": "Reserved", "zh": "保留字段", "bits": "3 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "保留供未来扩展，当前必须为零。接收方可以忽略其中的非零值，以保证向前兼容。",
+      "points": ["当前必须为零", "用于未来扩展"]
+    },
+    {
+      "key": "receiver", "name": "Receiver Index", "zh": "接收方索引", "bits": "4 字节", "group": "索引标识", "color": "#25808e",
+      "desc": "握手响应与数据包中指向对端的索引。接收方用它定位对应的对等体、会话密钥与 anti-replay 窗口。",
+      "points": ["定位对等体会话", "关联接收密钥"]
+    },
+    {
+      "key": "sender", "name": "Sender Index", "zh": "发送方索引", "bits": "4 字节", "group": "索引标识", "color": "#25808e",
+      "desc": "发送方分配的会话索引，用来标识自己当前使用的密钥对。握手发起时随机生成，响应方记录后用它回包。",
+      "points": ["随机生成的会话 ID", "握手后保持稳定"]
+    },
+    {
+      "key": "payload", "name": "Payload", "zh": "消息载荷", "bits": "变长", "group": "消息体", "color": "#74569c",
+      "desc": "不同报文类型的内容不同：握手消息携带密钥材料，数据消息携带加密的 IP 包。载荷使用 ChaCha20-Poly1305 认证加密。",
+      "points": ["依类型而变化", "AEAD 认证加密"]
+    },
+    {
+      "key": "ephemeral", "name": "Ephemeral Key", "zh": "临时公钥", "bits": "32 字节", "group": "握手密钥", "color": "#a57322",
+      "desc": "每次握手新生成的 Curve25519 公钥，与长期私钥做 ECDH 得到会话密钥。临时密钥保证前向保密。",
+      "points": ["每次握手重新生成", "提供前向保密"]
+    },
+    {
+      "key": "static", "name": "Static Key", "zh": "静态公钥", "bits": "32 字节（加密）", "group": "握手密钥", "color": "#a57322",
+      "desc": "对端的长期公钥，在握手消息中用对称密钥加密传输。只有持有正确私钥的一方才能解密并验证身份。",
+      "points": ["长期身份密钥", "握手时加密传输"]
+    },
+    {
+      "key": "timestamp", "name": "Timestamp", "zh": "时间戳", "bits": "12 字节（加密）", "group": "握手密钥", "color": "#8396a9",
+      "desc": "发起方当前时间的 TAI64N 编码，加密传输。响应方只有解密后时间戳大于上次记录的值才接受握手，防止重放。",
+      "points": ["TAI64N 格式", "防止握手重放"]
+    },
+    {
+      "key": "mac", "name": "Message Authentication Code", "zh": "消息认证码", "bits": "16 字节", "group": "完整性", "color": "#8396a9",
+      "desc": "用 BLAKE2s 构造的 MAC，覆盖整个报文。在 DoS 防护场景中，未完成握手时可用 Cookie 机制验证来源 IP。",
+      "points": ["BLAKE2s 生成", "Cookie 机制抗 DoS"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "noise", "num": "03", "title": "Noise_IK 握手", "en": "Noise Protocol Framework",
+      "intro": [
+        "WireGuard 使用 Noise IK 模式：发起方事先知道响应方的静态公钥（配置中写死），因此一次往返即可完成握手并同时认证双方。",
+        "每次握手都会生成新的临时密钥，会话密钥定时轮换（默认 2 分钟）。即使长期私钥泄露，历史流量也无法解密。"
+      ],
+      "table": {
+        "head": ["特性", "WireGuard", "传统 IPsec/IKEv2"],
+        "rows": [
+          ["握手往返", "1-RTT", "2–4 RTT"],
+          ["算法协商", "无（固定组合）", "多套 SA 协商"],
+          ["代码实现", "约 4000 行", "数十万行"],
+          ["前向保密", "默认具备", "需配置 DH 组"]
+        ]
+      }
+    },
+    {
+      "id": "roaming", "num": "04", "title": "无缝漫游", "en": "Roaming",
+      "intro": [
+        "WireGuard 没有显式的连接状态。收到一个认证通过的数据包时，它会自动把该包的源地址更新为该对等体的新端点——这就是无缝漫游。",
+        "手机从 Wi-Fi 切到 4G，IP 变了也无需重连：新地址发出的第一个包就完成了端点更新，会话密钥保持不变。"
+      ],
+      "callout": {
+        "title": "NAT 与保活",
+        "text": "NAT 映射超时后，外部无法主动找进来。配置 <code>Persistent Keepalive</code> 定期发送小包维持映射，通常设为 20–25 秒。"
+      }
+    },
+    {
+      "id": "compare", "num": "05", "title": "与 OpenVPN / IPsec 对比", "en": "Comparison",
+      "intro": [
+        "OpenVPN 基于 TLS，配置灵活但代码庞大、用户态与内核态切换带来开销；IPsec 是成熟的企业标准，生态完善但配置复杂。WireGuard 在简洁性、性能与安全性之间找到了新的平衡点。",
+        "它也有局限：不内置证书体系、不提供动态 IP 分配（需外部工具）、不支持 TCP 模式（在严格防火墙环境中需要额外方案）。"
+      ],
+      "table": {
+        "head": ["维度", "WireGuard", "OpenVPN", "IPsec"],
+        "rows": [
+          ["传输", "UDP 51820", "UDP/TCP 1194", "UDP 500/4500"],
+          ["密码学", "固定现代算法", "可协商，依赖 TLS", "可协商，套件众多"],
+          ["代码规模", "极小", "较大", "很大"],
+          ["企业特性", " minimalist", "丰富", "最完整"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "WireGuard 在 UDP 之上建立一个加密隧道，把完整的 IP 包封装其中。对上层应用来说，隧道另一端就像在同一局域网。",
+        "它通常在操作系统内核中实现，因此加密解密开销低、吞吐高。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "任意 TCP/UDP 应用（无感知）" },
+        { "label": "L3 · 网络", "names": "内层 IP 包（被封装）" },
+        { "label": "WireGuard", "names": "Noise 握手 · 加密隧道 ← 当前协议" },
+        { "label": "L4 · 传输", "names": "UDP 51820" }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "OpenVPN 是广泛部署的开源 SSL VPN，成熟但配置复杂；IPsec 是企业网络层的老牌安全套件。WireGuard 与它们目标相同，路线更现代。"
+    ],
+    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "rows": [
+      ["OpenVPN", "开放 VPN", "基于 TLS 的开源 SSL VPN，支持 TCP/UDP，配置灵活。", "OpenVPN"],
+      ["IPsec", "IP 安全协议套件", "网络层加密与认证，企业网关与站点互联的主流方案。", "RFC 4301"]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    { "abbr": "OpenVPN", "label": "OpenVPN · 传统 SSL VPN", "color": "#1f639e" },
+    { "abbr": "IPsec", "label": "IPsec · 网络层安全", "color": "#25808e" },
+    { "abbr": "TLS", "label": "TLS · OpenVPN 基础", "color": "#74569c" },
+    { "abbr": "UDP", "label": "UDP · 承载传输", "color": "#a57322" },
+    { "abbr": "NAT", "label": "NAT · 漫游与保活", "color": "#1f639e" },
+    { "abbr": "DNS", "label": "DNS · 端点解析", "color": "#25808e" }
+  ],
+  "reference": "RFC 9579 · Noise Protocol Framework · WireGuard Whitepaper"
+}

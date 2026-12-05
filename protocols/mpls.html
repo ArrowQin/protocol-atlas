@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPLS · 多协议标签交换 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / MPLS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Multiprotocol Label Switching</div>
+      <h1>MPLS <span>多协议标签交换</span></h1>
+      <p class="hero-tagline">不再逐跳查路由表，而是沿着预先铺好的标签路径快速转发。MPLS 让 IP 网络有了类似虚电路的确定性。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 / 3 层之间 · 常称 2.5 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3031 / RFC 3032</dd></div><div class="fact-row"><dt>发布</dt><dd>2001 年（RFC 3031）</dd></div><div class="fact-row"><dt>核心动作</dt><dd>标签压入 / 交换 / 弹出</dd></div><div class="fact-row"><dt>标签空间</dt><dd>20 bit · 每条 FEC 一个标签</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>传统 IP 转发每一跳都要独立查路由表、做最长前缀匹配。MPLS 在入口处给分组贴上<strong>短而定长</strong>的标签，中间路由器（LSR）只看标签做交换，不再解析 IP 头部。转发路径在分组出发前就已建立，因此能提供流量工程与 QoS 保障。</p><p>名字里的「多协议」是刻意的：标签之下可以封装 IPv4、IPv6、以太网甚至 ATM 帧。MPLS 是运营商骨干网与 VPN 服务的支柱技术。</p></div><div class="callout"><b>MPLS 没有取代 IP：</b>标签路径（LSP）本身通常仍由 IP 路由协议计算——OSPF / IS-IS 决定拓扑，LDP / RSVP-TE 再沿这条路径分发标签。MPLS 改变的是<strong>转发方式</strong>，不是控制平面。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MPLS 标签栈</h2><span class="section-en">MPLS Label Stack</span></div>
+    <div class="prose"><p>MPLS 标签是一个 4 字节的「shim」头部，插在二层帧头与三层分组之间。多个标签可以叠加成栈，实现隧道嵌套——外层管隧道，内层管具体业务。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MPLS LABEL · 32 BIT SHIM HEADER</div>
+          <div class="diagram-sub">可叠加 · 栈顶先被处理 · TTL 防止环路</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="label" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#1f639e"><span class="fname" title="Label">Label</span><span class="fbits">20 bit</span></div><div class="bit" data-field="tc" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="TC / EXP">TC / EXP</span><span class="fbits">3 bit</span></div><div class="bit" data-field="s" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="S">S</span><span class="fbits">1 bit</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#a57322"><span class="fname" title="TTL">TTL</span><span class="fbits">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="inner" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="内层标签 / IP 分组">内层标签 / IP 分组</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>标签值</span><span style="--c:#25808e"><i></i>流量类别</span><span style="--c:#74569c"><i></i>栈底标志</span><span style="--c:#a57322"><i></i>生存时间</span><span style="--c:#8396a9"><i></i>被封装的载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "label",
+      "name": "Label",
+      "zh": "标签值",
+      "bits": "20 bit",
+      "group": "标签栈",
+      "color": "#1f639e",
+      "desc": "标识一条转发等价类（FEC）。LSR 用<strong>入接口 + 入标签</strong>查标签转发表，得到出接口与出标签。取值 0–15 保留作特殊用途（如显式空标签）。",
+      "points": [
+        "20 bit · 约 100 万种取值",
+        "本地意义：每段链路可独立分配"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "Traffic Class",
+      "zh": "流量类别",
+      "bits": "3 bit",
+      "group": "标签栈",
+      "color": "#25808e",
+      "desc": "早期叫 EXP 字段，用于承载 QoS 优先级（类似 IP 的 DSCP）。运营商据此做差分服务：语音流量走低时延队列，普通上网走尽力而为队列。",
+      "points": [
+        "3 bit · 8 个优先级",
+        "常见映射自 IP DSCP"
+      ]
+    },
+    {
+      "key": "s",
+      "name": "Bottom of Stack",
+      "zh": "栈底标志",
+      "bits": "1 bit",
+      "group": "标签栈",
+      "color": "#74569c",
+      "desc": "为 1 表示这是最后一个标签，下面是真正的三层分组；为 0 表示后面还有标签。LSR 只处理<strong>栈顶</strong>标签，多层标签构成了标签栈。",
+      "points": [
+        "1 = 栈底，下面是 IP",
+        "0 = 还有下一层标签"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "生存时间",
+      "bits": "8 bit",
+      "group": "标签栈",
+      "color": "#a57322",
+      "desc": "与 IP 的 TTL 语义相同，每经过一台 LSR 减一，归零则丢弃。它防止标签转发环路的无限循环，也支持类似路由追踪的路径探测。",
+      "points": [
+        "每跳减一",
+        "从 IP TTL 复制并在出口写回"
+      ]
+    },
+    {
+      "key": "inner",
+      "name": "Payload",
+      "zh": "内层载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "标签栈下面的内容，通常是完整的 IP 分组，也可能是另一层标签。倒数第二跳弹出（PHP）后，出口 LSR 收到的就是纯 IP 包，省去一次查找。",
+      "points": [
+        "多为 IP 分组",
+        "可继续叠加标签形成隧道"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="lsp">
+      <div class="section-head"><span class="section-num">03</span><h2>标签交换路径</h2><span class="section-en">Label Switched Path</span></div><div class="prose"><p>LSP 是分组在 MPLS 网络中走的路径。入口 LER 压入标签，中间 LSR 逐跳交换，出口 LER 弹出标签。路径由控制平面预先建立，转发平面只做查表替换。</p></div><table class="addr-table"><thead><tr><th>角色</th><th>动作</th><th>转发表依据</th></tr></thead><tbody><tr><td>入口 LER</td><td>Push · 压入新标签</td><td>目的 IP 归属哪条 FEC</td></tr><tr><td>中间 LSR</td><td>Swap · 替换栈顶标签</td><td>入标签 → 出标签 / 出接口</td></tr><tr><td>倒数第二跳</td><td>Pop · 弹出标签（PHP）</td><td>出口为标签 3（隐式空）</td></tr><tr><td>出口 LER</td><td>转发纯 IP 分组</td><td>查 IP 路由表或按业务处理</td></tr></tbody></table></section>
+  <section class="section" id="signaling">
+      <div class="section-head"><span class="section-num">04</span><h2>标签怎么分发</h2><span class="section-en">Label Distribution</span></div><div class="prose"><p>标签不是手工逐台配置的（除静态场景），而是由信令协议自动分发：<strong>LDP</strong> 沿 IGP 最短路径分发，适合普通转发；<strong>RSVP-TE</strong> 可以显式指定路径并预留资源，用于流量工程；<strong>BGP</strong> 则为 MPLS VPN 分发内层标签。</p></div><div class="callout"><b>控制平面与转发平面分离：</b>这是 MPLS 最重要的架构思想。OSPF/IS-IS/BGP 负责「算路」，LDP/RSVP-TE 负责「贴标签」，LSR 只负责「按标签转发」。三层解耦让流量工程与快速重路由成为可能。</div></section>
+  <section class="section" id="vpn">
+      <div class="section-head"><span class="section-num">05</span><h2>MPLS VPN 与流量工程</h2><span class="section-en">VPN &amp; TE</span></div><div class="prose"><p>MPLS VPN 用两层标签实现：外层标签把包送到正确的出口 PE，内层标签区分不同客户的 VRF。运营商用一条物理骨干承载多家企业互不干扰的私网流量。</p></div><table class="addr-table"><thead><tr><th>应用场景</th><th>怎么利用标签</th><th>带来的能力</th></tr></thead><tbody><tr><td>L3 VPN</td><td>外层隧道标签 + 内层 VPN 标签</td><td>多租户隔离、私网地址重叠</td></tr><tr><td>流量工程</td><td>RSVP-TE 建立显式路径</td><td>避开拥塞链路、带宽预留</td></tr><tr><td>快速重路由</td><td>预先计算备份 LSP</td><td>链路故障时 50ms 内切换</td></tr><tr><td>伪线（PW）</td><td>标签模拟二层电路</td><td>跨 IP 网络透传以太网/ATM</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>MPLS 夹在二层与三层之间，因此被称为 2.5 层。它不改动 IP 分组本身，只是在外面套上标签头。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · 被标签封装的分组</span></div><div class="stack-layer"><span class="slabel">2.5 · 标签</span><span class="snames">MPLS ← 当前协议 · LDP · RSVP-TE</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · PPP · ATM</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">1000BASE-T · SONET/SDH · OTN</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=OSPF"><span class="rdot"></span>OSPF · IGP 算路</a><a class="rel-chip" style="--c:#74569c" href="/#p=BGP"><span class="rdot"></span>BGP · VPN 标签分发</a><a class="rel-chip" style="--c:#25808e" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 承载二层</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IP"><span class="rdot"></span>IP · 被封装分组</a><a class="rel-chip" style="--c:#a57322" href="/#p=VXLAN"><span class="rdot"></span>VXLAN · 类似的覆盖网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3031 · RFC 3032 · RFC 5036 · RFC 3209</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

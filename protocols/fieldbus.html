@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldbus · 现场总线家族 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">INDUSTRIAL / LAYER 2 / FIELDBUS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Fieldbus: HART · Foundation Fieldbus · S7comm · FINS</div>
+      <h1>Fieldbus <span>现场总线家族</span></h1>
+      <p class="hero-tagline">从 4–20mA 电流环到专有 PLC 协议，现场总线家族解决的是同一个问题：让控制器听懂现场设备的话。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1 / 2 / 7 层</dd></div><div class="fact-row"><dt>代表协议</dt><dd>HART · FF · S7comm</dd></div><div class="fact-row"><dt>典型介质</dt><dd>双绞线 · 电流环</dd></div><div class="fact-row"><dt>主要场景</dt><dd>过程控制 · PLC 通信</dd></div><div class="fact-row"><dt>共同挑战</dt><dd>厂商互操作</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>工业现场长期并存着多种通信方式，因为它们的出身不同：<strong>HART</strong> 想在不换线的情况下给模拟仪表加数字通道；<strong>基金会现场总线</strong>追求全数字的过程控制；<strong>S7comm</strong> 与 <strong>FINS</strong> 则是 PLC 厂商为自己设备设计的私有协议。</p><p>它们都解决「控制器如何读写现场数据」这个问题，但物理层、帧格式与语义模型各不相同。理解这一类协议的关键，是先看它跑在什么线上、再由谁发起通信。</p></div><div class="callout"><b>为什么没有统一成一种：</b>工业设备寿命常达 20 年以上，换线成本远高于换协议。新协议只能叠加在既有布线上，于是形成了模拟、数字、专有协议长期共存的局面。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HART 请求帧</h2><span class="section-en">HART Request Frame</span></div>
+    <div class="prose"><p>HART 在 4–20mA 电流环上叠加 1200/2200 Hz 的 FSK 数字信号。请求帧由前导码、起始定界符、地址、命令、字节数、数据与校验组成。</p><p>方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HART · REQUEST FRAME · HART 7</div>
+          <div class="diagram-sub">前导码 · 定界符 · 地址 · 命令 · 字节数 · 数据 · 校验</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Preamble">Preamble</span><span class="fbits">5–20 B</span></div><div class="bit" data-field="delim" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Start Delim">Delim</span><span class="fbits">1 B</span></div><div class="bit" data-field="addr" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Address">Address</span><span class="fbits">1 / 5 B</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Command">Command</span><span class="fbits">1 B</span></div><div class="bit" data-field="count" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Byte Count">Byte Cnt</span><span class="fbits">1 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Data">Data</span><span class="fbits">0–33 B</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="Checksum">Checksum</span><span class="fbits">1 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#8396a9"><i></i>同步前导</span><span style="--c:#1f639e"><i></i>帧定界与寻址</span><span style="--c:#25808e"><i></i>命令与长度</span><span style="--c:#74569c"><i></i>数据</span><span style="--c:#a57322"><i></i>校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "5–20 字节",
+      "group": "同步前导",
+      "color": "#8396a9",
+      "desc": "连续的 0xFF 字节，用于让接收方的 FSK 解调器完成时钟同步。长度可由主站与设备协商，长前导抗干扰更好但开销更大。",
+      "points": [
+        "连续 0xFF",
+        "用于时钟同步"
+      ]
+    },
+    {
+      "key": "delim",
+      "name": "Start Delimiter",
+      "zh": "起始定界符",
+      "bits": "1 字节",
+      "group": "帧定界与寻址",
+      "color": "#1f639e",
+      "desc": "标志帧开始，并编码帧类型与物理层信息：0x02 是短帧请求，0x82 表示长帧，0x86 表示从设备突发模式。",
+      "points": [
+        "0x02 短帧请求",
+        "0x82 长帧"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "设备地址",
+      "bits": "1 或 5 字节",
+      "group": "帧定界与寻址",
+      "color": "#1f639e",
+      "desc": "短地址只用一个字节的低 4 位表示 0–15 号从站；长地址用 5 字节容纳 38 位唯一 ID，并带主机标志位区分主从。",
+      "points": [
+        "短地址 4 位",
+        "长地址 38 位唯一 ID"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Number",
+      "zh": "命令号",
+      "bits": "1 字节",
+      "group": "命令与长度",
+      "color": "#25808e",
+      "desc": "0–253 是标准命令，如读主变量、写量程；254/255 保留给设备专用命令。命令号决定数据区的格式与含义。",
+      "points": [
+        "标准命令 0–253",
+        "设备专用 254/255"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Byte Count",
+      "zh": "字节数",
+      "bits": "1 字节",
+      "group": "命令与长度",
+      "color": "#25808e",
+      "desc": "紧跟其后的数据区字节数。接收方按这个长度读取，响应帧里它还用来判断设备是否返回了更多数据。",
+      "points": [
+        "指示数据区长度",
+        "响应帧也有此字段"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Field",
+      "zh": "数据区",
+      "bits": "0–33 字节",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "命令的参数或返回值：主变量值、工程单位、量程上下限、设备状态等。格式由命令号对应的规范定义。",
+      "points": [
+        "格式由命令号决定",
+        "含变量值与状态"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "1 字节",
+      "group": "校验",
+      "color": "#a57322",
+      "desc": "从起始定界符到数据区末尾所有字节的纵向异或。接收方重算不一致就丢弃该帧，不向上层报告。",
+      "points": [
+        "纵向异或",
+        "不一致即丢弃"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="why">
+      <div class="section-head"><span class="section-num">03</span><h2>为什么现场总线这么多</h2><span class="section-en">Why So Many Fieldbuses</span></div><div class="prose"><p>现场总线的分裂是历史产物：不同厂商各自定义了物理层、帧格式与对象模型，设备一旦选型就被锁定在同一生态里。</p><p>工业以太网与 OPC UA 正在逐步收敛这一局面，但存量设备仍大量运行，网关与协议转换器在相当长时间内仍是刚需。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>发起方</th><th>主要阵地</th><th>物理层</th></tr></thead><tbody><tr><td>HART</td><td>Rosemount</td><td>过程仪表</td><td>4–20mA + FSK</td></tr><tr><td>Foundation Fieldbus</td><td>FieldComm</td><td>流程工业</td><td>双绞线 H1 / 以太网 HSE</td></tr><tr><td>S7comm</td><td>西门子</td><td>PLC 通信</td><td>RS-485 / 以太网</td></tr><tr><td>FINS</td><td>欧姆龙</td><td>PLC 网络</td><td>RS-485 / 以太网</td></tr></tbody></table></section>
+  <section class="section" id="hart">
+      <div class="section-head"><span class="section-num">04</span><h2>HART 与 4–20mA</h2><span class="section-en">HART over Current Loop</span></div><div class="prose"><p>4–20mA 电流环本身只传一个数值：4 mA 代表量程下限，20 mA 代表上限。HART 在这条线上叠加小幅高频 FSK 信号，数字通信不干扰模拟读数。</p><p>于是同一个两线制仪表既能被传统 PLC 当作模拟量读取，又能被手持器或资产管理系统读出型号、量程、诊断信息——这是它长盛不衰的原因。</p></div><div class="callout"><b>突发模式：</b>HART 默认是主站请求、从站响应。设备进入突发模式后会主动连续发送测量值，适合手持调试，但同一回路不能有两个设备同时突发。</div></section>
+  <section class="section" id="proprietary">
+      <div class="section-head"><span class="section-num">05</span><h2>专有 PLC 协议</h2><span class="section-en">Proprietary PLC Protocols</span></div><div class="prose"><p>S7comm 是西门子 PLC 的专有协议，早期跑在 MPI/Profibus 上，后来封装进 TCP 的 ISO-on-TCP 连接。它读写 DB 块、输入映像区与输出映像区，是上位机与 S7 PLC 对话的主要方式。</p><p>FINS 是欧姆龙的对应方案，通过复杂指令帧访问 PLC 内存区。两者都不公开完整规范，第三方实现往往依赖逆向工程，互操作成本较高。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>S7comm</th><th>FINS</th><th>Foundation Fieldbus</th></tr></thead><tbody><tr><td>发起方</td><td>西门子</td><td>欧姆龙</td><td>FieldComm</td></tr><tr><td>访问对象</td><td>DB / I / Q 区</td><td>PLC 内存地址</td><td>功能块参数</td></tr><tr><td>开放性</td><td>专有</td><td>专有</td><td>开放标准</td></tr><tr><td>典型承载</td><td>ISO-on-TCP</td><td>TCP / RS-485</td><td>H1 双绞线</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>现场总线家族横跨多层：HART 与 Foundation Fieldbus H1 定义了物理层到应用层；S7comm 与 FINS 主要是应用层协议，下面可以跑串口、Profibus 或 TCP/IP。</p><p>它们在上层通常接入 SCADA、DCS 或 OPC UA 服务器，由后者完成语义统一与数据上云。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">OPC UA · SCADA · DCS</span></div><div class="stack-layer"><span class="slabel">L7 · 专有应用</span><span class="snames">S7comm · FINS · HART 命令 ← 当前主题</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">HART FSK · FF H1 · Profibus</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">4–20mA 电流环 · 双绞线 · RS-485</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>这四个协议分别代表叠加数字通信、全数字过程总线、厂商专有 PLC 通信与欧姆龙 PLC 网络，覆盖现场总线的主要形态。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>HART</td><td>可寻址远程传感器</td><td>在 4–20mA 上叠加 FSK 数字通信，兼容传统模拟仪表。</td><td>HART 7</td></tr><tr><td>Foundation Fieldbus</td><td>基金会现场总线</td><td>全数字过程自动化总线，用功能块在现场完成控制。</td><td>FF H1 / HSE</td></tr><tr><td>S7comm</td><td>西门子 S7 协议</td><td>访问西门子 PLC 数据块与映像区的专有通信协议。</td><td>Siemens</td></tr><tr><td>FINS</td><td>FINS 协议</td><td>欧姆龙 PLC 的网络通信协议，支持内存读写与程序控制。</td><td>Omron</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=Modbus%20TCP"><span class="rdot"></span>Modbus TCP · 开放工业读写</a><a class="rel-chip" style="--c:#25808e" href="/#p=CAN"><span class="rdot"></span>CAN · 车载现场总线</a><a class="rel-chip" style="--c:#74569c" href="/#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网</a><a class="rel-chip" style="--c:#a57322" href="/#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时以太网</a><a class="rel-chip" style="--c:#8396a9" href="/#p=OPC%20UA"><span class="rdot"></span>OPC UA · 语义统一</a><a class="rel-chip" style="--c:#1f639e" href="/#p=RS-485"><span class="rdot"></span>RS-485 · 差分串行</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：HART 7 Specification · FF-8050 · Siemens S7 Protocol · OMRON FINS</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

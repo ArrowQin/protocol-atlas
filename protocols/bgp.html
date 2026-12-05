@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BGP · 边界网关协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / BGP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Border Gateway Protocol</div>
+      <h1>BGP <span>边界网关协议</span></h1>
+      <p class="hero-tagline">互联网的路由黏合剂。BGP 在自治系统之间交换可达性信息，用路径矢量而不是最短距离，决定数据包该走哪条跨国公路。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 / 7 层 · 控制平面</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4271（BGP-4）</dd></div><div class="fact-row"><dt>发布</dt><dd>1994 年（BGP-4）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>TCP 179</dd></div><div class="fact-row"><dt>算法</dt><dd>路径矢量 · 策略驱动</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>BGP 是互联网<strong>唯一的域间路由协议</strong>。它把网络划分为自治系统（AS），各 AS 的边界路由器通过 TCP 连接交换「我能到达哪些前缀」的信息。与 OSPF 追求最短路径不同，BGP 的核心是<strong>策略</strong>——路由选择由运营商的商业关系决定。</p><p>每条 BGP 路由都携带 <strong>AS_PATH</strong>，列出经过的自治系统序列。这既用于环路避免，也是选路的重要依据。</p></div><div class="callout"><b>控制平面，不是数据平面：</b>BGP 自己<strong>不转发用户数据包</strong>。它只计算并下发路由表，真正的数据包仍由 IP 转发。因此 BGP 收敛慢一点不会中断已有流量，但会改变后续流量的走向。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>BGP 报文与 UPDATE 结构</h2><span class="section-en">BGP Message and UPDATE Format</span></div>
+    <div class="prose"><p>所有 BGP 报文共享 19 字节通用头：<strong>16 字节 Marker</strong>（全 1）、2 字节长度、1 字节类型。类型 2 是 UPDATE，承载路由增删；路径属性以 TLV 形式描述路由的 AS_PATH、LOCAL_PREF、MED 等特征。</p><p>下图上半部是通用头与 UPDATE 各区段，下半部展开一条路径属性的结构，均为<strong>视觉跨度</strong>。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">BGP UPDATE · HEADER + WITHDRAWN + ATTRIBUTES + NLRI</div>
+          <div class="diagram-sub">上半：通用头与 UPDATE 主体 · 下半：单条 Path Attribute 的 TLV 结构</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="marker" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Marker（16 字节全 1）">Marker（16 字节全 1）</span><span class="fbits">128 bit</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="withdrawn-len" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Withdrawn Routes Length">Withdrawn Routes Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="withdrawn-routes" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#25808e"><span class="fname" title="Withdrawn Routes">Withdrawn Routes</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="total-attr-len" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Total Path Attribute Length">Total Path Attribute Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="path-attrs" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Path Attributes">Path Attributes</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="nlri" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="NLRI（可达前缀）">NLRI（可达前缀）</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="attr-flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Flags">Flags</span><span class="fbits">8 bit</span></div><div class="bit" data-field="attr-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Type Code">Type Code</span><span class="fbits">8 bit</span></div><div class="bit" data-field="attr-len" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Length">Length</span><span class="fbits">8/16 bit</span></div><div class="bit" data-field="attr-value" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Value">Value</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>通用报文头</span><span style="--c:#25808e"><i></i>撤销路由</span><span style="--c:#74569c"><i></i>路径属性</span><span style="--c:#a84270"><i></i>网络层可达信息</span><span style="--c:#8396a9"><i></i>属性 TLV</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "marker",
+      "name": "Marker",
+      "zh": "标记",
+      "bits": "16 字节",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "16 字节全为 1 的同步标记。启用认证时，Marker 可被用来承载认证数据。接收方靠它确认报文边界——TCP 是字节流，需要明确的帧定界。",
+      "points": [
+        "通常全为 1",
+        "认证时可承载认证信息"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "整个 BGP 报文的长度，含 19 字节头部，范围 19–4096。接收方据此从 TCP 字节流中切出完整报文。",
+      "points": [
+        "含头部，最小 19",
+        "最大 4096 字节"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "通用报文头",
+      "color": "#1f639e",
+      "desc": "<em>1</em>=OPEN（建立会话）、<em>2</em>=UPDATE（发布/撤销路由）、<em>3</em>=NOTIFICATION（错误通告）、<em>4</em>=KEEPALIVE（保活）、<em>5</em>=ROUTE_REFRESH（请求重发）。",
+      "points": [
+        "2 = UPDATE，承载路由信息",
+        "4 = KEEPALIVE，仅 19 字节"
+      ]
+    },
+    {
+      "key": "withdrawn-len",
+      "name": "Withdrawn Routes Length",
+      "zh": "撤销路由长度",
+      "bits": "16 bit",
+      "group": "撤销路由",
+      "color": "#25808e",
+      "desc": "紧随其后的撤销路由列表的总字节数。为 0 表示本条 UPDATE 不撤销任何路由——只发布新路由。",
+      "points": [
+        "0 表示无撤销",
+        "以字节为单位"
+      ]
+    },
+    {
+      "key": "withdrawn-routes",
+      "name": "Withdrawn Routes",
+      "zh": "撤销路由列表",
+      "bits": "变长",
+      "group": "撤销路由",
+      "color": "#25808e",
+      "desc": "要撤回的前缀列表，每项由前缀长度（1 字节）加前缀字节组成。链路故障或策略变更时，BGP 用 UPDATE 把不可达的前缀通知邻居。",
+      "points": [
+        "用前缀长度 + 前缀编码",
+        "故障收敛时大量出现"
+      ]
+    },
+    {
+      "key": "total-attr-len",
+      "name": "Total Path Attribute Length",
+      "zh": "属性总长度",
+      "bits": "16 bit",
+      "group": "路径属性",
+      "color": "#74569c",
+      "desc": "Path Attributes 区的总字节数。为 0 表示这是一条纯撤销报文。接收方靠它把属性区与后面的 NLRI 区分开。",
+      "points": [
+        "0 表示纯撤销报文",
+        "用于分隔属性区与 NLRI"
+      ]
+    },
+    {
+      "key": "path-attrs",
+      "name": "Path Attributes",
+      "zh": "路径属性",
+      "bits": "变长",
+      "group": "路径属性",
+      "color": "#74569c",
+      "desc": "一串 TLV 属性，描述路由的<strong>来源、AS 路径、下一跳、本地优先级、MED、团体属性</strong>等。它们是 BGP 选路与策略控制的全部依据。",
+      "points": [
+        "AS_PATH / LOCAL_PREF / MED 都在这里",
+        "BGP 策略的核心载体"
+      ]
+    },
+    {
+      "key": "nlri",
+      "name": "NLRI",
+      "zh": "网络层可达信息",
+      "bits": "变长",
+      "group": "网络层可达信息",
+      "color": "#a84270",
+      "desc": "本条 UPDATE 新发布的可达前缀列表，同样用「长度 + 前缀」编码。对 IPv4 单播之外的地址族（IPv6、VPNv4），需通过 MP_REACH_NLRI 属性承载。",
+      "points": [
+        "列出新宣告的前缀",
+        "非 IPv4 需 MP-BGP 扩展"
+      ]
+    },
+    {
+      "key": "attr-flags",
+      "name": "Attribute Flags",
+      "zh": "属性标志",
+      "bits": "8 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "标志位说明属性是否<strong>可选</strong>（O）、是否<strong>过渡</strong>（T，向 eBGP 邻居转发）、是否<strong>部分</strong>（P）、长度是否为 <strong>2 字节</strong>（E）。未知的可选非过渡属性可忽略。",
+      "points": [
+        "O/T/P/E 四个标志",
+        "决定未知属性如何处理"
+      ]
+    },
+    {
+      "key": "attr-type",
+      "name": "Attribute Type Code",
+      "zh": "属性类型码",
+      "bits": "8 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "属性编号：<em>1</em>=ORIGIN、<em>2</em>=AS_PATH、<em>3</em>=NEXT_HOP、<em>4</em>=MED、<em>5</em>=LOCAL_PREF、<em>8</em>=COMMUNITY、<em>15</em>=MP_REACH_NLRI。",
+      "points": [
+        "2 = AS_PATH · 5 = LOCAL_PREF",
+        "15 用于 MP-BGP"
+      ]
+    },
+    {
+      "key": "attr-len",
+      "name": "Attribute Length",
+      "zh": "属性长度",
+      "bits": "8/16 bit",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "Value 字段的字节数。标志位 E=0 时为 1 字节（最大 255），E=1 时为 2 字节。解析器必须先读标志位才能正确解释长度。",
+      "points": [
+        "由 E 标志决定 1 或 2 字节",
+        "长度不含 Flags/Type/Length 自身"
+      ]
+    },
+    {
+      "key": "attr-value",
+      "name": "Attribute Value",
+      "zh": "属性值",
+      "bits": "变长",
+      "group": "属性 TLV",
+      "color": "#8396a9",
+      "desc": "属性的具体内容。AS_PATH 是一串 AS 号序列；LOCAL_PREF 是 32 位整数；COMMUNITY 是 4 字节标签。不同属性的值格式完全不同。",
+      "points": [
+        "格式由 Type Code 决定",
+        "AS_PATH 决定环路避免与选路"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="pathvector">
+      <div class="section-head"><span class="section-num">03</span><h2>路径矢量与环路避免</h2><span class="section-en">Path Vector and Loop Prevention</span></div><div class="prose"><p>BGP 把每条路由看作<strong>经过的 AS 序列</strong>。路由器收到路由后检查 AS_PATH 中是否已有自己的 AS 号——如果有，说明这条路径会形成环路，直接丢弃。</p><p>这种机制不依赖全网的链路状态视图，因此能扩展到数万个自治系统——这是距离矢量与链路状态协议都难以做到的。</p></div><div class="callout"><b>AS_PATH 预置成为策略工具：</b>运营商常用 <strong>AS_PATH Prepending</strong> 人为增加路径长度（重复写入自己的 AS 号），让某条链路在选路中<strong>显得更差</strong>，从而实现主备链路的流量工程。</div></section>
+  <section class="section" id="peering">
+      <div class="section-head"><span class="section-num">04</span><h2>对等体与状态机</h2><span class="section-en">Peering and State Machine</span></div><div class="prose"><p>BGP 邻居（Peer）通过 TCP 179 建立会话。两个 AS 之间若直接互联称为 <strong>eBGP</strong>，同一 AS 内部称为 <strong>iBGP</strong>。会话建立要经历一系列状态迁移。</p></div><table class="addr-table"><thead><tr><th>状态</th><th>行为</th><th>失败后</th></tr></thead><tbody><tr><td>Idle</td><td>初始状态，等待启动事件</td><td>重试定时器</td></tr><tr><td>Connect</td><td>尝试建立 TCP 连接</td><td>进入 Active</td></tr><tr><td>Active</td><td>主动重连，等待 TCP 成功</td><td>回到 Connect</td></tr><tr><td>OpenSent</td><td>TCP 已建立，发送 OPEN</td><td>发 NOTIFICATION</td></tr><tr><td>OpenConfirm</td><td>收到 OPEN，等待 KEEPALIVE</td><td>回到 Idle</td></tr><tr><td>Established</td><td>会话就绪，交换 UPDATE</td><td>收到错误回 Idle</td></tr></tbody></table></section>
+  <section class="section" id="selection">
+      <div class="section-head"><span class="section-num">05</span><h2>路由属性与选路</h2><span class="section-en">Attributes and Best Path</span></div><div class="prose"><p>到达同一前缀往往有多条路径。BGP 按<strong>严格的属性优先级</strong>逐项比较，直到选出唯一最佳路径。这里没有「最短」，只有「最符合策略」。</p></div><table class="addr-table"><thead><tr><th>顺序</th><th>属性</th><th>偏好</th></tr></thead><tbody><tr><td>1</td><td>Weight（Cisco 私有）</td><td>越大越优，仅本地有效</td></tr><tr><td>2</td><td>LOCAL_PREF</td><td>越大越优，AS 内传播</td></tr><tr><td>3</td><td>本地起源 / AS_PATH 长度</td><td>本地生成优先；路径越短越好</td></tr><tr><td>4</td><td>ORIGIN 类型</td><td>IGP &gt; EGP &gt; Incomplete</td></tr><tr><td>5</td><td>MED</td><td>越小越优，影响邻居进入本 AS</td></tr><tr><td>6</td><td>eBGP vs iBGP</td><td>eBGP 优先</td></tr><tr><td>7</td><td>IGP 度量 / Router ID</td><td>到下一跳最近，ID 最小</td></tr></tbody></table></section>
+  <section class="section" id="scale">
+      <div class="section-head"><span class="section-num">06</span><h2>大规模部署</h2><span class="section-en">Scaling the Internet</span></div><div class="prose"><p>iBGP 要求全互联（Full Mesh），但上百台路由器时不可行。<strong>路由反射器（RR）</strong>允许一台设备向多个客户端反射路由，大幅减少会话数；<strong>联盟（Confederation）</strong>则把一个大 AS 拆成多个小 AS。</p><p>MP-BGP 通过新地址族扩展，除了 IPv4 还能承载 IPv6、VPNv4、组播与 EVPN 路由，成为现代数据中心网络控制面的基础。</p></div><table class="addr-table"><thead><tr><th>扩展</th><th>解决什么问题</th></tr></thead><tbody><tr><td>路由反射器</td><td>避免 iBGP 全互联的 N² 会话爆炸</td></tr><tr><td>联盟</td><td>在大型 AS 内划分为多个子 AS</td></tr><tr><td>MP-BGP</td><td>支持 IPv6 / VPN / EVPN 等多地址族</td></tr><tr><td>BGPsec</td><td>用密码学签名验证 AS_PATH 真实性</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>BGP 用 TCP 作为可靠传输（端口 179），但属于<strong>网络层控制平面</strong>：它计算路由，IP 层负责按路由转发数据。这种「控制与转发分离」是现代路由器的基本架构。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">L7 · 应用</span><span class="snames">BGP ← 当前协议（控制平面）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 179 · 可靠会话</span></div><div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 / IPv6 · 被计算的可达性</span></div><div class="stack-layer"><span class="slabel">数据平面</span><span class="snames">IP 转发 ← 按 BGP 下发的路由表工作</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>OSPF、RIP、EIGRP 是<strong>自治系统内部</strong>的路由协议，BGP 负责自治系统之间；VRRP 与 HSRP 解决的则是网关高可用，与路由计算互补。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>OSPF</td><td>开放最短路径优先</td><td>基于链路状态的域内路由协议。</td><td>RFC 2328</td></tr><tr><td>RIP</td><td>路由信息协议</td><td>基于距离矢量的早期内部网关协议。</td><td>RFC 2453</td></tr><tr><td>EIGRP</td><td>增强型内部网关路由</td><td>Cisco 的高级距离矢量路由协议。</td><td>Cisco</td></tr><tr><td>VRRP</td><td>虚拟路由冗余协议</td><td>为默认网关提供高可用。</td><td>RFC 5798</td></tr><tr><td>HSRP</td><td>热备份路由协议</td><td>Cisco 的网关冗余协议。</td><td>Cisco</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 可靠会话</a><a class="rel-chip" style="--c:#25808e" href="/#p=OSPF"><span class="rdot"></span>OSPF · 域内路由</a><a class="rel-chip" style="--c:#8396a9" href="/#p=RIP"><span class="rdot"></span>RIP · 距离矢量</a><a class="rel-chip" style="--c:#74569c" href="/#p=IS-IS"><span class="rdot"></span>IS-IS · 链路状态</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 被宣告的前缀</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · MP-BGP 扩展</a><a class="rel-chip" style="--c:#a57322" href="/#p=EIGRP"><span class="rdot"></span>EIGRP · 高级距离矢量</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4271 · RFC 4760 · RFC 6793</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+{
+  "file": "kerberos.html",
+  "abbr": "Kerberos",
+  "titleCn": "网络认证协议",
+  "eyebrow": "Kerberos Network Authentication",
+  "crumb": "VPN / SECURITY / LAYER 7 / KERBEROS",
+  "tagline": "用票据证明身份，而不是每次都发送口令。Kerberos 让域内的一次登录换来回访所有服务的通行权，口令始终不离开客户端。",
+  "facts": [
+    ["协议族", "VPN / 安全"],
+    ["OSI 层次", "第 7 层 · 应用层"],
+    ["标准", "RFC 4120"],
+    ["默认端口", "88 / TCP + UDP"],
+    ["认证模型", "KDC + 票据"],
+    ["依赖", "时间同步（NTP）"]
+  ],
+  "overview": {
+    "paras": [
+      "Kerberos 是<strong>基于票据的对称密钥认证协议</strong>。可信第三方 KDC（密钥分发中心）保管所有主体的密钥，客户端通过两轮交换拿到票据，再凭票据访问服务，全程不把口令发给应用服务器。",
+      "它解决的不只是「怎么安全登录」，还有单点登录：用户早上输一次口令，之后访问邮件、文件共享、数据库都自动完成认证。Windows Active Directory 的核心认证机制正是 Kerberos。"
+    ],
+    "callout": {
+      "title": "时间同步是硬性要求",
+      "text": "Kerberos 用时间戳防重放，默认只允许 <strong>5 分钟</strong>的时钟偏差。客户端与 KDC 时间差太大，认证会直接失败——这也是域环境必须部署 NTP 的原因。"
+    }
+  },
+  "format": {
+    "title": "Kerberos 票据结构",
+    "en": "Kerberos Ticket",
+    "intro": [
+      "票据是 KDC 签发给客户端的凭证，加密后交给服务方验证。它包含服务端身份、客户端身份、会话密钥、时间戳与访问控制字段——客户端无法伪造或读取其中内容。",
+      "下图按票据字段顺序排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "KERBEROS TICKET · RFC 4120",
+    "diagramSub": "KDC 签发 · 服务密钥加密 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "tktype", "name": "tkt-vno", "bits": "INTEGER", "span": 5, "color": "#1f639e" },
+        { "key": "realm", "name": "realm", "bits": "REALM", "span": 6, "color": "#1f639e" },
+        { "key": "sname", "name": "sname", "bits": "PrincipalName", "span": 9, "color": "#25808e" },
+        { "key": "flags", "name": "flags", "bits": "BIT STRING", "span": 6, "color": "#74569c" },
+        { "key": "key", "name": "key", "bits": "EncryptionKey", "span": 6, "color": "#a57322" }
+      ],
+      [
+        { "key": "crealm", "name": "crealm", "bits": "REALM", "span": 5, "color": "#25808e" },
+        { "key": "cname", "name": "cname", "bits": "PrincipalName", "span": 9, "color": "#25808e" },
+        { "key": "times", "name": "times", "bits": "KerberosTime", "span": 8, "color": "#74569c" },
+        { "key": "authtime", "name": "authtime", "bits": "GeneralizedTime", "span": 5, "color": "#74569c" },
+        { "key": "cadddr", "name": "caddr", "bits": "HostAddresses", "span": 5, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "票据头" },
+      { "color": "#25808e", "label": "主体身份" },
+      { "color": "#74569c", "label": "时效与标志" },
+      { "color": "#a57322", "label": "会话密钥" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "tktype", "name": "tkt-vno", "zh": "票据版本号", "bits": "整数 5", "group": "票据头", "color": "#1f639e",
+      "desc": "Kerberos 票据格式版本，当前为 5。它让客户端与服务端在格式演进时能够识别彼此，避免用旧规则解析新票据。",
+      "points": ["当前版本为 5", "用于格式兼容"]
+    },
+    {
+      "key": "realm", "name": "realm", "zh": "服务域", "bits": "REALM 字符串", "group": "票据头", "color": "#1f639e",
+      "desc": "签发票据的 KDC 领域，通常写成大写域名如 <code>EXAMPLE.COM</code>。跨领域访问需要领域间建立信任关系与票据转换。",
+      "points": ["通常为大写域名", "跨领域需建立信任"]
+    },
+    {
+      "key": "sname", "name": "sname", "zh": "服务主体名", "bits": "PrincipalName", "group": "主体身份", "color": "#25808e",
+      "desc": "票据允许访问的服务主体，如 <code>HTTP/web.example.com</code>。服务方用自己的密钥解密票据，确认它确实是为自己签发的。",
+      "points": ["形如 服务/主机名", "服务方据此确认归属"]
+    },
+    {
+      "key": "flags", "name": "flags", "zh": "票据标志", "bits": "位串", "group": "时效与标志", "color": "#74569c",
+      "desc": "控制票据行为的位标志：FORWARDABLE（可转发）、RENEWABLE（可续期）、PROXIABLE（可代理）、INITIAL（直接由 AS 签发）等。",
+      "points": ["FORWARDABLE 允许转发", "RENEWABLE 允许续期"]
+    },
+    {
+      "key": "key", "name": "session key", "zh": "会话密钥", "bits": "EncryptionKey", "group": "会话密钥", "color": "#a57322",
+      "desc": "KDC 为客户端与服务生成的随机对称密钥。票据里给服务一份，认证器里给客户端一份，双方据此加密后续通信而不必传递口令。",
+      "points": ["KDC 随机生成", "客户端与服务各持一份"]
+    },
+    {
+      "key": "crealm", "name": "crealm", "zh": "客户域", "bits": "REALM 字符串", "group": "主体身份", "color": "#25808e",
+      "desc": "客户端所属的领域。与 realm 相同的表示本域票据；不同则意味着跨域认证，需要引用域间共享密钥。",
+      "points": ["与 realm 不同即跨域", "影响信任路径"]
+    },
+    {
+      "key": "cname", "name": "cname", "zh": "客户主体名", "bits": "PrincipalName", "group": "主体身份", "color": "#25808e",
+      "desc": "票据持有者的身份，如 <code>alice@EXAMPLE.COM</code>。服务方信任 KDC 的签名，因此接受这个身份声明。",
+      "points": ["代表票据持有者", "由 KDC 背书"]
+    },
+    {
+      "key": "times", "name": "times", "zh": "有效期", "bits": "KerberosTime", "group": "时效与标志", "color": "#74569c",
+      "desc": "包含 authtime（首次认证）、starttime（生效）、endtime（失效）与 renew-till（最晚续期时间）。超过 endtime 的票据必须重新申请或续期。",
+      "points": ["endtime 决定失效时刻", "renew-till 限制续期上限"]
+    },
+    {
+      "key": "authtime", "name": "authtime", "zh": "认证时间", "bits": "时间戳", "group": "时效与标志", "color": "#74569c",
+      "desc": "KDC 最初认证客户端的时间。即使票据被续期，这个时间保持不变——它记录了身份凭证的真正起点。",
+      "points": ["记录最初认证时刻", "续期不改变此值"]
+    },
+    {
+      "key": "cadddr", "name": "caddr", "zh": "客户端地址", "bits": "地址列表", "group": "可选约束", "color": "#8396a9",
+      "desc": "可选字段，限定票据只能从这些网络地址使用。现代部署中因 NAT 与移动办公普遍，常常省略这一约束。",
+      "points": ["可选的地址绑定", "NAT 环境下常省略"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "exchange", "num": "03", "title": "三段交换", "en": "Authentication Exchange",
+      "intro": [
+        "Kerberos 的认证分三段完成：先从 AS 拿 TGT，再用 TGT 向 TGS 换服务票据，最后把服务票据交给应用服务器。每一步都只传递加密数据。"
+      ],
+      "table": {
+        "head": ["阶段", "消息", "目的"],
+        "rows": [
+          ["① 获取 TGT", "AS-REQ / AS-REP", "用口令派生的密钥换取票据授予票据（TGT）"],
+          ["② 获取服务票据", "TGS-REQ / TGS-REP", "用 TGT 换取指定服务的票据与会话密钥"],
+          ["③ 访问服务", "AP-REQ / AP-REP", "提交票据与认证器，服务端验证后建立会话"]
+        ]
+      }
+    },
+    {
+      "id": "authenticator", "num": "04", "title": "认证器与重放防护", "en": "Authenticator",
+      "intro": [
+        "票据本身可以被截获后重复使用，因此客户端每次访问还要附上一个<strong>认证器（Authenticator）</strong>：用会话密钥加密的客户端名、时间戳与可选序列号。",
+        "服务端会缓存近期收到的认证器，发现重复时间戳即拒绝——这就是重放攻击防护。时间戳的容忍窗口通常只有 5 分钟。"
+      ],
+      "callout": {
+        "title": "票据长期有效，认证器一次一用",
+        "text": "票据可以重复使用直到 endtime，认证器却只能使用一次。理解这个区别，就能明白为什么 Kerberos 既支持单点登录，又能防止凭证被录制重放。"
+      }
+    },
+    {
+      "id": "sso", "num": "05", "title": "单点登录如何发生", "en": "Single Sign-On",
+      "intro": [
+        "用户登录工作站时输入一次口令，客户端向 AS 申请 TGT 并缓存在内存中。此后访问任何服务，客户端自动用 TGT 向 TGS 换取对应票据——用户不再需要输入口令。",
+        "TGT 通常有效期 10 小时，服务票据几小时。过期后需要重新认证，或使用可续期标志延长。"
+      ],
+      "table": {
+        "head": ["凭证", "获取方式", "典型有效期"],
+        "rows": [
+          ["TGT", "AS-REQ（输口令）", "10 小时"],
+          ["服务票据", "TGS-REQ（用 TGT）", "数小时"],
+          ["认证器", "客户端每次生成", "5 分钟窗口"]
+        ]
+      }
+    },
+    {
+      "id": "ad", "num": "06", "title": "在 Active Directory 中", "en": "Kerberos in AD",
+      "intro": [
+        "AD 域控制器同时承担 KDC 角色。加入域的机器使用机器账号认证，用户使用用户主体名（UPN）登录。组策略中的「Kerberos 加密类型」决定允许的加密算法。",
+        "跨林信任通过域间密钥建立票据转换路径；而 NTLM 作为遗留协议，只在 Kerberos 不可用时回退使用。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "SMB · LDAP · HTTP SPNEGO" },
+        { "label": "Kerberos", "names": "AS / TGS · 票据 · 认证器 ← 当前协议" },
+        { "label": "L4 · 传输", "names": "TCP/UDP 88（KDC）· 应用自身端口" },
+        { "label": "基础", "names": "DNS 定位 KDC · NTP 时间同步" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "NTP", "label": "NTP · 时间同步", "color": "#1f639e" },
+    { "abbr": "LDAP", "label": "LDAP · 目录服务", "color": "#25808e" },
+    { "abbr": "RADIUS", "label": "RADIUS · 集中认证", "color": "#74569c" },
+    { "abbr": "DNS", "label": "DNS · KDC 定位", "color": "#a57322" },
+    { "abbr": "TLS", "label": "TLS · 另一种认证体系", "color": "#1f639e" },
+    { "abbr": "SMB", "label": "SMB · 域内文件共享", "color": "#25808e" }
+  ],
+  "reference": "RFC 4120 · RFC 6112 · RFC 6803"
+}

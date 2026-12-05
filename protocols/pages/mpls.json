@@ -1,0 +1,144 @@
+{
+  "file": "mpls.html",
+  "abbr": "MPLS",
+  "titleCn": "多协议标签交换",
+  "eyebrow": "Multiprotocol Label Switching",
+  "crumb": "TCP/IP SUITE / LAYER 2 / MPLS",
+  "tagline": "不再逐跳查路由表，而是沿着预先铺好的标签路径快速转发。MPLS 让 IP 网络有了类似虚电路的确定性。",
+  "facts": [
+    ["协议族", "TCP/IP"],
+    ["OSI 层次", "第 2 / 3 层之间 · 常称 2.5 层"],
+    ["标准", "RFC 3031 / RFC 3032"],
+    ["发布", "2001 年（RFC 3031）"],
+    ["核心动作", "标签压入 / 交换 / 弹出"],
+    ["标签空间", "20 bit · 每条 FEC 一个标签"]
+  ],
+  "overview": {
+    "paras": [
+      "传统 IP 转发每一跳都要独立查路由表、做最长前缀匹配。MPLS 在入口处给分组贴上<strong>短而定长</strong>的标签，中间路由器（LSR）只看标签做交换，不再解析 IP 头部。转发路径在分组出发前就已建立，因此能提供流量工程与 QoS 保障。",
+      "名字里的「多协议」是刻意的：标签之下可以封装 IPv4、IPv6、以太网甚至 ATM 帧。MPLS 是运营商骨干网与 VPN 服务的支柱技术。"
+    ],
+    "callout": {
+      "title": "MPLS 没有取代 IP",
+      "text": "标签路径（LSP）本身通常仍由 IP 路由协议计算——OSPF / IS-IS 决定拓扑，LDP / RSVP-TE 再沿这条路径分发标签。MPLS 改变的是<strong>转发方式</strong>，不是控制平面。"
+    }
+  },
+  "format": {
+    "title": "MPLS 标签栈",
+    "en": "MPLS Label Stack",
+    "intro": [
+      "MPLS 标签是一个 4 字节的「shim」头部，插在二层帧头与三层分组之间。多个标签可以叠加成栈，实现隧道嵌套——外层管隧道，内层管具体业务。"
+    ],
+    "diagramTitle": "MPLS LABEL · 32 BIT SHIM HEADER",
+    "diagramSub": "可叠加 · 栈顶先被处理 · TTL 防止环路",
+    "maxBits": 32,
+    "rows": [
+      [
+        { "key": "label", "name": "Label", "bits": "20 bit", "span": 20, "color": "#1f639e" },
+        { "key": "tc", "name": "TC / EXP", "bits": "3 bit", "span": 3, "color": "#25808e" },
+        { "key": "s", "name": "S", "bits": "1 bit", "span": 2, "color": "#74569c" },
+        { "key": "ttl", "name": "TTL", "bits": "8 bit", "span": 7, "color": "#a57322" }
+      ],
+      [
+        { "key": "inner", "name": "内层标签 / IP 分组", "bits": "变长", "span": 32, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "标签值" },
+      { "color": "#25808e", "label": "流量类别" },
+      { "color": "#74569c", "label": "栈底标志" },
+      { "color": "#a57322", "label": "生存时间" },
+      { "color": "#8396a9", "label": "被封装的载荷" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "label", "name": "Label", "zh": "标签值", "bits": "20 bit", "group": "标签栈", "color": "#1f639e",
+      "desc": "标识一条转发等价类（FEC）。LSR 用<strong>入接口 + 入标签</strong>查标签转发表，得到出接口与出标签。取值 0–15 保留作特殊用途（如显式空标签）。",
+      "points": ["20 bit · 约 100 万种取值", "本地意义：每段链路可独立分配"]
+    },
+    {
+      "key": "tc", "name": "Traffic Class", "zh": "流量类别", "bits": "3 bit", "group": "标签栈", "color": "#25808e",
+      "desc": "早期叫 EXP 字段，用于承载 QoS 优先级（类似 IP 的 DSCP）。运营商据此做差分服务：语音流量走低时延队列，普通上网走尽力而为队列。",
+      "points": ["3 bit · 8 个优先级", "常见映射自 IP DSCP"]
+    },
+    {
+      "key": "s", "name": "Bottom of Stack", "zh": "栈底标志", "bits": "1 bit", "group": "标签栈", "color": "#74569c",
+      "desc": "为 1 表示这是最后一个标签，下面是真正的三层分组；为 0 表示后面还有标签。LSR 只处理<strong>栈顶</strong>标签，多层标签构成了标签栈。",
+      "points": ["1 = 栈底，下面是 IP", "0 = 还有下一层标签"]
+    },
+    {
+      "key": "ttl", "name": "TTL", "zh": "生存时间", "bits": "8 bit", "group": "标签栈", "color": "#a57322",
+      "desc": "与 IP 的 TTL 语义相同，每经过一台 LSR 减一，归零则丢弃。它防止标签转发环路的无限循环，也支持类似路由追踪的路径探测。",
+      "points": ["每跳减一", "从 IP TTL 复制并在出口写回"]
+    },
+    {
+      "key": "inner", "name": "Payload", "zh": "内层载荷", "bits": "变长", "group": "载荷", "color": "#8396a9",
+      "desc": "标签栈下面的内容，通常是完整的 IP 分组，也可能是另一层标签。倒数第二跳弹出（PHP）后，出口 LSR 收到的就是纯 IP 包，省去一次查找。",
+      "points": ["多为 IP 分组", "可继续叠加标签形成隧道"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "lsp", "num": "03", "title": "标签交换路径", "en": "Label Switched Path",
+      "intro": [
+        "LSP 是分组在 MPLS 网络中走的路径。入口 LER 压入标签，中间 LSR 逐跳交换，出口 LER 弹出标签。路径由控制平面预先建立，转发平面只做查表替换。"
+      ],
+      "table": {
+        "head": ["角色", "动作", "转发表依据"],
+        "rows": [
+          ["入口 LER", "Push · 压入新标签", "目的 IP 归属哪条 FEC"],
+          ["中间 LSR", "Swap · 替换栈顶标签", "入标签 → 出标签 / 出接口"],
+          ["倒数第二跳", "Pop · 弹出标签（PHP）", "出口为标签 3（隐式空）"],
+          ["出口 LER", "转发纯 IP 分组", "查 IP 路由表或按业务处理"]
+        ]
+      }
+    },
+    {
+      "id": "signaling", "num": "04", "title": "标签怎么分发", "en": "Label Distribution",
+      "intro": [
+        "标签不是手工逐台配置的（除静态场景），而是由信令协议自动分发：<strong>LDP</strong> 沿 IGP 最短路径分发，适合普通转发；<strong>RSVP-TE</strong> 可以显式指定路径并预留资源，用于流量工程；<strong>BGP</strong> 则为 MPLS VPN 分发内层标签。"
+      ],
+      "callout": {
+        "title": "控制平面与转发平面分离",
+        "text": "这是 MPLS 最重要的架构思想。OSPF/IS-IS/BGP 负责「算路」，LDP/RSVP-TE 负责「贴标签」，LSR 只负责「按标签转发」。三层解耦让流量工程与快速重路由成为可能。"
+      }
+    },
+    {
+      "id": "vpn", "num": "05", "title": "MPLS VPN 与流量工程", "en": "VPN & TE",
+      "intro": [
+        "MPLS VPN 用两层标签实现：外层标签把包送到正确的出口 PE，内层标签区分不同客户的 VRF。运营商用一条物理骨干承载多家企业互不干扰的私网流量。"
+      ],
+      "table": {
+        "head": ["应用场景", "怎么利用标签", "带来的能力"],
+        "rows": [
+          ["L3 VPN", "外层隧道标签 + 内层 VPN 标签", "多租户隔离、私网地址重叠"],
+          ["流量工程", "RSVP-TE 建立显式路径", "避开拥塞链路、带宽预留"],
+          ["快速重路由", "预先计算备份 LSP", "链路故障时 50ms 内切换"],
+          ["伪线（PW）", "标签模拟二层电路", "跨 IP 网络透传以太网/ATM"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "MPLS 夹在二层与三层之间，因此被称为 2.5 层。它不改动 IP 分组本身，只是在外面套上标签头。"
+      ],
+      "stack": [
+        { "label": "L3 · 网络", "names": "IPv4 · IPv6 · 被标签封装的分组" },
+        { "label": "2.5 · 标签", "names": "MPLS ← 当前协议 · LDP · RSVP-TE" },
+        { "label": "L2 · 链路", "names": "Ethernet · PPP · ATM" },
+        { "label": "L1 · 物理", "names": "1000BASE-T · SONET/SDH · OTN" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "OSPF", "label": "OSPF · IGP 算路", "color": "#1f639e" },
+    { "abbr": "BGP", "label": "BGP · VPN 标签分发", "color": "#74569c" },
+    { "abbr": "Ethernet", "label": "Ethernet · 承载二层", "color": "#25808e" },
+    { "abbr": "IP", "label": "IP · 被封装分组", "color": "#1f639e" },
+    { "abbr": "VXLAN", "label": "VXLAN · 类似的覆盖网络", "color": "#a57322" }
+  ],
+  "reference": "RFC 3031 · RFC 3032 · RFC 5036 · RFC 3209"
+}

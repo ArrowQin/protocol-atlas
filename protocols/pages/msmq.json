@@ -1,0 +1,375 @@
+{
+  "file": "msmq.html",
+  "abbr": "MSMQ",
+  "titleCn": "微软消息队列",
+  "eyebrow": "MSMQ: Microsoft Message Queuing",
+  "crumb": "MICROSOFT / LAYER 6–7 / MSMQ",
+  "tagline": "Windows 内置的异步消息中间件。MSMQ 让应用通过队列解耦，消息可持久化、可离线发送、保证恰好一次投递。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft"
+    ],
+    [
+      "OSI 层次",
+      "第 6–7 层 · 表示/应用"
+    ],
+    [
+      "标准",
+      "MS-MQMQ · MS-MQDS"
+    ],
+    [
+      "默认端口",
+      "1801 / TCP（RPC 动态端口）"
+    ],
+    [
+      "投递模型",
+      "异步 · 存储转发"
+    ],
+    [
+      "现状",
+      "传统系统，逐步被云队列取代"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "MSMQ 是 Microsoft 提供的<strong>异步消息中间件</strong>。发送方把消息放进队列即可返回，不必等待接收方处理；消息在传输途中可持久化到磁盘，即使网络或应用暂时不可用也不会丢失。",
+      "MSMQ 支持<strong>公共队列与专用队列</strong>、事务性消息、消息优先级、确认与死信队列，以及通过 HTTP 或 MSRPC 的传输。它曾广泛用于 Windows 分布式应用的解耦与可靠通信。",
+      "随着 Azure Service Bus、RabbitMQ、Kafka 等现代消息系统普及，MSMQ 在新项目中已较少使用，但仍在大量遗留企业系统中运行。"
+    ],
+    "callout": {
+      "title": "消息队列解决什么问题",
+      "text": "同步调用中，发送方必须等待接收方就绪，任何一方故障都会导致调用失败。消息队列引入「存储转发」：发送方只需确认消息入队，接收方按自己的节奏消费，从而削峰填谷、解耦系统。"
+    }
+  },
+  "format": {
+    "title": "MSMQ 消息结构",
+    "en": "MSMQ Message Format",
+    "intro": [
+      "MSMQ 消息由属性区与消息体组成。属性描述路由、优先级、确认方式等元信息，消息体是应用数据。下图展示关键逻辑字段。"
+    ],
+    "diagramTitle": "MSMQ MESSAGE · MS-MQMQ",
+    "diagramSub": "消息属性 + 消息体 · 逻辑结构 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "class",
+          "name": "Class",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "pri",
+          "name": "Priority",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "deliv",
+          "name": "Delivery",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "src",
+          "name": "Source QM",
+          "bits": "16 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "dest",
+          "name": "Dest Queue",
+          "bits": "变长",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "body",
+          "name": "Message Body",
+          "bits": "变长",
+          "span": 6,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "消息头"
+      },
+      {
+        "color": "#25808e",
+        "label": "投递控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "路由信息"
+      },
+      {
+        "color": "#a57322",
+        "label": "载荷"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "消息格式版本，决定后续属性的编码方式。接收方据此正确解析消息。",
+      "points": [
+        "消息格式版本",
+        "决定解析方式"
+      ]
+    },
+    {
+      "key": "class",
+      "name": "Class",
+      "zh": "消息类别",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "标识普通消息、确认消息（到达/接收确认）或报告消息。确认消息用于通知发送方投递状态。",
+      "points": [
+        "普通/确认/报告",
+        "影响投递语义"
+      ]
+    },
+    {
+      "key": "pri",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "1 字节",
+      "group": "投递控制",
+      "color": "#25808e",
+      "desc": "0–7 的优先级数值，高优先级消息在队列中优先被投递。事务性消息对优先级的支持有限。",
+      "points": [
+        "0–7 数值",
+        "影响队列顺序"
+      ]
+    },
+    {
+      "key": "deliv",
+      "name": "Delivery",
+      "zh": "投递模式",
+      "bits": "1 字节",
+      "group": "投递控制",
+      "color": "#25808e",
+      "desc": "指明消息是否持久化（Express vs Recoverable）、是否需要确认、是否事务性。持久化消息写入磁盘，重启不丢。",
+      "points": [
+        "持久化/快速",
+        "决定是否落盘"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source QM",
+      "zh": "源队列管理器",
+      "bits": "16 字节",
+      "group": "路由信息",
+      "color": "#74569c",
+      "desc": "发送方队列管理器的 GUID，用于确认消息回送与目标定位。",
+      "points": [
+        "发送方 GUID",
+        "用于确认回送"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Dest Queue",
+      "zh": "目标队列",
+      "bits": "变长",
+      "group": "路由信息",
+      "color": "#74569c",
+      "desc": "目标队列的格式名（含机器名、队列路径或 GUID），路由引擎据此确定投递路径。",
+      "points": [
+        "格式名（GUID/路径）",
+        "决定路由"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Message Body",
+      "zh": "消息体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "应用数据，可用 MSMQ 内置序列化或自定义格式（XML、二进制等）。事务性消息还附带事务 ID。",
+      "points": [
+        "应用数据",
+        "支持自定义序列化"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "队列模型与投递语义",
+      "en": "Queueing Model",
+      "intro": [
+        "MSMQ 的核心抽象是<strong>队列</strong>：发送方把消息投递到队列，接收方从队列取出。队列可位于本机或远程，支持事务与持久化。",
+        "投递语义上，MSMQ 提供「<strong>至多一次</strong>」（Express，不落盘）与「<strong>恰好一次</strong>」（Recoverable + 事务）两种模式，后者通过磁盘日志与确认机制保证可靠性。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "说明",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "公共队列",
+            "发布在 Active Directory 中，可跨站点定位",
+            "企业范围内的服务发现"
+          ],
+          [
+            "专用队列",
+            "本地命名，不发布到 AD",
+            "本机或已知地址的通信"
+          ],
+          [
+            "事务性消息",
+            "发送/接收纳入分布式事务",
+            "金融、订单等强一致场景"
+          ],
+          [
+            "确认消息",
+            "到达确认、接收确认、死信队列",
+            "投递状态追踪"
+          ],
+          [
+            "HTTP 传输",
+            "通过 HTTP 隧道穿透防火墙",
+            "跨 Internet 的通信"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transport",
+      "num": "04",
+      "title": "传输与承载",
+      "en": "Transport",
+      "intro": [
+        "MSMQ 的消息传输可基于 MSRPC 或 HTTP：局域网内通常用 MSRPC（依赖动态端口与 AD 集成），跨防火墙时用 HTTP 隧道（端口 80/443）。",
+        "在域环境中，公共队列的信息发布在 Active Directory，客户端通过查询 AD 找到目标队列所在的机器，这使队列位置对应用透明。"
+      ],
+      "callout": {
+        "title": "与现代消息系统的对比",
+        "text": "MSMQ 是 Windows 专属、无代理（brokerless）的消息系统，部署轻量但生态封闭。RabbitMQ/Kafka 等提供跨语言、可扩展的发布订阅与流处理能力，更适合现代分布式架构。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "MSMQ 是应用层协议，消息最终由 MSRPC 或 HTTP 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "业务应用（.NET / COM 组件）"
+        },
+        {
+          "label": "MSMQ",
+          "names": "消息队列 · 属性 · 投递语义 ← 当前层"
+        },
+        {
+          "label": "承载",
+          "names": "MSRPC（局域网）/ HTTP（跨防火墙）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 1801 + RPC 动态端口，或 TCP 80/443"
+        },
+        {
+          "label": "辅助",
+          "names": "Active Directory（公共队列发现）"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "MSRPC",
+      "label": "MSRPC · 传输承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 隧道传输",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "DCOM",
+      "label": "DCOM · 同步对应物",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · AD 队列发现",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载传输",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "SMTP",
+      "label": "SMTP · 另一种存储转发",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "MSMQ 属于 Microsoft 的应用集成生态，与下列协议在分布式应用中扮演不同角色。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "MSRPC",
+        "微软远程过程调用",
+        "同步远程调用框架，MSMQ 的局域网传输基于它。",
+        "MS-RPCE"
+      ],
+      [
+        "DCOM",
+        "分布式组件对象模型",
+        "同步分布式对象调用，与 MSMQ 的异步模型形成互补。",
+        "MS-DCOM"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "MS-MQMQ · MS-MQDS · MS-MQMR"
+}

@@ -1,0 +1,426 @@
+{
+  "file": "msrpc.html",
+  "abbr": "MSRPC",
+  "titleCn": "微软远程过程调用",
+  "eyebrow": "MSRPC: Microsoft RPC",
+  "crumb": "MICROSOFT / LAYER 5–7 / MSRPC",
+  "tagline": "Windows 生态的「函数调用总线」。DCOM、WMI、打印、域管理都建立在 MSRPC 之上，它让远端方法调用看起来像本地调用一样自然。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft"
+    ],
+    [
+      "OSI 层次",
+      "第 5–7 层 · 会话/表示/应用"
+    ],
+    [
+      "标准",
+      "MS-RPCE · C706"
+    ],
+    [
+      "默认端口",
+      "135 / TCP（端点映射）"
+    ],
+    [
+      "序列化",
+      "NDR（网络数据表示）"
+    ],
+    [
+      "承载",
+      "TCP / SMB IPC$ / HTTP"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "MSRPC 是 Microsoft 对 DCE/RPC 的实现与扩展。它提供了一套<strong>与语言、平台无关的远程调用框架</strong>：客户端 stub 把参数序列化成 NDR 格式，通过网络发给服务器，服务器 stub 反序列化后调用真实函数并把结果回传。",
+      "调用哪个函数由 <strong>接口 UUID + 操作号</strong>唯一确定。客户端先问端点映射器（TCP 135）「这个 UUID 在哪个动态端口」，然后在分配的端口上建立实际连接。Windows 大量服务监听在 49152–65535 的动态 RPC 端口范围。",
+      "MSRPC 可承载在多种传输之上：直接 TCP（ncacn_ip_tcp）、命名管道（ncacn_np，即 SMB 的 IPC$）、HTTP（ncacn_http，用于穿越防火墙），这让它成为 Windows 管理协议的事实底座。"
+    ],
+    "callout": {
+      "title": "动态端口带来的防火墙挑战",
+      "text": "启用 RPC 的服务通常监听在高位动态端口。企业环境要么限制动态端口范围并放行，要么使用 RPC over HTTP（如 Outlook Anywhere），否则防火墙会阻断调用。"
+    }
+  },
+  "format": {
+    "title": "RPC PDU 头部格式",
+    "en": "RPC Protocol Data Unit",
+    "intro": [
+      "MSRPC 的数据单元称为 <strong>PDU（Protocol Data Unit）</strong>。每个 PDU 由固定头部、可选主体与认证尾部组成。头部指明 PDU 类型、调用 ID 与分片信息。",
+      "下图展示 16 字节通用头部与关键字段，方块宽度为视觉跨度。"
+    ],
+    "diagramTitle": "MSRPC PDU HEADER · MS-RPCE",
+    "diagramSub": "16 字节通用头 · 调用寻址与分片 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "RpcVer",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "RpcFlags",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "frag",
+          "name": "FragLen",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "auth",
+          "name": "AuthLen",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "call",
+          "name": "CallId",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "ptype",
+          "name": "PDU Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "seq",
+          "name": "SeqNum",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#a57322"
+        },
+        {
+          "key": "alloc",
+          "name": "AllocHint",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本与分片"
+      },
+      {
+        "color": "#25808e",
+        "label": "认证长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "调用标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "PDU 类型"
+      },
+      {
+        "color": "#8396a9",
+        "label": "缓冲提示"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "RpcVer",
+      "zh": "协议版本",
+      "bits": "1 字节",
+      "group": "版本与分片",
+      "color": "#1f639e",
+      "desc": "RPC 协议主版本号，常见为 4 或 5。接收方据此确定头部布局与可用的 PDU 类型。",
+      "points": [
+        "常见值 4 / 5",
+        "决定头部解析方式"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "RpcFlags",
+      "zh": "标志位",
+      "bits": "1 字节",
+      "group": "版本与分片",
+      "color": "#1f639e",
+      "desc": "指示分片是否为第一个/最后一个、是否带认证尾部等。多分片大调用靠这些位重组。",
+      "points": [
+        "标识分片边界",
+        "决定是否解析 AuthLen"
+      ]
+    },
+    {
+      "key": "frag",
+      "name": "FragLen",
+      "zh": "分片长度",
+      "bits": "2 字节",
+      "group": "版本与分片",
+      "color": "#1f639e",
+      "desc": "当前 PDU 的总字节数（含头、主体与认证尾）。接收方依此从 TCP 字节流中切出一个完整 PDU。",
+      "points": [
+        "含头部的总长度",
+        "用于在字节流中分帧"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "AuthLen",
+      "zh": "认证数据长度",
+      "bits": "2 字节",
+      "group": "认证长度",
+      "color": "#25808e",
+      "desc": "认证尾部（签名/MAC）的长度。为 0 表示未认证；非零时用会话密钥验证 PDU 完整性。",
+      "points": [
+        "0 = 无认证",
+        "配合 NTLM/Kerberos"
+      ]
+    },
+    {
+      "key": "call",
+      "name": "CallId",
+      "zh": "调用标识",
+      "bits": "4 字节",
+      "group": "调用标识",
+      "color": "#74569c",
+      "desc": "客户端为每个调用分配的序号，服务器在响应中原样返回。用于匹配异步请求与响应。",
+      "points": [
+        "请求/响应配对",
+        "检测重复调用"
+      ]
+    },
+    {
+      "key": "ptype",
+      "name": "PDU Type",
+      "zh": "PDU 类型",
+      "bits": "1 字节",
+      "group": "PDU 类型",
+      "color": "#a57322",
+      "desc": "指明 PDU 用途：REQUEST(0)、RESPONSE(2)、BIND(11)、BIND_ACK(12)、AUTH3(16) 等。",
+      "points": [
+        "BIND / REQUEST / RESPONSE",
+        "决定主体结构"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "SeqNum",
+      "zh": "分片序号",
+      "bits": "1 字节",
+      "group": "PDU 类型",
+      "color": "#a57322",
+      "desc": "同一调用被拆成多个分片时的顺序编号。接收方按序号重组，防止乱序导致参数解析错误。",
+      "points": [
+        "多分片顺序",
+        "配合 Flags 使用"
+      ]
+    },
+    {
+      "key": "alloc",
+      "name": "AllocHint",
+      "zh": "分配提示",
+      "bits": "4 字节",
+      "group": "缓冲提示",
+      "color": "#8396a9",
+      "desc": "建议接收方为完整调用预留的缓冲区大小，用于性能优化。客户端通常填整个调用的预估长度。",
+      "points": [
+        "仅供性能优化",
+        "不影响语义"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow",
+      "num": "03",
+      "title": "绑定与调用流程",
+      "en": "Bind & Call",
+      "intro": [
+        "一次 MSRPC 调用分为「绑定」与「调用」两个阶段。绑定确定接口与传输，调用传递实际参数。"
+      ],
+      "callout": {
+        "title": "UUID 是调用的「坐标」",
+        "text": "MSRPC 用 128 位 UUID 标识接口（如 DCOM 的 {00000300-0000-0000-C000-000000000046}），用操作号标识接口内的方法。防火墙规则若只按端口放行，将无法区分具体调用。"
+      },
+      "table": {
+        "head": [
+          "阶段",
+          "PDU",
+          "说明"
+        ],
+        "rows": [
+          [
+            "端点解析",
+            "—",
+            "向 TCP 135 的端点映射器查询接口 UUID 对应的动态端口"
+          ],
+          [
+            "绑定",
+            "BIND",
+            "客户端提出接口 UUID、版本与传输语法（NDR）"
+          ],
+          [
+            "绑定确认",
+            "BIND_ACK",
+            "服务器接受并返回最大分片大小与认证信息"
+          ],
+          [
+            "认证",
+            "AUTH3",
+            "可选：用 NTLM/Kerberos 建立安全上下文"
+          ],
+          [
+            "调用",
+            "REQUEST",
+            "携带操作号与 NDR 编码的参数"
+          ],
+          [
+            "返回",
+            "RESPONSE",
+            "携带 NDR 编码的返回值与输出参数"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ndr",
+      "num": "04",
+      "title": "NDR 序列化",
+      "en": "Network Data Representation",
+      "intro": [
+        "NDR 是 MSRPC 的<strong>数据表示层</strong>，定义了整数、字符串、结构体、数组、指针等类型如何编码为字节。它处理字节序对齐、指针扁平化与变长数组，使不同架构的机器能正确交换数据。",
+        "NDR 使用「标签 + 填充对齐」的方式：每个基本类型按自然边界对齐，字符串带长度前缀。理解 NDR 是分析 MSRPC 流量的前提。"
+      ],
+      "callout": {
+        "title": "为什么 WMI 查询是 RPC",
+        "text": "WMI（Windows Management Instrumentation）的底层就是 MSRPC + DCOM。执行一条 WQL 查询，实际上是通过 RPC 调用 IWbemServices::ExecQuery，参数用 NDR 编码。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "MSRPC 的一个关键特性是传输无关性，同一套调用可以跑在多种承载之上。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "DCOM · WMI · 打印服务 · 域管理 ← 当前层"
+        },
+        {
+          "label": "MSRPC",
+          "names": "PDU · NDR 序列化 · 接口 UUID · 认证"
+        },
+        {
+          "label": "承载选择",
+          "names": "ncacn_ip_tcp（TCP 135 + 动态端口）"
+        },
+        {
+          "label": "承载选择",
+          "names": "ncacn_np（SMB 命名管道 \\IPC$）"
+        },
+        {
+          "label": "承载选择",
+          "names": "ncacn_http（TCP 80/443，穿防火墙）"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "SMB",
+      "label": "SMB · IPC$ 承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DCOM",
+      "label": "DCOM · 分布式对象",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "WMI",
+      "label": "WMI · 系统管理",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "NTLM",
+      "label": "NTLM · RPC 认证",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 域认证",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · RPC over HTTP",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议都是 MSRPC 之上的应用或承载变体，点击全景图中的节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "DCOM",
+        "分布式组件对象模型",
+        "MSRPC 之上的对象模型，让 COM 组件可跨机器调用，使用 OBJREF 传递对象引用。",
+        "MS-DCOM"
+      ],
+      [
+        "WMI",
+        "Windows 管理规范",
+        "基于 DCOM/MSRPC 的系统管理接口，用 WQL 查询进程、服务、硬件等信息。",
+        "MS-WMI"
+      ],
+      [
+        "MSRPC over HTTP",
+        "HTTP 上的 MSRPC",
+        "把 RPC PDU 隧道在 HTTP 请求中，用于 Outlook Anywhere 等穿过防火墙的场景。",
+        "MS-RPCH"
+      ],
+      [
+        "MAPI",
+        "消息应用编程接口",
+        "Outlook 与 Exchange 之间的邮件/日历访问协议，可走 MSRPC 或 HTTPS。",
+        "MS-MAPI"
+      ],
+      [
+        "WinRM",
+        "Windows 远程管理",
+        "WS-Management 标准的 Microsoft 实现，基于 HTTP/HTTPS（5985/5986），是 WMI 与 DCOM 的现代替代。",
+        "MS-WSMV"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "MS-RPCE · MS-DCOM · MS-WMI · C706 (DCE/RPC)"
+}

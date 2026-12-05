@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TDS · 表格数据流协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 6–7 / TDS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">TDS: Tabular Data Stream</div>
+      <h1>TDS <span>表格数据流协议</span></h1>
+      <p class="hero-tagline">SQL Server 与客户端之间的「SQL 语言」。TDS 定义了登录、查询、结果集与存储过程的全部报文格式，是数据库访问的底层协议。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft / Sybase</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6–7 层 · 表示/应用</dd></div><div class="fact-row"><dt>标准</dt><dd>MS-TDS</dd></div><div class="fact-row"><dt>默认端口</dt><dd>1433 / TCP（实例用动态端口）</dd></div><div class="fact-row"><dt>最新版本</dt><dd>TDS 8.0</dd></div><div class="fact-row"><dt>加密</dt><dd>TLS 1.2/1.3（TDS 8.0 强制）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>TDS 是 Microsoft SQL Server（及 Sybase ASE）使用的<strong>客户端—服务器数据库协议</strong>。它承载 SQL 批处理、存储过程调用、参数化查询与结果集返回，是 JDBC/ODBC 驱动与数据库之间的实际通信格式。</p><p>TDS 是<strong>面向包的协议</strong>：所有数据被切成最大 4KB（默认 4096 字节）的包，每个包有 8 字节头。大结果集会被拆成多个包，接收方按包序号重组。</p><p>TDS 8.0（SQL Server 2022 起）强制 <strong>TLS 加密</strong>，默认端口仍为 1433，但会话一开始就是 TLS 握手，不再依赖旧版的明文协商与自签名证书。</p></div><div class="callout"><b>命名实例与端口：</b>默认实例监听 TCP 1433；命名实例使用动态端口，由 SQL Browser 服务（UDP 1434）告知客户端。为便于防火墙管理，生产环境通常为每个命名实例指定固定端口。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>TDS 包头格式</h2><span class="section-en">TDS Packet Header</span></div>
+    <div class="prose"><p>每个 TDS 包以 8 字节头开始，之后是该包的具体内容（登录消息、SQL 批处理、结果集行等）。头部提供类型、状态与长度信息。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TDS PACKET HEADER · MS-TDS</div>
+          <div class="diagram-sub">8 字节包头 · 分帧与消息类型 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Status">Status</span><span class="fbits">1 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="spid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="SPID">SPID</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="pid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="PacketID">PacketID</span><span class="fbits">1 B</span></div><div class="bit" data-field="win" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Window">Window</span><span class="fbits">1 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>类型与状态</span><span style="--c:#25808e"><i></i>包长度</span><span style="--c:#74569c"><i></i>会话标识</span><span style="--c:#a57322"><i></i>载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "包类型",
+      "bits": "1 字节",
+      "group": "类型与状态",
+      "color": "#1f639e",
+      "desc": "0x01=SQL 批处理，0x03=RPC 调用，0x04=批量加载，0x10=登录，0x11=认证，0x12=预登录，0x04/0xFF=结果/错误/注意。",
+      "points": [
+        "0x01 查询 · 0x10 登录",
+        "决定载荷结构"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "状态位",
+      "bits": "1 字节",
+      "group": "类型与状态",
+      "color": "#1f639e",
+      "desc": "EOM（End of Message）位表示这是消息的最后一个包；其它位标识忽略/重置连接等状态。",
+      "points": [
+        "EOM 位标识结束",
+        "用于多包消息重组"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "包长度",
+      "bits": "2 字节",
+      "group": "包长度",
+      "color": "#25808e",
+      "desc": "包含 8 字节头在内的包总长度，网络字节序（大端）。默认最大 4096 字节。",
+      "points": [
+        "含头的总长度",
+        "默认上限 4096 字节"
+      ]
+    },
+    {
+      "key": "spid",
+      "name": "SPID",
+      "zh": "服务器进程 ID",
+      "bits": "2 字节",
+      "group": "会话标识",
+      "color": "#74569c",
+      "desc": "服务器为连接分配的会话进程标识，主要用于调试与诊断消息，客户端发送时通常为 0。",
+      "points": [
+        "主要用于诊断",
+        "客户端常填 0"
+      ]
+    },
+    {
+      "key": "pid",
+      "name": "PacketID",
+      "zh": "包序号",
+      "bits": "1 字节",
+      "group": "会话标识",
+      "color": "#74569c",
+      "desc": "消息内包的序号，从 1 开始递增。接收方据此检测丢失或乱序的包。",
+      "points": [
+        "从 1 递增",
+        "检测丢包"
+      ]
+    },
+    {
+      "key": "win",
+      "name": "Window",
+      "zh": "窗口号",
+      "bits": "1 字节",
+      "group": "会话标识",
+      "color": "#74569c",
+      "desc": "保留字段，通常为 0。在早期协议中用于流控窗口，现代实现已不再使用。",
+      "points": [
+        "通常为 0",
+        "保留字段"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "具体内容：登录属性、TDS 令牌流、SQL 文本、参数、结果集行。结果集用令牌（如 0xD1 COLMETADATA、0xD3 ROW）描述结构。",
+      "points": [
+        "令牌流 / SQL 文本",
+        "结果集用令牌编码"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>连接与查询流程</h2><span class="section-en">Connection &amp; Query</span></div><div class="prose"><p>一次完整的 TDS 会话经过预登录、登录、查询三个阶段。</p></div><div class="callout"><b>结果集的令牌流：</b>TDS 不用固定表头描述结果，而用一串令牌：0x81 TOKENARRAY、0xD1 COLMETADATA（列定义）、0xD3 ROW（行数据）、0xFD DONE（结束状态）。客户端按令牌顺序解析。</div><table class="addr-table"><thead><tr><th>阶段</th><th>包类型</th><th>内容</th></tr></thead><tbody><tr><td>1 · 预登录</td><td>PRELOGIN (0x12)</td><td>协商版本、加密能力、实例名，判断是否需要切换端口</td></tr><tr><td>2 · TLS 握手</td><td>—</td><td>若请求加密，在此升级为 TLS（TDS 8.0 强制）</td></tr><tr><td>3 · 登录</td><td>LOGIN7 (0x10) 或 LOGIN (0x11)</td><td>用户名、密码（混淆）、数据库、客户端信息</td></tr><tr><td>4 · 登录确认</td><td>LOGINACK (0xAD)</td><td>服务器返回版本、接口等令牌</td></tr><tr><td>5 · 查询</td><td>SQL_BATCH (0x01) / RPC (0x03)</td><td>SQL 文本或存储过程调用 + 参数</td></tr><tr><td>6 · 结果</td><td>令牌流</td><td>COLMETADATA + ROW + DONE 令牌</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">04</span><h2>加密与安全演进</h2><span class="section-en">Encryption</span></div><div class="prose"><p>TDS 的加密模型在 TDS 8.0 发生根本变化：</p><p>旧版本支持<strong>登录阶段明文、仅加密登录后的数据</strong>（Encrypt=Yes 但证书未验证），中间人可窃取凭据。TDS 8.0 改为<strong>会话开始即 TLS</strong>，并要求验证服务器证书，杜绝降级攻击。</p></div><table class="addr-table"><thead><tr><th>版本</th><th>SQL Server</th><th>加密特性</th></tr></thead><tbody><tr><td>TDS 7.0–7.3</td><td>2000–2008 R2</td><td>明文登录，可选 RC4/AES 加密数据</td></tr><tr><td>TDS 7.4</td><td>2012–2019</td><td>支持 Force Encryption 与证书验证</td></tr><tr><td>TDS 8.0</td><td>2022+</td><td>强制 TLS 1.2/1.3，会话起始即加密，证书验证</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>TDS 位于数据库驱动与传输层之间，对应用透明。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">JDBC / ODBC / ADO.NET 驱动、SSMS</span></div><div class="stack-layer"><span class="slabel">TDS</span><span class="snames">登录、SQL 批处理、RPC、结果集令牌流 ← 当前层</span></div><div class="stack-layer"><span class="slabel">安全层</span><span class="snames">TLS 1.2/1.3（TDS 8.0 强制）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 1433（默认实例）/ 动态端口（命名实例）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>TDS 主要服务于 SQL Server 生态，同族协议较少，但在数据库访问栈中位置关键。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>DRDA</td><td>分布式关系数据库架构</td><td>IBM DB2 生态的数据库访问协议，与 TDS 定位类似但属于 IBM 体系。</td><td>DRDA</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TLS"><span class="rdot"></span>TLS · TDS 8.0 强制加密</a><a class="rel-chip" style="--c:#25808e" href="/#p=TCP"><span class="rdot"></span>TCP · 承载传输</a><a class="rel-chip" style="--c:#74569c" href="/#p=MSRPC"><span class="rdot"></span>MSRPC · 另一类远程调用</a><a class="rel-chip" style="--c:#a57322" href="/#p=LDAP"><span class="rdot"></span>LDAP · 目录访问</a><a class="rel-chip" style="--c:#8396a9" href="/#p=DRDA"><span class="rdot"></span>DRDA · IBM 对应协议</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 数据库认证</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：MS-TDS · SQL Server Protocol Specification</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

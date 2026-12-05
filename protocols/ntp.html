@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NTP · 网络时间协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / NTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Network Time Protocol</div>
+      <h1>NTP <span>网络时间协议</span></h1>
+      <p class="hero-tagline">让成千上万台机器对「现在几点」达成一致。NTP 用四个时间戳抵消网络延迟，把分层时钟源的时间逐级传给整个网络。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5905</dd></div><div class="fact-row"><dt>默认端口</dt><dd>123 / UDP</dd></div><div class="fact-row"><dt>时钟模型</dt><dd>Stratum 分层</dd></div><div class="fact-row"><dt>精度</dt><dd>局域网亚毫秒级</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>NTP 解决的不只是「获取当前时间」，而是<strong>在存在网络延迟的情况下估算准确时间</strong>。客户端记录四个关键时刻，用它们同时算出时钟偏差与往返延迟，再逐步驯服本地时钟。</p><p>它采用分层（stratum）结构：stratum 0 是原子钟或 GPS 接收机等参考时钟，直接连接参考时钟的服务器是 stratum 1，向其同步的下一级是 stratum 2，以此类推。数字越小越接近权威时间源。</p></div><div class="callout"><b>为什么不能只把收到的时间设成本地时间：</b>报文在路上要走几十毫秒甚至更久。如果直接采用远端时间戳，本地时钟会<strong>系统性地偏慢一个单程延迟</strong>。NTP 用四个时间戳把这段延迟估算出来并补偿掉。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>NTPv4 数据包格式</h2><span class="section-en">NTP Packet Format</span></div>
+    <div class="prose"><p>NTP 报文固定 48 字节，可选携带密钥标识与消息认证码。头部声明版本与模式，之后是时钟质量描述与四个 64 位时间戳——它们是整个协议的核心。</p><p>时间戳采用 64 位定点数：前 32 位是自 1900 年起的秒数，后 32 位是秒的小数部分，理论精度约 233 皮秒。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NTPv4 PACKET · RFC 5905</div>
+          <div class="diagram-sub">48 字节固定头 · 四个 64 位时间戳 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="LI / VN / Mode">LI / VN / Mode</span><span class="fbits">1 B</span></div><div class="bit" data-field="stratum" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Stratum">Stratum</span><span class="fbits">1 B</span></div><div class="bit" data-field="poll" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Poll">Poll</span><span class="fbits">1 B</span></div><div class="bit" data-field="precision" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Precision">Precision</span><span class="fbits">1 B</span></div><div class="bit" data-field="rootdelay" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="Root Delay">Root Delay</span><span class="fbits">4 B</span></div><div class="bit" data-field="rootdisp" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="Root Dispersion">Root Dispersion</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="refid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reference ID">Reference ID</span><span class="fbits">4 B</span></div><div class="bit" data-field="reftime" role="button" tabindex="0" aria-pressed="false" style="--span:9;--c:#74569c"><span class="fname" title="Ref Time">Ref Time</span><span class="fbits">8 B</span></div><div class="bit" data-field="org" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Originate (T1)">Originate (T1)</span><span class="fbits">8 B</span></div><div class="bit" data-field="recv" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Receive (T2)">Receive (T2)</span><span class="fbits">8 B</span></div><div class="bit" data-field="xmit" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Transmit (T3)">Transmit (T3)</span><span class="fbits">8 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>头部控制</span><span style="--c:#25808e"><i></i>时钟质量</span><span style="--c:#74569c"><i></i>参考时间</span><span style="--c:#a57322"><i></i>四个关键时间戳</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flags",
+      "name": "LI / VN / Mode",
+      "zh": "闰秒指示 / 版本 / 模式",
+      "bits": "2 + 3 + 3 位",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "首字节拆成三段：LI 提示闰秒（0 无、1 加秒、2 减秒、3 未同步），VN 是版本号，Mode 指明客户端（3）、服务器（4）或广播（5）等角色。",
+      "points": [
+        "LI 预告闰秒",
+        "Mode 3 客户端 · 4 服务器"
+      ]
+    },
+    {
+      "key": "stratum",
+      "name": "Stratum",
+      "zh": "时钟层级",
+      "bits": "1 字节",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "取值 0–255：1 表示直连参考时钟，2 表示同步过 stratum 1，依此类推。16 及以上表示时钟未同步。选源时层数小的通常更可信。",
+      "points": [
+        "1 = 直连原子钟 / GPS",
+        "≥16 表示不可信"
+      ]
+    },
+    {
+      "key": "poll",
+      "name": "Poll Interval",
+      "zh": "轮询间隔",
+      "bits": "1 字节",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "以 2 的指数表示发送查询的间隔。值为 6 代表每 64 秒一次，10 代表约 17 分钟。客户端会根据链路质量动态调整这个间隔。",
+      "points": [
+        "值为 6 = 64 秒",
+        "按网络状况自适应"
+      ]
+    },
+    {
+      "key": "precision",
+      "name": "Precision",
+      "zh": "本地精度",
+      "bits": "1 字节（有符号）",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "以 2 的指数秒表示本地时钟精度，通常是负数。例如 -20 表示约 1 微秒。它帮助其他节点判断这个时钟源值不值得作为参考。",
+      "points": [
+        "通常为负值",
+        "-20 ≈ 1 微秒"
+      ]
+    },
+    {
+      "key": "rootdelay",
+      "name": "Root Delay",
+      "zh": "",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "从当前服务器到 stratum 1 参考时钟的往返总延迟。客户端综合这个值与其他服务器的距离，挑选整体路径更短的时钟源。",
+      "points": [
+        "到根时钟的总往返延迟",
+        "参与选源算法"
+      ]
+    },
+    {
+      "key": "rootdisp",
+      "name": "Root Dispersion",
+      "zh": "",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "相对于参考时钟的最大误差估计，反映整条同步路径的不确定性。它与根延迟共同决定时钟的<strong>同步距离</strong>，过大时客户端会弃用该源。",
+      "points": [
+        "累计误差上界",
+        "超阈值会被剔除"
+      ]
+    },
+    {
+      "key": "refid",
+      "name": "Reference ID",
+      "zh": "参考源标识",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "标识本服务器所同步的上级时钟。stratum 1 常用 GPS、原子钟的四字符代码；stratum 2 以上则填入上级服务器的 IPv4 地址。",
+      "points": [
+        "stratum 1 用四字符代码",
+        "下层填上级 IP"
+      ]
+    },
+    {
+      "key": "reftime",
+      "name": "Reference Timestamp",
+      "zh": "参考时间戳",
+      "bits": "8 字节",
+      "group": "参考时间",
+      "color": "#74569c",
+      "desc": "本地时钟最后一次被校准的时刻。客户端借此判断服务器的时间有多「新鲜」——太久没校准的源可信度会下降。",
+      "points": [
+        "最后一次校准时刻",
+        "用于判断时间新鲜度"
+      ]
+    },
+    {
+      "key": "org",
+      "name": "Originate Timestamp",
+      "zh": "发出时间戳 T1",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "请求离开客户端的时刻 T1。服务器把它原样填回响应中，客户端因此知道这个请求在路上走了多久。",
+      "points": [
+        "T1 · 客户端发送",
+        "在响应中被原样回传"
+      ]
+    },
+    {
+      "key": "recv",
+      "name": "Receive Timestamp",
+      "zh": "接收时间戳 T2",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "请求到达服务器的时刻 T2，由服务器时钟打上。它与 T1 的差包含单程网络延迟与两端的时钟偏差。",
+      "points": [
+        "T2 · 服务器收到请求",
+        "由服务器时钟生成"
+      ]
+    },
+    {
+      "key": "xmit",
+      "name": "Transmit Timestamp",
+      "zh": "发送时间戳 T3",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "服务器发出响应的时刻 T3。客户端收到响应的本地时刻记为 T4，四个时间戳至此凑齐，可以解出偏差与延迟。",
+      "points": [
+        "T3 · 服务器发出响应",
+        "与 T4 配对计算"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="stratum">
+      <div class="section-head"><span class="section-num">03</span><h2>Stratum 与选源</h2><span class="section-en">Clock Hierarchy</span></div><div class="prose"><p>NTP 用分层结构避免每个客户端都去访问原子钟。层数越低越权威，但实际选源还要看同步距离、抖动与历史稳定性——一个 stratum 2 但路径很干净的源，可能优于负载过高的 stratum 1。</p></div><table class="addr-table"><thead><tr><th>层级</th><th>来源</th><th>典型场景</th></tr></thead><tbody><tr><td>Stratum 0</td><td>原子钟、GPS 接收机</td><td>不直接联网，作为参考时钟</td></tr><tr><td>Stratum 1</td><td>直连参考时钟的服务器</td><td>国家授时中心、大型机构的时间源</td></tr><tr><td>Stratum 2</td><td>同步 stratum 1 的公共服务器</td><td>高校与企业提供的公开 NTP 服务</td></tr><tr><td>Stratum 3+</td><td>逐级同步的下游设备</td><td>企业内网交换机、服务器、终端</td></tr></tbody></table></section>
+  <section class="section" id="offset">
+      <div class="section-head"><span class="section-num">04</span><h2>四个时间戳如何算出时间</h2><span class="section-en">Offset &amp; Delay</span></div><div class="prose"><p>客户端记录 T1（发出请求）与 T4（收到响应），服务器返回 T2（收到请求）与 T3（发出响应）。假设往返路径对称，就能同时解出时钟偏差与往返延迟。</p></div><div class="callout"><b>对称性假设是误差的主要来源：</b>如果上行与下行走不同路径、排队时间差异大，估算的单程延迟就会偏。NTP 通过<strong>多次采样、过滤离群值</strong>来缓解，这也是刚启动时时间校准要花几分钟的原因。</div><table class="addr-table"><thead><tr><th>量</th><th>公式</th><th>含义</th></tr></thead><tbody><tr><td>时钟偏差</td><td>offset = ((T2−T1) + (T3−T4)) / 2</td><td>本地时钟相对服务器的快慢</td></tr><tr><td>往返延迟</td><td>delay = (T4−T1) − (T3−T2)</td><td>扣除服务器处理时间后的网络往返</td></tr><tr><td>单程延迟</td><td>delay / 2</td><td>假设上下行对称时的估计值</td></tr></tbody></table></section>
+  <section class="section" id="slew">
+      <div class="section-head"><span class="section-num">05</span><h2>时钟驯服与闰秒</h2><span class="section-en">Clock Discipline</span></div><div class="prose"><p>NTP 很少直接把系统时间跳到正确值——那会让日志、数据库事务和定时任务出现倒退。它更常见做法是<strong>微调时钟频率</strong>，让本地时间逐渐追上，即 slew。</p><p>只有当偏差超过阈值（通常 0.5 秒）且允许启动时，才会执行一次 step 跳变。闰秒则通过 LI 位提前预告，让系统在午夜插入或删除一秒。</p></div></section>
+  <section class="section" id="ptp">
+      <div class="section-head"><span class="section-num">06</span><h2>NTP 与 PTP</h2><span class="section-en">NTP vs PTP</span></div><div class="prose"><p>NTP 依赖软件打时间戳，精度通常在毫秒到亚毫秒。金融交易、工业控制等需要微秒甚至纳秒级的场景，改用 IEEE 1588 PTP——它在支持硬件时间戳的网卡上打标，并考虑路径上的透明时钟延迟。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">chrony · ntpd · 系统时钟驯服</span></div><div class="stack-layer"><span class="slabel">NTP</span><span class="snames">选源 · 滤波 · 偏差计算 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 123</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6（单播 / 组播）</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SNMP"><span class="rdot"></span>SNMP · 事件时间对齐</a><a class="rel-chip" style="--c:#25808e" href="/#p=Syslog"><span class="rdot"></span>Syslog · 日志时间戳</a><a class="rel-chip" style="--c:#74569c" href="/#p=UDP"><span class="rdot"></span>UDP · 承载传输</a><a class="rel-chip" style="--c:#a57322" href="/#p=DNS"><span class="rdot"></span>DNS · 时间服务器发现</a><a class="rel-chip" style="--c:#1f639e" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 依赖时钟同步</a><a class="rel-chip" style="--c:#25808e" href="/#p=TLS"><span class="rdot"></span>TLS · 证书时间校验</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5905 · RFC 5906 · RFC 5907 · RFC 5908</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

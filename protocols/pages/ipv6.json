@@ -1,0 +1,451 @@
+{
+  "file": "ipv6.html",
+  "abbr": "IPv6",
+  "titleCn": "网际协议第 6 版",
+  "eyebrow": "Internet Protocol version 6",
+  "crumb": "TCP/IP SUITE / LAYER 3 / IPv6",
+  "tagline": "128 位地址、固定 40 字节头部、按需串联的扩展头。IPv6 不只是「地址变长」——它重新设计了整个网络层的地基。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层 · 网络层"
+    ],
+    [
+      "标准",
+      "RFC 8200"
+    ],
+    [
+      "发布",
+      "2017 年 7 月"
+    ],
+    [
+      "地址长度",
+      "128 bit（2¹²⁸ 个地址）"
+    ],
+    [
+      "固定头部",
+      "40 字节"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IPv6 是互联网协议的新一代版本，最直观的改进是地址从 32 位扩展到 <em>128 位</em>——地址数量从约 43 亿跃升到 2¹²⁸，足以给地球上每一粒沙子分配一个地址。",
+      "但它不止是「地址变长」：IPv6 简化了头部（去掉校验和、只在端点分片）、引入了扩展头链、内置地址自动配置，并把邻居发现从 ARP 改用 ICMPv6 实现。"
+    ],
+    "callout": {
+      "title": "与 IPv4 不兼容",
+      "text": "IPv6 并非 IPv4 的简单升级，两者是<strong>独立协议</strong>，不能直接互通。过渡期依靠双栈、隧道（6to4、Teredo）与转换（NAT64）机制逐步迁移。"
+    }
+  },
+  "format": {
+    "title": "IPv6 基本头部",
+    "en": "Base Header",
+    "intro": [
+      "IPv6 把头部精简为固定的 <em>40 字节</em>（8 个字段），取消了 IPv4 的 IHL、头部校验和、分片与选项字段——这些功能改由<strong>扩展头</strong>按需提供。下图展示基本头部，地址字段各占一行并标注真实长度。"
+    ],
+    "diagramTitle": "IPV6 BASE HEADER · 40 BYTES / 320 BITS",
+    "diagramSub": "前 8 字节按真实位数占格 · 地址字段各占一行并标注真实 128 bit",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "version",
+          "name": "Version",
+          "bits": "4 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tc",
+          "name": "Traffic Class",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flow-label",
+          "name": "Flow Label",
+          "bits": "20 bit",
+          "span": 20,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "payload-len",
+          "name": "Payload Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "next-header",
+          "name": "Next Header",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "hop-limit",
+          "name": "Hop Limit",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "src",
+          "name": "Source Address（128 bit）",
+          "bits": "128 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "dst",
+          "name": "Destination Address（128 bit）",
+          "bits": "128 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "基础字段"
+      },
+      {
+        "color": "#25808e",
+        "label": "传输控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "地址字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "4 bit",
+      "group": "基础字段",
+      "color": "#1f639e",
+      "desc": "版本号，IPv6 固定为 <em>6</em>（二进制 0110）。它位于与 IPv4 相同的位置，便于解析时快速区分两种协议。",
+      "points": [
+        "IPv6 = 6",
+        "与 IPv4 版本字段同位置"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "Traffic Class",
+      "zh": "流量类别",
+      "bits": "8 bit",
+      "group": "基础字段",
+      "color": "#1f639e",
+      "desc": "流量类别，用于 QoS 分类与拥塞控制，作用类似 IPv4 的 DSCP / ECN。前 6 位为区分服务码点，后 2 位用于显式拥塞通知。",
+      "points": [
+        "前 6 位 DSCP",
+        "后 2 位 ECN"
+      ]
+    },
+    {
+      "key": "flow-label",
+      "name": "Flow Label",
+      "zh": "流标签",
+      "bits": "20 bit",
+      "group": "基础字段",
+      "color": "#1f639e",
+      "desc": "标记属于同一「流」的数据包（如一条语音通话），让路由器能对该流做一致性处理，而无需逐包深度解析。这是 IPv6 为实时业务预留的能力。",
+      "points": [
+        "20 位可标记百万级并发流",
+        "为 QoS 与流量工程服务"
+      ]
+    },
+    {
+      "key": "payload-len",
+      "name": "Payload Length",
+      "zh": "载荷长度",
+      "bits": "16 bit",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "载荷长度（字节），<strong>不含 40 字节基本头</strong>。超过 65535 字节的超大数据报需使用 Jumbo Payload 扩展头。",
+      "points": [
+        "不含基本头",
+        "16 位上限由扩展头突破"
+      ]
+    },
+    {
+      "key": "next-header",
+      "name": "Next Header",
+      "zh": "下一头部",
+      "bits": "8 bit",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "指明紧跟其后的头部类型——可能是扩展头，也可能是上层协议（6=TCP、17=UDP、58=ICMPv6）。这是扩展头链的关键，取代了 IPv4 的 Protocol 字段。",
+      "points": [
+        "6=TCP · 17=UDP · 58=ICMPv6",
+        "把扩展头串成一条链"
+      ]
+    },
+    {
+      "key": "hop-limit",
+      "name": "Hop Limit",
+      "zh": "跳数限制",
+      "bits": "8 bit",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "跳数限制，功能等同 IPv4 的 TTL。每经一台路由器减 1，归零即丢弃并回送 ICMPv6 超时报文。",
+      "points": [
+        "替代 IPv4 的 TTL",
+        "traceroute 同样依赖它"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source Address",
+      "zh": "源地址",
+      "bits": "128 bit",
+      "group": "地址字段",
+      "color": "#74569c",
+      "desc": "128 位源地址，通常写作 8 组十六进制，如 <em>2001:db8::1</em>。连续的全零组可用 <code>::</code> 压缩，但一个地址中只能压缩一次。",
+      "points": [
+        "2¹²⁸ 地址空间",
+        ":: 压缩连续的零"
+      ]
+    },
+    {
+      "key": "dst",
+      "name": "Destination Address",
+      "zh": "目的地址",
+      "bits": "128 bit",
+      "group": "地址字段",
+      "color": "#74569c",
+      "desc": "128 位目的地址，路由器据此查表逐跳转发。IPv6 取消了广播，一对多通信改用组播地址，任意节点通信用任播地址。",
+      "points": [
+        "支持单播 / 组播 / 任播",
+        "不再有广播地址"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "extensions",
+      "num": "03",
+      "title": "扩展头链",
+      "en": "Extension Headers",
+      "intro": [
+        "IPv6 把 IPv4 头部的可选功能移到<strong>扩展头</strong>中，按需串联在基本头之后。Next Header 字段像链条一样把一个个扩展头连起来，最后一个扩展头指向上层协议。",
+        "这种设计让路由器只需处理基本头，性能更高；同时新功能可以以新扩展头的形式加入，无需改动基本头结构。"
+      ],
+      "table": {
+        "head": [
+          "扩展头",
+          "Next Header 值",
+          "作用"
+        ],
+        "rows": [
+          [
+            "逐跳选项 Hop-by-Hop",
+            "0",
+            "沿途每台路由器都要处理"
+          ],
+          [
+            "路由头 Routing",
+            "43",
+            "指定必须经过的节点"
+          ],
+          [
+            "分片 Fragment",
+            "44",
+            "源端分片，仅端点重组"
+          ],
+          [
+            "封装安全载荷 ESP",
+            "50",
+            "IPsec 加密"
+          ],
+          [
+            "认证头 AH",
+            "51",
+            "IPsec 认证与完整性"
+          ],
+          [
+            "目的选项 Destination Options",
+            "60",
+            "仅终点处理"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "addressing",
+      "num": "04",
+      "title": "地址体系",
+      "en": "Addressing",
+      "intro": [
+        "IPv6 地址按用途划分为多种类型。全局单播地址通常由 <em>2000::/3</em> 开头；链路本地地址以 <em>fe80::/10</em> 开头，只在本地链路有效；组播地址以 <em>ff00::/8</em> 开头。"
+      ],
+      "protoGrid": [
+        {
+          "num": "::1",
+          "nm": "Loopback · 回环地址"
+        },
+        {
+          "num": "fe80::/10",
+          "nm": "Link-Local · 链路本地"
+        },
+        {
+          "num": "fc00::/7",
+          "nm": "Unique Local · 唯一本地"
+        },
+        {
+          "num": "2000::/3",
+          "nm": "Global Unicast · 全局单播"
+        },
+        {
+          "num": "ff00::/8",
+          "nm": "Multicast · 组播"
+        },
+        {
+          "num": "::ffff:0:0/96",
+          "nm": "IPv4-Mapped · IPv4 映射"
+        }
+      ]
+    },
+    {
+      "id": "ndp",
+      "num": "05",
+      "title": "地址自动配置与 NDP",
+      "en": "SLAAC and NDP",
+      "intro": [
+        "IPv6 支持 <strong>SLAAC</strong>（无状态地址自动配置）：主机根据路由器通告的前缀和自己的接口标识自动生成全局地址，无需 DHCP 服务器。",
+        "邻居发现协议 <strong>NDP</strong>（基于 ICMPv6）取代了 ARP，负责解析链路层地址、检测重复地址、发现路由器。IPv6 中已没有 ARP 的位置。"
+      ],
+      "callout": {
+        "title": "NDP 更安全吗",
+        "text": "NDP 在设计上可结合 <strong>SEND（安全邻居发现）</strong>提供密码学保护，缓解 ARP 欺骗类攻击——但现实部署中 SEND 并不普及。"
+      }
+    },
+    {
+      "id": "transition",
+      "num": "06",
+      "title": "过渡机制",
+      "en": "Transition",
+      "intro": [
+        "由于 IPv6 与 IPv4 不兼容，过渡期出现了多种机制：<strong>双栈</strong>让设备同时运行两套协议；<strong>隧道</strong>（6to4、Teredo）把 IPv6 包封装在 IPv4 中穿越旧网络；<strong>转换</strong>（NAT64 / DNS64）让纯 IPv6 网络访问 IPv4 资源。"
+      ]
+    },
+    {
+      "id": "encap",
+      "num": "07",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IPv6 处于网络层，直接封装在以太网帧中（EtherType = <code>0x86DD</code>），上层由 Next Header 指向 TCP、UDP 或 ICMPv6。邻居发现等控制功能由 ICMPv6 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · SMTP · MQTT"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · UDP · SCTP"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv6 ← 当前协议 · ICMPv6 · MLD · OSPF",
+          "focus": true
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · Wi-Fi · VLAN（无 ARP）"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "9",
+  "related": [
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 前一版本",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ICMPv6",
+      "label": "ICMPv6 · 控制报文",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "MLD",
+      "label": "MLD · 组播发现",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "6to4",
+      "label": "6to4 · 过渡隧道",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "Teredo",
+      "label": "Teredo · UDP 隧道",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · 地址转换",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 8200 · RFC 4291",
+  "variants": {
+    "num": "8",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "ICMPv6 承载邻居发现，MLD 管理组播成员，6to4 与 Teredo 是过渡期隧道技术——它们都是 IPv6 部署中<strong>离不开的配套机制</strong>。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "ICMPv6",
+        "互联网控制报文 v6",
+        "IPv6 的控制报文，承载邻居发现。",
+        "RFC 4443"
+      ],
+      [
+        "MLD",
+        "组播监听发现",
+        "IPv6 组播成员管理。",
+        "RFC 3810"
+      ],
+      [
+        "6to4",
+        "IPv6 过渡机制",
+        "通过 IPv4 网络传输 IPv6 流量。",
+        "RFC 3056"
+      ],
+      [
+        "Teredo",
+        "Teredo 隧道",
+        "通过 UDP 穿越 NAT 的 IPv6 过渡隧道。",
+        "RFC 4380"
+      ]
+    ]
+  }
+}

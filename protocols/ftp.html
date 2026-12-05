@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTP · 文件传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / FTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">File Transfer Protocol</div>
+      <h1>FTP <span>文件传输协议</span></h1>
+      <p class="hero-tagline">互联网最早的文件搬运工。FTP 用两条连接分工：一条传命令，一条传数据——这个设计解释了它为何至今仍难穿越防火墙。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 959</dd></div><div class="fact-row"><dt>默认端口</dt><dd>21（控制）· 20（数据）</dd></div><div class="fact-row"><dt>连接模型</dt><dd>控制 + 数据双通道</dd></div><div class="fact-row"><dt>报文形式</dt><dd>ASCII 文本</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>FTP 在客户端与服务器之间建立<strong>两条 TCP 连接</strong>：控制连接贯穿整个会话，用来传命令与响应；数据连接按需建立，每传一个文件或目录列表就断开。两条连接各司其职，避免了控制命令与大数据混杂。</p><p>这种分离也是 FTP 的麻烦所在。数据连接的端口由主动或被动模式动态协商，防火墙与 NAT 很难判断该放行哪个端口，因此现代应用更多用 HTTPS 或基于 SSH 的文件传输。</p></div><div class="callout"><b>FTP 口令曾是明文：</b>传统 FTP 的 USER / PASS 命令以明文传输，同一网段 anyone 都能抓到口令。需要加密时请选择 <strong>FTPS</strong>（FTP over TLS）或 <strong>SFTP</strong>（基于 SSH）——后者虽然名字相近，却是完全不同的协议。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>FTP 命令与响应结构</h2><span class="section-en">FTP Command &amp; Reply</span></div>
+    <div class="prose"><p>FTP 的控制连接是逐行的 ASCII 文本：客户端发送「命令 + 参数 + CRLF」，服务器回以「三位状态码 + 说明文字 + CRLF」。数据连接上传输的则是原始文件内容，没有 FTP 头。</p><p>下图把命令、响应与数据连接的建立放在同一张图中，方块宽度是<strong>视觉跨度</strong>，不代表字节数。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">FTP CONTROL &amp; DATA · RFC 959</div>
+          <div class="diagram-sub">命令行 · 三位状态码 · 独立数据连接 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="command" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Command">Command</span><span class="fbits">4 字母</span></div><div class="bit" data-field="arg" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Argument">Argument</span><span class="fbits">文本</span></div><div class="bit" data-field="crlf" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="CRLF">CRLF</span><span class="fbits">2 B</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Code">Reply Code</span><span class="fbits">3 位数字</span></div><div class="bit" data-field="reason" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Text">Reply Text</span><span class="fbits">文本</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ctrlconn" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits">TCP 21</span></div><div class="bit" data-field="mode" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="PORT / PASV">PORT / PASV</span><span class="fbits">模式协商</span></div><div class="bit" data-field="dataconn" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Data Conn">Data Conn</span><span class="fbits">TCP 临时端口</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>客户端命令</span><span style="--c:#25808e"><i></i>服务器响应</span><span style="--c:#74569c"><i></i>长连接</span><span style="--c:#a57322"><i></i>按需建立的数据通道</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "command",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "3–4 字母",
+      "group": "客户端命令",
+      "color": "#1f639e",
+      "desc": "不区分大小写的短命令，如 <code>USER</code>、<code>PASS</code>、<code>LIST</code>、<code>RETR</code>、<code>STOR</code>、<code>PASV</code>。每条命令占一行，以 CRLF 结束。",
+      "points": [
+        "3–4 个字母",
+        "不区分大小写"
+      ]
+    },
+    {
+      "key": "arg",
+      "name": "Argument",
+      "zh": "参数",
+      "bits": "可选文本",
+      "group": "客户端命令",
+      "color": "#1f639e",
+      "desc": "命令的操作对象，通常是路径或用户名。参数是可选的，例如 <code>PWD</code> 不带参数，而 <code>RETR /data/a.txt</code> 必须带路径。",
+      "points": [
+        "命令与参数用空格分隔",
+        "PWD 等命令无参数"
+      ]
+    },
+    {
+      "key": "crlf",
+      "name": "CRLF",
+      "zh": "行结束符",
+      "bits": "回车 + 换行",
+      "group": "分帧",
+      "color": "#8396a9",
+      "desc": "FTP 行以 ASCII 13（回车）加 10（换行）结束。服务端据此切分命令，客户端据此切分响应。缺少 CRLF 的命令会被视为未完成。",
+      "points": [
+        "ASCII 13 + 10",
+        "协议靠它分帧"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Reply Code",
+      "zh": "三位状态码",
+      "bits": "3 位数字",
+      "group": "服务器响应",
+      "color": "#25808e",
+      "desc": "首位表示结果类别：1xx 是准备就绪的预告，2xx 成功，3xx 需要继续提供信息，4xx 临时失败可重试，5xx 永久失败。第二位进一步细分错误类别。",
+      "points": [
+        "2xx 成功 · 5xx 永久失败",
+        "3xx 表示等待下一步输入"
+      ]
+    },
+    {
+      "key": "reason",
+      "name": "Reply Text",
+      "zh": "响应文本",
+      "bits": "可读文本",
+      "group": "服务器响应",
+      "color": "#25808e",
+      "desc": "给人类看的补充说明，如 <code>230 Login successful</code>。客户端只应依据三位数字判断结果，文字内容不保证稳定，也不应被程序解析。",
+      "points": [
+        "供人阅读，不保证稳定",
+        "程序只看状态码"
+      ]
+    },
+    {
+      "key": "ctrlconn",
+      "name": "Control Connection",
+      "zh": "控制连接",
+      "bits": "TCP 21",
+      "group": "连接管理",
+      "color": "#74569c",
+      "desc": "客户端先连服务器的 21 端口，这条连接保持整个登录会话。命令、响应与模式协商都在上面传输，数据量很小。",
+      "points": [
+        "全程保持",
+        "传命令不传文件"
+      ]
+    },
+    {
+      "key": "mode",
+      "name": "PORT / PASV",
+      "zh": "数据传输模式",
+      "bits": "协商命令",
+      "group": "连接管理",
+      "color": "#a57322",
+      "desc": "主动模式由客户端用 PORT 告知自己的监听端口，服务器从 20 端口连回来；被动模式由服务器用 PASV 返回监听端口，客户端主动连过去。后者更适合客户端在 NAT 后的场景。",
+      "points": [
+        "PORT：服务器连客户端",
+        "PASV：客户端连服务器"
+      ]
+    },
+    {
+      "key": "dataconn",
+      "name": "Data Connection",
+      "zh": "数据连接",
+      "bits": "临时端口",
+      "group": "连接管理",
+      "color": "#a57322",
+      "desc": "每执行一次 LIST、RETR 或 STOR 就新建一条数据连接，传完即关。控制连接在此期间保持打开，用来发送「传输完成」的响应。",
+      "points": [
+        "一次传输一条连接",
+        "传完关闭，控制连接留存"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="dual">
+      <div class="section-head"><span class="section-num">03</span><h2>双通道模型</h2><span class="section-en">Two-Channel Design</span></div><div class="prose"><p>FTP 把「说什么」和「传什么」分开：控制连接上只有短文本命令，数据连接上只有裸字节流。这让服务器能在传输过程中继续接收命令，也免去了给文件内容设计转义规则。</p><p>副作用是连接状态复杂——客户端与服务器必须就数据连接的地址与端口保持一致，任何一方的 NAT 或防火墙改写都可能导致传输失败。</p></div><table class="addr-table"><thead><tr><th>连接</th><th>端口</th><th>生命周期</th><th>承载内容</th></tr></thead><tbody><tr><td>控制连接</td><td>服务器 21</td><td>整个登录会话</td><td>命令与响应文本</td></tr><tr><td>数据连接</td><td>动态协商</td><td>单次文件或目录传输</td><td>原始文件字节 / 目录列表</td></tr></tbody></table></section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">04</span><h2>主动模式与被动模式</h2><span class="section-en">Active vs Passive</span></div><div class="prose"><p>两种模式的区别只有一个问题：<strong>谁主动发起数据连接</strong>。选错模式是「能登录但列不出目录」这一经典故障的主要原因。</p></div><div class="callout"><b>为什么 PASV 更适合今天的网络：</b>家庭与办公网络几乎都在 NAT 之后，外部主机无法主动连进客户端。PASV 让<strong>客户端发起所有连接</strong>，只需服务器开放一段被动端口范围，防火墙策略简单得多。</div><table class="addr-table"><thead><tr><th>模式</th><th>协商命令</th><th>连接方向</th><th>适用场景</th></tr></thead><tbody><tr><td>主动 PORT</td><td>客户端发 PORT h1,h2,h3,h4,p1,p2</td><td>服务器 20 → 客户端指定端口</td><td>客户端无 NAT 且防火墙允许入站</td></tr><tr><td>被动 PASV</td><td>客户端发 PASV，服务器回地址端口</td><td>客户端 → 服务器指定端口</td><td>客户端在 NAT 后，现代默认选择</td></tr><tr><td>扩展 PASV</td><td>EPSV</td><td>只回端口不回地址</td><td>IPv6 与严格 NAT 环境</td></tr></tbody></table></section>
+  <section class="section" id="commands">
+      <div class="section-head"><span class="section-num">05</span><h2>常用命令与状态码</h2><span class="section-en">Commands &amp; Replies</span></div><div class="prose"><p>FTP 的命令集不大，配合状态码足以完成登录、浏览、上传下载与目录管理。掌握几组典型交互，就能读懂抓包中的 FTP 会话。</p></div><table class="addr-table"><thead><tr><th>命令 / 响应</th><th>含义</th><th>典型场景</th></tr></thead><tbody><tr><td>USER / PASS</td><td>用户名与口令</td><td>登录，成功返回 230</td></tr><tr><td>CWD / PWD</td><td>切换 / 查看目录</td><td>浏览远程文件系统</td></tr><tr><td>PASV / PORT</td><td>协商数据连接</td><td>传输前的必要步骤</td></tr><tr><td>LIST / NLST</td><td>列出目录详情 / 文件名</td><td>通过数据连接返回列表</td></tr><tr><td>RETR / STOR</td><td>下载 / 上传文件</td><td>数据连接上传原始字节</td></tr><tr><td>220 / 331 / 530</td><td>服务就绪 / 需要口令 / 登录失败</td><td>会话各阶段的典型响应</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">06</span><h2>安全替代方案</h2><span class="section-en">Secure Alternatives</span></div><div class="prose"><p>FTP 本身没有加密，凭据与内容都可能被嗅探。两种常见升级路径是 <strong>FTPS</strong>（在 FTP 之下加 TLS，仍保留双连接）与 <strong>SFTP</strong>（基于 SSH 的单一加密连接，协议与 FTP 无关）。</p><p>对自动化场景，HTTPS 上传接口或对象存储 API 通常更友好——它们只有一条连接，天然穿透防火墙，也更容易做权限与审计。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">FTP 客户端 · 网盘同步工具</span></div><div class="stack-layer"><span class="slabel">FTP</span><span class="snames">命令 / 响应 · 模式协商 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">安全层</span><span class="snames">FTPS = FTP + TLS（SFTP 不走 FTP）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 21（控制）· 动态端口（数据）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>SFTP 与 TFTP 都解决文件传输，但走的路完全不同：SFTP 借用 SSH 的加密通道，只有一个连接；TFTP 基于 UDP，简单到没有认证，主要用于设备引导与固件烧写。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SFTP</td><td>SSH 文件传输协议</td><td>基于 SSH 的加密文件传输，单连接、支持断点续传。</td><td>RFC 4253</td></tr><tr><td>TFTP</td><td>简单文件传输协议</td><td>UDP 上的极简传输，无认证，常用于网络启动。</td><td>RFC 1350</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SFTP"><span class="rdot"></span>SFTP · SSH 文件传输</a><a class="rel-chip" style="--c:#25808e" href="/#p=TFTP"><span class="rdot"></span>TFTP · 极简引导传输</a><a class="rel-chip" style="--c:#74569c" href="/#p=SSH"><span class="rdot"></span>SSH · SFTP 的底座</a><a class="rel-chip" style="--c:#a57322" href="/#p=TLS"><span class="rdot"></span>TLS · FTPS 加密层</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 双连接承载</a><a class="rel-chip" style="--c:#25808e" href="/#p=HTTP"><span class="rdot"></span>HTTP · 现代替代路径</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 959 · RFC 2228 · RFC 2577</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

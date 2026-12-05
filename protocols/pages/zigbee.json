@@ -1,0 +1,409 @@
+{
+  "file": "zigbee.html",
+  "abbr": "Zigbee",
+  "titleCn": "紫蜂协议",
+  "eyebrow": "Zigbee Wireless Mesh Protocol",
+  "crumb": "IOT / LAYER 2 / ZIGBEE",
+  "tagline": "智能家居里最安静的 Mesh 网络。Zigbee 用极低功耗把灯泡、门锁和传感器连成一张自修复的网。",
+  "facts": [
+    [
+      "协议族",
+      "物联网"
+    ],
+    [
+      "OSI 层次",
+      "第 2 / 3 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.15.4 + Zigbee"
+    ],
+    [
+      "频段",
+      "2.4 GHz（全球）"
+    ],
+    [
+      "速率",
+      "250 kbps"
+    ],
+    [
+      "拓扑",
+      "星型 / 树型 / Mesh"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "Zigbee 建立在 IEEE 802.15.4 之上，定义了网络层与应用层。它以<strong>低功耗、低速率、低成本</strong>为目标：一节电池可以让传感器工作数年，节点休眠时几乎不耗电。",
+      "它支持自组网与自修复：节点之间自动寻找多条路径，某个节点失效时数据会绕路。这让它特别适合灯泡、开关、门锁这类分布密集、布线困难的场景。"
+    ],
+    "callout": {
+      "title": "Zigbee 不是 Wi-Fi 的低成本版",
+      "text": "两者定位完全不同：Wi-Fi 追求高带宽，Zigbee 追求<strong>低功耗与大规模组网</strong>。一个 Zigbee 协调器可管理数百个节点，而 Wi-Fi AP 带几十台设备就很吃力。"
+    }
+  },
+  "format": {
+    "title": "IEEE 802.15.4 帧结构",
+    "en": "802.15.4 MAC Frame",
+    "intro": [
+      "Zigbee 的底层是 802.15.4 MAC 帧：帧控制字段描述地址模式与安全选项，随后是序列号、目的与源地址，可选的安全辅助头，最后是载荷与校验。",
+      "下图方块按帧字段排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "802.15.4 MAC FRAME · ZIGBEE",
+    "diagramSub": "帧控制 · 地址 · 安全头 · 载荷 · FCS · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "fc",
+          "name": "Frame Control",
+          "bits": "2 B",
+          "span": 7,
+          "color": "#1f639e"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dstpan",
+          "name": "Dest PAN",
+          "bits": "0–2 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "dst",
+          "name": "Dest Addr",
+          "bits": "0–8 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "src",
+          "name": "Source Addr",
+          "bits": "0–8 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "sec",
+          "name": "Aux Security",
+          "bits": "可选",
+          "span": 4,
+          "color": "#74569c",
+          "short": "Aux Sec"
+        }
+      ],
+      [
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "0–102 B",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "2 B",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "ack",
+          "name": "ACK",
+          "bits": "确认帧",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧控制"
+      },
+      {
+        "color": "#25808e",
+        "label": "地址字段"
+      },
+      {
+        "color": "#74569c",
+        "label": "安全"
+      },
+      {
+        "color": "#a57322",
+        "label": "载荷与校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "2 字节",
+      "group": "帧控制",
+      "color": "#1f639e",
+      "desc": "包含帧类型（数据/命令/ACK）、安全使能、帧待发送标志、确认请求以及源/目的地址模式。地址模式决定后面地址字段的长度。",
+      "points": [
+        "三类帧：数据/命令/ACK",
+        "地址模式决定长度"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "1 字节",
+      "group": "帧控制",
+      "color": "#1f639e",
+      "desc": "每发送一帧递增，接收方用它去重，ACK 帧也携带相同序列号确认具体哪一帧已收到。",
+      "points": [
+        "用于去重",
+        "ACK 中回传相同值"
+      ]
+    },
+    {
+      "key": "dstpan",
+      "name": "Destination PAN",
+      "zh": "目的 PAN 标识",
+      "bits": "0–2 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "标识目标个人局域网。同一 PAN 内通信时可省略，由目的地址唯一确定。",
+      "points": [
+        "可省略以省字节",
+        "区分不同 Zigbee 网络"
+      ]
+    },
+    {
+      "key": "dst",
+      "name": "Destination Address",
+      "zh": "目的地址",
+      "bits": "0–8 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "16 位短地址（网络分配）或 64 位 IEEE 地址（全球唯一）。广播目的地址用 0xFFFF。",
+      "points": [
+        "短地址 16 位",
+        "广播为 0xFFFF"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source Address",
+      "zh": "源地址",
+      "bits": "0–8 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "发送方地址。入网后通常使用协调器分配的 16 位短地址，大幅降低报文开销。",
+      "points": [
+        "入网后使用短地址",
+        "可省至 0 字节"
+      ]
+    },
+    {
+      "key": "sec",
+      "name": "Auxiliary Security Header",
+      "zh": "安全辅助头",
+      "bits": "可选",
+      "group": "安全",
+      "color": "#74569c",
+      "desc": "安全使能时携带安全级别、密钥标识与帧计数器。密钥计数器用于防重放，Zigbee 网络层与应用层可以使用不同密钥。",
+      "points": [
+        "含帧计数器防重放",
+        "网络密钥与应用密钥分离"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Frame Payload",
+      "zh": "帧载荷",
+      "bits": "0–102 字节",
+      "group": "载荷与校验",
+      "color": "#a57322",
+      "desc": "上层数据，可能是 Zigbee 网络层命令、APS 层数据或应用集群消息。最大帧长 127 字节，payload 受其余字段挤占。",
+      "points": [
+        "受 127 字节帧长限制",
+        "承载集群消息"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "2 字节",
+      "group": "载荷与校验",
+      "color": "#8396a9",
+      "desc": "16 位 CRC，覆盖帧控制与载荷。校验失败的帧直接丢弃，不回 ACK，发送方超时后重传。",
+      "points": [
+        "CRC-16 检错",
+        "失败不回 ACK"
+      ]
+    },
+    {
+      "key": "ack",
+      "name": "Acknowledgement",
+      "zh": "确认帧",
+      "bits": "5 字节",
+      "group": "载荷与校验",
+      "color": "#8396a9",
+      "desc": "最短的帧类型，只有帧控制、序列号与 FCS。接收正确时立即回 ACK；发送方未收到 ACK 则重传（有次数上限）。",
+      "points": [
+        "仅 5 字节",
+        "超时触发重传"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "roles",
+      "num": "03",
+      "title": "三种设备角色",
+      "en": "Device Roles",
+      "intro": [
+        "Zigbee 网络中有协调器、路由器与终端节点三种角色。协调器负责启动网络与信道选择，路由器转发数据并永不休眠，终端节点可长期睡眠以省电。",
+        "终端节点不是直接通信，而是通过父节点代收消息——这让它可以在大部分时间关闭无线电。"
+      ],
+      "table": {
+        "head": [
+          "角色",
+          "供电",
+          "职责"
+        ],
+        "rows": [
+          [
+            "协调器 Coordinator",
+            "持续供电",
+            "启动网络、选择信道与 PAN ID、分配地址"
+          ],
+          [
+            "路由器 Router",
+            "持续供电",
+            "转发数据、允许新节点入网、多路径冗余"
+          ],
+          [
+            "终端 End Device",
+            "电池供电",
+            "只与父节点通信，其余时间深度睡眠"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cluster",
+      "num": "04",
+      "title": "应用集群模型",
+      "en": "Clusters & Profiles",
+      "intro": [
+        "Zigbee 的可互操作性来自<strong>集群（Cluster）</strong>：它定义一组属性与命令，如 On/Off、Level Control、Temperature Measurement。不同厂商的设备只要实现同一集群，就能互相理解。",
+        "应用配置文件（Profile）把若干集群组合成具体场景，如家庭自动化（HA）与商业楼宇自动化（BA）。"
+      ],
+      "callout": {
+        "title": "为什么不同品牌的灯泡能互控",
+        "text": "因为它们都实现了 <code>On/Off</code> 与 <code>Level Control</code> 集群。开关发出的「开灯」命令按标准编码，灯泡无需知道对方是哪个品牌。"
+      }
+    },
+    {
+      "id": "mesh",
+      "num": "05",
+      "title": "Mesh 与自修复",
+      "en": "Mesh & Self-Healing",
+      "intro": [
+        "Zigbee 的路由使用 AODV 风格的按需发现：源节点广播路由请求，目的节点回路由回复，中间节点建立转发表。节点会记录多条候选路径，主路径失效时自动切换。",
+        "这就是「自修复」：拔掉一个路由器，网络会在秒级内绕路恢复，而不需要人工干预。"
+      ],
+      "table": {
+        "head": [
+          "拓扑",
+          "特点",
+          "适用"
+        ],
+        "rows": [
+          [
+            "星型",
+            "所有节点直连协调器",
+            "节点少、距离近"
+          ],
+          [
+            "树型",
+            "分层父子关系",
+            "中等规模、布线规整"
+          ],
+          [
+            "Mesh",
+            "多路径冗余",
+            "大规模、环境复杂"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 6LoWPAN / BLE 的对比",
+      "en": "Comparison",
+      "intro": [
+        "Zigbee 与 6LoWPAN 共用 802.15.4 物理层，但网络层不同：Zigbee 用专有集群模型，6LoWPAN 用标准 IPv6。前者即插即用、生态成熟，后者更易与 IP 网络融合。",
+        "BLE 则面向手机直连与短促的高速率数据，不适合大规模自组网。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "ZCL 集群库 · 智能家居 Profile"
+        },
+        {
+          "label": "Zigbee",
+          "names": "APS · 网络层（路由/安全）← 当前协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "IEEE 802.15.4 MAC（CSMA/CA · ACK）"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "2.4 GHz DSSS · 250 kbps"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "6LoWPAN",
+      "label": "6LoWPAN · IPv6 路线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 高带宽对比",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "LoRaWAN",
+      "label": "LoRaWAN · 远距离对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 上层消息",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "CBOR",
+      "label": "CBOR · 轻量序列化",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RPL",
+      "label": "RPL · 低功耗路由",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "IEEE 802.15.4 · Zigbee PRO · Zigbee Cluster Library"
+}

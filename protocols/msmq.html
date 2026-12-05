@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSMQ · 微软消息队列 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 6–7 / MSMQ</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">MSMQ: Microsoft Message Queuing</div>
+      <h1>MSMQ <span>微软消息队列</span></h1>
+      <p class="hero-tagline">Windows 内置的异步消息中间件。MSMQ 让应用通过队列解耦，消息可持久化、可离线发送、保证恰好一次投递。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6–7 层 · 表示/应用</dd></div><div class="fact-row"><dt>标准</dt><dd>MS-MQMQ · MS-MQDS</dd></div><div class="fact-row"><dt>默认端口</dt><dd>1801 / TCP（RPC 动态端口）</dd></div><div class="fact-row"><dt>投递模型</dt><dd>异步 · 存储转发</dd></div><div class="fact-row"><dt>现状</dt><dd>传统系统，逐步被云队列取代</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>MSMQ 是 Microsoft 提供的<strong>异步消息中间件</strong>。发送方把消息放进队列即可返回，不必等待接收方处理；消息在传输途中可持久化到磁盘，即使网络或应用暂时不可用也不会丢失。</p><p>MSMQ 支持<strong>公共队列与专用队列</strong>、事务性消息、消息优先级、确认与死信队列，以及通过 HTTP 或 MSRPC 的传输。它曾广泛用于 Windows 分布式应用的解耦与可靠通信。</p><p>随着 Azure Service Bus、RabbitMQ、Kafka 等现代消息系统普及，MSMQ 在新项目中已较少使用，但仍在大量遗留企业系统中运行。</p></div><div class="callout"><b>消息队列解决什么问题：</b>同步调用中，发送方必须等待接收方就绪，任何一方故障都会导致调用失败。消息队列引入「存储转发」：发送方只需确认消息入队，接收方按自己的节奏消费，从而削峰填谷、解耦系统。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MSMQ 消息结构</h2><span class="section-en">MSMQ Message Format</span></div>
+    <div class="prose"><p>MSMQ 消息由属性区与消息体组成。属性描述路由、优先级、确认方式等元信息，消息体是应用数据。下图展示关键逻辑字段。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MSMQ MESSAGE · MS-MQMQ</div>
+          <div class="diagram-sub">消息属性 + 消息体 · 逻辑结构 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">1 B</span></div><div class="bit" data-field="class" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Class">Class</span><span class="fbits">1 B</span></div><div class="bit" data-field="pri" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Priority">Priority</span><span class="fbits">1 B</span></div><div class="bit" data-field="deliv" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Delivery">Delivery</span><span class="fbits">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(15,1fr)"><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Source QM">Source QM</span><span class="fbits">16 B</span></div><div class="bit" data-field="dest" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Dest Queue">Dest Queue</span><span class="fbits">变长</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Message Body">Message Body</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息头</span><span style="--c:#25808e"><i></i>投递控制</span><span style="--c:#74569c"><i></i>路由信息</span><span style="--c:#a57322"><i></i>载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "消息格式版本，决定后续属性的编码方式。接收方据此正确解析消息。",
+      "points": [
+        "消息格式版本",
+        "决定解析方式"
+      ]
+    },
+    {
+      "key": "class",
+      "name": "Class",
+      "zh": "消息类别",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "标识普通消息、确认消息（到达/接收确认）或报告消息。确认消息用于通知发送方投递状态。",
+      "points": [
+        "普通/确认/报告",
+        "影响投递语义"
+      ]
+    },
+    {
+      "key": "pri",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "1 字节",
+      "group": "投递控制",
+      "color": "#25808e",
+      "desc": "0–7 的优先级数值，高优先级消息在队列中优先被投递。事务性消息对优先级的支持有限。",
+      "points": [
+        "0–7 数值",
+        "影响队列顺序"
+      ]
+    },
+    {
+      "key": "deliv",
+      "name": "Delivery",
+      "zh": "投递模式",
+      "bits": "1 字节",
+      "group": "投递控制",
+      "color": "#25808e",
+      "desc": "指明消息是否持久化（Express vs Recoverable）、是否需要确认、是否事务性。持久化消息写入磁盘，重启不丢。",
+      "points": [
+        "持久化/快速",
+        "决定是否落盘"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source QM",
+      "zh": "源队列管理器",
+      "bits": "16 字节",
+      "group": "路由信息",
+      "color": "#74569c",
+      "desc": "发送方队列管理器的 GUID，用于确认消息回送与目标定位。",
+      "points": [
+        "发送方 GUID",
+        "用于确认回送"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Dest Queue",
+      "zh": "目标队列",
+      "bits": "变长",
+      "group": "路由信息",
+      "color": "#74569c",
+      "desc": "目标队列的格式名（含机器名、队列路径或 GUID），路由引擎据此确定投递路径。",
+      "points": [
+        "格式名（GUID/路径）",
+        "决定路由"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Message Body",
+      "zh": "消息体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "应用数据，可用 MSMQ 内置序列化或自定义格式（XML、二进制等）。事务性消息还附带事务 ID。",
+      "points": [
+        "应用数据",
+        "支持自定义序列化"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>队列模型与投递语义</h2><span class="section-en">Queueing Model</span></div><div class="prose"><p>MSMQ 的核心抽象是<strong>队列</strong>：发送方把消息投递到队列，接收方从队列取出。队列可位于本机或远程，支持事务与持久化。</p><p>投递语义上，MSMQ 提供「<strong>至多一次</strong>」（Express，不落盘）与「<strong>恰好一次</strong>」（Recoverable + 事务）两种模式，后者通过磁盘日志与确认机制保证可靠性。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>说明</th><th>典型用途</th></tr></thead><tbody><tr><td>公共队列</td><td>发布在 Active Directory 中，可跨站点定位</td><td>企业范围内的服务发现</td></tr><tr><td>专用队列</td><td>本地命名，不发布到 AD</td><td>本机或已知地址的通信</td></tr><tr><td>事务性消息</td><td>发送/接收纳入分布式事务</td><td>金融、订单等强一致场景</td></tr><tr><td>确认消息</td><td>到达确认、接收确认、死信队列</td><td>投递状态追踪</td></tr><tr><td>HTTP 传输</td><td>通过 HTTP 隧道穿透防火墙</td><td>跨 Internet 的通信</td></tr></tbody></table></section>
+  <section class="section" id="transport">
+      <div class="section-head"><span class="section-num">04</span><h2>传输与承载</h2><span class="section-en">Transport</span></div><div class="prose"><p>MSMQ 的消息传输可基于 MSRPC 或 HTTP：局域网内通常用 MSRPC（依赖动态端口与 AD 集成），跨防火墙时用 HTTP 隧道（端口 80/443）。</p><p>在域环境中，公共队列的信息发布在 Active Directory，客户端通过查询 AD 找到目标队列所在的机器，这使队列位置对应用透明。</p></div><div class="callout"><b>与现代消息系统的对比：</b>MSMQ 是 Windows 专属、无代理（brokerless）的消息系统，部署轻量但生态封闭。RabbitMQ/Kafka 等提供跨语言、可扩展的发布订阅与流处理能力，更适合现代分布式架构。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>MSMQ 是应用层协议，消息最终由 MSRPC 或 HTTP 承载。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">业务应用（.NET / COM 组件）</span></div><div class="stack-layer"><span class="slabel">MSMQ</span><span class="snames">消息队列 · 属性 · 投递语义 ← 当前层</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">MSRPC（局域网）/ HTTP（跨防火墙）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 1801 + RPC 动态端口，或 TCP 80/443</span></div><div class="stack-layer"><span class="slabel">辅助</span><span class="snames">Active Directory（公共队列发现）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>MSMQ 属于 Microsoft 的应用集成生态，与下列协议在分布式应用中扮演不同角色。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>MSRPC</td><td>微软远程过程调用</td><td>同步远程调用框架，MSMQ 的局域网传输基于它。</td><td>MS-RPCE</td></tr><tr><td>DCOM</td><td>分布式组件对象模型</td><td>同步分布式对象调用，与 MSMQ 的异步模型形成互补。</td><td>MS-DCOM</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=MSRPC"><span class="rdot"></span>MSRPC · 传输承载</a><a class="rel-chip" style="--c:#25808e" href="/#p=HTTP"><span class="rdot"></span>HTTP · 隧道传输</a><a class="rel-chip" style="--c:#74569c" href="/#p=DCOM"><span class="rdot"></span>DCOM · 同步对应物</a><a class="rel-chip" style="--c:#a57322" href="/#p=LDAP"><span class="rdot"></span>LDAP · AD 队列发现</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · 承载传输</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=SMTP"><span class="rdot"></span>SMTP · 另一种存储转发</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：MS-MQMQ · MS-MQDS · MS-MQMR</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

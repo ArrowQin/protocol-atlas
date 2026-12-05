@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP0–TP4 · OSI 传输层协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / OSI / LAYER 4 / TP0–TP4</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">TP0–TP4: OSI Transport Protocols</div>
+      <h1>TP0–TP4 <span>OSI 传输层协议</span></h1>
+      <p class="hero-tagline">OSI 定义的五种传输协议。从最简单的 TP0 到最健壮的 TP4，它们展示了「网络越不可靠，传输层越复杂」这一经典设计原则。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO / OSI</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层 · 传输</dd></div><div class="fact-row"><dt>标准</dt><dd>ISO 8072 / 8073</dd></div><div class="fact-row"><dt>协议数量</dt><dd>5 种（TP0–TP4）</dd></div><div class="fact-row"><dt>承载网络</dt><dd>CONS 或 CLNS</dd></div><div class="fact-row"><dt>设计原则</dt><dd>按网络质量分级</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ISO 为适配不同质量的网络，定义了 <strong>TP0 到 TP4 五种传输协议</strong>。它们提供相同的传输服务接口，但差错恢复、流控与复用能力逐级增强，让上层应用无需关心底层网络的可靠性。</p><p><strong>TP0</strong> 最简单，假设网络几乎无差错，只做分段；<strong>TP1</strong> 增加基本差错恢复；<strong>TP2</strong> 支持复用与分流；<strong>TP3</strong> 结合 TP1 与 TP2；<strong>TP4</strong> 最完整，面向不可靠的 CLNS 网络，提供完整的检错、重传与流控，功能接近 TCP。</p><p>TP0–TP2 运行在面向连接的 CONS（如 X.25）之上，TP4 运行在无连接的 CLNS 之上。虽然 OSI 协议栈未成为主流，但 TP0–TP4 的分级思想深刻影响了后来的传输层设计。</p></div><div class="callout"><b>TP4 与 TCP 的相似：</b>TP4 与 TCP 都面向不可靠网络，提供可靠、面向连接的服务，使用序号、确认、滑动窗口与重传。差别主要在细节（如 TP4 的连接释放三次握手与 CR-TPDU 的处理）。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>TPDU 通用结构</h2><span class="section-en">TPDU Structure</span></div>
+    <div class="prose"><p>OSI 传输层的数据单元称为 <strong>TPDU（Transport Protocol Data Unit）</strong>。它由长度指示、TPDU 类型码、可变头字段与用户数据组成，不同 TPDU 类型（CR/CC/DT/AK 等）有不同的头结构。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TPDU GENERAL FORMAT · ISO 8073</div>
+          <div class="diagram-sub">长度 · 类型 · 可变头 · 用户数据 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(11,1fr)"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">1 B</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="TPDU Code">TPDU Code</span><span class="fbits">1 B</span></div><div class="bit" data-field="credit" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Credit">Credit</span><span class="fbits">1 B</span></div><div class="bit" data-field="eot" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#25808e"><span class="fname" title="EOT">EOT</span><span class="fbits">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="srcRef" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Src Ref">Src Ref</span><span class="fbits">2 B</span></div><div class="bit" data-field="dstRef" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Dst Ref">Dst Ref</span><span class="fbits">2 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="User Data">User Data</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>长度与类型</span><span style="--c:#25808e"><i></i>流控字段</span><span style="--c:#74569c"><i></i>连接标识</span><span style="--c:#a57322"><i></i>用户数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length Indicator",
+      "zh": "长度指示",
+      "bits": "1 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "表示 TPDU 头（不含用户数据）的长度，至少为 2（长度字节 + 类型码）。接收方据此定位用户数据的起始位置。",
+      "points": [
+        "头长度，至少为 2",
+        "用于定位载荷"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "TPDU Code",
+      "zh": "TPDU 类型码",
+      "bits": "1 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "高 4 位为类型：CR（连接请求）、CC（连接确认）、DR（断开请求）、DC（断开确认）、DT（数据）、AK（确认）、ER（错误报告）。低 4 位含附加标志。",
+      "points": [
+        "CR/CC/DT/AK/DR",
+        "高 4 位标识类型"
+      ]
+    },
+    {
+      "key": "credit",
+      "name": "Credit",
+      "zh": "信用量",
+      "bits": "1 字节",
+      "group": "流控字段",
+      "color": "#25808e",
+      "desc": "流控窗口大小，表示接收方允许发送方在未收到确认前发送的 TPDU 数量。类似 TCP 的窗口字段。",
+      "points": [
+        "流控窗口",
+        "类似 TCP 窗口"
+      ]
+    },
+    {
+      "key": "eot",
+      "name": "EOT",
+      "zh": "结束标志",
+      "bits": "1 字节",
+      "group": "流控字段",
+      "color": "#25808e",
+      "desc": "End of Transmission 标志，用于用户数据分段时指示是否为最后一段。在 TP0/TP1 的 DT TPDU 中使用。",
+      "points": [
+        "标识最后分段",
+        "用于消息重组"
+      ]
+    },
+    {
+      "key": "srcRef",
+      "name": "Source Reference",
+      "zh": "源引用",
+      "bits": "2 字节",
+      "group": "连接标识",
+      "color": "#74569c",
+      "desc": "连接建立时由发起方分配的本地连接标识，在连接存续期间标识该连接。类似 TCP 的四元组作用。",
+      "points": [
+        "本地连接标识",
+        "标识连接"
+      ]
+    },
+    {
+      "key": "dstRef",
+      "name": "Destination Reference",
+      "zh": "目的引用",
+      "bits": "2 字节",
+      "group": "连接标识",
+      "color": "#74569c",
+      "desc": "对端的连接引用，在连接确认时返回。双方用一对引用唯一标识一条传输连接。",
+      "points": [
+        "对端连接标识",
+        "与源引用配对"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "User Data",
+      "zh": "用户数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "上层交付的数据。连接建立类 TPDU（CR/CC）也可携带少量用户数据，用于协商服务质量（QOS）参数。",
+      "points": [
+        "载荷或 QOS 参数",
+        "CR/CC 可带协商参数"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="classes">
+      <div class="section-head"><span class="section-num">03</span><h2>五种传输协议对比</h2><span class="section-en">Five Classes</span></div><div class="prose"><p>TP0–TP4 的核心区别在于对网络差错的假设与由此带来的机制复杂度。</p></div><div class="callout"><b>分层设计的教科书案例：</b>TP0–TP4 完美展示了「传输层复杂度与网络可靠性成反比」：网络越可靠（CONS/X.25），传输层越简单；网络越不可靠（CLNS），传输层越需要自己承担可靠性职责。</div><table class="addr-table"><thead><tr><th>协议</th><th>承载网络</th><th>差错恢复</th><th>复用</th><th>特点</th></tr></thead><tbody><tr><td>TP0</td><td>CONS（可靠）</td><td>无</td><td>无</td><td>最简单，仅分段与拼接</td></tr><tr><td>TP1</td><td>CONS</td><td>基本</td><td>无</td><td>增加差错恢复与加速数据</td></tr><tr><td>TP2</td><td>CONS</td><td>无</td><td>有</td><td>支持多路复用与分流</td></tr><tr><td>TP3</td><td>CONS</td><td>基本</td><td>有</td><td>TP1 + TP2 的组合</td></tr><tr><td>TP4</td><td>CLNS（不可靠）</td><td>完整</td><td>有</td><td>最健壮，接近 TCP</td></tr></tbody></table></section>
+  <section class="section" id="qos">
+      <div class="section-head"><span class="section-num">04</span><h2>服务质量协商</h2><span class="section-en">QOS Negotiation</span></div><div class="prose"><p>连接建立时，传输层通过 CR/CC TPDU 协商<strong>服务质量（QOS）</strong>参数：吞吐量、时延、连接建立/释放延迟、差错率、连接优先级与安全性等。</p><p>协商不是强制的——双方可以在能力范围内妥协，也可拒绝无法满足的请求。这种灵活性是 OSI 传输服务接口的重要特性。</p></div></section>
+  <section class="section" id="legacy">
+      <div class="section-head"><span class="section-num">05</span><h2>历史影响与遗留</h2><span class="section-en">Legacy</span></div><div class="prose"><p>虽然 OSI 协议栈整体未能取代 TCP/IP，TP0–TP4 的设计思想被广泛研究，成为网络教材中的经典内容。TP4 尤其被视为与 TCP 对照的典型案例。</p><p>在电信领域的一些 OSI 网络（如航空 ACARS、部分政务专网）中，TP0/TP4 仍有遗留部署，理解它们对维护这类系统有价值。</p></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议与 OSI 传输层紧密相关，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>CONS</td><td>面向连接的网络服务</td><td>基于 X.25 提供可靠的网络层连接，是 TP0–TP3 的承载。</td><td>ISO 8878</td></tr><tr><td>CLNS</td><td>无连接网络服务</td><td>基于 CLNP 提供数据报服务，是 TP4 的承载。</td><td>ISO 8473</td></tr><tr><td>ISO 8327</td><td>面向连接的会话协议</td><td>ISO 的会话层协议，在传输连接之上建立和管理会话，提供对话控制与同步点。</td><td>ISO 8327</td></tr><tr><td>ACSE</td><td>应用连接控制服务元素</td><td>OSI 应用层的基本服务元素，负责建立与释放应用关联，为 X.400、FTAM 等提供连接控制。</td><td>ISO 8649/8650</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 功能对照</a><a class="rel-chip" style="--c:#25808e" href="/#p=CLNP"><span class="rdot"></span>CLNP · TP4 承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=X.25"><span class="rdot"></span>X.25 · CONS 基础</a><a class="rel-chip" style="--c:#a57322" href="/#p=UDP"><span class="rdot"></span>UDP · 无连接对照</a><a class="rel-chip" style="--c:#8396a9" href="/#p=SCTP"><span class="rdot"></span>SCTP · 现代传输协议</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=IS-IS"><span class="rdot"></span>IS-IS · CLNS 路由</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ISO 8072 · ISO 8073 · X.224</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

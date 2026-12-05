@@ -1,0 +1,479 @@
+{
+  "file": "ldap.html",
+  "abbr": "LDAP",
+  "titleCn": "轻量目录访问协议",
+  "eyebrow": "Lightweight Directory Access Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 7 / LDAP",
+  "tagline": "企业账号体系的底层骨架。LDAP 把用户、组和设备组织成一棵可快速查询的树，让登录、通讯录和权限系统共享同一份身份数据。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 4511 / 4512"
+    ],
+    [
+      "默认端口",
+      "389（LDAPS 为 636）"
+    ],
+    [
+      "数据模型",
+      "DIT 目录信息树"
+    ],
+    [
+      "编码",
+      "ASN.1 BER"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "LDAP 是访问<strong>目录服务</strong>的协议。目录是一种专为「读多写少」优化的数据库：数据按树形组织，用可分辨名称（DN）唯一定位，查询速度远快于通用关系库，但不擅长频繁事务更新。",
+      "最典型的应用是企业域账号——Windows Active Directory 与开源 OpenLDAP 都对外提供 LDAP 接口。应用系统通过 Bind 验证口令、通过 Search 读取用户属性，从而把身份管理集中到一处。"
+    ],
+    "callout": {
+      "title": "LDAP 不等于 Active Directory",
+      "text": "AD 是一套完整的目录服务产品，LDAP 只是它对外暴露的<strong>访问协议</strong>。就像 HTTP 不等于网站：协议规定怎么问和怎么答，目录服务决定里面存什么、怎么管。"
+    }
+  },
+  "format": {
+    "title": "LDAP SearchRequest 结构",
+    "en": "LDAP Message · SearchRequest",
+    "intro": [
+      "所有 LDAP 操作都封装在 LDAPMessage 中：消息 ID 用于配对请求与响应，protocolOp 指明操作类型，SearchRequest 还携带查询范围、过滤条件与期望返回的属性。",
+      "LDAP 用 ASN.1 BER 编码，下图方块按字段顺序排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "LDAP SEARCH REQUEST · RFC 4511",
+    "diagramSub": "消息 ID · 操作类型 · 查询参数 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "msgid",
+          "name": "Msg ID",
+          "bits": "INTEGER",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "op",
+          "name": "ProtocolOp",
+          "bits": "CHOICE",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "base",
+          "name": "Base DN",
+          "bits": "LDAPDN",
+          "span": 7,
+          "color": "#25808e"
+        },
+        {
+          "key": "scope",
+          "name": "Scope",
+          "bits": "ENUM",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "deref",
+          "name": "Deref",
+          "bits": "ENUM",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "size",
+          "name": "Size",
+          "bits": "INTEGER",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "time",
+          "name": "Time",
+          "bits": "INTEGER",
+          "span": 3,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "filter",
+          "name": "Filter",
+          "bits": "Filter",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "attrs",
+          "name": "Attrs",
+          "bits": "AttributeSelection",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "controls",
+          "name": "Controls",
+          "bits": "可选扩展",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "消息封装"
+      },
+      {
+        "color": "#25808e",
+        "label": "查询定位"
+      },
+      {
+        "color": "#74569c",
+        "label": "查询限制"
+      },
+      {
+        "color": "#a57322",
+        "label": "过滤与投影"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "msgid",
+      "name": "Message ID",
+      "zh": "消息标识",
+      "bits": "正整数",
+      "group": "消息封装",
+      "color": "#1f639e",
+      "desc": "客户端为每次请求分配非零编号，服务器在对应的响应中原样带回。LDAP 允许一条连接上并发多个请求，消息 ID 是配对它们的依据。",
+      "points": [
+        "非零正整数",
+        "响应中原样返回"
+      ]
+    },
+    {
+      "key": "op",
+      "name": "Protocol Op",
+      "zh": "操作类型",
+      "bits": "CHOICE",
+      "group": "消息封装",
+      "color": "#1f639e",
+      "desc": "指明本次操作：BindRequest、SearchRequest、ModifyRequest、AddRequest、DelRequest 或 UnbindRequest 等。响应方向则有 SearchResultEntry 与 SearchResultDone。",
+      "points": [
+        "Bind / Search / Modify 等",
+        "请求与响应各有类型"
+      ]
+    },
+    {
+      "key": "base",
+      "name": "Base Object",
+      "zh": "基准 DN",
+      "bits": "LDAPDN 字符串",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "查询起始节点的可分辨名称，例如 <code>ou=people,dc=example,dc=com</code>。空 DN 表示从目录根开始搜索。DN 由若干 RDN 从具体到宽泛依次拼接。",
+      "points": [
+        "从具体到宽泛书写",
+        "空 DN 表示整棵树"
+      ]
+    },
+    {
+      "key": "scope",
+      "name": "Scope",
+      "zh": "搜索范围",
+      "bits": "枚举 0–2",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "0 为 baseObject（只读基准条目自身），1 为 singleLevel（只查直接子节点），2 为 wholeSubtree（查整棵子树）。范围越大，服务器负担越重。",
+      "points": [
+        "0=基准 · 1=单层 · 2=子树",
+        "范围影响查询开销"
+      ]
+    },
+    {
+      "key": "deref",
+      "name": "Deref Aliases",
+      "zh": "别名解引用",
+      "bits": "枚举 0–3",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "遇到别名条目时如何处理：从不解引用、仅在搜索基准解、仅在子树内解、始终解引用。别名让同一条目可以出现在树的多处。",
+      "points": [
+        "控制别名是否跟随",
+        "避免环路由服务器处理"
+      ]
+    },
+    {
+      "key": "size",
+      "name": "Size Limit",
+      "zh": "结果数量限制",
+      "bits": "整数",
+      "group": "查询限制",
+      "color": "#74569c",
+      "desc": "客户端愿意接受的最大结果条数，0 表示不限制。超过限制时服务器返回 sizeLimitExceeded，但已返回的结果仍然有效。",
+      "points": [
+        "0 表示不限制",
+        "超限返回 sizeLimitExceeded"
+      ]
+    },
+    {
+      "key": "time",
+      "name": "Time Limit",
+      "zh": "时间限制",
+      "bits": "整数秒",
+      "group": "查询限制",
+      "color": "#74569c",
+      "desc": "服务器处理本次查询的最长秒数，0 表示不限制。超时返回 timeLimitExceeded，是防止慢查询拖垮目录服务的常用保护。",
+      "points": [
+        "单位为秒",
+        "超时返回 timeLimitExceeded"
+      ]
+    },
+    {
+      "key": "filter",
+      "name": "Search Filter",
+      "zh": "搜索过滤器",
+      "bits": "Filter 类型",
+      "group": "过滤与投影",
+      "color": "#a57322",
+      "desc": "用前缀表达式描述筛选条件，例如 <code>(&amp;(objectClass=person)(sn=张*))</code>。支持与、或、非、相等、子串、存在、大于等于、小于等于等运算。",
+      "points": [
+        "前缀记法，括号包裹",
+        "支持通配符 * 做子串匹配"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性选择",
+      "bits": "字符串列表",
+      "group": "过滤与投影",
+      "color": "#a57322",
+      "desc": "指定希望返回的属性名列表。空列表表示返回所有用户属性；<code>*</code> 表示所有属性，<code>+</code> 表示所有操作属性。这就是 LDAP 的「投影」能力。",
+      "points": [
+        "空列表返回全部属性",
+        "可只取 cn / mail 等字段"
+      ]
+    },
+    {
+      "key": "controls",
+      "name": "Controls",
+      "zh": "控制扩展",
+      "bits": "可选 SEQUENCE",
+      "group": "扩展",
+      "color": "#8396a9",
+      "desc": "附加在请求或响应上的扩展信息，如分页查询（PagedResultsControl）、排序、服务器侧排序与通知。它让 LDAP 在保持协议稳定的前提下演进。",
+      "points": [
+        "分页依赖此字段",
+        "扩展无需改协议主体"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "dit",
+      "num": "03",
+      "title": "目录信息树 DIT",
+      "en": "Directory Information Tree",
+      "intro": [
+        "LDAP 的数据是一棵树。每个节点称为条目（entry），由若干属性组成，其中至少一个属性构成 RDN（相对可分辨名）。把从根到该节点的 RDN 依次用逗号连接，就得到全局唯一的 DN。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "示例",
+          "说明"
+        ],
+        "rows": [
+          [
+            "Suffix / 根",
+            "dc=example,dc=com",
+            "树的顶级命名上下文"
+          ],
+          [
+            "组织单元",
+            "ou=people",
+            "按部门或用途划分的容器"
+          ],
+          [
+            "条目 DN",
+            "uid=alice,ou=people,dc=example,dc=com",
+            "唯一标识一个用户"
+          ],
+          [
+            "属性",
+            "cn: Alice Zhang",
+            "类型 + 一个或多个值"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bind",
+      "num": "04",
+      "title": "Bind 认证与查询流程",
+      "en": "Bind & Search",
+      "intro": [
+        "客户端通常先以服务账号 Bind 到目录服务器，再执行 Search。简单 Bind 会发送 DN 与口令，因此生产环境必须配合 LDAPS（636）或 StartTLS 加密。",
+        "匿名 Bind 也广泛存在——用于查询公开的通讯录信息。是否允许匿名读取由服务器策略决定。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "操作",
+          "结果"
+        ],
+        "rows": [
+          [
+            "1",
+            "BindRequest",
+            "验证身份并确定后续操作权限"
+          ],
+          [
+            "2",
+            "SearchRequest",
+            "按 Base DN + 范围 + 过滤器查询"
+          ],
+          [
+            "3",
+            "SearchResultEntry",
+            "服务器逐条返回匹配的条目"
+          ],
+          [
+            "4",
+            "SearchResultDone",
+            "标记查询结束并给出结果码"
+          ],
+          [
+            "5",
+            "UnbindRequest",
+            "关闭连接（无需响应）"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "filter",
+      "num": "05",
+      "title": "过滤器语法",
+      "en": "Filter Syntax",
+      "intro": [
+        "LDAP 过滤器用<strong>前缀记法</strong>：运算符写在前面，操作数紧跟其后，整体用括号包裹。理解这一种写法，就能读懂几乎所有 LDAP 查询语句。"
+      ],
+      "table": {
+        "head": [
+          "写法",
+          "含义",
+          "例子"
+        ],
+        "rows": [
+          [
+            "(attr=value)",
+            "精确相等",
+            "(uid=alice)"
+          ],
+          [
+            "(attr=*text*)",
+            "子串匹配",
+            "(cn=*张*)"
+          ],
+          [
+            "(attr=*)",
+            "属性存在",
+            "(mail=*)"
+          ],
+          [
+            "(&amp;(…)(…))",
+            "逻辑与",
+            "(&amp;(objectClass=person)(sn=张*))"
+          ],
+          [
+            "(|(…)(…))",
+            "逻辑或",
+            "(|(uid=alice)(uid=bob))"
+          ],
+          [
+            "(!(…))",
+            "逻辑非",
+            "(!(accountStatus=disabled))"
+          ]
+        ]
+      },
+      "callout": {
+        "title": "过滤器注入风险",
+        "text": "把用户输入直接拼进过滤器字符串，可能被插入多余的括号改变查询语义——这与 SQL 注入同源。正确做法是对特殊字符做转义，或使用封装好的目录查询库。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "LDAP 默认跑在 TCP 389 端口，LDAPS 使用 636 端口，也可以先建立 TCP 连接再用 StartTLS 升级为加密。它与 Kerberos 常配合用于企业单点登录。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "账号系统 · 通讯录 · 权限平台"
+        },
+        {
+          "label": "LDAP",
+          "names": "DIT 模型 · Bind / Search · 过滤器 ← 当前协议"
+        },
+        {
+          "label": "安全层",
+          "names": "LDAPS / StartTLS（TLS）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 389 / 636"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "DNS",
+      "label": "DNS · 另一棵命名树",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 票据认证",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · LDAPS 加密",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SNMP",
+      "label": "SNMP · 网络设备管理",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 应用接口",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 接入认证",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 4510 · RFC 4511 · RFC 4512 · RFC 4515"
+}

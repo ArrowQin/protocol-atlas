@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHCP · 动态主机配置协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / DHCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Dynamic Host Configuration Protocol</div>
+      <h1>DHCP <span>动态主机配置协议</span></h1>
+      <p class="hero-tagline">插上网线就能上网的背后功臣。DHCP 自动为新设备分配 IP、子网掩码、网关和 DNS，让网络配置从手工填表变成一次四步对话。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层（网络配置）</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2131 / RFC 2132</dd></div><div class="fact-row"><dt>发布</dt><dd>1997 年 3 月（基于 RFC 951 BOOTP）</dd></div><div class="fact-row"><dt>端口</dt><dd>服务端 UDP 67 · 客户端 UDP 68</dd></div><div class="fact-row"><dt>基本流程</dt><dd>DORA 四步交互</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DHCP 让设备<strong>自动获取网络配置</strong>：IP 地址、子网掩码、默认网关、DNS 服务器、租约时间等。它采用客户端/服务器模型，客户端以广播发出请求——因为此时的它还没有 IP 地址。</p><p>服务器从地址池中挑一个可用地址<strong>临时租给</strong>客户端，租期到期前客户端必须续租。这种「租借」模式让地址能被回收再利用，是大型网络管理的基础设施。</p></div><div class="callout"><b>没有 IP 也能通信：</b>DHCP 客户端初始时使用 <code>0.0.0.0</code> 作为源地址、<code>255.255.255.255</code> 作为目的地址，靠以太网广播送达服务器。它必须自己通过免费 ARP（Gratuitous ARP）检测地址冲突，因为服务器无法替它验证。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DHCP 报文格式</h2><span class="section-en">DHCP Message Format</span></div>
+    <div class="prose"><p>DHCP 报文沿用 <strong>BOOTP 的固定头部</strong>（236 字节），后面接 4 字节魔数 <code>0x63825363</code> 与一串变长选项。选项采用 TLV（类型—长度—值）编码，可携带子网掩码、网关、DNS、租期等信息。</p><p>下图按字段逐行展开。地址字段标注真实位宽，固定头部后的内容以<strong>视觉跨度</strong>呈现。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DHCP MESSAGE · BOOTP HEADER + OPTIONS</div>
+          <div class="diagram-sub">头部字段按真实长度标注 · 长字段与选项为视觉跨度 · 颜色区分请求 / 分配 / 服务器 / 选项</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="op" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="OP">OP</span><span class="fbits">8 bit</span></div><div class="bit" data-field="htype" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="HTYPE">HTYPE</span><span class="fbits">8 bit</span></div><div class="bit" data-field="hlen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="HLEN">HLEN</span><span class="fbits">8 bit</span></div><div class="bit" data-field="hops" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="HOPS">HOPS</span><span class="fbits">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="xid" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#1f639e"><span class="fname" title="XID · 事务 ID">XID · 事务 ID</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="secs" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="SECS">SECS</span><span class="fbits">16 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="FLAGS">FLAGS</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ciaddr" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="CIADDR · 客户端地址">CIADDR · 客户端地址</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="yiaddr" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="YIADDR · 分配地址">YIADDR · 分配地址</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="siaddr" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="SIADDR · 下一服务器">SIADDR · 下一服务器</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="giaddr" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="GIADDR · 中继地址">GIADDR · 中继地址</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="chaddr" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="CHADDR · 客户端 MAC">CHADDR · 客户端 MAC</span><span class="fbits">16 字节</span></div><div class="bit" data-field="sname" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="SNAME">SNAME</span><span class="fbits">64 字节</span></div><div class="bit" data-field="file" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="FILE">FILE</span><span class="fbits">128 字节</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="magic" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a84270"><span class="fname" title="Magic Cookie 0x63825363">Magic Cookie 0x63825363</span><span class="fbits">32 bit</span></div><div class="bit" data-field="options" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#a84270"><span class="fname" title="Options（TLV 序列）">Options（TLV 序列）</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>请求与标识</span><span style="--c:#25808e"><i></i>地址分配</span><span style="--c:#74569c"><i></i>服务器与中继</span><span style="--c:#8396a9"><i></i>启动遗留字段</span><span style="--c:#a84270"><i></i>DHCP 选项</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "op",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "8 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "报文方向：<em>1 = BOOTREQUEST</em>（客户端发出）、<em>2 = BOOTREPLY</em>（服务器发出）。DORA 四步中前两步与后两步分别对应这两种方向。",
+      "points": [
+        "1 = 客户端请求",
+        "2 = 服务器应答"
+      ]
+    },
+    {
+      "key": "htype",
+      "name": "Hardware Type",
+      "zh": "硬件类型",
+      "bits": "8 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "链路层硬件类型编号，与 ARP 使用同一套编号。以太网为 <em>1</em>。它让 DHCP 不只服务于以太网，也能用于 Wi-Fi、令牌环等链路。",
+      "points": [
+        "以太网 = 1",
+        "与 ARP 硬件类型编号一致"
+      ]
+    },
+    {
+      "key": "hlen",
+      "name": "Hardware Length",
+      "zh": "硬件地址长度",
+      "bits": "8 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "硬件地址的字节数，以太网 MAC 为 <em>6</em>。它指出 CHADDR 字段中前多少字节是有效地址。",
+      "points": [
+        "以太网 = 6 字节",
+        "决定 CHADDR 的有效前缀"
+      ]
+    },
+    {
+      "key": "hops",
+      "name": "Hops",
+      "zh": "跳数",
+      "bits": "8 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "客户端置 0，<strong>DHCP 中继代理</strong>每转发一次加 1。它记录了报文经过了多少个中继，也用于防止环路。",
+      "points": [
+        "客户端置 0",
+        "每经一个中继加 1"
+      ]
+    },
+    {
+      "key": "xid",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "32 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "客户端随机选择的 32 位事务编号，整段 DORA 交互保持不变。服务器在应答中原样带回，客户端据此把应答与自己的请求配对。",
+      "points": [
+        "整段 DORA 保持不变",
+        "应答原样回显"
+      ]
+    },
+    {
+      "key": "secs",
+      "name": "Seconds Elapsed",
+      "zh": "已用秒数",
+      "bits": "16 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "客户端从开始 DHCP 流程以来经过的秒数。服务器可据此判断客户端是否已经等了很久，从而决定响应优先级。早期实现中常填 0。",
+      "points": [
+        "客户端开始流程后的秒数",
+        "供服务器判断紧急程度"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "16 bit",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "目前只定义了最高位 <strong>Broadcast Flag</strong>。置 1 表示客户端要求服务器用<strong>广播</strong>而不是单播回送应答——某些客户端在拿到 IP 前无法处理单播帧。",
+      "points": [
+        "最高位 = Broadcast Flag",
+        "置 1 要求广播应答"
+      ]
+    },
+    {
+      "key": "ciaddr",
+      "name": "Client IP Address",
+      "zh": "客户端地址",
+      "bits": "32 bit",
+      "group": "地址分配",
+      "color": "#25808e",
+      "desc": "客户端<strong>当前正在使用</strong>的 IP 地址。首次申请时为 0.0.0.0；续租时客户端知道自己的地址，会把它填在这里并直接单播发送 DHCPREQUEST。",
+      "points": [
+        "首次申请为 0.0.0.0",
+        "续租时填入现有地址"
+      ]
+    },
+    {
+      "key": "yiaddr",
+      "name": "Your IP Address",
+      "zh": "分配地址",
+      "bits": "32 bit",
+      "group": "地址分配",
+      "color": "#25808e",
+      "desc": "服务器<strong>分配给客户端</strong>的 IP 地址。这是 DHCP Offer 和 ACK 报文里最关键的信息——客户端真正想要的答案就在这里。",
+      "points": [
+        "服务器给出的待租地址",
+        "Offer 与 ACK 中必填"
+      ]
+    },
+    {
+      "key": "siaddr",
+      "name": "Server IP Address",
+      "zh": "服务器地址",
+      "bits": "32 bit",
+      "group": "服务器与中继",
+      "color": "#74569c",
+      "desc": "下一台可供客户端使用的服务器地址，通常用于网络引导（PXE）场景。普通局域网分配中一般为空。",
+      "points": [
+        "指向下一阶段服务器",
+        "PXE 引导时使用"
+      ]
+    },
+    {
+      "key": "giaddr",
+      "name": "Gateway IP Address",
+      "zh": "中继地址",
+      "bits": "32 bit",
+      "group": "服务器与中继",
+      "color": "#74569c",
+      "desc": "<strong>中继代理</strong>（通常是路由器）的接口地址。客户端广播无法跨网段，中继把请求转成单播发给远端 DHCP 服务器，并填写此字段告诉服务器该从哪个地址池分配。",
+      "points": [
+        "由 DHCP Relay 填写",
+        "决定使用哪个子网的地址池"
+      ]
+    },
+    {
+      "key": "chaddr",
+      "name": "Client Hardware Address",
+      "zh": "客户端硬件地址",
+      "bits": "16 字节",
+      "group": "请求与标识",
+      "color": "#1f639e",
+      "desc": "客户端的 MAC 地址，固定 16 字节空间（以太网只用前 6 字节）。服务器用它识别设备、绑定保留地址，并生成应答的链路层目标。",
+      "points": [
+        "以太网只用前 6 字节",
+        "用于地址预留与设备识别"
+      ]
+    },
+    {
+      "key": "sname",
+      "name": "Server Name",
+      "zh": "服务器名",
+      "bits": "64 字节",
+      "group": "启动遗留字段",
+      "color": "#8396a9",
+      "desc": "可选的服务名称字符串，源自 BOOTP 的无盘启动场景。现代 DHCP 很少使用，相关信息已移到选项中。",
+      "points": [
+        "BOOTP 遗留字段",
+        "现代 DHCP 中通常为空"
+      ]
+    },
+    {
+      "key": "file",
+      "name": "Boot File Name",
+      "zh": "启动文件名",
+      "bits": "128 字节",
+      "group": "启动遗留字段",
+      "color": "#8396a9",
+      "desc": "可选的引导文件名，同样来自 BOOTP。PXE 网络启动时会用它指定要加载的引导程序路径。",
+      "points": [
+        "BOOTP 遗留字段",
+        "PXE 启动时仍有用途"
+      ]
+    },
+    {
+      "key": "magic",
+      "name": "Magic Cookie",
+      "zh": "魔数",
+      "bits": "32 bit",
+      "group": "DHCP 选项",
+      "color": "#a84270",
+      "desc": "固定值 <code>0x63825363</code>（ASCII「cRSd」）。它标志固定头部结束、选项区段开始。解析器靠它区分纯 BOOTP 报文与 DHCP 报文。",
+      "points": [
+        "固定 0x63825363",
+        "标志选项区段开始"
+      ]
+    },
+    {
+      "key": "options",
+      "name": "Options",
+      "zh": "选项序列",
+      "bits": "变长",
+      "group": "DHCP 选项",
+      "color": "#a84270",
+      "desc": "一串 TLV 编码的选项：<em>53</em>=报文类型（Discover/Offer/Request/Ack）、<em>1</em>=子网掩码、<em>3</em>=默认网关、<em>6</em>=DNS 服务器、<em>51</em>=租期、<em>54</em>=服务器标识。以选项 255（End）结束。",
+      "points": [
+        "选项 53 决定报文类型",
+        "选项 255 标记结束"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="dora">
+      <div class="section-head"><span class="section-num">03</span><h2>DORA 四步交互</h2><span class="section-en">Four-Way Handshake</span></div><div class="prose"><p><strong>Discover</strong>：客户端广播「谁能给我一个 IP？」→ <strong>Offer</strong>：服务器回应「你可以用 192.168.1.50」→ <strong>Request</strong>：客户端广播「我决定用它」→ <strong>Ack</strong>：服务器确认「好，租给你，租期 24 小时」。</p><p>Request 阶段仍用广播，是为了让所有服务器都知道谁胜出了——落选的服务器可以立即把保留的地址放回地址池。</p></div><div class="callout"><b>为什么仍是广播：</b>在 Offer 阶段结束时客户端<strong>理论上已经知道一个 IP</strong>，但按规范它在 ACK 之前不应配置使用。因此多数实现仍以广播发送 Request，避免单播目标不可达。</div></section>
+  <section class="section" id="lease">
+      <div class="section-head"><span class="section-num">04</span><h2>租约与续租</h2><span class="section-en">Lease and Renewal</span></div><div class="prose"><p>DHCP 地址是<strong>有期限的租借</strong>。客户端在租期过半（T1 = 0.5 × Lease Time）时向原服务器单播 DHCPREQUEST 续租；到 87.5%（T2）仍未成功，则改为广播向任意服务器续租。</p><p>若租约彻底过期，客户端必须停止使用该地址并重新开始 DORA。服务器也可以在地址紧张时缩短租期。</p></div><table class="addr-table"><thead><tr><th>时间点</th><th>动作</th><th>发送方式</th></tr></thead><tbody><tr><td>T = 0</td><td>DORA 获取地址</td><td>Discover / Request 为广播</td></tr><tr><td>T1 = 50%</td><td>首次续租请求</td><td>客户端 → 原服务器，单播</td></tr><tr><td>T2 = 87.5%</td><td>二次续租请求</td><td>广播，任意服务器可响应</td></tr><tr><td>T = 100%</td><td>租约到期</td><td>停止使用，重启 DORA</td></tr></tbody></table></section>
+  <section class="section" id="options">
+      <div class="section-head"><span class="section-num">05</span><h2>常用选项与作用域</h2><span class="section-en">Options and Scopes</span></div><div class="prose"><p>DHCP 的价值不只在分配 IP——它一次性把整台主机上网所需的参数都下发到位。服务器按<strong>作用域（Scope）</strong>管理地址池，同一台服务器可为多个网段服务，靠 GIADDR 判断该用哪个池。</p></div><table class="addr-table"><thead><tr><th>选项号</th><th>名称</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>Subnet Mask</td><td>子网掩码，确定网络前缀</td></tr><tr><td>3</td><td>Router</td><td>默认网关地址</td></tr><tr><td>6</td><td>Domain Name Server</td><td>DNS 服务器列表</td></tr><tr><td>15</td><td>Domain Name</td><td>默认 DNS 搜索域</td></tr><tr><td>51</td><td>Lease Time</td><td>租期（秒）</td></tr><tr><td>53</td><td>DHCP Message Type</td><td>Discover / Offer / Request / Ack 等</td></tr><tr><td>82</td><td>Relay Agent Info</td><td>中继添加的客户端位置信息</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与其他配置方式对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>DHCP 是 BOOTP 的演进版，也取代了早期用 MAC 反查 IP 的 RARP。在 IPv6 世界里，SLAAC 让设备根据路由器通告自行生成地址，DHCPv6 则保留集中分配模式。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>分配方式</th><th>特点</th></tr></thead><tbody><tr><td>RARP</td><td>由 MAC 查 IP</td><td>已废弃，仅提供地址</td></tr><tr><td>BOOTP</td><td>静态映射 + 引导文件</td><td>无租期，适合无盘工作站</td></tr><tr><td>DHCP</td><td>动态地址池 + 租期</td><td>现代 IPv4 主流方案</td></tr><tr><td>SLAAC</td><td>IPv6 无状态自动配置</td><td>无需服务器维护地址状态</td></tr><tr><td>DHCPv6</td><td>IPv6 有状态分配</td><td>需集中管理时使用</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>DHCP 封装在 UDP 数据报中：客户端端口 68、服务器端口 67。由于通信双方一开始都没有可用 IP，报文以链路层广播发出——这也是它必须紧贴链路层工作的原因。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">L7 · 应用</span><span class="snames">DHCP ← 当前协议 · DNS（下发地址）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP：客户端 68 → 服务端 67</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4：0.0.0.0 → 255.255.255.255（初始）</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet 广播（目的 MAC = FF:FF:FF:FF:FF:FF）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>BOOTP 是 DHCP 的前身：同为无盘设备提供地址与启动镜像，但缺少租约与选项机制。DHCP 完整继承了它的报文结构。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>BOOTP</td><td>引导程序协议</td><td>无盘设备启动时获取地址与镜像。</td><td>RFC 951</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#25808e" href="/#p=UDP"><span class="rdot"></span>UDP · DHCP 承载</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 被分配的地址</a><a class="rel-chip" style="--c:#74569c" href="/#p=ARP"><span class="rdot"></span>ARP · 冲突检测</a><a class="rel-chip" style="--c:#8396a9" href="/#p=BOOTP"><span class="rdot"></span>BOOTP · DHCP 前身</a><a class="rel-chip" style="--c:#8396a9" href="/#p=RARP"><span class="rdot"></span>RARP · 早期方案</a><a class="rel-chip" style="--c:#a84270" href="/#p=DNS"><span class="rdot"></span>DNS · 一并下发</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 广播承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2131 · RFC 2132 · RFC 951</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

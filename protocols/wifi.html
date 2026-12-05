@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi · 无线局域网接入 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 1 / WIRELESS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Wireless Local Area Access</div>
+      <h1>Wi-Fi <span>无线局域网接入</span></h1>
+      <p class="hero-tagline">从 Wi-Fi 到蓝牙再到 NFC，三种无线技术覆盖了两米到一百米的不同距离。它们共享 2.4GHz 频段，却用完全不同的方式共存。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1 / 2 层</dd></div><div class="fact-row"><dt>覆盖</dt><dd>Wi-Fi · 蓝牙 · NFC</dd></div><div class="fact-row"><dt>常见频段</dt><dd>2.4 / 5 / 6 GHz</dd></div><div class="fact-row"><dt>典型距离</dt><dd>厘米 · 10 m · 数十 m</dd></div><div class="fact-row"><dt>字数说明</dt><dd>本页为无线接入主题页，非单一协议</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>这三种技术构成了一个清晰的<strong>距离—速率梯度</strong>：NFC 贴一下即完成身份或支付，蓝牙连接耳机音箱等个人设备，Wi-Fi 则替代网线把整栋楼接入网络。距离越短，通常功耗越低、配对越快。</p><p>Wi-Fi 严格说是 IEEE 802.11 系列标准，横跨物理层与 MAC 层；「Wi-Fi」是 Wi-Fi 联盟的认证商标。蓝牙对应 IEEE 802.15.1，NFC 源于 ISO 14443 的非接触式卡技术。</p></div><div class="callout"><b>2.4GHz 是拥挤的公用频段：</b>Wi-Fi、蓝牙、微波炉、无线鼠标都挤在 2.4GHz。Wi-Fi 用 20/40MHz 宽信道，蓝牙则用<strong>跳频</strong>（每秒 1600 次）避让干扰。这就是两者能共存的原因。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>802.11 帧结构</h2><span class="section-en">802.11 Frame Format</span></div>
+    <div class="prose"><p>无线介质是共享的，所以 802.11 帧头比以太网复杂：它需要两个地址字段标记收发端，还要携带序列控制与功耗管理信息。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IEEE 802.11 MAC FRAME · OVERVIEW</div>
+          <div class="diagram-sub">主题页 · 以 802.11 帧为例 · 方块为视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Frame Control">Frame Control</span><span class="fbits">2 B</span></div><div class="bit" data-field="dur" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Duration">Duration</span><span class="fbits">2 B</span></div><div class="bit" data-field="addr1" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 1">Addr 1</span><span class="fbits">6 B</span></div><div class="bit" data-field="addr2" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 2">Addr 2</span><span class="fbits">6 B</span></div><div class="bit" data-field="addr3" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 3">Addr 3</span><span class="fbits">6 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Seq Ctrl">Seq Ctrl</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(36,1fr)"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Frame Body">Frame Body</span><span class="fbits">0–2312 B</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧控制与时长</span><span style="--c:#25808e"><i></i>地址字段</span><span style="--c:#74569c"><i></i>序列控制</span><span style="--c:#a84270"><i></i>帧载荷</span><span style="--c:#8396a9"><i></i>校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "包含协议版本、帧类型（管理/控制/数据）、子类型、To DS / From DS 标志与加密标志。接收方据此判断该如何处理这一帧。",
+      "points": [
+        "管理 / 控制 / 数据三类",
+        "携带加密与功耗标志"
+      ]
+    },
+    {
+      "key": "dur",
+      "name": "Duration",
+      "zh": "时长",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "声明本次传输将占用介质多长时间，用于<strong>虚拟载波侦听</strong>。其他站点读取该值后设置 NAV 计时器，在期间不发送，从而避免冲突。",
+      "points": [
+        "用于 NAV 虚拟载波侦听",
+        "单位微秒"
+      ]
+    },
+    {
+      "key": "addr1",
+      "name": "Address 1",
+      "zh": "接收地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "通常是直接接收方（RA）。在基础架构模式下，数据帧的 Addr1 是 AP 的 MAC；在 ad-hoc 模式下则是目标站点。",
+      "points": [
+        "直接接收方 MAC",
+        "基础架构模式下多为 AP"
+      ]
+    },
+    {
+      "key": "addr2",
+      "name": "Address 2",
+      "zh": "发送地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "通常是发送方（TA）。与以太网只有收发两个地址不同，802.11 最多可用四个地址字段来支持无线分布式系统（WDS）。",
+      "points": [
+        "直接发送方 MAC",
+        "WDS 场景需要四个地址"
+      ]
+    },
+    {
+      "key": "addr3",
+      "name": "Address 3",
+      "zh": "目的地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "通常是最终目的（DA）或源地址，取决于 To DS / From DS 标志。通过这三个地址的配合，AP 能在无线与有线之间桥接。",
+      "points": [
+        "最终目的或源地址",
+        "配合 DS 标志解释"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Control",
+      "zh": "序列控制",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "包含分片号与序列号，用于<strong>去重与重组分片</strong>。无线链路误码率高，分片与重传机制比以太网更重要。",
+      "points": [
+        "分片号 + 序列号",
+        "接收端据此去重"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Frame Body",
+      "zh": "帧载荷",
+      "bits": "0–2312 字节",
+      "group": "载荷",
+      "color": "#a84270",
+      "desc": "承载上层数据，通常是 LLC/SNAP 封装的 IP 包。管理帧的载荷则是信息元素（IE），如 SSID、支持的速率与加密套件。",
+      "points": [
+        "数据帧承载 IP",
+        "管理帧承载信息元素"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "4 字节",
+      "group": "校验",
+      "color": "#8396a9",
+      "desc": "32 位 CRC，比以太网的 16 位更强——无线链路干扰多，需要更强的错误检测。校验失败即丢弃，由上层或重传机制恢复。",
+      "points": [
+        "32 位 CRC",
+        "无线误码率高于有线"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">03</span><h2>三种无线技术对照</h2><span class="section-en">Comparison</span></div><div class="prose"><p>把这三者按距离排开，差异就非常直观：它们不是竞争关系，而是各自占据不同的场景。</p></div><table class="addr-table"><thead><tr><th>技术</th><th>典型距离</th><th>速率量级</th><th>典型场景</th></tr></thead><tbody><tr><td>NFC</td><td>< 10 cm</td><td>106–424 kbps</td><td>刷卡、移动支付、配对</td></tr><tr><td>Bluetooth</td><td>10 m（Class 2）</td><td>1–3 Mbps</td><td>耳机、音箱、外设</td></tr><tr><td>Bluetooth LE</td><td>10–100 m</td><td>125 kbps–2 Mbps</td><td>传感器、信标、穿戴</td></tr><tr><td>Wi-Fi 5 / 6</td><td>数十米</td><td>数百 Mbps–数 Gbps</td><td>局域网、互联网接入</td></tr></tbody></table></section>
+  <section class="section" id="wifi-mech">
+      <div class="section-head"><span class="section-num">04</span><h2>Wi-Fi 的介质争用</h2><span class="section-en">CSMA/CA</span></div><div class="prose"><p>以太网用 CSMA/CD 检测冲突；无线设备无法在发送时可靠监听自身周围的冲突，因此 802.11 采用 <strong>CSMA/CA</strong>：发送前先侦听，空闲则等待随机退避时间再发，并可用 RTS/CTS 预约介质。</p></div><div class="callout"><b>隐藏节点问题：</b>两个站点都能听到 AP，却互相听不到——它们可能同时发送造成 AP 处冲突。RTS/CTS 机制让 AP 广播「清空时间」，解决这类隐藏节点的冲突。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>安全演进</h2><span class="section-en">Security</span></div><div class="prose"><p>Wi-Fi 的安全机制从 WEP（已完全破解）到 WPA、WPA2（AES-CCMP），再到 WPA3（SAE 增强开放网络与弱口令防护）。蓝牙与 NFC 因距离短，安全模型侧重配对与近距离物理接触。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>状态</th><th>关键点</th></tr></thead><tbody><tr><td>WEP</td><td>弃用</td><td>RC4 实现缺陷，几分钟可破解</td></tr><tr><td>WPA / WPA2</td><td>主流</td><td>AES-CCMP，WPA2 曾受 KRACK 攻击</td></tr><tr><td>WPA3</td><td>推荐</td><td>SAE 抵御离线字典攻击</td></tr><tr><td>蓝牙 LE Secure</td><td>现代</td><td>ECDH 配对，防被动窃听</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>三种技术都横跨 L1/L2，但向上呈现的接口不同：Wi-Fi 表现得像以太网链路，蓝牙常以 HCI 暴露给主机，NFC 则多作为卡模拟或读卡器。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">802.11 MAC ← Wi-Fi · L2CAP ← 蓝牙</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">2.4/5/6 GHz · 跳频 · 13.56 MHz</span></div><div class="stack-layer"><span class="slabel">介质</span><span class="snames">空气 · 近场耦合</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>本页覆盖的无线节点</h2><span class="section-en">Covered Nodes</span></div>
+      <div class="prose"><p>Wi-Fi、Bluetooth 与 NFC 都是无线接入技术，共享共享介质与频段规划的主题，统一在本页对照。点击全景图中的节点会跳转到这里。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Wi-Fi</td><td>无线保真</td><td>基于 802.11 的无线局域网，跨 L1/L2。</td><td>IEEE 802.11</td></tr><tr><td>Bluetooth</td><td>蓝牙</td><td>短距离无线通信技术。</td><td>IEEE 802.15.1</td></tr><tr><td>NFC</td><td>近场通信</td><td>极短距离高频无线通信。</td><td>ISO 14443</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 无线局域网</a><a class="rel-chip" style="--c:#25808e" href="/#p=Bluetooth"><span class="rdot"></span>Bluetooth · 短距通信</a><a class="rel-chip" style="--c:#74569c" href="/#p=NFC"><span class="rdot"></span>NFC · 近场通信</a><a class="rel-chip" style="--c:#a57322" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 有线对照</a><a class="rel-chip" style="--c:#a84270" href="/#p=IEEE%20802.15.4"><span class="rdot"></span>802.15.4 · 低功耗无线</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.11 · IEEE 802.15.1 · ISO/IEC 14443</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

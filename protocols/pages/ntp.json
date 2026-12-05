@@ -1,0 +1,448 @@
+{
+  "file": "ntp.html",
+  "abbr": "NTP",
+  "titleCn": "网络时间协议",
+  "eyebrow": "Network Time Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 7 / NTP",
+  "tagline": "让成千上万台机器对「现在几点」达成一致。NTP 用四个时间戳抵消网络延迟，把分层时钟源的时间逐级传给整个网络。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 5905"
+    ],
+    [
+      "默认端口",
+      "123 / UDP"
+    ],
+    [
+      "时钟模型",
+      "Stratum 分层"
+    ],
+    [
+      "精度",
+      "局域网亚毫秒级"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "NTP 解决的不只是「获取当前时间」，而是<strong>在存在网络延迟的情况下估算准确时间</strong>。客户端记录四个关键时刻，用它们同时算出时钟偏差与往返延迟，再逐步驯服本地时钟。",
+      "它采用分层（stratum）结构：stratum 0 是原子钟或 GPS 接收机等参考时钟，直接连接参考时钟的服务器是 stratum 1，向其同步的下一级是 stratum 2，以此类推。数字越小越接近权威时间源。"
+    ],
+    "callout": {
+      "title": "为什么不能只把收到的时间设成本地时间",
+      "text": "报文在路上要走几十毫秒甚至更久。如果直接采用远端时间戳，本地时钟会<strong>系统性地偏慢一个单程延迟</strong>。NTP 用四个时间戳把这段延迟估算出来并补偿掉。"
+    }
+  },
+  "format": {
+    "title": "NTPv4 数据包格式",
+    "en": "NTP Packet Format",
+    "intro": [
+      "NTP 报文固定 48 字节，可选携带密钥标识与消息认证码。头部声明版本与模式，之后是时钟质量描述与四个 64 位时间戳——它们是整个协议的核心。",
+      "时间戳采用 64 位定点数：前 32 位是自 1900 年起的秒数，后 32 位是秒的小数部分，理论精度约 233 皮秒。"
+    ],
+    "diagramTitle": "NTPv4 PACKET · RFC 5905",
+    "diagramSub": "48 字节固定头 · 四个 64 位时间戳 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "flags",
+          "name": "LI / VN / Mode",
+          "bits": "1 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "stratum",
+          "name": "Stratum",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "poll",
+          "name": "Poll",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "precision",
+          "name": "Precision",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rootdelay",
+          "name": "Root Delay",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#25808e"
+        },
+        {
+          "key": "rootdisp",
+          "name": "Root Dispersion",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "refid",
+          "name": "Reference ID",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "reftime",
+          "name": "Ref Time",
+          "bits": "8 B",
+          "span": 9,
+          "color": "#74569c"
+        },
+        {
+          "key": "org",
+          "name": "Originate (T1)",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "recv",
+          "name": "Receive (T2)",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "xmit",
+          "name": "Transmit (T3)",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "头部控制"
+      },
+      {
+        "color": "#25808e",
+        "label": "时钟质量"
+      },
+      {
+        "color": "#74569c",
+        "label": "参考时间"
+      },
+      {
+        "color": "#a57322",
+        "label": "四个关键时间戳"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "flags",
+      "name": "LI / VN / Mode",
+      "zh": "闰秒指示 / 版本 / 模式",
+      "bits": "2 + 3 + 3 位",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "首字节拆成三段：LI 提示闰秒（0 无、1 加秒、2 减秒、3 未同步），VN 是版本号，Mode 指明客户端（3）、服务器（4）或广播（5）等角色。",
+      "points": [
+        "LI 预告闰秒",
+        "Mode 3 客户端 · 4 服务器"
+      ]
+    },
+    {
+      "key": "stratum",
+      "name": "Stratum",
+      "zh": "时钟层级",
+      "bits": "1 字节",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "取值 0–255：1 表示直连参考时钟，2 表示同步过 stratum 1，依此类推。16 及以上表示时钟未同步。选源时层数小的通常更可信。",
+      "points": [
+        "1 = 直连原子钟 / GPS",
+        "≥16 表示不可信"
+      ]
+    },
+    {
+      "key": "poll",
+      "name": "Poll Interval",
+      "zh": "轮询间隔",
+      "bits": "1 字节",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "以 2 的指数表示发送查询的间隔。值为 6 代表每 64 秒一次，10 代表约 17 分钟。客户端会根据链路质量动态调整这个间隔。",
+      "points": [
+        "值为 6 = 64 秒",
+        "按网络状况自适应"
+      ]
+    },
+    {
+      "key": "precision",
+      "name": "Precision",
+      "zh": "本地精度",
+      "bits": "1 字节（有符号）",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "以 2 的指数秒表示本地时钟精度，通常是负数。例如 -20 表示约 1 微秒。它帮助其他节点判断这个时钟源值不值得作为参考。",
+      "points": [
+        "通常为负值",
+        "-20 ≈ 1 微秒"
+      ]
+    },
+    {
+      "key": "rootdelay",
+      "name": "Root Delay",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "从当前服务器到 stratum 1 参考时钟的往返总延迟。客户端综合这个值与其他服务器的距离，挑选整体路径更短的时钟源。",
+      "points": [
+        "到根时钟的总往返延迟",
+        "参与选源算法"
+      ]
+    },
+    {
+      "key": "rootdisp",
+      "name": "Root Dispersion",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "相对于参考时钟的最大误差估计，反映整条同步路径的不确定性。它与根延迟共同决定时钟的<strong>同步距离</strong>，过大时客户端会弃用该源。",
+      "points": [
+        "累计误差上界",
+        "超阈值会被剔除"
+      ]
+    },
+    {
+      "key": "refid",
+      "name": "Reference ID",
+      "zh": "参考源标识",
+      "bits": "4 字节",
+      "group": "时钟质量",
+      "color": "#25808e",
+      "desc": "标识本服务器所同步的上级时钟。stratum 1 常用 GPS、原子钟的四字符代码；stratum 2 以上则填入上级服务器的 IPv4 地址。",
+      "points": [
+        "stratum 1 用四字符代码",
+        "下层填上级 IP"
+      ]
+    },
+    {
+      "key": "reftime",
+      "name": "Reference Timestamp",
+      "zh": "参考时间戳",
+      "bits": "8 字节",
+      "group": "参考时间",
+      "color": "#74569c",
+      "desc": "本地时钟最后一次被校准的时刻。客户端借此判断服务器的时间有多「新鲜」——太久没校准的源可信度会下降。",
+      "points": [
+        "最后一次校准时刻",
+        "用于判断时间新鲜度"
+      ]
+    },
+    {
+      "key": "org",
+      "name": "Originate Timestamp",
+      "zh": "发出时间戳 T1",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "请求离开客户端的时刻 T1。服务器把它原样填回响应中，客户端因此知道这个请求在路上走了多久。",
+      "points": [
+        "T1 · 客户端发送",
+        "在响应中被原样回传"
+      ]
+    },
+    {
+      "key": "recv",
+      "name": "Receive Timestamp",
+      "zh": "接收时间戳 T2",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "请求到达服务器的时刻 T2，由服务器时钟打上。它与 T1 的差包含单程网络延迟与两端的时钟偏差。",
+      "points": [
+        "T2 · 服务器收到请求",
+        "由服务器时钟生成"
+      ]
+    },
+    {
+      "key": "xmit",
+      "name": "Transmit Timestamp",
+      "zh": "发送时间戳 T3",
+      "bits": "8 字节",
+      "group": "四个时间戳",
+      "color": "#a57322",
+      "desc": "服务器发出响应的时刻 T3。客户端收到响应的本地时刻记为 T4，四个时间戳至此凑齐，可以解出偏差与延迟。",
+      "points": [
+        "T3 · 服务器发出响应",
+        "与 T4 配对计算"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "stratum",
+      "num": "03",
+      "title": "Stratum 与选源",
+      "en": "Clock Hierarchy",
+      "intro": [
+        "NTP 用分层结构避免每个客户端都去访问原子钟。层数越低越权威，但实际选源还要看同步距离、抖动与历史稳定性——一个 stratum 2 但路径很干净的源，可能优于负载过高的 stratum 1。"
+      ],
+      "table": {
+        "head": [
+          "层级",
+          "来源",
+          "典型场景"
+        ],
+        "rows": [
+          [
+            "Stratum 0",
+            "原子钟、GPS 接收机",
+            "不直接联网，作为参考时钟"
+          ],
+          [
+            "Stratum 1",
+            "直连参考时钟的服务器",
+            "国家授时中心、大型机构的时间源"
+          ],
+          [
+            "Stratum 2",
+            "同步 stratum 1 的公共服务器",
+            "高校与企业提供的公开 NTP 服务"
+          ],
+          [
+            "Stratum 3+",
+            "逐级同步的下游设备",
+            "企业内网交换机、服务器、终端"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "offset",
+      "num": "04",
+      "title": "四个时间戳如何算出时间",
+      "en": "Offset & Delay",
+      "intro": [
+        "客户端记录 T1（发出请求）与 T4（收到响应），服务器返回 T2（收到请求）与 T3（发出响应）。假设往返路径对称，就能同时解出时钟偏差与往返延迟。"
+      ],
+      "table": {
+        "head": [
+          "量",
+          "公式",
+          "含义"
+        ],
+        "rows": [
+          [
+            "时钟偏差",
+            "offset = ((T2−T1) + (T3−T4)) / 2",
+            "本地时钟相对服务器的快慢"
+          ],
+          [
+            "往返延迟",
+            "delay = (T4−T1) − (T3−T2)",
+            "扣除服务器处理时间后的网络往返"
+          ],
+          [
+            "单程延迟",
+            "delay / 2",
+            "假设上下行对称时的估计值"
+          ]
+        ]
+      },
+      "callout": {
+        "title": "对称性假设是误差的主要来源",
+        "text": "如果上行与下行走不同路径、排队时间差异大，估算的单程延迟就会偏。NTP 通过<strong>多次采样、过滤离群值</strong>来缓解，这也是刚启动时时间校准要花几分钟的原因。"
+      }
+    },
+    {
+      "id": "slew",
+      "num": "05",
+      "title": "时钟驯服与闰秒",
+      "en": "Clock Discipline",
+      "intro": [
+        "NTP 很少直接把系统时间跳到正确值——那会让日志、数据库事务和定时任务出现倒退。它更常见做法是<strong>微调时钟频率</strong>，让本地时间逐渐追上，即 slew。",
+        "只有当偏差超过阈值（通常 0.5 秒）且允许启动时，才会执行一次 step 跳变。闰秒则通过 LI 位提前预告，让系统在午夜插入或删除一秒。"
+      ]
+    },
+    {
+      "id": "ptp",
+      "num": "06",
+      "title": "NTP 与 PTP",
+      "en": "NTP vs PTP",
+      "intro": [
+        "NTP 依赖软件打时间戳，精度通常在毫秒到亚毫秒。金融交易、工业控制等需要微秒甚至纳秒级的场景，改用 IEEE 1588 PTP——它在支持硬件时间戳的网卡上打标，并考虑路径上的透明时钟延迟。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "chrony · ntpd · 系统时钟驯服"
+        },
+        {
+          "label": "NTP",
+          "names": "选源 · 滤波 · 偏差计算 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 123"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6（单播 / 组播）"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "SNMP",
+      "label": "SNMP · 事件时间对齐",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Syslog",
+      "label": "Syslog · 日志时间戳",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载传输",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · 时间服务器发现",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 依赖时钟同步",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 证书时间校验",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 5905 · RFC 5906 · RFC 5907 · RFC 5908"
+}

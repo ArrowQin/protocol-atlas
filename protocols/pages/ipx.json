@@ -1,0 +1,409 @@
+{
+  "file": "ipx.html",
+  "abbr": "IPX",
+  "titleCn": "网际包交换协议",
+  "eyebrow": "IPX: Internetwork Packet Exchange",
+  "crumb": "ISO / OSI / LAYER 3 / IPX",
+  "tagline": "Novell NetWare 时代的网络层主角。IPX 用网络号+节点号+套接字寻址，配合 SPX 提供可靠传输，曾与 TCP/IP 分庭抗礼。",
+  "facts": [
+    [
+      "协议族",
+      "Novell / ISO"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层 · 网络"
+    ],
+    [
+      "标准",
+      "Novell IPX（源自 XNS）"
+    ],
+    [
+      "地址",
+      "网络号(4B)+节点号(6B)+套接字(2B)"
+    ],
+    [
+      "上层协议",
+      "SPX · NCP · RIP/SAP"
+    ],
+    [
+      "现状",
+      "已被 IP 取代"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IPX 是 Novell 公司基于 Xerox XNS 协议开发的<strong>网络层数据报协议</strong>，是 NetWare 网络操作系统的核心。它在 1980–1990 年代的企业局域网中无处不在，与 TCP/IP 是当时两大主流网络协议栈。",
+      "IPX 地址由三部分组成：<strong>网络号</strong>（4 字节，标识网段）、<strong>节点号</strong>（6 字节，通常是网卡 MAC 地址）与<strong>套接字</strong>（2 字节，标识上层应用进程）。这让它在没有 DHCP 的时代也能自动配置——节点号直接取自 MAC。",
+      "IPX 本身是无连接的，可靠传输由 <strong>SPX</strong>（顺序包交换）提供。路由通过 IPX RIP 与 SAP（服务通告协议）动态发现。随着 Internet 与 TCP/IP 的普及，IPX 已被彻底淘汰，但理解它有助于解读遗留系统与历史网络。"
+    ],
+    "callout": {
+      "title": "IPX 为何退出历史舞台",
+      "text": "IPX 是 Novell 专有生态，缺乏与全球 Internet 的互联互通能力。TCP/IP 凭借开放性、可扩展性与 Internet 的爆发成为唯一赢家，IPX 在 2000 年代快速退场。"
+    }
+  },
+  "format": {
+    "title": "IPX 数据报头",
+    "en": "IPX Datagram Header",
+    "intro": [
+      "IPX 头部固定为 <strong>30 字节</strong>，包含校验和、长度、传输控制、分组类型与完整的源/目的地址。它直接封装在以太网帧中（以太网类型 0x8137）。"
+    ],
+    "diagramTitle": "IPX HEADER · 30 BYTES",
+    "diagramSub": "寻址 · 类型 · 跳数 · 固定 30 字节",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "checksum",
+          "name": "Checksum",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tc",
+          "name": "Transport Control",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "type",
+          "name": "Packet Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "dstNet",
+          "name": "Dest Network",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "dstNode",
+          "name": "Dest Node",
+          "bits": "6 B",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "dstSock",
+          "name": "Dest Socket",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "srcNet",
+          "name": "Src Network",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#a57322"
+        },
+        {
+          "key": "srcNode",
+          "name": "Src Node",
+          "bits": "6 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "srcSock",
+          "name": "Src Socket",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "长度与校验"
+      },
+      {
+        "color": "#25808e",
+        "label": "传输控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "目的地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "源地址"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 字节",
+      "group": "长度与校验",
+      "color": "#1f639e",
+      "desc": "整个 IPX 数据报的校验和，0xFFFF 表示未使用校验（依赖链路层 CRC）。多数实现将其置为 0xFFFF 以避免开销。",
+      "points": [
+        "0xFFFF = 不校验",
+        "常依赖链路层校验"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据报长度",
+      "bits": "2 字节",
+      "group": "长度与校验",
+      "color": "#1f639e",
+      "desc": "整个 IPX 数据报的字节数（含 30 字节头）。用于接收方确定载荷边界。",
+      "points": [
+        "含头的总长度",
+        "用于分帧"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "Transport Control",
+      "zh": "传输控制",
+      "bits": "1 字节",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "记录数据报经过的路由器跳数（最高 4 bit）。达到上限（通常 16）后数据报被丢弃，防止环路无限转发。",
+      "points": [
+        "记录跳数",
+        "防止路由环路"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Packet Type",
+      "zh": "分组类型",
+      "bits": "1 字节",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "指明上层协议：0x00=未知，0x01=RIP，0x02=Echo，0x04=SAP，0x05=SPX，0x11=NCP。接收方据此交给对应的上层处理。",
+      "points": [
+        "0x05 = SPX · 0x11 = NCP",
+        "决定上层协议"
+      ]
+    },
+    {
+      "key": "dstNet",
+      "name": "Destination Network",
+      "zh": "目的网络号",
+      "bits": "4 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标网段的网络号，由网络管理员分配或 SAP 学习。0 表示本地网络。",
+      "points": [
+        "标识目标网段",
+        "0 = 本地网"
+      ]
+    },
+    {
+      "key": "dstNode",
+      "name": "Destination Node",
+      "zh": "目的节点号",
+      "bits": "6 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标节点的地址，通常是该主机的 6 字节 MAC 地址。这让 IPX 主机无需配置即可获得地址。",
+      "points": [
+        "通常为 MAC 地址",
+        "自动配置的基础"
+      ]
+    },
+    {
+      "key": "dstSock",
+      "name": "Destination Socket",
+      "zh": "目的套接字",
+      "bits": "2 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标应用进程的套接字号，类似 TCP/UDP 端口。知名套接字如 0x0451（NCP）、0x0001（RIP）、0x0002（Echo）。",
+      "points": [
+        "类似端口号",
+        "标识上层服务"
+      ]
+    },
+    {
+      "key": "srcNet",
+      "name": "Source Network",
+      "zh": "源网络号",
+      "bits": "4 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方所在网段的网络号，用于接收方回复时的路由决策。",
+      "points": [
+        "标识源网段",
+        "用于反向路由"
+      ]
+    },
+    {
+      "key": "srcNode",
+      "name": "Source Node",
+      "zh": "源节点号",
+      "bits": "6 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方节点地址，通常是其 MAC 地址。回复方据此直接构造二层帧。",
+      "points": [
+        "通常为 MAC 地址",
+        "用于构造回复"
+      ]
+    },
+    {
+      "key": "srcSock",
+      "name": "Source Socket",
+      "zh": "源套接字",
+      "bits": "2 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方应用进程的套接字号，回复报文以此为目的套接字。",
+      "points": [
+        "类似源端口",
+        "用于回复定位"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "stack",
+      "num": "03",
+      "title": "IPX/SPX 协议栈",
+      "en": "IPX/SPX Suite",
+      "intro": [
+        "IPX 协议栈与 TCP/IP 有清晰的对应关系，理解这种对应有助于迁移与互操作分析。"
+      ],
+      "table": {
+        "head": [
+          "IPX/SPX",
+          "对应 TCP/IP",
+          "功能"
+        ],
+        "rows": [
+          [
+            "IPX",
+            "IP",
+            "无连接网络层数据报"
+          ],
+          [
+            "SPX",
+            "TCP",
+            "面向连接的可靠传输（序号、确认、窗口）"
+          ],
+          [
+            "RIP（IPX）",
+            "RIP",
+            "距离矢量路由，跳数度量"
+          ],
+          [
+            "SAP",
+            "DNS + 服务发现",
+            "通告网络服务位置"
+          ],
+          [
+            "NCP",
+            "应用层协议",
+            "NetWare 核心服务（文件、打印、目录）"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "address",
+      "num": "04",
+      "title": "寻址与服务发现",
+      "en": "Addressing & SAP",
+      "intro": [
+        "IPX 的<strong>网络.节点.套接字</strong>三段式地址让路由与服务定位都很直接：路由器按网络号转发，主机按节点号交付，应用按套接字分发。",
+        "SAP（服务通告协议）让 NetWare 服务器周期性广播自己提供的服务（如文件服务器、打印服务器）及其网络地址，客户端据此自动发现服务，无需手工配置服务器地址。"
+      ],
+      "callout": {
+        "title": "无需 DHCP 的地址配置",
+        "text": "IPX 节点号直接取自网卡 MAC 地址，天然唯一，因此不需要 DHCP 或手工配置。网络号则由路由器通过 RIP/SAP 自动学习。这是 IPX 当年「即插即用」优势的来源。"
+      }
+    },
+    {
+      "id": "decline",
+      "num": "05",
+      "title": "衰落与遗留",
+      "en": "Decline",
+      "intro": [
+        "IPX 的衰落源于其封闭性：它是 Novell 专有协议，无法与全球 Internet 互通。当企业网络普遍接入 Internet 时，维护两套协议栈的成本让 IPX 迅速被淘汰。",
+        "Windows 从 NT 时代同时支持 IPX/SPX 与 TCP/IP，到 Windows XP 后期已默认只装 TCP/IP。现代网络中 IPX 几乎绝迹，仅在极少数遗留工业系统或老式设备中还能见到。"
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "IP",
+      "label": "IP · 现代对应物",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SPX",
+      "label": "SPX · 可靠传输",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RIP",
+      "label": "RIP · 路由协议",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "XNS",
+      "label": "XNS · 协议祖先",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "NETBIOS",
+      "label": "NetBIOS · 同时代协议",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 IPX 同属 ISO/Novell 网络层家族，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "LLC",
+        "逻辑链路控制",
+        "IEEE 802.2 数据链路子层，为 IPX 等上层协议提供统一的链路层接口。",
+        "IEEE 802.2"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "Novell IPX/SPX · RFC 1132 · XNS"
+}

@@ -1,0 +1,567 @@
+{
+  "file": "tls.html",
+  "abbr": "TLS",
+  "titleCn": "传输层安全协议",
+  "eyebrow": "Transport Layer Security",
+  "crumb": "TCP/IP SUITE / LAYER 4-6 / TLS",
+  "tagline": "在明文的 TCP 上罩一层加密外壳。TLS 用证书确认「你是谁」，用密钥交换协商「只有我们知道的秘密」，让 HTTP、邮件与即时通信安全地穿过不可信的网络。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 4 / 6 层 · 传输与应用之间"
+    ],
+    [
+      "当前版本",
+      "TLS 1.3（RFC 8446）"
+    ],
+    [
+      "前身",
+      "SSL 3.0 → TLS 1.2"
+    ],
+    [
+      "默认端口",
+      "443（HTTPS）· 587（SMTP STARTTLS）"
+    ],
+    [
+      "核心能力",
+      "机密性 · 身份认证 · 完整性"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "TLS 位于应用协议与传输协议之间，为上层提供<strong>加密通道</strong>。它解决三个问题：数据不被偷看（机密性）、数据不被篡改（完整性）、对方确实是你以为的那个人（身份认证）。",
+      "TLS 1.3 把握手压缩到 <strong>1 RTT</strong>，移除了 RSA 密钥传输、静态 DH、RC4、SHA-1 等不安全特性，所有握手密钥都具备<strong>前向保密</strong>——即使长期私钥日后泄露，过去的会话也无法解密。"
+    ],
+    "callout": {
+      "title": "TLS 不等于 HTTPS",
+      "text": "TLS 是通用的安全层：HTTPS 只是它最常见的用户，SMTP、IMAP、LDAP、MQTT、RDP 都能通过 STARTTLS 或原生 TLS 获得加密。反过来，HTTPS 也可能在未来换用其他安全机制。"
+    }
+  },
+  "format": {
+    "title": "TLS 记录与握手结构",
+    "en": "Record and Handshake Format",
+    "intro": [
+      "TLS 数据以<strong>记录（Record）</strong>为单位传输：类型 + 版本 + 长度 + 载荷。载荷可以是握手消息、告警、应用数据或改变密码规格通知。握手消息自身又有子结构：类型 + 24 位长度 + 消息体。",
+      "下图把记录头、记录载荷、握手头与 ClientHello 放在一起对照。除记录头按真实位宽外，其余为<strong>视觉跨度</strong>，宽度不代表真实长度。"
+    ],
+    "diagramTitle": "TLS 1.3 RECORD LAYER + HANDSHAKE",
+    "diagramSub": "记录头按真实位宽 · 其余为视觉跨度 · 颜色区分层级",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "content-type",
+          "name": "Content Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "legacy-version",
+          "name": "Legacy Version",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "fragment",
+          "name": "Fragment（握手 / 告警 / 应用数据）",
+          "bits": "变长",
+          "span": 32,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "hs-type",
+          "name": "Handshake Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "hs-length",
+          "name": "Length",
+          "bits": "24 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "hs-body",
+          "name": "Handshake Body",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "ch-version",
+          "name": "legacy_version",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#a84270"
+        },
+        {
+          "key": "ch-random",
+          "name": "random",
+          "bits": "32 字节",
+          "span": 8,
+          "color": "#a84270"
+        },
+        {
+          "key": "ch-ciphers",
+          "name": "cipher_suites",
+          "bits": "变长",
+          "span": 8,
+          "color": "#a84270"
+        },
+        {
+          "key": "ch-extensions",
+          "name": "extensions",
+          "bits": "变长",
+          "span": 8,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "记录头"
+      },
+      {
+        "color": "#25808e",
+        "label": "记录载荷"
+      },
+      {
+        "color": "#74569c",
+        "label": "握手消息头"
+      },
+      {
+        "color": "#a84270",
+        "label": "ClientHello 字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "content-type",
+      "name": "Content Type",
+      "zh": "内容类型",
+      "bits": "8 bit",
+      "group": "记录头",
+      "color": "#1f639e",
+      "desc": "记录载荷的类型：<em>20</em>=改变密码规格（兼容保留）、<em>21</em>=告警、<em>22</em>=握手、<em>23</em>=应用数据。TLS 1.3 把密钥变更也编码成握手消息，20 仅用于中间设备兼容。",
+      "points": [
+        "22 = 握手 · 23 = 应用数据 · 21 = 告警",
+        "TLS 1.3 中 20 仅为兼容保留"
+      ]
+    },
+    {
+      "key": "legacy-version",
+      "name": "Legacy Version",
+      "zh": "遗留版本",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#1f639e",
+      "desc": "固定为 <code>0x0303</code>（TLS 1.2），用于兼容旧中间设备。真正的版本由 ClientHello 的 <code>supported_versions</code> 扩展协商——这是 TLS 1.3 刻意保留的「伪装」。",
+      "points": [
+        "固定 0x0303，兼容旧设备",
+        "真实版本在 supported_versions 扩展里"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#1f639e",
+      "desc": "Fragment 的字节数，最大 <strong>16 KB（2¹⁴）</strong>。明文记录头部共 5 字节；加密后头部变为 8 字节类型字段 + 长度，真实内容类型被隐藏在加密载荷里。",
+      "points": [
+        "载荷最大 16 KB",
+        "加密后真实类型被隐藏"
+      ]
+    },
+    {
+      "key": "fragment",
+      "name": "Fragment",
+      "zh": "记录载荷",
+      "bits": "变长",
+      "group": "记录载荷",
+      "color": "#25808e",
+      "desc": "承载的具体内容。握手阶段是 ClientHello、ServerHello、Certificate、Finished 等消息；握手完成后是加密的应用数据。多条同类型消息可合并进一条记录。",
+      "points": [
+        "握手阶段传握手消息",
+        "建连后传加密应用数据"
+      ]
+    },
+    {
+      "key": "hs-type",
+      "name": "Handshake Type",
+      "zh": "握手类型",
+      "bits": "8 bit",
+      "group": "握手消息头",
+      "color": "#74569c",
+      "desc": "握手消息类型：<em>1</em>=ClientHello、<em>2</em>=ServerHello、<em>8</em>=EncryptedExtensions、<em>11</em>=Certificate、<em>12</em>=CertificateVerify、<em>20</em>=Finished。整个握手由这一串消息按序驱动。",
+      "points": [
+        "1=ClientHello · 2=ServerHello · 20=Finished",
+        "决定消息体的解析方式"
+      ]
+    },
+    {
+      "key": "hs-length",
+      "name": "Length",
+      "zh": "握手长度",
+      "bits": "24 bit",
+      "group": "握手消息头",
+      "color": "#74569c",
+      "desc": "消息体的字节数，24 位意味着单条握手消息最大约 16 MB。解析器据此确定消息边界，再交给对应类型的处理逻辑。",
+      "points": [
+        "24 位，最大约 16 MB",
+        "用于确定消息边界"
+      ]
+    },
+    {
+      "key": "hs-body",
+      "name": "Handshake Body",
+      "zh": "握手消息体",
+      "bits": "变长",
+      "group": "握手消息头",
+      "color": "#74569c",
+      "desc": "消息的具体内容。ServerHello 之后的消息大多已被握手流量密钥加密，外部观察者只能看到密文——这是 TLS 1.3 相比 1.2 的重要隐私改进。",
+      "points": [
+        "ServerHello 之后的消息已加密",
+        "证书内容对被动监听者不可见"
+      ]
+    },
+    {
+      "key": "ch-version",
+      "name": "legacy_version",
+      "zh": "遗留版本",
+      "bits": "16 bit",
+      "group": "ClientHello 字段",
+      "color": "#a84270",
+      "desc": "仍填 <code>0x0303</code>。实际支持的最高版本通过 <code>supported_versions</code> 扩展声明，例如 <code>0x0304</code> 代表 TLS 1.3。",
+      "points": [
+        "固定 0x0303",
+        "真实版本靠扩展声明"
+      ]
+    },
+    {
+      "key": "ch-random",
+      "name": "random",
+      "zh": "随机数",
+      "bits": "32 字节",
+      "group": "ClientHello 字段",
+      "color": "#a84270",
+      "desc": "客户端生成的 32 字节随机值，参与密钥派生并防止重放。TLS 1.3 中它不再直接决定 premaster secret——密钥交换改由临时公钥完成。",
+      "points": [
+        "32 字节密码学随机数",
+        "参与密钥派生、防重放"
+      ]
+    },
+    {
+      "key": "ch-ciphers",
+      "name": "cipher_suites",
+      "zh": "密码套件",
+      "bits": "变长列表",
+      "group": "ClientHello 字段",
+      "color": "#a84270",
+      "desc": "客户端支持的密码套件列表，按偏好排序。TLS 1.3 只保留 AEAD 套件，如 <code>TLS_AES_128_GCM_SHA256</code>、<code>TLS_CHACHA20_POLY1305_SHA256</code>；密钥交换与签名算法已独立出来协商。",
+      "points": [
+        "仅 AEAD 套件",
+        "密钥交换与签名算法独立协商"
+      ]
+    },
+    {
+      "key": "ch-extensions",
+      "name": "extensions",
+      "zh": "扩展列表",
+      "bits": "变长",
+      "group": "ClientHello 字段",
+      "color": "#a84270",
+      "desc": "TLS 的扩展能力几乎都在这里：<code>server_name</code>（SNI，指明访问的域名）、<code>supported_groups</code>（支持的椭圆曲线）、<code>key_share</code>（客户端临时公钥）、<code>signature_algorithms</code>、<code>ALPN</code>（HTTP/2 或 HTTP/1.1 协商）。",
+      "points": [
+        "SNI / ALPN / key_share 都在这里",
+        "ALPN 决定上层用 HTTP/2 还是 HTTP/1.1"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "handshake",
+      "num": "03",
+      "title": "TLS 1.3 握手流程",
+      "en": "Handshake Flow",
+      "intro": [
+        "客户端在 <strong>ClientHello</strong> 里就带上 <code>key_share</code>（临时公钥），服务端直接在 ServerHello 里回自己的临时公钥，双方随即算出握手密钥——一次往返即可完成密钥协商。",
+        "服务端随后发送证书与 CertificateVerify（用私钥签名证明自己持有证书），客户端验证后回 Finished。应用数据从握手完成那一刻起就能发送。"
+      ],
+      "callout": {
+        "title": "0-RTT 的代价",
+        "text": "会话恢复时可用 0-RTT 立即发送数据，但这些数据<strong>不具备重放保护</strong>——攻击者可以复制并重新提交。只有幂等请求（如 GET）才应放进 0-RTT。"
+      }
+    },
+    {
+      "id": "crypto",
+      "num": "04",
+      "title": "密钥派生与前向保密",
+      "en": "Key Schedule",
+      "intro": [
+        "TLS 1.3 用 <strong>HKDF</strong> 从握手_secret 逐级派生出握手流量密钥与应用流量密钥。临时 Diffie-Hellman（ECDHE）保证每次会话的密钥都是全新的。",
+        "即使服务器长期私钥在未来泄露，攻击者也拿不到过去会话的临时私钥，因此无法解密历史流量——这就是前向保密。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "作用",
+          "TLS 1.3 中的处理"
+        ],
+        "rows": [
+          [
+            "ECDHE",
+            "临时密钥交换，实现前向保密",
+            "强制，RSA 密钥传输已移除"
+          ],
+          [
+            "HKDF",
+            "从共享秘密派生多把密钥",
+            "握手密钥 / 应用密钥分级派生"
+          ],
+          [
+            "AEAD",
+            "同时提供加密与完整性",
+            "仅 AES-GCM / ChaCha20-Poly1305 等"
+          ],
+          [
+            "Key Update",
+            "会话中途更新流量密钥",
+            "无需重新握手"
+          ],
+          [
+            "序列号",
+            "防重放与乱序检测",
+            "隐含在记录 nonce 中"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pki",
+      "num": "05",
+      "title": "证书与信任链",
+      "en": "Certificate and PKI",
+      "intro": [
+        "服务器用 <strong>X.509 证书</strong>证明身份。证书包含域名、公钥、有效期与 CA 签名。客户端沿证书链向上验证，直到触及本地信任的<strong>根证书</strong>。",
+        "若验证失败，浏览器会中断连接并警告。mTLS（双向 TLS）则要求客户端也提供证书，用于服务间的高安全认证。"
+      ],
+      "table": {
+        "head": [
+          "角色",
+          "职责",
+          "典型风险"
+        ],
+        "rows": [
+          [
+            "根 CA",
+            "信任锚，预置在系统中",
+            "根证书泄露影响范围极大"
+          ],
+          [
+            "中间 CA",
+            "签发叶证书，隔离根密钥",
+            "错误签发可被证书透明度发现"
+          ],
+          [
+            "叶证书",
+            "绑定域名与公钥",
+            "私钥泄露导致中间人攻击"
+          ],
+          [
+            "OCSP / CRL",
+            "检查证书是否吊销",
+            "响应延迟，需软失败策略"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "versions",
+      "num": "06",
+      "title": "版本演进与弃用特性",
+      "en": "Version History",
+      "intro": [
+        "SSL 已完全弃用，TLS 1.0 / 1.1 也于 2021 年被 IETF 正式废弃。TLS 1.2 仍广泛兼容，但 TLS 1.3 是新部署的默认选择。"
+      ],
+      "table": {
+        "head": [
+          "版本",
+          "年份",
+          "状态",
+          "关键变化"
+        ],
+        "rows": [
+          [
+            "SSL 3.0",
+            "1996",
+            "已弃用",
+            "POODLE 攻击，不安全"
+          ],
+          [
+            "TLS 1.0",
+            "1999",
+            "已弃用",
+            "BEAST 等漏洞"
+          ],
+          [
+            "TLS 1.1",
+            "2006",
+            "已弃用",
+            "显式 IV，仍不够安全"
+          ],
+          [
+            "TLS 1.2",
+            "2008",
+            "兼容使用",
+            "支持 AEAD，1-RTT/2-RTT"
+          ],
+          [
+            "TLS 1.3",
+            "2018",
+            "推荐",
+            "1-RTT、前向保密、移除不安全算法"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "07",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "TLS 传统上跑在 TCP 之上，为 HTTP、SMTP、IMAP 等提供安全通道；DTLS 是其在 UDP 上的对应版本。HTTP/3 使用的 QUIC 则把 TLS 1.3 直接内建进传输层。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · SMTP · IMAP · MQTT · LDAP"
+        },
+        {
+          "label": "L6 · 表示",
+          "names": "TLS ← 当前协议 · DTLS（UDP 场景）",
+          "focus": true
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · QUIC（内建 TLS 1.3）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "9",
+  "related": [
+    {
+      "abbr": "TCP",
+      "label": "TCP · 传统承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 最常见用户",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "HTTPS",
+      "label": "HTTPS · HTTP over TLS",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "TLS 1.3",
+      "label": "TLS 1.3 · 当前版本",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "DTLS",
+      "label": "DTLS · UDP 版本",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 证书格式",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "QUIC",
+      "label": "QUIC · 内建 TLS 1.3",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 8446 · RFC 5280",
+  "variants": {
+    "num": "8",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "TLS 1.3 是当前版本，DTLS 是 UDP 上的对应实现，mTLS 要求双向验证，SSL 是已弃用的前身。理解本协议后，这些变体只是<strong>握手与证书策略的差异</strong>。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "TLS 1.3",
+        "传输层安全 1.3",
+        "现代加密协议，1-RTT 与前向保密。",
+        "RFC 8446"
+      ],
+      [
+        "SSL",
+        "安全套接字层",
+        "TLS 的前身，已弃用。",
+        "SSL 3.0"
+      ],
+      [
+        "DTLS",
+        "数据报传输层安全",
+        "TLS 在 UDP 上的对应版本。",
+        "RFC 6347"
+      ],
+      [
+        "mTLS",
+        "双向 TLS",
+        "客户端与服务端互相验证证书。",
+        "RFC 8446"
+      ],
+      [
+        "S/MIME",
+        "安全多用途邮件扩展",
+        "基于 X.509 的安全邮件标准。",
+        "RFC 8551"
+      ]
+    ]
+  }
+}

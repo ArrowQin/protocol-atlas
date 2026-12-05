@@ -1,0 +1,199 @@
+{
+  "file": "opcua.html",
+  "abbr": "OPC UA",
+  "titleCn": "OPC 统一架构",
+  "eyebrow": "OPC UA: Unified Architecture",
+  "crumb": "INDUSTRIAL / LAYER 7 / OPC UA",
+  "tagline": "工业通信的通用语言。OPC UA 用统一的信息模型把设备、数据与语义装进同一套服务框架，摆脱 Windows 与 COM 的束缚。",
+  "facts": [
+    ["协议族", "工业控制"],
+    ["OSI 层次", "第 7 层 · 应用"],
+    ["标准", "IEC 62541"],
+    ["传输", "TCP 4840 / HTTPS"],
+    ["信息模型", "节点 · 引用 · 地址空间"],
+    ["前身", "OPC DA / A&E / HDA"]
+  ],
+  "overview": {
+    "paras": [
+      "OPC UA 不只是协议，更是一套<strong>平台无关的信息建模框架</strong>。它把设备里的数据抽象成节点（Node），用引用（Reference）组织成图，客户端通过统一的服务集读写这些节点，而不必关心底层是西门子 PLC 还是罗克韦尔控制器。",
+      "老一代 OPC（DA/A&E/HDA）依赖 Windows COM/DCOM，难以跨越防火墙与 Linux。OPC UA 用二进制 TCP 或 HTTPS 承载，内置加密、签名与证书认证，因此可以一路从车间屏幕延伸到云端。"
+    ],
+    "callout": {
+      "title": "关键在「语义」",
+      "text": "OPC UA 传递的不只是数值，还有工程单位、量程、质量码与时间源。一个 <code>50</code> 配上 <code>°C</code>、<code>Good</code> 与时间戳，才是可信的工业数据。"
+    }
+  },
+  "format": {
+    "title": "UA TCP 安全会话消息",
+    "en": "UA Secure Conversation Message",
+    "intro": [
+      "OPC UA 二进制编码在 TCP 之上定义了安全会话消息：消息头标识类型与分块，安全头携带策略与令牌，序列头防重放，消息体才是真正的方法调用。",
+      "下图把三段头与消息体放在同一张图里，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "OPC UA · SECURE CONVERSATION · IEC 62541",
+    "diagramSub": "消息头 · 安全头 · 序列头 · 服务体 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "msgtype", "name": "Msg Type", "bits": "3 B", "span": 4, "color": "#1f639e" },
+        { "key": "chunk", "name": "Chunk", "bits": "1 B", "span": 3, "color": "#1f639e" },
+        { "key": "size", "name": "Size", "bits": "4 B", "span": 4, "color": "#1f639e" },
+        { "key": "channel", "name": "Channel ID", "bits": "4 B", "span": 5, "color": "#1f639e" },
+        { "key": "policy", "name": "Policy", "bits": "变长", "span": 4, "color": "#25808e" },
+        { "key": "token", "name": "Token ID", "bits": "4 B", "span": 4, "color": "#25808e" },
+        { "key": "seq", "name": "Seq Num", "bits": "4 B", "span": 4, "color": "#74569c" },
+        { "key": "reqid", "name": "Req ID", "bits": "4 B", "span": 4, "color": "#74569c" }
+      ],
+      [
+        { "key": "nodeid", "name": "Service NodeId", "bits": "变长", "span": 10, "color": "#a57322" },
+        { "key": "body", "name": "Service Body", "bits": "变长", "span": 14, "color": "#a57322" },
+        { "key": "sig", "name": "Signature", "bits": "变长", "span": 8, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "消息头" },
+      { "color": "#25808e", "label": "安全头" },
+      { "color": "#74569c", "label": "序列头" },
+      { "color": "#a57322", "label": "服务体" },
+      { "color": "#8396a9", "label": "完整性" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "msgtype", "name": "Message Type", "zh": "消息类型", "bits": "3 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "三个 ASCII 字符标识消息类型：HEL/ACK 用于握手，OPN 打开安全通道，MSG 传递服务，CLO 关闭通道。客户端与服务器据此分派处理。",
+      "points": ["HEL/ACK 握手", "OPN/MSG/CLO 会话"]
+    },
+    {
+      "key": "chunk", "name": "Chunk Type", "zh": "分块类型", "bits": "1 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "F 表示完整消息，C 表示分块中间部分，A 表示最后一块。大服务请求被拆成多个消息块，接收方按顺序拼接。",
+      "points": ["F 完整 · C 中间", "A 最后一块"]
+    },
+    {
+      "key": "size", "name": "Message Size", "zh": "消息长度", "bits": "4 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "整个消息块的字节数，包含头与体。接收方据此判断一个块是否收全，也用于限制超大消息导致的内存消耗。",
+      "points": ["用于分块重组", "防止超大消息"]
+    },
+    {
+      "key": "channel", "name": "Secure Channel ID", "zh": "安全通道号", "bits": "4 字节", "group": "消息头", "color": "#1f639e",
+      "desc": "标识当前安全通道。通道在 OPN 阶段建立，持有协商出的对称密钥与序列号起点；关闭后该 ID 失效。",
+      "points": ["关联会话密钥", "OPN 时分配"]
+    },
+    {
+      "key": "policy", "name": "Security Policy URI", "zh": "安全策略", "bits": "变长", "group": "安全头", "color": "#25808e",
+      "desc": "声明使用的加密与签名算法组合，如 Basic256Sha256、Aes256_Sha256_RsaPss。策略必须与服务器证书和端点描述匹配。",
+      "points": ["算法套件标识", "与证书绑定"]
+    },
+    {
+      "key": "token", "name": "Security Token ID", "zh": "安全令牌号", "bits": "4 字节", "group": "安全头", "color": "#25808e",
+      "desc": "指向当前使用的密钥集。令牌有生命周期，临近过期时客户端续订新令牌，实现密钥轮换而不中断会话。",
+      "points": ["指向密钥集", "支持令牌轮换"]
+    },
+    {
+      "key": "seq", "name": "Sequence Number", "zh": "序列号", "bits": "4 字节", "group": "序列头", "color": "#74569c",
+      "desc": "单调递增的计数器，接收方维护滑动窗口拒绝重放的消息。序列号回绕前必须重新建立安全通道。",
+      "points": ["防重放攻击", "回绕前重建通道"]
+    },
+    {
+      "key": "reqid", "name": "Request ID", "zh": "请求标识", "bits": "4 字节", "group": "序列头", "color": "#74569c",
+      "desc": "把分块归属到同一个逻辑请求。同一请求的所有块共享 Request ID，客户端用它匹配异步响应。",
+      "points": ["关联分块", "匹配异步响应"]
+    },
+    {
+      "key": "nodeid", "name": "Service NodeId", "zh": "服务节点号", "bits": "变长", "group": "服务体", "color": "#a57322",
+      "desc": "标识要调用的服务，如 Read、Write、CreateSubscription。NodeId 支持多种编码形式，是 OPC UA 地址空间寻址的基础。",
+      "points": ["标识服务类型", "地址空间寻址"]
+    },
+    {
+      "key": "body", "name": "Service Body", "zh": "服务参数", "bits": "变长", "group": "服务体", "color": "#a57322",
+      "desc": "服务请求或响应的具体参数：节点列表、属性掩码、写入值、订阅参数等。编码遵循 UA Binary 或 JSON 规范。",
+      "points": ["随服务类型变化", "二进制或 JSON 编码"]
+    },
+    {
+      "key": "sig", "name": "Message Signature", "zh": "消息签名", "bits": "变长", "group": "完整性", "color": "#8396a9",
+      "desc": "对序列号与消息体计算的消息认证码。接收方先验签再处理，任何改动都会导致通道被丢弃。",
+      "points": ["覆盖序列号与载荷", "验签失败即断链"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model", "num": "03", "title": "信息模型与地址空间", "en": "Information Model",
+      "intro": [
+        "OPC UA 把一切建模为<strong>节点</strong>：对象、变量、方法、类型、视图。节点之间通过引用相连，构成一张有向图，也就是服务器的地址空间。",
+        "客户端读取节点时拿到的不只是一个值，还包括数据类型、工程单位、访问权限与质量码。这种自描述能力让不同厂商的设备无需事先约定点位表。"
+      ],
+      "table": {
+        "head": ["节点类别", "用途", "典型例子"],
+        "rows": [
+          ["Object", "设备或功能单元", "Motor、Pump"],
+          ["Variable", "可读写的数据项", "Temperature、Speed"],
+          ["Method", "可调用的操作", "Start、Reset"],
+          ["ObjectType", "可复用的类型定义", "MotorType"]
+        ]
+      }
+    },
+    {
+      "id": "services", "num": "04", "title": "服务集与发布订阅", "en": "Service Sets",
+      "intro": [
+        "服务按职能分组：发现服务找服务器，安全通道服务协商密钥，会话服务建立逻辑连接，视图与属性服务读写节点，订阅服务负责数据推送。",
+        "订阅采用发布—订阅模式：客户端创建订阅与监视项，服务器按采样间隔检测变化，把多个变化打包成通知消息推送，避免客户端反复轮询。"
+      ],
+      "callout": {
+        "title": "轮询与订阅的取舍",
+        "text": "少量关键数据可以直接轮询；成百上千个点位应交给订阅。订阅的 <code>PublishingInterval</code> 与 <code>QueueSize</code> 决定了实时性与丢点策略。"
+      }
+    },
+    {
+      "id": "security", "num": "05", "title": "安全架构", "en": "Security Architecture",
+      "intro": [
+        "OPC UA 的安全不是外挂的 TLS，而是贯穿消息层：应用实例证书证明身份，安全通道提供机密性与完整性，用户身份通过用户名、证书或令牌认证，最后用角色权限控制每个节点的操作。",
+        "这种分层让同一台服务器既能对车间内开放只读访问，也能对运维网络开放写权限。"
+      ],
+      "table": {
+        "head": ["层次", "机制", "防护目标"],
+        "rows": [
+          ["应用认证", "X.509 实例证书", "防止冒充服务器"],
+          ["通道安全", "签名 + 加密", "防篡改与窃听"],
+          ["用户认证", "用户名 / 证书 / 令牌", "识别操作者"],
+          ["授权", "角色与节点权限", "限制可执行操作"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "OPC UA 定义了两种主要承载：UA TCP 是针对二进制优化的直接映射，适合局域网内高吞吐；UA HTTPS 走 Web 栈，便于穿透防火墙与集成 Web 服务。",
+        "它位于工业设备的应用层，下面可以是普通以太网、PROFINET 或 EtherCAT，与现场总线各司其职。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "OPC UA 服务集 · 信息模型 ← 当前协议" },
+        { "label": "L6 · 表示", "names": "UA Binary / UA JSON 编码" },
+        { "label": "L4 · 传输", "names": "TCP 4840 或 HTTPS 443" },
+        { "label": "L2/L3", "names": "以太网 / IP · 可由 PROFINET 等承载" }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "经典 OPC 依赖 Windows COM/DCOM，部署受限于域与防火墙。OPC UA 重新设计了整套架构，是工业数据上云的现行标准。"
+    ],
+    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "rows": [
+      ["OPC DA", "OPC 数据访问", "经典 Windows 过程控制数据访问，基于 COM/DCOM，实时读取 PLC 点位。", "OPC Foundation"]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    { "abbr": "PROFINET", "label": "PROFINET · 工业以太网", "color": "#1f639e" },
+    { "abbr": "EtherCAT", "label": "EtherCAT · 实时现场总线", "color": "#25808e" },
+    { "abbr": "IEC 61850", "label": "IEC 61850 · 电力自动化", "color": "#74569c" },
+    { "abbr": "Modbus TCP", "label": "Modbus TCP · 轻量读写", "color": "#a57322" },
+    { "abbr": "MQTT", "label": "MQTT · 云端发布订阅", "color": "#8396a9" },
+    { "abbr": "TLS", "label": "TLS · Web 承载安全", "color": "#1f639e" }
+  ],
+  "reference": "IEC 62541 · OPC Unified Architecture Specification"
+}

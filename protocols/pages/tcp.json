@@ -1,0 +1,499 @@
+{
+  "file": "tcp.html",
+  "abbr": "TCP",
+  "titleCn": "传输控制协议",
+  "eyebrow": "Transmission Control Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 4 / TCP",
+  "tagline": "在不可靠的 IP 之上，TCP 用确认、重传、排序与拥塞控制，凭空造出一条可靠的字节流——互联网大半的应用都跑在它上面。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层 · 传输层"
+    ],
+    [
+      "标准",
+      "RFC 9293"
+    ],
+    [
+      "发布",
+      "1981 年（RFC 793）"
+    ],
+    [
+      "连接方式",
+      "面向连接 · 可靠交付"
+    ],
+    [
+      "头部长度",
+      "20 字节固定 + 可选字段"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "TCP 是传输层最核心的协议。IP 只保证尽力而为，包可能丢失、重复、乱序；TCP 在它之上提供<strong>可靠的、面向连接的字节流</strong>服务。",
+      "应用只需把数据写进 TCP 连接，TCP 负责拆包、编号、确认、重传、排序，最后原样交给对端——可靠性对应用完全透明。"
+    ],
+    "callout": {
+      "title": "可靠性的代价",
+      "text": "三次握手、确认机制、拥塞控制都带来延迟与头部开销。对丢包宽容但对延迟敏感的场景（如实时音视频），往往改用 UDP。"
+    }
+  },
+  "format": {
+    "title": "TCP 报文段格式",
+    "en": "TCP Segment Format",
+    "intro": [
+      "TCP 的数据单元叫<strong>报文段（Segment）</strong>。头部固定 20 字节，可含最多 40 字节选项。下图按 32 bit 逐行展示头部结构。"
+    ],
+    "diagramTitle": "TCP SEGMENT HEADER · 20 BYTES MINIMUM",
+    "diagramSub": "每格 1 bit · 每行 32 bit · 选项字段为可选（虚线）",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "source-port",
+          "name": "Source Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dest-port",
+          "name": "Destination Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "seq",
+          "name": "Sequence Number",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "ack",
+          "name": "Acknowledgment Number",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "data-offset",
+          "name": "Offset",
+          "bits": "4 bit",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "reserved",
+          "name": "Reserved",
+          "bits": "3 bit",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "9 bit",
+          "span": 9,
+          "color": "#74569c"
+        },
+        {
+          "key": "window",
+          "name": "Window Size",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "checksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a84270"
+        },
+        {
+          "key": "urgent",
+          "name": "Urgent Pointer",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "options",
+          "name": "Options（可选，0–40 字节）",
+          "bits": "变长",
+          "span": 32,
+          "color": "#8396a9",
+          "optional": true
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "端口寻址"
+      },
+      {
+        "color": "#25808e",
+        "label": "序列号"
+      },
+      {
+        "color": "#74569c",
+        "label": "头部控制"
+      },
+      {
+        "color": "#a84270",
+        "label": "校验与流控"
+      },
+      {
+        "color": "#8396a9",
+        "label": "可选字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "source-port",
+      "name": "Source Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "发送方的端口号，与源 IP 一起唯一标识连接的一端（套接字）。客户端通常使用操作系统分配的临时高位端口。",
+      "points": [
+        "与源 IP 构成套接字",
+        "客户端常为随机高位端口"
+      ]
+    },
+    {
+      "key": "dest-port",
+      "name": "Destination Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "接收方的端口号，指出数据应交给哪个应用。常见值：<em>80 = HTTP、443 = HTTPS、22 = SSH、25 = SMTP</em>。",
+      "points": [
+        "80 / 443 / 22 / 25 等著名端口",
+        "与目的 IP 构成完整端点"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "序列号",
+      "color": "#25808e",
+      "desc": "本报文段所携带数据的<strong>第一个字节</strong>的序号。TCP 把连接看成字节流，每个字节都有编号——这是排序与重传的基础。连接建立时由 SYN 报文交换初始序列号。",
+      "points": [
+        "按字节编号，不是按报文编号",
+        "SYN 时交换初始序列号（ISN）"
+      ]
+    },
+    {
+      "key": "ack",
+      "name": "Acknowledgment Number",
+      "zh": "确认号",
+      "bits": "32 bit",
+      "group": "序列号",
+      "color": "#25808e",
+      "desc": "期望收到的<strong>下一个字节</strong>的序号，意味着此前所有字节都已正确收到。这是<em>累积确认</em>机制——只有 ACK 标志置 1 时本字段才有效。",
+      "points": [
+        "累积确认：表示此号之前的数据都收到了",
+        "连接建立后几乎总是置位"
+      ]
+    },
+    {
+      "key": "data-offset",
+      "name": "Data Offset",
+      "zh": "头部长度",
+      "bits": "4 bit",
+      "group": "头部控制",
+      "color": "#74569c",
+      "desc": "以 <em>4 字节</em>为单位表示头部长度。最小 5（20 字节），最大 15（60 字节）。作用类似 IPv4 的 IHL，指明数据部分的起点。",
+      "points": [
+        "以 4 字节为单位",
+        "最小 5 = 20 字节"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "3 bit",
+      "group": "头部控制",
+      "color": "#74569c",
+      "desc": "保留供未来使用，当前必须置 0。历史上曾用于承载 ECN 等扩展标志。",
+      "points": [
+        "必须为 0",
+        "为未来扩展预留"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "控制标志",
+      "bits": "9 bit",
+      "group": "头部控制",
+      "color": "#74569c",
+      "desc": "9 个控制位：<em>SYN</em> 发起连接、<em>ACK</em> 确认、<em>FIN</em> 正常关闭、<em>RST</em> 异常复位、<em>PSH</em> 立即推送、<em>URG</em> 紧急数据，以及 ECN 相关的 CWR / ECE / NS。握手与挥手全靠它们驱动。",
+      "points": [
+        "SYN / FIN 建立与关闭连接",
+        "ACK 确认 · RST 复位 · PSH 推送"
+      ]
+    },
+    {
+      "key": "window",
+      "name": "Window Size",
+      "zh": "窗口大小",
+      "bits": "16 bit",
+      "group": "校验与流控",
+      "color": "#a84270",
+      "desc": "接收窗口大小，告诉对端自己当前还能接收多少字节。这是<strong>滑动窗口流量控制</strong>的基础。值为 0 表示要求发送方暂停。",
+      "points": [
+        "接收方通告的缓冲区剩余空间",
+        "0 窗口表示暂停发送"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "校验与流控",
+      "color": "#a84270",
+      "desc": "覆盖头部、数据以及<strong>伪首部</strong>（源/目的 IP、协议号、长度）的校验和。把 IP 地址纳入校验可防止报文被错投到另一台主机。",
+      "points": [
+        "包含伪首部，防止错投",
+        "发送方必填，接收方校验"
+      ]
+    },
+    {
+      "key": "urgent",
+      "name": "Urgent Pointer",
+      "zh": "紧急指针",
+      "bits": "16 bit",
+      "group": "校验与流控",
+      "color": "#a84270",
+      "desc": "与 URG 标志配合，指出紧急数据在报文段中的结束位置。现代应用极少使用，telnet 等早期程序曾用它发送中断指令。",
+      "points": [
+        "仅 URG=1 时有效",
+        "现代很少使用"
+      ]
+    },
+    {
+      "key": "options",
+      "name": "Options",
+      "zh": "可选字段",
+      "bits": "0–40 字节",
+      "group": "可选字段",
+      "color": "#8396a9",
+      "desc": "用于 MSS（最大报文段长度）、窗口扩大因子、时间戳、SACK（选择性确认）等扩展。长度必须是 4 字节的整数倍，不足处用 Padding 补齐。",
+      "points": [
+        "MSS / 窗口缩放 / 时间戳 / SACK",
+        "以 4 字节对齐，用 Padding 补齐"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "handshake",
+      "num": "03",
+      "title": "三次握手与四次挥手",
+      "en": "Connection Lifecycle",
+      "intro": [
+        "建立连接用<strong>三次握手</strong>：客户端发 SYN → 服务端回 SYN+ACK → 客户端回 ACK。目的是让双方各自确认对方的收发能力正常，并交换初始序列号。",
+        "关闭连接用<strong>四次挥手</strong>：因为 TCP 是全双工的，两个方向要分别关闭。主动方发 FIN，对方回 ACK；对方也发 FIN，主动方回 ACK。主动方最后要等 2MSL 时间，确保最后一个 ACK 送达。"
+      ],
+      "callout": {
+        "title": "为什么是三次而不是两次",
+        "text": "两次握手无法让服务端确认<strong>客户端已收到自己的初始序列号</strong>。若旧的连接请求延迟抵达，两次握手会错误地建立连接——三次握手避免了这种历史连接问题。"
+      }
+    },
+    {
+      "id": "reliable",
+      "num": "04",
+      "title": "可靠传输机制",
+      "en": "Reliable Delivery",
+      "intro": [
+        "TCP 把数据看作<strong>字节流</strong>，给每个字节编号。接收方用累积 ACK 告知「哪个字节之前都收到了」。发送方维护发送窗口，未确认的报文段保留在缓冲区，超时未收到 ACK 就重传。",
+        "乱序到达的字节被缓存并按序排列，重复报文被丢弃——因此应用层看到的是一条<strong>有序、无重复、无丢失</strong>的字节流。"
+      ],
+      "protoGrid": [
+        {
+          "num": "SYN",
+          "nm": "同步序列号 · 发起连接"
+        },
+        {
+          "num": "ACK",
+          "nm": "确认 · 累积确认收到的数据"
+        },
+        {
+          "num": "FIN",
+          "nm": "结束 · 正常关闭连接"
+        },
+        {
+          "num": "RST",
+          "nm": "复位 · 异常断开连接"
+        },
+        {
+          "num": "PSH",
+          "nm": "推送 · 立即交给应用"
+        },
+        {
+          "num": "URG",
+          "nm": "紧急 · 优先处理数据"
+        }
+      ]
+    },
+    {
+      "id": "congestion",
+      "num": "05",
+      "title": "流量控制与拥塞控制",
+      "en": "Flow and Congestion Control",
+      "intro": [
+        "流量控制是<strong>端到端</strong>的——防止发送方压垮接收方；拥塞控制是<strong>网络级</strong>的——防止过多数据涌入网络导致路由器过载。两者都靠动态调整窗口实现。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "解决什么问题",
+          "核心手段"
+        ],
+        "rows": [
+          [
+            "滑动窗口",
+            "接收方处理不过来",
+            "接收方通告窗口，限制发送速率"
+          ],
+          [
+            "慢启动",
+            "不知道网络承载能力",
+            "拥塞窗口从 1 开始指数增长"
+          ],
+          [
+            "拥塞避免",
+            "接近网络上限",
+            "超过阈值后改为线性增长"
+          ],
+          [
+            "快重传 / 快恢复",
+            "个别丢包不必回到慢启动",
+            "3 个重复 ACK 立即重传并减半窗口"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encap",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "TCP 处于传输层，向上为应用提供可靠的字节流接口，向下把报文段交给 IP 封装（IP 协议号 6）。HTTP、SSH、SMTP、MQTT 等都构建在它之上。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · HTTPS · SSH · SMTP · FTP"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP ← 当前协议 · UDP · SCTP",
+          "focus": true
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6 · ICMP"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · Wi-Fi · VLAN"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "8",
+  "related": [
+    {
+      "abbr": "UDP",
+      "label": "UDP · 无连接传输",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 承载 TCP",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 加密层",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 上层应用",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "SCTP",
+      "label": "SCTP · 多流传输",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "QUIC",
+      "label": "QUIC · 现代替代",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 9293 · RFC 793",
+  "variants": {
+    "num": "7",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "DCCP 给不可靠数据报补上拥塞控制，UDP-Lite 允许部分载荷受损仍交付，RSVP 沿路径预留资源。它们都是对<strong>传输层「可靠 vs 高效」权衡</strong>的不同回答。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "DCCP",
+        "数据报拥塞控制协议",
+        "为不可靠数据报提供拥塞控制。",
+        "RFC 4340"
+      ],
+      [
+        "UDP-Lite",
+        "轻量用户数据报",
+        "允许部分报文受损仍交付，适合多媒体。",
+        "RFC 3828"
+      ],
+      [
+        "RSVP",
+        "资源预留协议",
+        "沿路径为 QoS 预留网络资源。",
+        "RFC 2205"
+      ]
+    ]
+  }
+}

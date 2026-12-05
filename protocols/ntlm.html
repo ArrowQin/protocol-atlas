@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NTLM · NT LAN Manager 认证协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 6–7 / NTLM</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">NTLM: NT LAN Manager</div>
+      <h1>NTLM <span>NT LAN Manager 认证协议</span></h1>
+      <p class="hero-tagline">Windows 最经典的挑战—响应认证协议。NTLM 不用传输密码，而是用哈希与随机数证明「我知道密码」，至今仍在域环境和工作组中共存。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6–7 层 · 表示/应用</dd></div><div class="fact-row"><dt>标准</dt><dd>MS-NLMP</dd></div><div class="fact-row"><dt>典型端口</dt><dd>随承载协议（SMB/MSRPC/HTTP）</dd></div><div class="fact-row"><dt>机制</dt><dd>挑战—响应（Challenge-Response）</dd></div><div class="fact-row"><dt>当前版本</dt><dd>NTLMv2</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>NTLM 是 Windows 的<strong>挑战—响应认证协议</strong>。客户端不直接发送密码，而是用密码派生的哈希对服务器给出的随机数（Challenge）做运算，把结果（Response）发回。服务器用自己保存的哈希做同样运算并比对。</p><p>NTLM 经历三代：<strong>LM</strong>（已被彻底破解）、<strong>NTLMv1</strong>（弱，易受彩虹表与中继攻击）、<strong>NTLMv2</strong>（当前主流，加入时间戳、客户端随机数与目标信息，抗重放）。</p><p>NTLM 是<strong>无服务器状态</strong>的认证：每次连接都要重新认证。它不支持相互认证（客户端无法验证服务器身份），这是它区别于 Kerberos 的关键弱点，也是 NTLM 中继攻击的根源。</p></div><div class="callout"><b>NTLM 与 Kerberos 的选择：</b>域环境中应优先使用 Kerberos：它支持相互认证、委派与更快的票据复用。NTLM 主要作为无法使用 Kerberos 时的回退方案（如本地账户、跨森林无信任、IP 访问）。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>NTLM 消息通用结构</h2><span class="section-en">NTLM Message Structure</span></div>
+    <div class="prose"><p>NTLM 有三种消息：Type 1（Negotiate）、Type 2（Challenge）、Type 3（Authenticate）。三者共享一个固定头部：8 字节签名 + 4 字节消息类型，之后是各自的载荷。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NTLM MESSAGE · MS-NLMP</div>
+          <div class="diagram-sub">三种消息 · 通用头 + 类型专属载荷 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="sig" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Signature">Signature</span><span class="fbits">8 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="MessageType">MessageType</span><span class="fbits">4 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="NegotiateFlags">NegotiateFlags</span><span class="fbits">4 B</span></div><div class="bit" data-field="target" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="TargetName">TargetName</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="chal" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="Challenge">Challenge</span><span class="fbits">8 B</span></div><div class="bit" data-field="usr" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="UserName">UserName</span><span class="fbits">变长</span></div><div class="bit" data-field="resp" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="NTLMv2 Response">NTLMv2 Response</span><span class="fbits">变长</span></div><div class="bit" data-field="key" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:"><span class="fname" title="SessionKey">SessionKey</span><span class="fbits">16 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>通用头</span><span style="--c:#25808e"><i></i>协商标志</span><span style="--c:#74569c"><i></i>目标信息</span><span style="--c:#a57322"><i></i>服务器挑战</span><span style="--c:#8396a9"><i></i>身份信息</span><span style="--c:#2f7d5b"><i></i>响应</span><span style="--c:"><i></i>会话密钥</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "sig",
+      "name": "Signature",
+      "zh": "签名",
+      "bits": "8 字节",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "固定为 ASCII \"NTLMSSP\\0\"。接收方据此识别 NTLM 消息，并在 multipart 的 SPNEGO 令牌中定位它。",
+      "points": [
+        "固定值 NTLMSSP",
+        "用于协议识别"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "MessageType",
+      "zh": "消息类型",
+      "bits": "4 字节",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "1=Negotiate（客户端发起），2=Challenge（服务器回应），3=Authenticate（客户端证明身份）。",
+      "points": [
+        "1 / 2 / 3",
+        "决定后续载荷结构"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "NegotiateFlags",
+      "zh": "协商标志",
+      "bits": "4 字节",
+      "group": "协商标志",
+      "color": "#25808e",
+      "desc": "位掩码，协商 NTLMv2 会话安全、128 位加密、目标名称类型、是否存在 MIC 等能力。双方取交集。",
+      "points": [
+        "决定安全级别",
+        "含 MIC 存在标志"
+      ]
+    },
+    {
+      "key": "target",
+      "name": "TargetName",
+      "zh": "目标名称",
+      "bits": "变长",
+      "group": "目标信息",
+      "color": "#74569c",
+      "desc": "服务器域名或域控制器名，Type 2 中携带。客户端用它计算 NTLMv2 响应的 HMAC 密钥部分。",
+      "points": [
+        "域名/服务器名",
+        "参与响应计算"
+      ]
+    },
+    {
+      "key": "chal",
+      "name": "Challenge",
+      "zh": "服务器挑战",
+      "bits": "8 字节",
+      "group": "服务器挑战",
+      "color": "#a57322",
+      "desc": "服务器生成的 8 字节随机数，Type 2 中下发。每次认证都不同，是抗重放的核心。",
+      "points": [
+        "8 字节随机数",
+        "每次认证唯一"
+      ]
+    },
+    {
+      "key": "usr",
+      "name": "UserName",
+      "zh": "用户名",
+      "bits": "变长",
+      "group": "身份信息",
+      "color": "#8396a9",
+      "desc": "Type 3 中携带的明文用户名与域名（不含密码）。服务器据此查找对应账户的密码哈希。",
+      "points": [
+        "明文用户名",
+        "不含密码"
+      ]
+    },
+    {
+      "key": "resp",
+      "name": "NTLMv2 Response",
+      "zh": "NTLMv2 响应",
+      "bits": "变长",
+      "group": "响应",
+      "color": "#2f7d5b",
+      "desc": "用 NT 哈希对 Challenge + 时间戳 + 客户端随机数 + TargetInfo 做 HMAC-MD5 的结果。即使两次认证 Challenge 相同，结果也不同。",
+      "points": [
+        "抗重放的核心",
+        "含时间戳与 ClientNonce"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "SessionKey",
+      "zh": "会话密钥",
+      "bits": "16 字节",
+      "group": "会话密钥",
+      "color": "#1f639e",
+      "desc": "由响应派生出的临时密钥，用于后续对 SMB/MSRPC 报文签名（HMAC）与加密（RC4/AES）。",
+      "points": [
+        "用于报文签名",
+        "加密通道的基础"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>三次握手认证流程</h2><span class="section-en">Three-Way Handshake</span></div><div class="prose"><p>NTLM 认证是一个三轮消息交换，需要三次网络往返。这也是它比 Kerberos（票据复用）慢的原因之一。</p></div><div class="callout"><b>NTLMv2 响应如何计算：</b>响应 = HMAC-MD5(NT 哈希, Challenge + ClientNonce + Timestamp + TargetInfo)，再拼上 ClientNonce 与 TargetInfo。NT 哈希本身是密码 UTF-16LE 的 MD4，从不在线传输。</div><table class="addr-table"><thead><tr><th>步骤</th><th>消息</th><th>发送方</th><th>内容</th></tr></thead><tbody><tr><td>1</td><td>Type 1 Negotiate</td><td>客户端</td><td>声明支持的标志与能力</td></tr><tr><td>2</td><td>Type 2 Challenge</td><td>服务器</td><td>返回 8 字节随机数 + 目标名 + 协商标志</td></tr><tr><td>3</td><td>Type 3 Authenticate</td><td>客户端</td><td>用户名 + 域 + 对 Challenge 的响应 + MIC</td></tr><tr><td>4</td><td>结果</td><td>服务器</td><td>验证响应，成功则建立会话并返回会话密钥</td></tr></tbody></table></section>
+  <section class="section" id="attack">
+      <div class="section-head"><span class="section-num">04</span><h2>安全弱点与缓解</h2><span class="section-en">Weaknesses</span></div><div class="prose"><p>NTLM 的设计有若干固有弱点，理解它们是防御的前提：</p><p><strong>无相互认证</strong>：客户端不验证服务器，攻击者可伪装服务器诱导客户端认证并中继凭据到真实服务器（NTLM Relay）。</p><p><strong>弱哈希算法</strong>：NT 哈希基于 MD4，速度快且无盐，泄露后极易被暴力破解。</p></div><table class="addr-table"><thead><tr><th>攻击手法</th><th>原理</th><th>缓解措施</th></tr></thead><tbody><tr><td>NTLM Relay</td><td>中继客户端响应到另一台服务器</td><td>启用 SMB 签名、LDAP/S 通道绑定（EPA）</td></tr><tr><td>Pass-the-Hash</td><td>直接使用窃取的 NT 哈希认证</td><td>限制管理员登录、启用 Credential Guard</td></tr><tr><td>暴力破解</td><td>离线穷举 NT 哈希</td><td>复杂密码 + 账户锁定 + 禁用 LM</td></tr><tr><td>恶意 UNC 路径</td><td>诱导用户访问 attacker SMB 触发认证</td><td>出站 SMB 阻断、UNC 路径保护</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>NTLM 本身只定义认证消息，必须嵌在其它协议中传输。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">文件共享、邮件、Web、远程桌面</span></div><div class="stack-layer"><span class="slabel">认证层</span><span class="snames">NTLM · NTLMv2 挑战—响应 ← 当前层</span></div><div class="stack-layer"><span class="slabel">承载协议</span><span class="snames">SMB · MSRPC · HTTP ( Negotiate/NTLM ) · RDP</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP（大多） · QUIC（SMB over QUIC）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议是 NTLM 的前身或相关认证机制，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>LM</td><td>LAN Manager 哈希</td><td>NTLM 的前身，密码被拆成两个 7 字节 DES 密钥，极易被破解，现代系统默认禁用。</td><td>MS-LM</td></tr><tr><td>MS-CHAPv2</td><td>微软质询握手认证协议 v2</td><td>PPP/VPN 场景的认证协议，使用与 NTLM 类似的挑战—响应结构，常用于 PPTP。</td><td>RFC 2759</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 更安全的替代</a><a class="rel-chip" style="--c:#25808e" href="/#p=SMB"><span class="rdot"></span>SMB · NTLM 主要承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=MSRPC"><span class="rdot"></span>MSRPC · 认证承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=RDP"><span class="rdot"></span>RDP · NLA 中使用</a><a class="rel-chip" style="--c:#8396a9" href="/#p=PPTP"><span class="rdot"></span>PPTP · MS-CHAPv2</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=TLS"><span class="rdot"></span>TLS · 通道绑定</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：MS-NLMP · MS-NTHT · RFC 2759 · MS-SMB2</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IGMP · 互联网组管理协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / IGMP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Internet Group Management Protocol</div>
+      <h1>IGMP <span>互联网组管理协议</span></h1>
+      <p class="hero-tagline">组播要高效，路由器得先知道谁想听。IGMP 就是主机向路由器「报名入组」的机制——一句报告，决定组播流该往哪条链路转发。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层 · 网络层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3376（v3）</dd></div><div class="fact-row"><dt>发布</dt><dd>2002 年 10 月</dd></div><div class="fact-row"><dt>封装</dt><dd>直接封装在 IP 中</dd></div><div class="fact-row"><dt>协议号</dt><dd>IP Protocol = 2</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IGMP 是 IPv4 组播的<strong>成员管理协议</strong>。组播要高效工作，路由器必须知道每条链路上是否有人想接收某个组——IGMP 就是主机向路由器「报名」的机制。</p><p>主机通过 IGMP 加入或离开组播组，路由器周期性查询以维护成员关系，从而<strong>只在需要的链路上转发</strong>组播流量，避免带宽浪费。</p></div><div class="callout"><b>IGMP 只管本地链路：</b>IGMP 运行在<strong>主机与直连路由器之间</strong>，只反映本地链路的成员情况。组播数据如何在整个网络中路由，是 PIM、OSPF 等组播路由协议的事。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IGMPv2 报文格式</h2><span class="section-en">IGMP Message Format</span></div>
+    <div class="prose"><p>IGMP 报文直接封装在 IP 数据报中（协议号 2），长度固定为 <em>8 字节</em>。下图为 IGMPv2 查询 / 报告报文的通用结构，四个字段各司其职。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IGMPV2 MESSAGE · 8 BYTES / 64 BITS</div>
+          <div class="diagram-sub">每格 1 bit · 每行 32 bit · 共 8 字节</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">8 bit</span></div><div class="bit" data-field="max-resp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Max Resp Time">Max Resp Time</span><span class="fbits">8 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="group-addr" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Group Address">Group Address</span><span class="fbits">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>通用头部</span><span style="--c:#74569c"><i></i>组地址</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "报文类型。<em>0x11 = 成员查询</em>（路由器发出）、<em>0x16 = v2 成员报告</em>（主机发出）、<em>0x17 = 离开组</em>。三种类型驱动了完整的加入 / 维护 / 离开流程。",
+      "points": [
+        "0x11 查询 · 0x16 报告 · 0x17 离开",
+        "IGMPv3 报告统一为 0x22"
+      ]
+    },
+    {
+      "key": "max-resp",
+      "name": "Max Resp Time",
+      "zh": "最大响应时间",
+      "bits": "8 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "最大响应时间，以 <em>0.1 秒</em>为单位。查询报文指定主机必须在多长时间内应答，主机在此范围内随机选择回复时刻，从而<strong>抑制</strong>同组多台主机同时回复造成的应答风暴。",
+      "points": [
+        "单位 0.1 秒",
+        "随机化应答、避免风暴"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "覆盖整个 8 字节 IGMP 报文的 16 位反码校验和。",
+      "points": [
+        "覆盖 8 字节报文",
+        "计算时本字段先置 0"
+      ]
+    },
+    {
+      "key": "group-addr",
+      "name": "Group Address",
+      "zh": "组播组地址",
+      "bits": "32 bit",
+      "group": "组地址",
+      "color": "#74569c",
+      "desc": "组播组地址。通用查询时填 <em>0.0.0.0</em>，特定组查询时填具体组地址；成员报告中填要加入的组，离开报文中填要退出的组。",
+      "points": [
+        "通用查询填 0.0.0.0",
+        "报告 / 离开填具体组地址"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>加入与离开流程</h2><span class="section-en">Join and Leave</span></div><div class="prose"><p>路由器周期性（默认每 125 秒）向所有主机组 <em>224.0.0.1</em> 发送成员查询。想加入某组的主机在随机延时后回送报告；同一链路上其他同组主机收到报告后<strong>取消自己的应答</strong>，避免重复。</p><p>主机离开时发送离开报文，路由器随即发出特定组查询，确认链路上是否还有该组的其他成员——没有才停止向这条链路转发。</p></div></section>
+  <section class="section" id="multicast">
+      <div class="section-head"><span class="section-num">04</span><h2>组播地址与 MAC 映射</h2><span class="section-en">Multicast Addressing</span></div><div class="prose"><p>IPv4 组播使用 D 类地址 <em>224.0.0.0/4</em>。在以太网中，组播 IP 的低 23 位被映射到 MAC 地址 <em>01:00:5e:xx:xx:xx</em>。由于 32 位 IP 只有 23 位进入 MAC，会有 32 个 IP 组共享同一个 MAC 地址的可能，需要主机层再过滤。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">224.0.0.1</span><span class="nm">All Systems · 所有主机</span></div><div class="proto-cell"><span class="num">224.0.0.2</span><span class="nm">All Routers · 所有路由器</span></div><div class="proto-cell"><span class="num">224.0.0.5</span><span class="nm">OSPF · OSPF 路由器</span></div><div class="proto-cell"><span class="num">224.0.0.9</span><span class="nm">RIPv2 · 路由协议</span></div><div class="proto-cell"><span class="num">224.0.0.251</span><span class="nm">mDNS · 组播 DNS</span></div><div class="proto-cell"><span class="num">239.0.0.0/8</span><span class="nm">Administrative · 管理作用域</span></div></div></section>
+  <section class="section" id="snooping">
+      <div class="section-head"><span class="section-num">05</span><h2>IGMP Snooping</h2><span class="section-en">IGMP Snooping</span></div><div class="prose"><p>二层交换机默认会把组播帧泛洪到所有端口。开启 <strong>IGMP Snooping</strong> 后，交换机监听主机与路由器之间的 IGMP 报文，建立「组地址 → 端口」映射表，从而<strong>只向真正有成员的端口</strong>转发组播帧，显著节省带宽。</p></div><div class="callout"><b>与 MLD 的关系：</b>IPv6 网络中，IGMP 的职责由 <strong>MLD</strong>（组播监听发现，基于 ICMPv6）承担，功能与 IGMPv2 / v3 一一对应。</div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>IGMP 直接封装在 IP 数据报中（协议号 2），与 ICMP、IPsec 同为 IP 层的配套协议。组播数据面的传输通常承载在 UDP 之上，而 IGMP 只负责控制面的成员管理。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">视频会议 · IPTV · 组播应用</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP · RTP（组播常用）</span></div><div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · ICMP · IGMP ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · IGMP Snooping 交换机</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 承载 IGMP</a><a class="rel-chip" style="--c:#25808e" href="/#p=MLD"><span class="rdot"></span>MLD · IPv6 版本</a><a class="rel-chip" style="--c:#74569c" href="/#p=ICMP"><span class="rdot"></span>ICMP · 控制报文</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=UDP"><span class="rdot"></span>UDP · 组播承载</a><a class="rel-chip" style="--c:#a84270" href="/#p=RTP"><span class="rdot"></span>RTP · 实时传输</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · 下一代 IP</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3376 · RFC 2236</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

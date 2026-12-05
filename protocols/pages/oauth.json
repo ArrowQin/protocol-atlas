@@ -1,0 +1,461 @@
+{
+  "file": "oauth.html",
+  "abbr": "OAuth 2.0",
+  "titleCn": "开放授权框架",
+  "eyebrow": "OAuth 2.0 Authorization Framework",
+  "crumb": "VPN / SECURITY / LAYER 7 / OAUTH 2.0",
+  "tagline": "让第三方应用拿到有限的访问权限，却永远看不到你的密码。「用微信登录」背后，是 OAuth 在协调用户、应用与身份提供方。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 6749 / 6750"
+    ],
+    [
+      "发布",
+      "2012 年"
+    ],
+    [
+      "承载",
+      "HTTP + TLS"
+    ],
+    [
+      "Token",
+      "Access / Refresh Token"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "OAuth 2.0 是<strong>授权框架</strong>，不是认证协议。它解决的是：用户如何授权一个应用访问自己在另一个服务上的资源，而不把凭据交给该应用。",
+      "核心思路是引入授权服务器：用户先向授权服务器证明身份，授权服务器签发访问令牌（Access Token），应用凭令牌访问资源服务器。令牌有作用域与有效期，权限可被精确限制与撤销。"
+    ],
+    "callout": {
+      "title": "OAuth 不告诉你「你是谁」",
+      "text": "OAuth 只决定「能做什么」。如果需要身份信息，要在 OAuth 之上加一层 <strong>OpenID Connect</strong>——它通过 ID Token 提供用户身份，这是两者最本质的区别。"
+    }
+  },
+  "format": {
+    "title": "授权码换取令牌请求",
+    "en": "Token Request · Authorization Code Grant",
+    "intro": [
+      "OAuth 2.0 用 HTTP 表单或 JSON 传递参数。下图以最常用的授权码模式为例：客户端向令牌端点提交授权码、客户端凭据与重定向地址，换取访问令牌。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "OAUTH 2.0 TOKEN REQUEST · RFC 6749",
+    "diagramSub": "HTTP POST · 表单参数 · Authorization Code Grant · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "method",
+          "name": "POST",
+          "bits": "HTTP 方法",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "endpoint",
+          "name": "/token",
+          "bits": "端点路径",
+          "span": 7,
+          "color": "#1f639e"
+        },
+        {
+          "key": "grant",
+          "name": "grant_type",
+          "bits": "授权类型",
+          "span": 7,
+          "color": "#25808e"
+        },
+        {
+          "key": "code",
+          "name": "code",
+          "bits": "授权码",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "redirect",
+          "name": "redirect_uri",
+          "bits": "回调地址",
+          "span": 7,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "clientid",
+          "name": "client_id",
+          "bits": "客户端标识",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "secret",
+          "name": "client_secret",
+          "bits": "客户端密钥",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "scope",
+          "name": "scope",
+          "bits": "权限范围",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "response",
+          "name": "Response",
+          "bits": "JSON Token",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "HTTP 请求"
+      },
+      {
+        "color": "#25808e",
+        "label": "授权凭证"
+      },
+      {
+        "color": "#74569c",
+        "label": "客户端身份"
+      },
+      {
+        "color": "#a57322",
+        "label": "权限与凭据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "method",
+      "name": "HTTP Method",
+      "zh": "HTTP 方法",
+      "bits": "POST",
+      "group": "HTTP 请求",
+      "color": "#1f639e",
+      "desc": "令牌请求必须用 POST，且必须走 HTTPS。参数放在请求体或 HTTP Basic 头中，禁止通过 URL 查询串传递敏感凭据。",
+      "points": [
+        "必须用 POST",
+        "强制 TLS 加密"
+      ]
+    },
+    {
+      "key": "endpoint",
+      "name": "Token Endpoint",
+      "zh": "令牌端点",
+      "bits": "URI",
+      "group": "HTTP 请求",
+      "color": "#1f639e",
+      "desc": "授权服务器暴露的令牌签发地址，通常在 OpenID Connect 的 discovery 文档中公布，如 <code>/oauth2/v1/token</code>。",
+      "points": [
+        "由提供方公布",
+        "常通过 discovery 发现"
+      ]
+    },
+    {
+      "key": "grant",
+      "name": "grant_type",
+      "zh": "授权类型",
+      "bits": "枚举",
+      "group": "授权凭证",
+      "color": "#25808e",
+      "desc": "取 <code>authorization_code</code>、<code>client_credentials</code>、<code>refresh_token</code> 或 <code>password</code>。不同模式适用于不同客户端形态。",
+      "points": [
+        "授权码模式最常用",
+        "密码模式已不推荐"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "code",
+      "zh": "授权码",
+      "bits": "字符串",
+      "group": "授权凭证",
+      "color": "#25808e",
+      "desc": "用户授权后由授权服务器生成，通过重定向传给客户端，客户端再用它换令牌。授权码有效期很短且只能使用一次。",
+      "points": [
+        "一次性使用",
+        "通常几分钟内有效"
+      ]
+    },
+    {
+      "key": "redirect",
+      "name": "redirect_uri",
+      "zh": "重定向地址",
+      "bits": "URI",
+      "group": "授权凭证",
+      "color": "#74569c",
+      "desc": "必须与注册客户端时登记的地址完全一致。换令牌时再次提交用于校验，防止授权码被截获后发往攻击者地址。",
+      "points": [
+        "必须与注册值精确匹配",
+        "防止授权码劫持"
+      ]
+    },
+    {
+      "key": "clientid",
+      "name": "client_id",
+      "zh": "客户端标识",
+      "bits": "字符串",
+      "group": "客户端身份",
+      "color": "#74569c",
+      "desc": "应用向授权服务器注册后获得的公开标识。它不是秘密，可以出现在浏览器可见的前端代码中。",
+      "points": [
+        "公开标识，非秘密",
+        "注册时分配"
+      ]
+    },
+    {
+      "key": "secret",
+      "name": "client_secret",
+      "zh": "客户端密钥",
+      "bits": "字符串",
+      "group": "客户端身份",
+      "color": "#a57322",
+      "desc": "只有机密客户端（服务器端应用）才持有，必须安全存储。浏览器或移动 App 等公开客户端不应嵌入密钥——它们改用 PKCE 机制。",
+      "points": [
+        "仅服务端应用持有",
+        "公开客户端改用 PKCE"
+      ]
+    },
+    {
+      "key": "scope",
+      "name": "scope",
+      "zh": "权限范围",
+      "bits": "空格分隔字符串",
+      "group": "权限与凭据",
+      "color": "#a57322",
+      "desc": "声明请求的权限，如 <code>read:profile write:photo</code>。授权服务器据此限定令牌能访问哪些 API，用户也可以在授权页看到并拒绝。",
+      "points": [
+        "最小化授权原则",
+        "用户可见并可拒绝"
+      ]
+    },
+    {
+      "key": "response",
+      "name": "Token Response",
+      "zh": "令牌响应",
+      "bits": "JSON",
+      "group": "权限与凭据",
+      "color": "#8396a9",
+      "desc": "成功时返回 <code>access_token</code>、<code>token_type</code>、<code>expires_in</code> 与可选的 <code>refresh_token</code>。客户端把 access token 放进 Authorization 头调用 API。",
+      "points": [
+        "Bearer Token 最常见",
+        "Refresh Token 用于续期"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flows",
+      "num": "03",
+      "title": "四种授权模式",
+      "en": "Grant Types",
+      "intro": [
+        "OAuth 2.0 定义了几种获取授权的方式，选择哪一种取决于客户端能否保密、是否是用户参与的场景。授权码 + PKCE 是当前推荐的主流选择。"
+      ],
+      "table": {
+        "head": [
+          "模式",
+          "适用场景",
+          "状态"
+        ],
+        "rows": [
+          [
+            "授权码 + PKCE",
+            "Web、移动与桌面应用",
+            "推荐，当前最佳实践"
+          ],
+          [
+            "客户端凭据",
+            "服务间调用，无用户参与",
+            "适用，机器对机器"
+          ],
+          [
+            "隐式模式",
+            "早期纯前端应用",
+            "已弃用，改用授权码 + PKCE"
+          ],
+          [
+            "密码模式",
+            "应用直接收集用户口令",
+            "已弃用，破坏凭据隔离"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "codeflow",
+      "num": "04",
+      "title": "授权码流程全景",
+      "en": "Authorization Code Flow",
+      "intro": [
+        "用户访问第三方应用 → 被重定向到授权服务器 → 登录并同意授权 → 带着授权码跳回应用 → 应用在后端用授权码换令牌 → 用令牌调用 API。",
+        "PKCE 在流程开头加入一个随机 verifier，授权码跳转时携带其哈希，换令牌时再提交原 verifier。即使授权码被截获，攻击者没有 verifier 也无法兑换。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "参与方",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "用户 → 应用",
+            "发起登录或授权请求"
+          ],
+          [
+            "2",
+            "应用 → 授权服务器",
+            "重定向，携带 client_id / scope / PKCE challenge"
+          ],
+          [
+            "3",
+            "用户 → 授权服务器",
+            "认证身份并确认授权范围"
+          ],
+          [
+            "4",
+            "授权服务器 → 应用",
+            "重定向回 redirect_uri，附带授权码"
+          ],
+          [
+            "5",
+            "应用 → 令牌端点",
+            "用授权码 + verifier 换取令牌"
+          ],
+          [
+            "6",
+            "应用 → 资源服务器",
+            "Bearer Token 调用 API"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "token",
+      "num": "05",
+      "title": "令牌的类型与使用",
+      "en": "Tokens",
+      "intro": [
+        "Access Token 是访问资源的凭据，通常是无意义的随机串（不透明令牌）或自包含的 JWT。Refresh Token 有效期更长，用于在访问令牌过期后静默续期。",
+        "Bearer Token 的使用方式很简单：<code>Authorization: Bearer &lt;token&gt;</code>。正因为它「谁拿到谁能用」，必须全程 HTTPS 并避免写入日志。"
+      ],
+      "callout": {
+        "title": "OAuth 不是身份认证",
+        "text": "拿到 Access Token 只说明「应用被授权做某事」，并不能证明用户身份。OIDC 在其上增加 ID Token（JWT 格式），才让客户端真正知道「当前用户是谁」。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "OAuth 2.0 完全建立在 Web 基础设施上：HTTP 承载消息，TLS 保障传输安全，JSON 编码令牌与响应。它本身不定义新的传输协议。",
+        "OIDC、SAML、JWT 等构建在它之上或与之互补，共同组成现代身份与授权体系。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "OIDC · 身份层 · 各类 REST API"
+        },
+        {
+          "label": "OAuth 2.0",
+          "names": "授权端点 · 令牌端点 · Scope ← 当前协议"
+        },
+        {
+          "label": "安全层",
+          "names": "TLS（强制）· PKCE · JWT 签名"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 443（HTTPS）"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "OIDC 构建在 OAuth 2.0 之上，增加身份层；SAML 是 XML 时代的企业单点登录协议，仍广泛用于企业内部系统。JWT 则是令牌的一种自包含编码格式。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "OIDC",
+        "OpenID Connect",
+        "OAuth 2.0 之上的身份层，用 ID Token 提供用户身份。",
+        "OIDC Core"
+      ],
+      [
+        "SAML 2.0",
+        "安全断言标记语言",
+        "基于 XML 的企业 SSO 协议，常用于身份联邦。",
+        "OASIS SAML 2.0"
+      ],
+      [
+        "PKCE",
+        "代码交换证明密钥",
+        "授权码模式的防截获扩展，公开客户端必备。",
+        "RFC 7636"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "OIDC",
+      "label": "OIDC · 身份层",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 传输加密",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 消息承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 另一种 SSO",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 用户目录",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "JWT",
+      "label": "JWT · 令牌格式",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 6749 · RFC 6750 · RFC 7636 · OIDC Core 1.0"
+}

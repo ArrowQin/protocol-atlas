@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ethernet · 以太网 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / ETHERNET</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Ethernet / IEEE 802.3</div>
+      <h1>Ethernet <span>以太网</span></h1>
+      <p class="hero-tagline">最广泛使用的局域网技术。它定义了比特如何在导线上变成「帧」，以及多个设备如何共享同一条链路——是 IP 数据报真正跑起来的地基。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · IEEE 802</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层 · 数据链路层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.3</dd></div><div class="fact-row"><dt>发布</dt><dd>1973 年提出 · 1985 年标准化</dd></div><div class="fact-row"><dt>帧长度</dt><dd>64 – 1518 字节</dd></div><div class="fact-row"><dt>地址长度</dt><dd>48 bit（6 字节 MAC）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>以太网由 Bob Metcalfe 在 1973 年提出，最初是为了让同一栋楼里的多台计算机共享一根同轴电缆。它的核心思想极其朴素：<strong>大家都在听，谁想说话先看线路空不空</strong>。这套机制叫 CSMA/CD。</p><p>如今的以太网早已从共享总线变成交换式全双工点对点链路，但帧格式几乎没变。它承载了绝大多数 IP 流量——你发出的每一个网页请求，最终都被封装进一个个以太网帧。</p></div><div class="callout"><b>设计取舍：</b>以太网只管「同一条链路内」的交付，用 MAC 地址寻址，不保证送达、不保证顺序。可靠性和跨网络路由交给上层。这种简单性正是它胜过令牌环等更复杂方案的原因。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>以太网帧格式</h2><span class="section-en">Ethernet II Frame</span></div>
+    <div class="prose"><p>一个以太网 II 帧由<strong>帧头、数据和帧校验</strong>三部分构成。前导码与帧起始符属于物理层，用于时钟同步，不计入帧长；从目的 MAC 到 FCS 才是链路层帧，长度在 64–1518 字节之间。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ETHERNET II FRAME · BYTE LAYOUT</div>
+          <div class="diagram-sub">字段宽度经视觉放大以便阅读 · 方块内标注真实字节数 · 虚线块为物理层附加部分</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit opt" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#8396a9"><span class="fname" title="Preamble">Preamble</span><span class="fbits">7 B</span></div><div class="bit opt" data-field="sfd" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="SFD">SFD</span><span class="fbits">1 B</span></div><div class="bit" data-field="dest-mac" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Dest MAC">Dest MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="src-mac" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Source MAC">Source MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="ethertype" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EtherType">EtherType</span><span class="fbits">2 B</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#4a64ad"><span class="fname" title="Payload">Payload</span><span class="fbits">46–1500 B</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#4a64ad"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#8396a9"><i></i>物理层同步</span><span style="--c:#1f639e"><i></i>寻址</span><span style="--c:#25808e"><i></i>类型标识</span><span style="--c:#4a64ad"><i></i>数据与校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "7 字节",
+      "group": "物理层同步",
+      "color": "#8396a9",
+      "desc": "连续 7 字节的 <em>10101010</em> 交替比特串。它的作用是让接收方的时钟与发送方同步——在真正的帧到来前先「对表」。",
+      "points": [
+        "由物理层添加，不计入以太网帧长",
+        "交替信号产生规律跳变，便于锁相环同步"
+      ]
+    },
+    {
+      "key": "sfd",
+      "name": "SFD",
+      "zh": "帧起始定界符",
+      "bits": "1 字节",
+      "group": "物理层同步",
+      "color": "#8396a9",
+      "desc": "固定为 <em>10101011</em>，最后两位连续为 1，标志「接下来的字节就是帧的真正起点」。接收方看到它就开始按帧格式解析。",
+      "points": [
+        "前导码 7 字节 + SFD 1 字节 = 8 字节同步头",
+        "仍属物理层，不计入 64 字节最小帧长"
+      ]
+    },
+    {
+      "key": "dest-mac",
+      "name": "Destination MAC",
+      "zh": "目的 MAC 地址",
+      "bits": "6 字节 · 48 bit",
+      "group": "寻址",
+      "color": "#1f639e",
+      "desc": "接收方的硬件地址。可以是<em>单播</em>（特定网卡）、<em>组播</em>（一组网卡）或<em>广播</em>（FF:FF:FF:FF:FF:FF，同一网段所有网卡）。交换机正是读这个字段来决定从哪个端口转发。",
+      "points": [
+        "第一字节最低位 I/G：0=单播，1=组播",
+        "全 FF 为广播地址，二层范围内 flooding"
+      ]
+    },
+    {
+      "key": "src-mac",
+      "name": "Source MAC",
+      "zh": "源 MAC 地址",
+      "bits": "6 字节 · 48 bit",
+      "group": "寻址",
+      "color": "#1f639e",
+      "desc": "发送方网卡的硬件地址。前 3 字节是厂商 OUI（组织唯一标识符），后 3 字节由厂商自行分配，理论上全球唯一。交换机据此学习「哪个 MAC 在哪个端口」。",
+      "points": [
+        "第一字节次低位 U/L：0=全局唯一，1=本地管理",
+        "网卡可改 MAC，因此地址并非身份凭证"
+      ]
+    },
+    {
+      "key": "ethertype",
+      "name": "EtherType",
+      "zh": "类型 / 长度",
+      "bits": "2 字节",
+      "group": "类型标识",
+      "color": "#25808e",
+      "desc": "指明数据字段里装的是什么协议。<em>0x0800 = IPv4、0x86DD = IPv6、0x0806 = ARP</em>。当值小于等于 1500 时，它表示数据字段的长度（IEEE 802.3 格式）。",
+      "points": [
+        "接收方靠它决定把载荷交给哪个上层模块",
+        "大于 0x0600 一般解释为类型，否则为长度"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "数据载荷",
+      "bits": "46 – 1500 字节",
+      "group": "数据与校验",
+      "color": "#4a64ad",
+      "desc": "承载的上层数据，通常是完整的 IP 数据报。下限 46 字节是为了满足<strong>最小帧长 64 字节</strong>的要求——不足时由设备填充。上限 1500 字节就是常说的 MTU。",
+      "points": [
+        "1500 字节是标准以太网 MTU",
+        " jumbo frame 可到 9000 字节，需全网设备支持"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "数据与校验",
+      "color": "#4a64ad",
+      "desc": "32 位 <em>CRC 循环冗余校验</em>，覆盖从目的 MAC 到数据字段的全部内容。接收方重新计算并比对，不一致就静默丢弃这帧——以太网不会通知发送方，重传交给上层（如 TCP）。",
+      "points": [
+        "只能检错，不能纠错",
+        "校验失败直接丢帧，属于「尽力而为」交付"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="mac">
+      <div class="section-head"><span class="section-num">03</span><h2>MAC 地址体系</h2><span class="section-en">MAC Addressing</span></div><div class="prose"><p>MAC 地址是 48 位二进制数，写成 6 组十六进制，如 <code>00:1A:2B:3C:4D:5E</code>。前 24 位是厂商 OUI，由 IEEE 统一分配；后 24 位由厂商自行编号。</p><p>两个特殊位决定了地址的性质：最低位的 <strong>I/G 位</strong>区分单播与组播，次低位的 <strong>U/L 位</strong>区分全局唯一与本地管理。</p></div><table class="addr-table"><thead><tr><th>地址类型</th><th>特征</th><th>用途</th></tr></thead><tbody><tr><td>单播</td><td>I/G=0，指向单一网卡</td><td>日常通信的目标地址</td></tr><tr><td>组播</td><td>I/G=1，指向一组网卡</td><td>IPv4 组播映射、STP、LLDP</td></tr><tr><td>广播</td><td>FF:FF:FF:FF:FF:FF</td><td>ARP 请求、DHCP 发现</td></tr><tr><td>本地管理</td><td>U/L=1</td><td>虚拟机、容器、手工改写</td></tr></tbody></table></section>
+  <section class="section" id="csma">
+      <div class="section-head"><span class="section-num">04</span><h2>共享介质与 CSMA/CD</h2><span class="section-en">CSMA/CD</span></div><div class="prose"><p>早期以太网是<strong>共享总线</strong>：所有网卡连在同一根电缆上，同一时刻只能有一台发送。CSMA/CD 的规则可以概括为四句话：<em>先听后发、边听边发、冲突停发、随机重发</em>。</p><p>发送前先侦听载波，空闲才发；发送中持续检测，若发现电压异常（两个信号叠加）就判定冲突，立即停止并发送拥塞信号，然后按<strong>二进制指数退避</strong>算法随机等待再试。</p></div><div class="callout"><b>为什么最小帧长是 64 字节：</b>信号在最远两端传播需要时间。若帧太短，发送方可能在冲突信号传回来之前就已发完，误以为发送成功。64 字节是以太网最大直径下保证「发送期间一定能检测到冲突」的下限——去掉 18 字节帧头尾，所以数据字段至少要 46 字节。</div></section>
+  <section class="section" id="switch">
+      <div class="section-head"><span class="section-num">05</span><h2>从集线器到交换机</h2><span class="section-en">Switching</span></div><div class="prose"><p>集线器（Hub）工作在物理层，收到信号就向所有端口广播，所有网卡共享带宽且冲突域相通。交换机（Switch）工作在数据链路层，它读取每帧的源 MAC 与目的 MAC，逐步建立<strong>MAC 地址表</strong>，只把帧转发到目标端口。</p><p>现代交换机是全双工的：每个端口是一个独立的冲突域，收发可以同时进行，CSMA/CD 实际上已不再使用。这也让千兆、万兆以太网成为可能。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">0x0800</span><span class="nm">IPv4 · 网际协议</span></div><div class="proto-cell"><span class="num">0x86DD</span><span class="nm">IPv6 · 下一代 IP</span></div><div class="proto-cell"><span class="num">0x0806</span><span class="nm">ARP · 地址解析</span></div><div class="proto-cell"><span class="num">0x8100</span><span class="nm">802.1Q · VLAN 标签</span></div><div class="proto-cell"><span class="num">0x8847</span><span class="nm">MPLS · 多协议标签交换</span></div><div class="proto-cell"><span class="num">0x88CC</span><span class="nm">LLDP · 链路层发现</span></div></div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>以太网处在水链路层：它把上层交来的 IP 数据报封装成帧，加上 MAC 地址与校验，再通过物理层变成电信号或光信号发送出去。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · SMTP · MQTT</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP · SCTP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · ICMP · ARP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet  ← 当前协议 · 邻居：VLAN · PPP · Wi-Fi · STP</span></div><div class="stack-layer is-focus"><span class="slabel">L1 · 物理</span><span class="snames">1000BASE-T · 10GBASE-T · 光纤</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>VLAN 做逻辑分段，STP 族消除二层环路，LACP 捆绑链路，LLDP/CDP 发现邻居，VXLAN 把二层扩展到 IP 之上——都是以以太网帧为基础的现代网络基石。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>VLAN</td><td>虚拟局域网</td><td>通过 802.1Q 标签在同一物理网络分段。</td><td>IEEE 802.1Q</td></tr><tr><td>STP</td><td>生成树协议</td><td>阻塞冗余链路消除二层环路。</td><td>IEEE 802.1D</td></tr><tr><td>RSTP</td><td>快速生成树协议</td><td>收敛速度更快的多实例生成树。</td><td>IEEE 802.1w</td></tr><tr><td>MSTP</td><td>多生成树协议</td><td>按 VLAN 组计算多棵生成树。</td><td>IEEE 802.1s</td></tr><tr><td>LACP</td><td>链路聚合控制协议</td><td>动态捆绑多条物理链路。</td><td>IEEE 802.3ad</td></tr><tr><td>LLDP</td><td>链路层发现协议</td><td>邻居设备发现与拓扑展示。</td><td>IEEE 802.1AB</td></tr><tr><td>CDP</td><td>思科发现协议</td><td>Cisco 设备的邻居发现协议。</td><td>Cisco</td></tr><tr><td>VXLAN</td><td>虚拟可扩展局域网</td><td>二层帧封装在 UDP 中，支撑大二层网络。</td><td>RFC 7348</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">8</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=ARP"><span class="rdot"></span>ARP · 地址解析</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 网际协议</a><a class="rel-chip" style="--c:#25808e" href="/#p=VLAN"><span class="rdot"></span>VLAN · 虚拟局域网</a><a class="rel-chip" style="--c:#74569c" href="/#p=STP"><span class="rdot"></span>STP · 生成树</a><a class="rel-chip" style="--c:#74569c" href="/#p=LACP"><span class="rdot"></span>LACP · 链路聚合</a><a class="rel-chip" style="--c:#a84270" href="/#p=LLDP"><span class="rdot"></span>LLDP · 链路发现</a><a class="rel-chip" style="--c:#8396a9" href="/#p=1000BASE-T"><span class="rdot"></span>1000BASE-T · 千兆物理层</a><a class="rel-chip" style="--c:#a57322" href="/#p=PPPoE"><span class="rdot"></span>PPPoE · 以太网承载 PPP</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.3 · RFC 894</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPX · 网际包交换协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / OSI / LAYER 3 / IPX</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">IPX: Internetwork Packet Exchange</div>
+      <h1>IPX <span>网际包交换协议</span></h1>
+      <p class="hero-tagline">Novell NetWare 时代的网络层主角。IPX 用网络号+节点号+套接字寻址，配合 SPX 提供可靠传输，曾与 TCP/IP 分庭抗礼。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Novell / ISO</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层 · 网络</dd></div><div class="fact-row"><dt>标准</dt><dd>Novell IPX（源自 XNS）</dd></div><div class="fact-row"><dt>地址</dt><dd>网络号(4B)+节点号(6B)+套接字(2B)</dd></div><div class="fact-row"><dt>上层协议</dt><dd>SPX · NCP · RIP/SAP</dd></div><div class="fact-row"><dt>现状</dt><dd>已被 IP 取代</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IPX 是 Novell 公司基于 Xerox XNS 协议开发的<strong>网络层数据报协议</strong>，是 NetWare 网络操作系统的核心。它在 1980–1990 年代的企业局域网中无处不在，与 TCP/IP 是当时两大主流网络协议栈。</p><p>IPX 地址由三部分组成：<strong>网络号</strong>（4 字节，标识网段）、<strong>节点号</strong>（6 字节，通常是网卡 MAC 地址）与<strong>套接字</strong>（2 字节，标识上层应用进程）。这让它在没有 DHCP 的时代也能自动配置——节点号直接取自 MAC。</p><p>IPX 本身是无连接的，可靠传输由 <strong>SPX</strong>（顺序包交换）提供。路由通过 IPX RIP 与 SAP（服务通告协议）动态发现。随着 Internet 与 TCP/IP 的普及，IPX 已被彻底淘汰，但理解它有助于解读遗留系统与历史网络。</p></div><div class="callout"><b>IPX 为何退出历史舞台：</b>IPX 是 Novell 专有生态，缺乏与全球 Internet 的互联互通能力。TCP/IP 凭借开放性、可扩展性与 Internet 的爆发成为唯一赢家，IPX 在 2000 年代快速退场。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IPX 数据报头</h2><span class="section-en">IPX Datagram Header</span></div>
+    <div class="prose"><p>IPX 头部固定为 <strong>30 字节</strong>，包含校验和、长度、传输控制、分组类型与完整的源/目的地址。它直接封装在以太网帧中（以太网类型 0x8137）。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IPX HEADER · 30 BYTES</div>
+          <div class="diagram-sub">寻址 · 类型 · 跳数 · 固定 30 字节</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">2 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="tc" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Transport Control">Transport Control</span><span class="fbits">1 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="dstNet" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Dest Network">Dest Network</span><span class="fbits">4 B</span></div><div class="bit" data-field="dstNode" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Dest Node">Dest Node</span><span class="fbits">6 B</span></div><div class="bit" data-field="dstSock" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Dest Socket">Dest Socket</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="srcNet" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="Src Network">Src Network</span><span class="fbits">4 B</span></div><div class="bit" data-field="srcNode" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Src Node">Src Node</span><span class="fbits">6 B</span></div><div class="bit" data-field="srcSock" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Src Socket">Src Socket</span><span class="fbits">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>长度与校验</span><span style="--c:#25808e"><i></i>传输控制</span><span style="--c:#74569c"><i></i>目的地址</span><span style="--c:#a57322"><i></i>源地址</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 字节",
+      "group": "长度与校验",
+      "color": "#1f639e",
+      "desc": "整个 IPX 数据报的校验和，0xFFFF 表示未使用校验（依赖链路层 CRC）。多数实现将其置为 0xFFFF 以避免开销。",
+      "points": [
+        "0xFFFF = 不校验",
+        "常依赖链路层校验"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据报长度",
+      "bits": "2 字节",
+      "group": "长度与校验",
+      "color": "#1f639e",
+      "desc": "整个 IPX 数据报的字节数（含 30 字节头）。用于接收方确定载荷边界。",
+      "points": [
+        "含头的总长度",
+        "用于分帧"
+      ]
+    },
+    {
+      "key": "tc",
+      "name": "Transport Control",
+      "zh": "传输控制",
+      "bits": "1 字节",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "记录数据报经过的路由器跳数（最高 4 bit）。达到上限（通常 16）后数据报被丢弃，防止环路无限转发。",
+      "points": [
+        "记录跳数",
+        "防止路由环路"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Packet Type",
+      "zh": "分组类型",
+      "bits": "1 字节",
+      "group": "传输控制",
+      "color": "#25808e",
+      "desc": "指明上层协议：0x00=未知，0x01=RIP，0x02=Echo，0x04=SAP，0x05=SPX，0x11=NCP。接收方据此交给对应的上层处理。",
+      "points": [
+        "0x05 = SPX · 0x11 = NCP",
+        "决定上层协议"
+      ]
+    },
+    {
+      "key": "dstNet",
+      "name": "Destination Network",
+      "zh": "目的网络号",
+      "bits": "4 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标网段的网络号，由网络管理员分配或 SAP 学习。0 表示本地网络。",
+      "points": [
+        "标识目标网段",
+        "0 = 本地网"
+      ]
+    },
+    {
+      "key": "dstNode",
+      "name": "Destination Node",
+      "zh": "目的节点号",
+      "bits": "6 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标节点的地址，通常是该主机的 6 字节 MAC 地址。这让 IPX 主机无需配置即可获得地址。",
+      "points": [
+        "通常为 MAC 地址",
+        "自动配置的基础"
+      ]
+    },
+    {
+      "key": "dstSock",
+      "name": "Destination Socket",
+      "zh": "目的套接字",
+      "bits": "2 字节",
+      "group": "目的地址",
+      "color": "#74569c",
+      "desc": "目标应用进程的套接字号，类似 TCP/UDP 端口。知名套接字如 0x0451（NCP）、0x0001（RIP）、0x0002（Echo）。",
+      "points": [
+        "类似端口号",
+        "标识上层服务"
+      ]
+    },
+    {
+      "key": "srcNet",
+      "name": "Source Network",
+      "zh": "源网络号",
+      "bits": "4 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方所在网段的网络号，用于接收方回复时的路由决策。",
+      "points": [
+        "标识源网段",
+        "用于反向路由"
+      ]
+    },
+    {
+      "key": "srcNode",
+      "name": "Source Node",
+      "zh": "源节点号",
+      "bits": "6 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方节点地址，通常是其 MAC 地址。回复方据此直接构造二层帧。",
+      "points": [
+        "通常为 MAC 地址",
+        "用于构造回复"
+      ]
+    },
+    {
+      "key": "srcSock",
+      "name": "Source Socket",
+      "zh": "源套接字",
+      "bits": "2 字节",
+      "group": "源地址",
+      "color": "#a57322",
+      "desc": "发送方应用进程的套接字号，回复报文以此为目的套接字。",
+      "points": [
+        "类似源端口",
+        "用于回复定位"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">03</span><h2>IPX/SPX 协议栈</h2><span class="section-en">IPX/SPX Suite</span></div><div class="prose"><p>IPX 协议栈与 TCP/IP 有清晰的对应关系，理解这种对应有助于迁移与互操作分析。</p></div><table class="addr-table"><thead><tr><th>IPX/SPX</th><th>对应 TCP/IP</th><th>功能</th></tr></thead><tbody><tr><td>IPX</td><td>IP</td><td>无连接网络层数据报</td></tr><tr><td>SPX</td><td>TCP</td><td>面向连接的可靠传输（序号、确认、窗口）</td></tr><tr><td>RIP（IPX）</td><td>RIP</td><td>距离矢量路由，跳数度量</td></tr><tr><td>SAP</td><td>DNS + 服务发现</td><td>通告网络服务位置</td></tr><tr><td>NCP</td><td>应用层协议</td><td>NetWare 核心服务（文件、打印、目录）</td></tr></tbody></table></section>
+  <section class="section" id="address">
+      <div class="section-head"><span class="section-num">04</span><h2>寻址与服务发现</h2><span class="section-en">Addressing &amp; SAP</span></div><div class="prose"><p>IPX 的<strong>网络.节点.套接字</strong>三段式地址让路由与服务定位都很直接：路由器按网络号转发，主机按节点号交付，应用按套接字分发。</p><p>SAP（服务通告协议）让 NetWare 服务器周期性广播自己提供的服务（如文件服务器、打印服务器）及其网络地址，客户端据此自动发现服务，无需手工配置服务器地址。</p></div><div class="callout"><b>无需 DHCP 的地址配置：</b>IPX 节点号直接取自网卡 MAC 地址，天然唯一，因此不需要 DHCP 或手工配置。网络号则由路由器通过 RIP/SAP 自动学习。这是 IPX 当年「即插即用」优势的来源。</div></section>
+  <section class="section" id="decline">
+      <div class="section-head"><span class="section-num">05</span><h2>衰落与遗留</h2><span class="section-en">Decline</span></div><div class="prose"><p>IPX 的衰落源于其封闭性：它是 Novell 专有协议，无法与全球 Internet 互通。当企业网络普遍接入 Internet 时，维护两套协议栈的成本让 IPX 迅速被淘汰。</p><p>Windows 从 NT 时代同时支持 IPX/SPX 与 TCP/IP，到 Windows XP 后期已默认只装 TCP/IP。现代网络中 IPX 几乎绝迹，仅在极少数遗留工业系统或老式设备中还能见到。</p></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议与 IPX 同属 ISO/Novell 网络层家族，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>LLC</td><td>逻辑链路控制</td><td>IEEE 802.2 数据链路子层，为 IPX 等上层协议提供统一的链路层接口。</td><td>IEEE 802.2</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=IP"><span class="rdot"></span>IP · 现代对应物</a><a class="rel-chip" style="--c:#25808e" href="/#p=SPX"><span class="rdot"></span>SPX · 可靠传输</a><a class="rel-chip" style="--c:#74569c" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=RIP"><span class="rdot"></span>RIP · 路由协议</a><a class="rel-chip" style="--c:#8396a9" href="/#p=XNS"><span class="rdot"></span>XNS · 协议祖先</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=NETBIOS"><span class="rdot"></span>NetBIOS · 同时代协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Novell IPX/SPX · RFC 1132 · XNS</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

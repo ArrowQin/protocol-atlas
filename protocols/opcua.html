@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OPC UA · OPC 统一架构 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">INDUSTRIAL / LAYER 7 / OPC UA</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">OPC UA: Unified Architecture</div>
+      <h1>OPC UA <span>OPC 统一架构</span></h1>
+      <p class="hero-tagline">工业通信的通用语言。OPC UA 用统一的信息模型把设备、数据与语义装进同一套服务框架，摆脱 Windows 与 COM 的束缚。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 62541</dd></div><div class="fact-row"><dt>传输</dt><dd>TCP 4840 / HTTPS</dd></div><div class="fact-row"><dt>信息模型</dt><dd>节点 · 引用 · 地址空间</dd></div><div class="fact-row"><dt>前身</dt><dd>OPC DA / A&E / HDA</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>OPC UA 不只是协议，更是一套<strong>平台无关的信息建模框架</strong>。它把设备里的数据抽象成节点（Node），用引用（Reference）组织成图，客户端通过统一的服务集读写这些节点，而不必关心底层是西门子 PLC 还是罗克韦尔控制器。</p><p>老一代 OPC（DA/A&E/HDA）依赖 Windows COM/DCOM，难以跨越防火墙与 Linux。OPC UA 用二进制 TCP 或 HTTPS 承载，内置加密、签名与证书认证，因此可以一路从车间屏幕延伸到云端。</p></div><div class="callout"><b>关键在「语义」：</b>OPC UA 传递的不只是数值，还有工程单位、量程、质量码与时间源。一个 <code>50</code> 配上 <code>°C</code>、<code>Good</code> 与时间戳，才是可信的工业数据。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>UA TCP 安全会话消息</h2><span class="section-en">UA Secure Conversation Message</span></div>
+    <div class="prose"><p>OPC UA 二进制编码在 TCP 之上定义了安全会话消息：消息头标识类型与分块，安全头携带策略与令牌，序列头防重放，消息体才是真正的方法调用。</p><p>下图把三段头与消息体放在同一张图里，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">OPC UA · SECURE CONVERSATION · IEC 62541</div>
+          <div class="diagram-sub">消息头 · 安全头 · 序列头 · 服务体 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="msgtype" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Msg Type">Msg Type</span><span class="fbits">3 B</span></div><div class="bit" data-field="chunk" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Chunk">Chunk</span><span class="fbits">1 B</span></div><div class="bit" data-field="size" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Size">Size</span><span class="fbits">4 B</span></div><div class="bit" data-field="channel" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Channel ID">Channel ID</span><span class="fbits">4 B</span></div><div class="bit" data-field="policy" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Policy">Policy</span><span class="fbits">变长</span></div><div class="bit" data-field="token" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Token ID">Token ID</span><span class="fbits">4 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Seq Num">Seq Num</span><span class="fbits">4 B</span></div><div class="bit" data-field="reqid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Req ID">Req ID</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="nodeid" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#a57322"><span class="fname" title="Service NodeId">Service NodeId</span><span class="fbits">变长</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="Service Body">Service Body</span><span class="fbits">变长</span></div><div class="bit" data-field="sig" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Signature">Signature</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息头</span><span style="--c:#25808e"><i></i>安全头</span><span style="--c:#74569c"><i></i>序列头</span><span style="--c:#a57322"><i></i>服务体</span><span style="--c:#8396a9"><i></i>完整性</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "msgtype",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "3 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "三个 ASCII 字符标识消息类型：HEL/ACK 用于握手，OPN 打开安全通道，MSG 传递服务，CLO 关闭通道。客户端与服务器据此分派处理。",
+      "points": [
+        "HEL/ACK 握手",
+        "OPN/MSG/CLO 会话"
+      ]
+    },
+    {
+      "key": "chunk",
+      "name": "Chunk Type",
+      "zh": "分块类型",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "F 表示完整消息，C 表示分块中间部分，A 表示最后一块。大服务请求被拆成多个消息块，接收方按顺序拼接。",
+      "points": [
+        "F 完整 · C 中间",
+        "A 最后一块"
+      ]
+    },
+    {
+      "key": "size",
+      "name": "Message Size",
+      "zh": "消息长度",
+      "bits": "4 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "整个消息块的字节数，包含头与体。接收方据此判断一个块是否收全，也用于限制超大消息导致的内存消耗。",
+      "points": [
+        "用于分块重组",
+        "防止超大消息"
+      ]
+    },
+    {
+      "key": "channel",
+      "name": "Secure Channel ID",
+      "zh": "安全通道号",
+      "bits": "4 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "标识当前安全通道。通道在 OPN 阶段建立，持有协商出的对称密钥与序列号起点；关闭后该 ID 失效。",
+      "points": [
+        "关联会话密钥",
+        "OPN 时分配"
+      ]
+    },
+    {
+      "key": "policy",
+      "name": "Security Policy URI",
+      "zh": "安全策略",
+      "bits": "变长",
+      "group": "安全头",
+      "color": "#25808e",
+      "desc": "声明使用的加密与签名算法组合，如 Basic256Sha256、Aes256_Sha256_RsaPss。策略必须与服务器证书和端点描述匹配。",
+      "points": [
+        "算法套件标识",
+        "与证书绑定"
+      ]
+    },
+    {
+      "key": "token",
+      "name": "Security Token ID",
+      "zh": "安全令牌号",
+      "bits": "4 字节",
+      "group": "安全头",
+      "color": "#25808e",
+      "desc": "指向当前使用的密钥集。令牌有生命周期，临近过期时客户端续订新令牌，实现密钥轮换而不中断会话。",
+      "points": [
+        "指向密钥集",
+        "支持令牌轮换"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "4 字节",
+      "group": "序列头",
+      "color": "#74569c",
+      "desc": "单调递增的计数器，接收方维护滑动窗口拒绝重放的消息。序列号回绕前必须重新建立安全通道。",
+      "points": [
+        "防重放攻击",
+        "回绕前重建通道"
+      ]
+    },
+    {
+      "key": "reqid",
+      "name": "Request ID",
+      "zh": "请求标识",
+      "bits": "4 字节",
+      "group": "序列头",
+      "color": "#74569c",
+      "desc": "把分块归属到同一个逻辑请求。同一请求的所有块共享 Request ID，客户端用它匹配异步响应。",
+      "points": [
+        "关联分块",
+        "匹配异步响应"
+      ]
+    },
+    {
+      "key": "nodeid",
+      "name": "Service NodeId",
+      "zh": "服务节点号",
+      "bits": "变长",
+      "group": "服务体",
+      "color": "#a57322",
+      "desc": "标识要调用的服务，如 Read、Write、CreateSubscription。NodeId 支持多种编码形式，是 OPC UA 地址空间寻址的基础。",
+      "points": [
+        "标识服务类型",
+        "地址空间寻址"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Service Body",
+      "zh": "服务参数",
+      "bits": "变长",
+      "group": "服务体",
+      "color": "#a57322",
+      "desc": "服务请求或响应的具体参数：节点列表、属性掩码、写入值、订阅参数等。编码遵循 UA Binary 或 JSON 规范。",
+      "points": [
+        "随服务类型变化",
+        "二进制或 JSON 编码"
+      ]
+    },
+    {
+      "key": "sig",
+      "name": "Message Signature",
+      "zh": "消息签名",
+      "bits": "变长",
+      "group": "完整性",
+      "color": "#8396a9",
+      "desc": "对序列号与消息体计算的消息认证码。接收方先验签再处理，任何改动都会导致通道被丢弃。",
+      "points": [
+        "覆盖序列号与载荷",
+        "验签失败即断链"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>信息模型与地址空间</h2><span class="section-en">Information Model</span></div><div class="prose"><p>OPC UA 把一切建模为<strong>节点</strong>：对象、变量、方法、类型、视图。节点之间通过引用相连，构成一张有向图，也就是服务器的地址空间。</p><p>客户端读取节点时拿到的不只是一个值，还包括数据类型、工程单位、访问权限与质量码。这种自描述能力让不同厂商的设备无需事先约定点位表。</p></div><table class="addr-table"><thead><tr><th>节点类别</th><th>用途</th><th>典型例子</th></tr></thead><tbody><tr><td>Object</td><td>设备或功能单元</td><td>Motor、Pump</td></tr><tr><td>Variable</td><td>可读写的数据项</td><td>Temperature、Speed</td></tr><tr><td>Method</td><td>可调用的操作</td><td>Start、Reset</td></tr><tr><td>ObjectType</td><td>可复用的类型定义</td><td>MotorType</td></tr></tbody></table></section>
+  <section class="section" id="services">
+      <div class="section-head"><span class="section-num">04</span><h2>服务集与发布订阅</h2><span class="section-en">Service Sets</span></div><div class="prose"><p>服务按职能分组：发现服务找服务器，安全通道服务协商密钥，会话服务建立逻辑连接，视图与属性服务读写节点，订阅服务负责数据推送。</p><p>订阅采用发布—订阅模式：客户端创建订阅与监视项，服务器按采样间隔检测变化，把多个变化打包成通知消息推送，避免客户端反复轮询。</p></div><div class="callout"><b>轮询与订阅的取舍：</b>少量关键数据可以直接轮询；成百上千个点位应交给订阅。订阅的 <code>PublishingInterval</code> 与 <code>QueueSize</code> 决定了实时性与丢点策略。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>安全架构</h2><span class="section-en">Security Architecture</span></div><div class="prose"><p>OPC UA 的安全不是外挂的 TLS，而是贯穿消息层：应用实例证书证明身份，安全通道提供机密性与完整性，用户身份通过用户名、证书或令牌认证，最后用角色权限控制每个节点的操作。</p><p>这种分层让同一台服务器既能对车间内开放只读访问，也能对运维网络开放写权限。</p></div><table class="addr-table"><thead><tr><th>层次</th><th>机制</th><th>防护目标</th></tr></thead><tbody><tr><td>应用认证</td><td>X.509 实例证书</td><td>防止冒充服务器</td></tr><tr><td>通道安全</td><td>签名 + 加密</td><td>防篡改与窃听</td></tr><tr><td>用户认证</td><td>用户名 / 证书 / 令牌</td><td>识别操作者</td></tr><tr><td>授权</td><td>角色与节点权限</td><td>限制可执行操作</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>OPC UA 定义了两种主要承载：UA TCP 是针对二进制优化的直接映射，适合局域网内高吞吐；UA HTTPS 走 Web 栈，便于穿透防火墙与集成 Web 服务。</p><p>它位于工业设备的应用层，下面可以是普通以太网、PROFINET 或 EtherCAT，与现场总线各司其职。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">OPC UA 服务集 · 信息模型 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">UA Binary / UA JSON 编码</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 4840 或 HTTPS 443</span></div><div class="stack-layer"><span class="slabel">L2/L3</span><span class="snames">以太网 / IP · 可由 PROFINET 等承载</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>经典 OPC 依赖 Windows COM/DCOM，部署受限于域与防火墙。OPC UA 重新设计了整套架构，是工业数据上云的现行标准。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>OPC DA</td><td>OPC 数据访问</td><td>经典 Windows 过程控制数据访问，基于 COM/DCOM，实时读取 PLC 点位。</td><td>OPC Foundation</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网</a><a class="rel-chip" style="--c:#25808e" href="/#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时现场总线</a><a class="rel-chip" style="--c:#74569c" href="/#p=IEC%2061850"><span class="rdot"></span>IEC 61850 · 电力自动化</a><a class="rel-chip" style="--c:#a57322" href="/#p=Modbus%20TCP"><span class="rdot"></span>Modbus TCP · 轻量读写</a><a class="rel-chip" style="--c:#8396a9" href="/#p=MQTT"><span class="rdot"></span>MQTT · 云端发布订阅</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TLS"><span class="rdot"></span>TLS · Web 承载安全</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEC 62541 · OPC Unified Architecture Specification</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

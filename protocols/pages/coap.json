@@ -1,0 +1,167 @@
+{
+  "file": "coap.html",
+  "abbr": "CoAP",
+  "titleCn": "受限应用协议",
+  "eyebrow": "Constrained Application Protocol",
+  "crumb": "IOT / LAYER 7 / COAP",
+  "tagline": "给传感器和小设备用的 HTTP。CoAP 只有 4 字节头，跑在 UDP 上，却保留了 RESTful 的 GET/POST/PUT/DELETE 语义。",
+  "facts": [
+    ["协议族", "物联网"],
+    ["OSI 层次", "第 7 层 · 应用层"],
+    ["标准", "RFC 7252"],
+    ["默认端口", "5683 / UDP"],
+    ["头部", "固定 4 字节"],
+    ["传输", "UDP + 重传"]
+  ],
+  "overview": {
+    "paras": [
+      "CoAP 是<strong>为受限设备设计的 Web 协议</strong>。它把 HTTP 的请求—响应模型压缩到极小：固定头部只有 4 字节，整个报文常能塞进一个 UDP 数据报，适合内存只有几十 KB 的传感器。",
+      "它保留了 URI、方法、状态码与 MIME 类型，还能通过代理与 HTTP 互通。但传输换成 UDP，可靠性由自己的轻量重传机制负责；观察（Observe）选项让服务器能主动推送资源变化。"
+    ],
+    "callout": {
+      "title": "CoAP 不是 MQTT 的替代品",
+      "text": "CoAP 走<strong>请求—响应</strong>，适合点对点查询与控制；MQTT 走<strong>发布—订阅</strong>，适合一对多遥测分发。两者常在同一物联网系统中各司其职。"
+    }
+  },
+  "format": {
+    "title": "CoAP 报文格式",
+    "en": "CoAP Message Format",
+    "intro": [
+      "CoAP 头部固定 4 字节：版本、类型、Token 长度、方法与状态码，加一个消息 ID。后面依次是可选的 Token、选项（Options）与载荷分隔符。",
+      "下图按报文字段排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "COAP MESSAGE · RFC 7252",
+    "diagramSub": "4 字节头 · Token · Options · 载荷 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "ver", "name": "Ver", "bits": "2 bit", "span": 4, "color": "#1f639e" },
+        { "key": "type", "name": "Type", "bits": "2 bit", "span": 5, "color": "#1f639e" },
+        { "key": "tkl", "name": "TKL", "bits": "4 bit", "span": 5, "color": "#1f639e" },
+        { "key": "code", "name": "Code", "bits": "1 B", "span": 6, "color": "#25808e" },
+        { "key": "msgid", "name": "Message ID", "bits": "2 B", "span": 12, "color": "#25808e" }
+      ],
+      [
+        { "key": "token", "name": "Token", "bits": "0–8 B", "span": 6, "color": "#74569c" },
+        { "key": "options", "name": "Options", "bits": "TLV 序列", "span": 16, "color": "#a57322" },
+        { "key": "payload", "name": "Payload", "bits": "变长", "span": 10, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "头部控制" },
+      { "color": "#25808e", "label": "方法与标识" },
+      { "color": "#74569c", "label": "请求令牌" },
+      { "color": "#a57322", "label": "选项与载荷" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver", "name": "Version", "zh": "版本号", "bits": "2 位", "group": "头部控制", "color": "#1f639e",
+      "desc": "CoAP 协议版本，当前为 01（1）。接收方遇到不支持的版本会静默丢弃报文。",
+      "points": ["当前为 1", "不匹配则丢弃"]
+    },
+    {
+      "key": "type", "name": "Type", "zh": "报文类型", "bits": "2 位", "group": "头部控制", "color": "#1f639e",
+      "desc": "0=CON（需确认），1=NON（无需确认），2=ACK（确认），3=RST（重置）。CON 报文必须收到 ACK，否则按指数退避重传。",
+      "points": ["CON 需要 ACK", "NON 用于无需可靠的通知"]
+    },
+    {
+      "key": "tkl", "name": "Token Length", "zh": "令牌长度", "bits": "4 位", "group": "头部控制", "color": "#1f639e",
+      "desc": "Token 字段的字节数，0–8。取值 9–15 为非法报文。Token 用于在异步响应中配对请求。",
+      "points": ["范围 0–8", "9–15 为非法"]
+    },
+    {
+      "key": "code", "name": "Code", "zh": "方法 / 响应码", "bits": "1 字节", "group": "方法与标识", "color": "#25808e",
+      "desc": "请求时表示方法：1=GET，2=POST，3=PUT，4=DELETE；响应时表示状态码，如 2.05 Content、4.04 Not Found，格式类似 HTTP 的三位数字。",
+      "points": ["1 GET · 2 POST", "响应码形如 2.05 / 4.04"]
+    },
+    {
+      "key": "msgid", "name": "Message ID", "zh": "消息标识", "bits": "2 字节", "group": "方法与标识", "color": "#25808e",
+      "desc": "用于检测重复报文与配对 CON/ACK。重传时消息 ID 保持不变；新请求则递增。它是传输层的标识，与应用层的 Token 分工不同。",
+      "points": ["用于重传与去重", "重传时保持不变"]
+    },
+    {
+      "key": "token", "name": "Token", "zh": "请求令牌", "bits": "0–8 字节", "group": "请求令牌", "color": "#74569c",
+      "desc": "应用层的请求标识，响应中必须原样带回。与 Message ID 不同，Token 在「分离响应」场景中依然有效——响应可以延迟很久才到达。",
+      "points": ["响应原样返回", "支持延迟的分离响应"]
+    },
+    {
+      "key": "options", "name": "Options", "zh": "选项序列", "bits": "TLV", "group": "选项与载荷", "color": "#a57322",
+      "desc": "用增量编码压缩的选项列表：Uri-Path、Content-Format、Observe、Max-Age 等。相邻选项只编码编号差值，大幅节省字节。",
+      "points": ["增量编号压缩", "Uri-Path 等以选项表示"]
+    },
+    {
+      "key": "payload", "name": "Payload", "zh": "载荷", "bits": "0–1024 字节", "group": "选项与载荷", "color": "#8396a9",
+      "desc": "可选的实际数据，若有载荷则前面加一个 0xFF 分隔字节。单个 CoAP 报文通常不超过 1024 字节，以适应受限网络。",
+      "points": ["以 0xFF 与选项分隔", "适合单 UDP 数据报"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "rest", "num": "03", "title": "与 HTTP 的对应关系", "en": "CoAP vs HTTP",
+      "intro": [
+        "CoAP 刻意模仿 HTTP 的设计，让熟悉 Web 的开发者能快速上手：方法、状态码、URI、内容类型都有对应物。区别在于它用 UDP、二进制编码与极小的头部。"
+      ],
+      "table": {
+        "head": ["维度", "HTTP", "CoAP"],
+        "rows": [
+          ["传输", "TCP", "UDP"],
+          ["头部", "文本，数十字节起", "二进制，固定 4 字节"],
+          ["地址", "URL", "coap:// URI"],
+          ["状态码", "200 / 404", "2.05 / 4.04"],
+          ["可靠性", "TCP 保证", "CON/ACK 轻量重传"]
+        ]
+      }
+    },
+    {
+      "id": "observe", "num": "04", "title": "观察与资源发现", "en": "Observe & Discovery",
+      "intro": [
+        "Observe 选项让客户端「订阅」一个资源：服务器在资源变化时主动推送新值，不必反复轮询。这对电池供电的传感器尤其重要。",
+        "资源发现通过 <code>/.well-known/core</code> 完成，返回设备支持的资源列表与属性，类似于 Web 的 robots.txt 加 API 目录。"
+      ],
+      "callout": {
+        "title": "观察不是 MQTT 订阅",
+        "text": "CoAP 观察是<strong>一对一</strong>的：每个客户端单独建立观察关系，服务器要维护列表。MQTT 由消息代理统一分发，扩展性更适合大规模设备。"
+      }
+    },
+    {
+      "id": "security", "num": "05", "title": "DTLS 与代理", "en": "Security & Proxy",
+      "intro": [
+        "CoAP 用 DTLS 加密（类似 TLS 的 UDP 版本），支持预共享密钥、证书与原始公钥模式。受限设备常用 PSK，避免证书验证的开销。",
+        "CoAP—HTTP 代理让浏览器直接访问传感器：代理把 CoAP 资源映射为 HTTP URI，处理两套协议之间的转换。"
+      ],
+      "table": {
+        "head": ["模式", "凭据", "适用场景"],
+        "rows": [
+          ["PSK", "预共享密钥", "资源极少的传感器"],
+          ["Raw Public Key", "裸公钥，无证书链", "中等资源设备"],
+          ["Certificate", "X.509 证书", "与 Web PKI 互通"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "CoAP 通常跑在 6LoWPAN 承载的 IPv6/UDP 之上，是物联网协议栈的应用层。它常与 LwM2M 配合：CoAP 传消息，LwM2M 定义设备管理的数据模型。",
+        "多播 CoAP 还能一次性向一组设备下发命令，用于灯光控制等场景。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "LwM2M · 设备管理 · 传感器 API" },
+        { "label": "CoAP", "names": "方法 / 状态码 · Options · Observe ← 当前协议" },
+        { "label": "安全层", "names": "DTLS（PSK / RPK / 证书）" },
+        { "label": "L4 · 传输", "names": "UDP 5683（加密 5684）" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "HTTP", "label": "HTTP · 设计参照", "color": "#1f639e" },
+    { "abbr": "UDP", "label": "UDP · 承载传输", "color": "#25808e" },
+    { "abbr": "6LoWPAN", "label": "6LoWPAN · IPv6 承载", "color": "#74569c" },
+    { "abbr": "LwM2M", "label": "LwM2M · 设备管理", "color": "#a57322" },
+    { "abbr": "MQTT", "label": "MQTT · 发布订阅对比", "color": "#1f639e" },
+    { "abbr": "DTLS", "label": "DTLS · 加密层", "color": "#25808e" }
+  ],
+  "reference": "RFC 7252 · RFC 7641 · RFC 6690 · RFC 6347"
+}

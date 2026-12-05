@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAN PHY · 广域传输与铜线接入 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 1 / TRANSPORT</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Wide Area Transport &amp; Copper Access</div>
+      <h1>WAN PHY <span>广域传输与铜线接入</span></h1>
+      <p class="hero-tagline">从运营商的同步光网络到家里的电话铜线，物理层用不同介质把比特送到远方。这一页梳理承载骨干与接入的传输标准。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1 层 · 物理</dd></div><div class="fact-row"><dt>覆盖</dt><dd>SDH · OTN · DSL · BASE-T</dd></div><div class="fact-row"><dt>介质</dt><dd>单模光纤 · 双绞线 · 电话铜线</dd></div><div class="fact-row"><dt>速率跨度</dt><dd>kbps（DSL）至 Tbps（OTN）</dd></div><div class="fact-row"><dt>字数说明</dt><dd>本页为广域传输主题页，非单一协议</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>网络的核心与边缘用的是完全不同的物理技术。运营商骨干用<strong>光纤</strong>跑 SONET/SDH 与 OTN，追求大容量与可预测的保护倒换；接入网则受制于已铺好的<strong>电话铜线</strong>，用 DSL 榨出带宽；园区与数据中心内部是双绞线的 BASE-T 与光纤的天下。</p><p>理解这些标准的关键是分层复用：低速信号被层层打包进高速帧，就像把小信封塞进大箱子。SONET/SDH 的 OC/STM 等级、OTN 的 ODU 容器，都是这套思路的产物。</p></div><div class="callout"><b>为什么骨干网不用以太网帧直接跑万公里：</b>以太网擅长统计复用与低成本，但缺乏<strong>确定性的性能监测与保护倒换</strong>。OTN 提供类似传统传输网的 OAM 与 50ms 保护，还能透明承载 100G/400G 以太网客户信号。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>OTN 帧结构</h2><span class="section-en">OTN Frame Structure</span></div>
+    <div class="prose"><p>以 OTN 为例，它把客户信号封装进分层容器：客户信号 → OPU（净荷）→ ODU（数据单元）→ OTU（传输单元）。每一层加自己的开销用于监测与保护。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">OTN FRAME · G.709 HIERARCHY</div>
+          <div class="diagram-sub">主题页 · 分层封装示意 · 方块为视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="otu" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="OTU 开销">OTU 开销</span><span class="fbits">FEC + 段开销</span></div><div class="bit" data-field="odu" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="ODU 开销">ODU 开销</span><span class="fbits">通道开销</span></div><div class="bit" data-field="opu" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="OPU 开销">OPU 开销</span><span class="fbits">净荷开销</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a84270"><span class="fname" title="客户信号">客户信号</span><span class="fbits">100G/400G 以太网等</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>传输层开销与 FEC</span><span style="--c:#25808e"><i></i>数据单元通道开销</span><span style="--c:#74569c"><i></i>净荷映射开销</span><span style="--c:#a84270"><i></i>被承载的客户信号</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "otu",
+      "name": "OTU Overhead",
+      "zh": "传输单元开销",
+      "bits": "段层开销 + FEC",
+      "group": "封装层",
+      "color": "#1f639e",
+      "desc": "OTU 层负责<strong>光通道段</strong>的成帧、告警与前向纠错（FEC）。G.709 用 16 字节交织 FEC，可纠正大量误码，让长距传输无需重传。",
+      "points": [
+        "FEC 前向纠错",
+        "段层告警与性能监测"
+      ]
+    },
+    {
+      "key": "odu",
+      "name": "ODU Overhead",
+      "zh": "数据单元开销",
+      "bits": "通道层开销",
+      "group": "封装层",
+      "color": "#25808e",
+      "desc": "ODU 层提供端到端的<strong>通道监测</strong>、故障定位与保护倒换（ODUk SPRing）。它是 OTN 里实现 50ms 保护的核心层次。",
+      "points": [
+        "端到端通道 OAM",
+        "50ms 保护倒换"
+      ]
+    },
+    {
+      "key": "opu",
+      "name": "OPU Overhead",
+      "zh": "净荷开销",
+      "bits": "映射开销",
+      "group": "封装层",
+      "color": "#74569c",
+      "desc": "OPU 负责把各种客户信号（以太网、SDH、FC）适配进固定大小的净荷区，包含映射与速率调整信息。",
+      "points": [
+        "客户信号映射",
+        "速率适配"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Client Signal",
+      "zh": "客户信号",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a84270",
+      "desc": "被透明承载的上层信号，如 100GE、400GE 或 SDH 帧。OTN 的优势正是能透明传送客户信号而不改动其内容。",
+      "points": [
+        "100G / 400G 以太网",
+        "透明承载，不改变客户帧"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">03</span><h2>传输标准对照</h2><span class="section-en">Comparison</span></div><div class="prose"><p>这些标准按位置分为三类：骨干光传输、铜线接入、园区以太网物理层。</p></div><table class="addr-table"><thead><tr><th>标准</th><th>介质</th><th>速率量级</th><th>典型位置</th></tr></thead><tbody><tr><td>SONET/SDH</td><td>单模光纤</td><td>51 Mbps–40 Gbps</td><td>运营商骨干（传统）</td></tr><tr><td>OTN (G.709)</td><td>单模光纤</td><td>100G–400G+</td><td>运营商骨干（现代）</td></tr><tr><td>DSL</td><td>电话铜线</td><td>kbps–100 Mbps</td><td>最后一公里接入</td></tr><tr><td>1000BASE-T</td><td>4 对双绞线</td><td>1 Gbps</td><td>园区 / 家庭</td></tr><tr><td>10GBASE-T</td><td>4 对双绞线</td><td>10 Gbps</td><td>数据中心 / 园区</td></tr></tbody></table></section>
+  <section class="section" id="sdh">
+      <div class="section-head"><span class="section-num">04</span><h2>SONET/SDH 的复用体系</h2><span class="section-en">SDH Hierarchy</span></div><div class="prose"><p>SONET（北美）与 SDH（国际）本质是同一套体系，用<strong>同步复用</strong>把低速支路装进高速帧：STS-1/STM-1 是 51.84/155.52 Mbps，更高等级通过字节交错直接复用到 OC-3/OC-12/OC-48 等。</p><p>它的设计目标是让运营商能<strong>从高速信号中直接分出一条低速电路</strong>，无需层层解复用——这在电话电路时代至关重要。</p></div></section>
+  <section class="section" id="dsl">
+      <div class="section-head"><span class="section-num">05</span><h2>DSL：在铜线上榨带宽</h2><span class="section-en">DSL Access</span></div><div class="prose"><p>普通电话线原本只传 4kHz 以下的语音。DSL 利用高频段传数据，用<strong>DMT 调制</strong>把频段切成数千个子载波，根据每个子载波的信噪比动态分配比特数。</p><p>ADSL 上下行不对称（下载快、上传慢），恰好符合家庭上网习惯；VDSL2 在短距离可达百兆。距离越远，高频衰减越大，速率越低——这就是「离机房越远网越慢」的物理原因。</p></div><div class="callout"><b>PPPoE 与 DSL 的分工：</b>DSL 只负责物理层的比特传输；拨号、认证、IP 地址分配由上层 PPPoE 完成。所以装宽带时既要接 DSL 调制解调器，也要输入 PPPoE 账号密码。</div></section>
+  <section class="section" id="baset">
+      <div class="section-head"><span class="section-num">06</span><h2>BASE-T 的速率演进</h2><span class="section-en">Twisted-Pair Ethernet</span></div><div class="prose"><p>1000BASE-T 用四对双绞线同时双向传输，通过回波抵消分离收发信号；10GBASE-T 进一步用 PAM-16 编码与 LDPC 纠错，在同样线缆上跑出十倍速率，代价是更高功耗与更严的线缆要求（Cat6a）。</p></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>本页覆盖的传输节点</h2><span class="section-en">Covered Nodes</span></div>
+      <div class="prose"><p>以下节点都是物理层的传输或接入标准，没有独立的报文格式，统一在本页对照。点击全景图中的节点会跳转到这里。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SONET/SDH</td><td>同步光网络</td><td>运营商光传输体系，提供级联速率。</td><td>ITU-T</td></tr><tr><td>OTN</td><td>光传送网</td><td>大容量光层传送与组网。</td><td>ITU-T G.709</td></tr><tr><td>DSL</td><td>数字用户线路</td><td>在电话铜线上提供宽带接入。</td><td>ITU-T</td></tr><tr><td>1000BASE-T</td><td>千兆以太网物理层</td><td>四对双绞线上的千兆传输。</td><td>IEEE 802.3ab</td></tr><tr><td>10GBASE-T</td><td>万兆以太网物理层</td><td>双绞线万兆传输标准。</td><td>IEEE 802.3an</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=OTN"><span class="rdot"></span>OTN · 光传送网</a><a class="rel-chip" style="--c:#a57322" href="/#p=DSL"><span class="rdot"></span>DSL · 铜线接入</a><a class="rel-chip" style="--c:#25808e" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 上层链路</a><a class="rel-chip" style="--c:#74569c" href="/#p=PPP"><span class="rdot"></span>PPP · 拨号认证</a><a class="rel-chip" style="--c:#a84270" href="/#p=MPLS"><span class="rdot"></span>MPLS · 骨干转发</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T G.709 · ITU-T G.707 · IEEE 802.3ab/an · ITU-T G.992</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

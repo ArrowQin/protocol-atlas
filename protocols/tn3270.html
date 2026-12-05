@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TN3270 · 3270 终端仿真协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / MAINFRAME / LAYER 7 / TN3270</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">TN3270: Telnet 3270 Emulation</div>
+      <h1>TN3270 <span>3270 终端仿真协议</span></h1>
+      <p class="hero-tagline">用 Telnet 把大型机的 3270 终端「搬」到现代网络。TN3270 在 Telnet 会话中传输 3270 数据流，让 PC 仿真传统终端访问主机应用。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1576 / TN3270E</dd></div><div class="fact-row"><dt>默认端口</dt><dd>23 / TCP（TLS 用 992）</dd></div><div class="fact-row"><dt>终端类型</dt><dd>IBM 3270 系列</dd></div><div class="fact-row"><dt>数据模型</dt><dd>屏幕缓冲 + 字段属性</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>TN3270 是<strong>在 Telnet 连接上仿真 IBM 3270 终端</strong>的协议。3270 是 IBM 大型机的经典「哑终端」，采用<strong>整屏传输</strong>模式：主机发送完整屏幕（含字段属性与数据），用户在本地编辑后把整个屏幕发回。</p><p>标准 Telnet 面向字符终端（如 VT100），而 3270 面向屏幕缓冲。TN3270 通过 Telnet 选项协商把连接声明为 3270 终端类型，使主机发送 3270 数据流而非普通字符流。</p><p><strong>TN3270E</strong>（增强版）增加了多会话、打印机支持、设备类型协商与 SNA 服务（如 LU 名称）透传，成为访问 z/OS 主机（如 TSO、ISPF、CICS 屏幕）的标准方式。</p></div><div class="callout"><b>3270 与 VT100 的根本区别：</b>VT100 是字符流终端，主机逐字符输出、用户逐字符输入；3270 是块模式终端，主机发送整个屏幕格式，用户在字段内编辑后整块提交。这种差异让 TN3270 需要专门的选项协商。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>3270 数据流结构</h2><span class="section-en">3270 Data Stream</span></div>
+    <div class="prose"><p>3270 数据流由<strong>写控制字符（WCC）与订单（Order）</strong>序列组成。WCC 控制打印机与键盘状态，订单（如 SBA 设置缓冲地址、SF 设置字段属性、DATA 写数据）描述屏幕内容。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">3270 DATA STREAM · TN3270E</div>
+          <div class="diagram-sub">WCC + 订单序列 · 屏幕缓冲更新 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(4,1fr)"><div class="bit" data-field="w" role="button" tabindex="0" aria-pressed="false" style="--span:1 B;--c:#a57322"><span class="fname" title="W">W</span><span class="fbits">WCC 标志</span></div><div class="bit" data-field="r" role="button" tabindex="0" aria-pressed="false" style="--span:1 B;--c:#74569c"><span class="fname" title="R">R</span><span class="fbits">复位</span></div><div class="bit" data-field="c" role="button" tabindex="0" aria-pressed="false" style="--span:1 B;--c:#74569c"><span class="fname" title="C">C</span><span class="fbits">起始地址</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:1 B;--c:#a57322"><span class="fname" title="Order">Order</span><span class="fbits">订单码</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="sba" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="SBA 地址">SBA 地址</span><span class="fbits">2 B</span></div><div class="bit" data-field="sf" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="SF 字段属性">SF 字段属性</span><span class="fbits">1 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="数据字符">数据字符</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>写控制字符</span><span style="--c:#25808e"><i></i>订单类型</span><span style="--c:#74569c"><i></i>缓冲地址</span><span style="--c:#a57322"><i></i>字段属性</span><span style="--c:#8396a9"><i></i>显示数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "w",
+      "name": "WCC",
+      "zh": "写控制字符",
+      "bits": "1 字节",
+      "group": "写控制字符",
+      "color": "#1f639e",
+      "desc": "Write Control Character 的高位标志：是否复位（R）、起始打印（C）、声音报警、键盘恢复等。它控制这次写操作的整体行为。",
+      "points": [
+        "复位/报警/键盘",
+        "控制写入行为"
+      ]
+    },
+    {
+      "key": "r",
+      "name": "Reset",
+      "zh": "复位标志",
+      "bits": "1 bit",
+      "group": "写控制字符",
+      "color": "#1f639e",
+      "desc": "指示是否复位设备状态（清除警告、恢复键盘）。在主机重新同步终端时使用。",
+      "points": [
+        "复位设备",
+        "恢复终端状态"
+      ]
+    },
+    {
+      "key": "c",
+      "name": "Start Print",
+      "zh": "打印控制",
+      "bits": "1 bit",
+      "group": "写控制字符",
+      "color": "#1f639e",
+      "desc": "控制打印操作（对 3280 打印机），指示是否开始打印或取消打印。普通显示终端中不使用。",
+      "points": [
+        "打印控制",
+        "用于打印终端"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Order Code",
+      "zh": "订单码",
+      "bits": "1 字节",
+      "group": "订单类型",
+      "color": "#25808e",
+      "desc": "3270 订单类型：0x11=SBA（设置缓冲地址），0x1D=SF（设置字段属性），0x12=SA（设置属性），0x13=MF（修改字段），0x00=DATA（后续为数据字符）。",
+      "points": [
+        "SBA/SF/MF/DATA",
+        "决定后续结构"
+      ]
+    },
+    {
+      "key": "sba",
+      "name": "Buffer Address",
+      "zh": "缓冲地址",
+      "bits": "2 字节",
+      "group": "缓冲地址",
+      "color": "#74569c",
+      "desc": "设置缓冲地址（Set Buffer Address）的目标位置，用 12 位编码指向屏幕缓冲区的一个位置（行×列）。",
+      "points": [
+        "12 位屏幕位置",
+        "定位写入位置"
+      ]
+    },
+    {
+      "key": "sf",
+      "name": "Field Attribute",
+      "zh": "字段属性",
+      "bits": "1 字节",
+      "group": "字段属性",
+      "color": "#a57322",
+      "desc": "定义字段的属性：保护/非保护、可否输入、是否高亮、下划线、颜色（扩展属性）等。受保护字段不可编辑，非保护字段供用户输入。",
+      "points": [
+        "保护/输入/高亮",
+        "定义字段行为"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Characters",
+      "zh": "数据字符",
+      "bits": "变长",
+      "group": "显示数据",
+      "color": "#8396a9",
+      "desc": "实际显示的字符（EBCDIC 编码）或用户输入的数据。TN3270E 支持字符集转换，在 ASCII 网络中传输时做映射。",
+      "points": [
+        "EBCDIC 字符",
+        "承载屏幕内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">03</span><h2>3270 的工作模式</h2><span class="section-en">Terminal Modes</span></div><div class="prose"><p>3270 终端支持多种工作模式，理解它们有助于分析 TN3270 会话行为。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>说明</th><th>用途</th></tr></thead><tbody><tr><td>格式化模式（Formatted）</td><td>屏幕被划分为带属性的字段，用户只能在非保护字段输入</td><td>主机应用（ISPF、CICS 屏幕）</td></tr><tr><td>非格式化模式（Unformatted）</td><td>整屏作为自由文本缓冲区</td><td>全屏编辑（如 TSO 编辑器）</td></tr><tr><td>块模式（Block）</td><td>一次传输整个数据块</td><td>TN3270 的标准模式</td></tr><tr><td>字符模式（Character）</td><td>逐字符传输，兼容老式终端</td><td>早期 3270 控制器</td></tr></tbody></table></section>
+  <section class="section" id="tn3270e">
+      <div class="section-head"><span class="section-num">04</span><h2>TN3270E 增强</h2><span class="section-en">TN3270E Enhancements</span></div><div class="prose"><p>TN3270E（RFC 1576）在原 TN3270 基础上增加了多项能力：</p><p><strong>设备类型协商</strong>（3270-2/3/4/5、3280 打印机）、<strong>多会话</strong>（一条 TCP 连接承载多个 LU 会话）、<strong>LU 名称传递</strong>（指定要访问的 SNA 逻辑单元）与 <strong>SNA 服务透传</strong>。</p></div><div class="callout"><b>端口 992 的含义：</b>TN3270 传统使用 Telnet 端口 23；TN3270E over TLS（TN3270E with SSL）通常使用端口 992。访问 z/OS 主机时若要求加密连接，应使用 992。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>TN3270 把 3270 数据流承载在 Telnet/TCP 之上，是典型的「旧终端 + 新网络」桥接协议。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">主机应用：TSO/ISPF · CICS · IMS（屏幕界面）</span></div><div class="stack-layer"><span class="slabel">3270</span><span class="snames">屏幕缓冲 · 字段属性 · EBCDIC 数据 ← 当前层</span></div><div class="stack-layer"><span class="slabel">TN3270E</span><span class="snames">设备协商 · 多会话 · LU 名称透传</span></div><div class="stack-layer"><span class="slabel">Telnet</span><span class="snames">选项协商（DO/DONT/WILL/WONT）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 23（明文）/ TCP 992（TLS）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议与 TN3270 同属 IBM 大型机终端与打印生态，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>TN5250</td><td>5250 终端仿真</td><td>访问 IBM AS/400（iSeries）的终端仿真协议，与 TN3270 类似但面向 5250 终端。</td><td>RFC 2877</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=Telnet"><span class="rdot"></span>Telnet · 承载协议</a><a class="rel-chip" style="--c:#25808e" href="/#p=TN5250"><span class="rdot"></span>TN5250 · 同族终端</a><a class="rel-chip" style="--c:#74569c" href="/#p=SNA"><span class="rdot"></span>SNA · 大型机网络</a><a class="rel-chip" style="--c:#a57322" href="/#p=CICS"><span class="rdot"></span>CICS · 主机应用</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TLS"><span class="rdot"></span>TLS · 加密通道</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=TCP"><span class="rdot"></span>TCP · 承载传输</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1576 (TN3270E) · RFC 1041 · IBM 3270 Data Stream</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WPA2 · Wi-Fi 保护访问 2 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / SECURITY / LAYER 7 / WPA2</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Wi-Fi Protected Access 2</div>
+      <h1>WPA2 <span>Wi-Fi 保护访问 2</span></h1>
+      <p class="hero-tagline">让无线局域网真正安全的一代标准。WPA2 用 AES-CCMP 取代薄弱的 RC4，并用四次握手把口令变成会话密钥。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 安全</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.11i</dd></div><div class="fact-row"><dt>加密</dt><dd>AES-CCMP</dd></div><div class="fact-row"><dt>认证</dt><dd>PSK（个人）/ 802.1X（企业）</dd></div><div class="fact-row"><dt>发布</dt><dd>2004 年</dd></div><div class="fact-row"><dt>后继</dt><dd>WPA3</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>WPA2 是 IEEE 802.11i 安全标准的认证名称，核心是用 <strong>AES-CCMP</strong> 提供机密性、完整性与重放防护，取代 WEP 与 WPA 中脆弱的 RC4 流加密。</p><p>它有两种认证模式：个人版用预共享密钥（PSK），所有设备共享同一个口令；企业版用 802.1X + RADIUS，每个用户有独立账号。两者的数据加密方式相同，区别只在密钥来源。</p></div><div class="callout"><b>口令不是加密密钥：</b>WPA2-PSK 用 PBKDF2-HMAC-SHA1 把口令与 SSID 迭代 4096 次推导出 PMK，再通过四次握手生成会话密钥。<strong>弱口令仍会被离线字典攻击</strong>——抓到一次握手就能慢慢猜。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CCMP 加密帧结构</h2><span class="section-en">CCMP Encrypted Frame</span></div>
+    <div class="prose"><p>WPA2 数据帧用 CCMP（AES-CTR + CBC-MAC）加密。802.11 MAC 头保持明文以便转发，帧体与 MIC 被加密，尾部 FCS 仍用于链路检错。</p><p>下图方块按加密后的帧结构排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">WPA2 CCMP FRAME · 802.11i</div>
+          <div class="diagram-sub">MAC 头明文 · 载荷加密 · MIC 完整性 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="macheader" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="802.11 Header">802.11 Header</span><span class="fbits">24–30 B</span></div><div class="bit" data-field="ccmphdr" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="CCMP Header">CCMP Header</span><span class="fbits">8 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Encrypted Data">Encrypted Data</span><span class="fbits">变长</span></div><div class="bit" data-field="mic" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="MIC">MIC</span><span class="fbits">8 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="pn" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Packet Number">Packet Number</span><span class="fbits">6 B</span></div><div class="bit" data-field="keyid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Key ID">Key ID</span><span class="fbits">1 B</span></div><div class="bit" data-field="extiv" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#8396a9"><span class="fname" title="Ext IV">Ext IV</span><span class="fbits">标志</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>明文 MAC 头</span><span style="--c:#25808e"><i></i>CCMP 参数</span><span style="--c:#74569c"><i></i>加密载荷</span><span style="--c:#a57322"><i></i>完整性校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "macheader",
+      "name": "MAC Header",
+      "zh": "802.11 MAC 头",
+      "bits": "24–30 字节",
+      "group": "明文部分",
+      "color": "#1f639e",
+      "desc": "包含地址、帧类型与序列控制。它必须保持明文，否则 AP 与终端无法进行正常的帧转发与应答。",
+      "points": [
+        "明文传输",
+        "供链路层转发使用"
+      ]
+    },
+    {
+      "key": "ccmphdr",
+      "name": "CCMP Header",
+      "zh": "CCMP 头",
+      "bits": "8 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
+      "desc": "携带 PN（包序号）、Key ID 与扩展 IV 标志。接收方据此选择密钥、构造 nonce，并做重放检测。",
+      "points": [
+        "含包序号 PN",
+        "用于选择密钥与防重放"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Encrypted Data",
+      "zh": "加密数据",
+      "bits": "变长",
+      "group": "加密载荷",
+      "color": "#74569c",
+      "desc": "原本的 LLC/SNAP 封装 IP 包，经 AES-CTR 模式加密。密文长度与明文相同，不添加填充。",
+      "points": [
+        "AES-CTR 加密",
+        "长度与明文一致"
+      ]
+    },
+    {
+      "key": "mic",
+      "name": "MIC",
+      "zh": "消息完整性码",
+      "bits": "8 字节",
+      "group": "完整性",
+      "color": "#a57322",
+      "desc": "用 CBC-MAC 计算的认证码，覆盖 MAC 头与明文载荷。任何篡改都会导致校验失败，帧被丢弃。",
+      "points": [
+        "CBC-MAC 生成",
+        "校验失败直接丢帧"
+      ]
+    },
+    {
+      "key": "pn",
+      "name": "Packet Number",
+      "zh": "包序号",
+      "bits": "6 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
+      "desc": "每发送一帧递增的计数器，与密钥一起构成 nonce。接收方维护已接收 PN 窗口，重复或倒退的序号被视为重放攻击。",
+      "points": [
+        "单调递增",
+        "重放检测的关键"
+      ]
+    },
+    {
+      "key": "keyid",
+      "name": "Key ID",
+      "zh": "密钥标识",
+      "bits": "1 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
+      "desc": "指示使用哪一把 PTK/GTK。组播帧用 GTK，单播帧用 PTK。密钥更新时可通过改变 Key ID 平滑切换。",
+      "points": [
+        "0 为单播 PTK",
+        "组播使用 GTK"
+      ]
+    },
+    {
+      "key": "extiv",
+      "name": "Extended IV",
+      "zh": "扩展 IV 标志",
+      "bits": "标志位",
+      "group": "CCMP 参数",
+      "color": "#8396a9",
+      "desc": "指示 CCMP 头是否包含扩展 IV（用于 WPA 的 TKIP 兼容模式）。纯 CCMP 帧中该标志固定。",
+      "points": [
+        "TKIP 兼容相关",
+        "纯 CCMP 中为固定值"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "明文部分",
+      "color": "#8396a9",
+      "desc": "802.11 链路层的 CRC 校验，覆盖整个帧。与 MIC 不同，FCS 只检错不防篡改——攻击者可以重算 CRC。",
+      "points": [
+        "CRC 检错",
+        "不提供安全保证"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="handshake">
+      <div class="section-head"><span class="section-num">03</span><h2>四次握手</h2><span class="section-en">4-Way Handshake</span></div><div class="prose"><p>认证通过后，AP 与终端通过四次握手确认双方都持有正确的 PMK，并协商出用于加密数据的 PTK。Private 数据和组播密钥都由此产生。</p><p>握手中的随机数（Nonce）保证每次连接生成的密钥都不同——即使口令不变，抓包也无法重放旧会话。</p></div><table class="addr-table"><thead><tr><th>轮次</th><th>方向</th><th>内容</th></tr></thead><tbody><tr><td>1/4</td><td>AP → 终端</td><td>发送 ANonce（AP 随机数）</td></tr><tr><td>2/4</td><td>终端 → AP</td><td>发送 SNonce + MIC，证明持有 PMK</td></tr><tr><td>3/4</td><td>AP → 终端</td><td>发送安装 PTK 的指令 + GTK + MIC</td></tr><tr><td>4/4</td><td>终端 → AP</td><td>确认安装完成，开始加密通信</td></tr></tbody></table></section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">04</span><h2>个人版与企业版</h2><span class="section-en">PSK vs Enterprise</span></div><div class="prose"><p>个人版（WPA2-Personal）所有设备共用一个预共享密钥，泄露一人即全网失守。企业版（WPA2-Enterprise）用 802.1X + RADIUS，每人独立账号，可单独撤销。</p><p>企业版的额外好处是集中审计与动态密钥：每次会话的 PTK 都不同，员工离职只需禁用其账号。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>WPA2-Personal</th><th>WPA2-Enterprise</th></tr></thead><tbody><tr><td>凭据</td><td>共享口令（PSK）</td><td>每用户账号 / 证书</td></tr><tr><td>认证</td><td>四次握手直接验证</td><td>802.1X + EAP + RADIUS</td></tr><tr><td>吊销</td><td>需改全体口令</td><td>禁用单个账号即可</td></tr><tr><td>适用场景</td><td>家庭、小办公室</td><td>企业、校园、政府</td></tr></tbody></table></section>
+  <section class="section" id="weakness">
+      <div class="section-head"><span class="section-num">05</span><h2>已知弱点与 KRACK</h2><span class="section-en">Known Weaknesses</span></div><div class="prose"><p>WPA2 最大的实际问题不是算法，而是弱口令——离线字典攻击可暴力破解 PSK。使用 20 位以上随机口令能显著降低风险。</p><p>2017 年的 KRACK 攻击利用四次握手第 3 条消息可被重放，强制重复使用已安装的密钥。修复方式是客户端与 AP 都打补丁，拒绝重传的握手消息。</p></div><div class="callout"><b>WPA2 仍然安全可用：</b>在打补丁、使用强口令、并启用管理帧保护（PMF）的前提下，WPA2-AES 至今仍是广泛部署的安全方案。真正该淘汰的是 WEP 和 WPA-TKIP。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>WPA2 工作在 802.11 链路层，对个人版直接管理密钥；对企业版则与 802.1X、EAP、RADIUS 配合完成认证与授权。</p><p>Wi-Fi 上层的应用协议对 WPA2 无感知——它们只看到一条加密的链路。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · 各类应用（无感知）</span></div><div class="stack-layer"><span class="slabel">企业认证</span><span class="snames">802.1X · EAP · RADIUS</span></div><div class="stack-layer"><span class="slabel">WPA2</span><span class="snames">四次握手 · CCMP 加密 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">IEEE 802.11 MAC 帧</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>WPA3 是 WPA2 的后继，用 SAE 替代 PSK 抵御离线字典攻击，并为开放网络提供 OWE 加密。WPA-TKIP 是过渡方案，已不推荐使用。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>WPA3</td><td>Wi-Fi 保护访问 3</td><td>SAE 抗字典攻击、OWE 开放网络加密、192 位企业模式。</td><td>Wi-Fi Alliance</td></tr><tr><td>WPA</td><td>Wi-Fi 保护访问</td><td>WPA2 之前的过渡标准，使用 RC4 与 TKIP，已不安全。</td><td>IEEE 802.11i 草案</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=WPA3"><span class="rdot"></span>WPA3 · 新一代标准</a><a class="rel-chip" style="--c:#25808e" href="/#p=802.1X"><span class="rdot"></span>802.1X · 企业认证</a><a class="rel-chip" style="--c:#74569c" href="/#p=EAP"><span class="rdot"></span>EAP · 认证方法</a><a class="rel-chip" style="--c:#a57322" href="/#p=RADIUS"><span class="rdot"></span>RADIUS · 认证服务器</a><a class="rel-chip" style="--c:#1f639e" href="/#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 承载网络</a><a class="rel-chip" style="--c:#25808e" href="/#p=AES"><span class="rdot"></span>AES · 加密算法</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.11i · RFC 4017 · Wi-Fi Alliance WPA2</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

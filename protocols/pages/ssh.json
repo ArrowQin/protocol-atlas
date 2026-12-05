@@ -1,0 +1,356 @@
+{
+  "file": "ssh.html",
+  "abbr": "SSH",
+  "titleCn": "安全外壳协议",
+  "eyebrow": "Secure Shell",
+  "crumb": "TCP/IP SUITE / LAYER 7 / SSH",
+  "tagline": "一条加密的命令行通道，取代了明文远程登录。SSH 不只是远程终端，它的隧道能力至今仍是运维与安全域最通用的工具。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 4251 / 4253 / 4254"
+    ],
+    [
+      "默认端口",
+      "22 / TCP"
+    ],
+    [
+      "版本",
+      "SSH-2（SSH-1 已弃用）"
+    ],
+    [
+      "前身",
+      "Telnet · rlogin"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SSH 是<strong>客户端—服务器</strong>架构的加密远程访问协议。它在不可信网络上建立一条经过认证与加密的通道，上层可以跑交互式 shell、命令执行、文件传输，甚至是任意 TCP 服务的端口转发。",
+      "SSH-2 并非单一协议，而是三层协作：传输层负责密钥交换与加密，用户认证层验证身份，连接层把会话复用到多条逻辑通道。这种分层让它既能换加密算法，也能换认证方式。"
+    ],
+    "callout": {
+      "title": "第一次连接时的指纹确认",
+      "text": "首次连接 SSH 会询问是否信任主机密钥指纹。这不是证书权威在背书，而是<strong>你自己确认对方的身份</strong>——这个信任一旦写入 known_hosts，后续连接就会校验它，防止中间人替换。"
+    }
+  },
+  "format": {
+    "title": "SSH 传输层二进制包",
+    "en": "SSH Binary Packet",
+    "intro": [
+      "SSH-2 传输层把上层数据封装成二进制包：先声明长度与填充，再放载荷，最后补上随机填充与消息认证码。整个包（不含长度字段自身）按协商好的算法加密。",
+      "填充至少有 4 字节，且长度随机——这让相同内容的命令每次产生的密文长度都不同，抑制流量分析。"
+    ],
+    "diagramTitle": "SSH BINARY PACKET · RFC 4253",
+    "diagramSub": "长度前缀 · 随机填充 · MAC 尾部 · 整体加密",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "padlen",
+          "name": "Pad Len",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 14,
+          "color": "#25808e"
+        },
+        {
+          "key": "padding",
+          "name": "Padding",
+          "bits": "≥4 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "mac",
+          "name": "MAC",
+          "bits": "变长",
+          "span": 4,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "长度与填充控制"
+      },
+      {
+        "color": "#25808e",
+        "label": "上层载荷"
+      },
+      {
+        "color": "#74569c",
+        "label": "随机填充"
+      },
+      {
+        "color": "#a57322",
+        "label": "完整性校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "length",
+      "name": "Packet Length",
+      "zh": "包长度",
+      "bits": "4 字节",
+      "group": "包控制",
+      "color": "#1f639e",
+      "desc": "以字节为单位声明<strong>除自身以外</strong>的整个包长度，包括填充与 MAC。接收方据此从字节流中切出一个完整包。长度字段本身不加密。",
+      "points": [
+        "不含长度字段自身",
+        "接收端据此分帧"
+      ]
+    },
+    {
+      "key": "padlen",
+      "name": "Padding Length",
+      "zh": "填充长度",
+      "bits": "1 字节",
+      "group": "包控制",
+      "color": "#1f639e",
+      "desc": "指明随机填充的字节数。解密后接收方先读这个字段，才能知道载荷在哪里结束。填充长度本身也参与加密。",
+      "points": [
+        "解密后最先读取",
+        "决定载荷结束位置"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "1–32768 字节",
+      "group": "上层数据",
+      "color": "#25808e",
+      "desc": "真正的内容：密钥交换消息（KEXINIT）、用户认证请求、或连接层的通道数据。载荷的类型由其第一个字节的消息编号决定。",
+      "points": [
+        "首字节是消息编号",
+        "可承载 KEX / 认证 / 通道数据"
+      ]
+    },
+    {
+      "key": "padding",
+      "name": "Random Padding",
+      "zh": "随机填充",
+      "bits": "至少 4 字节",
+      "group": "抗流量分析",
+      "color": "#74569c",
+      "desc": "密码学安全的随机字节，长度至少 4 字节且随包变化。它让同一条命令的密文长度不再固定，也让包长满足加密算法的块对齐要求。",
+      "points": [
+        "最少 4 字节",
+        "每次随机以隐藏流量特征"
+      ]
+    },
+    {
+      "key": "mac",
+      "name": "MAC",
+      "zh": "消息认证码",
+      "bits": "随算法而定",
+      "group": "完整性",
+      "color": "#a57322",
+      "desc": "对包序号与明文包计算的认证码，用于检测篡改。它放在密文之后、不被加密，接收方在解密前或解密后校验（取决于算法协商）。",
+      "points": [
+        "防篡改与重放",
+        "包序号参与计算"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "layers",
+      "num": "03",
+      "title": "SSH-2 的三层结构",
+      "en": "Protocol Layers",
+      "intro": [
+        "SSH-2 把职责拆得很干净：传输层建立安全通道，认证层确认用户身份，连接层在同一条通道上复用多个会话。换加密算法或认证方式都不影响其他层。"
+      ],
+      "table": {
+        "head": [
+          "层",
+          "代表消息",
+          "负责什么"
+        ],
+        "rows": [
+          [
+            "传输层",
+            "KEXINIT / NEWKEYS",
+            "版本协商、算法协商、Diffie–Hellman 密钥交换、服务器认证"
+          ],
+          [
+            "用户认证层",
+            "USERAUTH_REQUEST",
+            "口令、公钥、键盘交互等多种认证方式"
+          ],
+          [
+            "连接层",
+            "CHANNEL_OPEN / CHANNEL_DATA",
+            "会话、端口转发、X11 转发的通道复用与流控"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "kex",
+      "num": "04",
+      "title": "密钥交换与主机身份",
+      "en": "Key Exchange",
+      "intro": [
+        "双方先交换 KEXINIT 列出各自支持的算法集，取交集后用 Diffie–Hellman 类算法协商出共享密钥。即使有人全程监听，也无法从公开的交换值推导出会话密钥——这叫<strong>前向保密</strong>。",
+        "服务器同时用主机私钥签名交换过程，客户端用 known_hosts 里记录的公钥验签。这一步确认的是「你在和哪台机器说话」，与后面的用户名口令是两回事。"
+      ],
+      "callout": {
+        "title": "主机密钥与用户密钥不是一回事",
+        "text": "主机密钥证明服务器身份，用户密钥证明客户端身份。前者存于 <code>/etc/ssh/ssh_host_*</code>，后者存于用户的 <code>~/.ssh/</code>。混淆两者是 SSH 排错中最常见的困惑来源。"
+      }
+    },
+    {
+      "id": "forwarding",
+      "num": "05",
+      "title": "三种端口转发",
+      "en": "Port Forwarding",
+      "intro": [
+        "SSH 的通道机制可以把任意 TCP 流量塞进加密连接。三种转发方向对应三种典型场景，记住「-L 去、-R 回、-D 代理」就够了。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "参数",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "本地转发",
+            "-L",
+            "把本机端口映射到远端服务，访问内网数据库或 Web"
+          ],
+          [
+            "远程转发",
+            "-R",
+            "把远端端口映射回本机，让外部访问内网开发机"
+          ],
+          [
+            "动态转发",
+            "-D",
+            "本机充当 SOCKS 代理，流量按目标地址动态转发"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "SSH 本身运行在 TCP 之上，用 22 端口。它并不替代 TLS——两者都能加密，但 SSH 面向主机与会话管理，TLS 面向应用与证书体系。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "Shell · SFTP · SCP · 端口转发"
+        },
+        {
+          "label": "SSH 层",
+          "names": "连接层 ← 当前协议 · 认证层 · 传输层"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP（端口 22）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "SSH 诞生是为了替代 Telnet 与 rlogin 这些明文远程登录协议。它沿用「远程终端」的交互模型，只是把传输换成了加密通道；衍生出的文件传输工具也建立在 SSH 之上。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "Telnet",
+        "远程终端协议",
+        "SSH 的前身，用户名与口令以明文传输。",
+        "RFC 854"
+      ],
+      [
+        "SCP",
+        "安全复制",
+        "基于 SSH 通道的早期文件复制工具。",
+        "SSH 规范附录"
+      ],
+      [
+        "rlogin",
+        "远程登录",
+        "Unix 早期信任式登录，已被 SSH 淘汰。",
+        "RFC 1282"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "Telnet",
+      "label": "Telnet · 明文前身",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "SFTP",
+      "label": "SFTP · SSH 文件传输",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 另一套加密体系",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · 转发穿透场景",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SNMP",
+      "label": "SNMP · 网络设备管理",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · 主机寻址",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "RFC 4251 · RFC 4252 · RFC 4253 · RFC 4254"
+}

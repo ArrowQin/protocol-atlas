@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UDP · 用户数据报协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 4 / UDP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">User Datagram Protocol</div>
+      <h1>UDP <span>用户数据报协议</span></h1>
+      <p class="hero-tagline">不握手、不确认、不重传——UDP 把可靠性交给应用，换来极低的延迟与开销。DNS、DHCP、视频会议都建立在它之上。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层 · 传输层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 768</dd></div><div class="fact-row"><dt>发布</dt><dd>1980 年 8 月</dd></div><div class="fact-row"><dt>连接方式</dt><dd>无连接 · 尽最大努力交付</dd></div><div class="fact-row"><dt>头部长度</dt><dd>8 字节</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>UDP 是传输层最简洁的协议。它在 IP 之上只增加了两个功能：<strong>端口寻址</strong>（区分不同应用）和<strong>校验和</strong>（检测报文损坏）。</p><p>UDP 不建立连接、不保证送达、不保证顺序、不做流量控制。这些「缺失」正是它的优势：没有握手延迟，没有重传等待，头部只有 8 字节。</p></div><div class="callout"><b>不可靠 ≠ 不重要：</b>UDP 的「不可靠」是指协议本身不提供保证，应用可以自己实现需要的可靠性——<strong>QUIC 就是在 UDP 之上重建可靠传输</strong>的典范。选 UDP 是因为场景需要低延迟，不是因为不需要正确。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>UDP 数据报格式</h2><span class="section-en">UDP Datagram Format</span></div>
+    <div class="prose"><p>UDP 头部固定 <em>8 字节</em>，四个字段各 16 位。数据区长度由 Length 字段给出，最大 65535 字节（含头部）。结构之简单，一张图就能看完。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">UDP DATAGRAM HEADER · 8 BYTES / 64 BITS</div>
+          <div class="diagram-sub">每格 1 bit · 每行 32 bit · 共 8 字节</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>端口寻址</span><span style="--c:#25808e"><i></i>长度与校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "source-port",
+      "name": "Source Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "发送方的端口号。在请求 / 响应模式中，它指明「回复该发给哪个应用」。<strong>不需要回复时可置 0</strong>。",
+      "points": [
+        "指明回复的目标应用",
+        "不需要时可置 0"
+      ]
+    },
+    {
+      "key": "dest-port",
+      "name": "Destination Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "接收方的端口号，指出数据应交给哪个上层应用。常见值：<em>53 = DNS、67/68 = DHCP、123 = NTP、161 = SNMP</em>。",
+      "points": [
+        "53 DNS · 67/68 DHCP · 123 NTP",
+        "与目的 IP 构成完整端点"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "长度与校验",
+      "color": "#25808e",
+      "desc": "整个 UDP 数据报的字节数（<strong>头部 + 数据</strong>），最小为 8（仅头部）。它同时用于校验和计算与解封装定位。",
+      "points": [
+        "头部 + 数据的总字节数",
+        "最小 8，最大 65535"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "长度与校验",
+      "color": "#25808e",
+      "desc": "覆盖头部、数据以及<strong>伪首部</strong>的校验和。IPv4 中可选（置 0 表示不校验），IPv6 中则必须计算。",
+      "points": [
+        "覆盖伪首部 + 头部 + 数据",
+        "IPv4 可选 · IPv6 必填"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="design">
+      <div class="section-head"><span class="section-num">03</span><h2>无连接的设计取向</h2><span class="section-en">Connectionless Design</span></div><div class="prose"><p>UDP 只做 IP 做不到的一件事：<strong>端口复用</strong>——让一台主机上多个应用同时收发数据。此外它几乎不加任何东西：可靠性、顺序、流量控制一概不管。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>TCP</th><th>UDP</th></tr></thead><tbody><tr><td>连接建立</td><td>三次握手</td><td>无连接</td></tr><tr><td>可靠交付</td><td>确认 + 重传</td><td>不保证</td></tr><tr><td>数据顺序</td><td>保证有序</td><td>不保证</td></tr><tr><td>流量控制</td><td>滑动窗口</td><td>无</td></tr><tr><td>头部开销</td><td>20–60 字节</td><td>8 字节</td></tr><tr><td>传输速度</td><td>相对慢</td><td>快</td></tr></tbody></table></section>
+  <section class="section" id="pseudo">
+      <div class="section-head"><span class="section-num">04</span><h2>伪首部校验和</h2><span class="section-en">Pseudo-Header</span></div><div class="prose"><p>UDP 校验和覆盖的不只是自身数据报，还包括一个<strong>伪首部</strong>：源 IP、目的 IP、零字节、协议号、UDP 长度。这些字段来自 IP 头部，并不实际传输。</p><p>把 IP 地址纳入校验，可以检测数据包是否被<strong>错误投递</strong>到另一台主机——光靠 UDP 自身的头部无法发现这类问题。</p></div></section>
+  <section class="section" id="usage">
+      <div class="section-head"><span class="section-num">05</span><h2>典型应用场景</h2><span class="section-en">Use Cases</span></div><div class="prose"><p>UDP 适合<strong>容忍少量丢失、但不能容忍延迟</strong>的场景：实时音视频（RTP）、DNS 查询、在线游戏。一次查询一个包搞定，不需要握手。</p><p>现代 <strong>QUIC</strong> 协议也选择 UDP 作为底座，在应用层重建可靠性，以获得更快的连接建立与更好的拥塞控制。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">53</span><span class="nm">DNS · 域名解析</span></div><div class="proto-cell"><span class="num">67/68</span><span class="nm">DHCP · 地址分配</span></div><div class="proto-cell"><span class="num">123</span><span class="nm">NTP · 时间同步</span></div><div class="proto-cell"><span class="num">161</span><span class="nm">SNMP · 网络管理</span></div><div class="proto-cell"><span class="num">500</span><span class="nm">IKE · IPsec 密钥交换</span></div><div class="proto-cell"><span class="num">—</span><span class="nm">RTP / QUIC · 自建可靠性</span></div></div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>UDP 处于传输层，向下交给 IP 封装（协议号 17），向上为应用提供轻量的数据报接口。它是 DNS、DHCP、SNMP、RTP 以及 QUIC 的承载基础。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">DNS · DHCP · SNMP · RTP · QUIC</span></div><div class="stack-layer is-focus"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP ← 当前协议 · SCTP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · ICMP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · Wi-Fi · VLAN</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>SOCKS 是通用代理协议，SOCKS5 增加了 UDP 转发与认证。它工作在传输层与应用层之间，常与 UDP 一起用于代理与穿透场景。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SOCKS</td><td>套接字安全协议</td><td>通用代理协议，SOCKS5 支持 UDP 与认证。</td><td>RFC 1928</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">8</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 可靠传输</a><a class="rel-chip" style="--c:#a57322" href="/#p=QUIC"><span class="rdot"></span>QUIC · 基于 UDP</a><a class="rel-chip" style="--c:#25808e" href="/#p=DNS"><span class="rdot"></span>DNS · 域名解析</a><a class="rel-chip" style="--c:#74569c" href="/#p=DHCP"><span class="rdot"></span>DHCP · 地址分配</a><a class="rel-chip" style="--c:#a84270" href="/#p=RTP"><span class="rdot"></span>RTP · 实时音视频</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 承载 UDP</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 768 · RFC 9293</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

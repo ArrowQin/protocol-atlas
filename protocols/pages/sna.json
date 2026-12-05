@@ -1,0 +1,411 @@
+{
+  "file": "sna.html",
+  "abbr": "SNA",
+  "titleCn": "系统网络架构",
+  "eyebrow": "SNA: Systems Network Architecture",
+  "crumb": "IBM / MAINFRAME / LAYER 2–7 / SNA",
+  "tagline": "IBM 大型机网络的完整协议体系。SNA 不只是一种协议，而是一整套分层架构，定义了从物理链路到应用会话的全部规则。",
+  "facts": [
+    [
+      "协议族",
+      "IBM"
+    ],
+    [
+      "OSI 层次",
+      "第 2–7 层 · 完整架构"
+    ],
+    [
+      "标准",
+      "IBM SNA · LU 6.2"
+    ],
+    [
+      "核心设备",
+      "VTAM · 通信控制器"
+    ],
+    [
+      "地址",
+      "NAU 网络可寻址单元"
+    ],
+    [
+      "现状",
+      "遗留大型机网络"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SNA 是 IBM 在 1970 年代开发的<strong>完整网络架构</strong>，涵盖物理层到应用层的全部层次。它比 OSI 参考模型更早提出分层思想，定义了节点、链路、路由与会话的完整规则，是 IBM 大型机生态的网络基础。",
+      "SNA 的核心概念是 <strong>NAU（网络可寻址单元）</strong>：网络中的每个可通信实体（终端、打印机、应用进程）都有一个 NAU 地址。会话（Session）在两个 NAU 之间建立，数据传输在会话内进行。",
+      "SNA  network 由<strong>主机（Host）、通信控制器与终端</strong>组成，采用集中式管理：主机上的 VTAM 负责会话建立与网络控制。虽然 SNA 已被 TCP/IP 大规模取代，但全球仍有大量金融、保险核心系统运行在 IBM 大型机上，通过 SNA 或其现代化封装（如 Enterprise Extender）通信。"
+    ],
+    "callout": {
+      "title": "SNA 与 OSI 的关系",
+      "text": "SNA 的分层（物理层、数据链路层、网络层、传输层、会话层、表示层、应用层）与 OSI 高度对应，但细节不同。SNA 是具体实现，OSI 是后来的通用参考模型，两者互相借鉴。"
+    }
+  },
+  "format": {
+    "title": "SNA 基本链路单元（BIU）",
+    "en": "Basic Information Unit",
+    "intro": [
+      "SNA 的基本传输单元 BIU 由<strong>传输头（TH）与请求/响应头（RH）</strong>加上用户数据组成。TH 负责路由与序列控制，RH 负责会话与请求类型标识。"
+    ],
+    "diagramTitle": "SNA BIU · TRANSMISSION HEADER",
+    "diagramSub": "TH + RH + 用户数据 · 分层寻址 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "fid",
+          "name": "FID",
+          "bits": "4 bit",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "thlen",
+          "name": "TH Length",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "dafs",
+          "name": "DAF/SAF",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "rhtype",
+          "name": "RH Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "rhfmt",
+          "name": "RH Format",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "User Data",
+          "bits": "变长",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "传输头标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "序列控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "目标/源地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "请求头"
+      },
+      {
+        "color": "#8396a9",
+        "label": "用户数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "fid",
+      "name": "FID",
+      "zh": "格式标识",
+      "bits": "4 bit",
+      "group": "传输头标识",
+      "color": "#1f639e",
+      "desc": "Transmission Header 的格式类型（FID0–FID4），决定 TH 的具体布局与寻址方式。不同网络拓扑使用不同 FID 类型。",
+      "points": [
+        "FID0–FID4",
+        "决定 TH 结构"
+      ]
+    },
+    {
+      "key": "thlen",
+      "name": "TH Length",
+      "zh": "传输头长度",
+      "bits": "1 字节",
+      "group": "传输头标识",
+      "color": "#1f639e",
+      "desc": "传输头的字节数，用于接收方确定 RH 的起始位置。长度随 FID 类型与地址字段长度变化。",
+      "points": [
+        "TH 的字节数",
+        "用于定位 RH"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "2 字节",
+      "group": "序列控制",
+      "color": "#25808e",
+      "desc": "数据包的序号，用于会话内的排序、确认与流量控制，功能类似 TCP 的序列号。",
+      "points": [
+        "会话内序号",
+        "排序与流控"
+      ]
+    },
+    {
+      "key": "dafs",
+      "name": "DAF / SAF",
+      "zh": "目的/源地址字段",
+      "bits": "变长",
+      "group": "目标/源地址",
+      "color": "#74569c",
+      "desc": "目标与源 NAU 地址，网络节点据此路由 BIU 到正确的 NAU。地址长度与格式由 FID 类型决定。",
+      "points": [
+        "NAU 地址",
+        "用于网络路由"
+      ]
+    },
+    {
+      "key": "rhtype",
+      "name": "RH Type",
+      "zh": "请求头类型",
+      "bits": "1 字节",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "标识这是请求（Request）还是响应（Response），以及是否期望响应、是否为异常响应等控制信息。",
+      "points": [
+        "请求/响应",
+        "控制会话交互"
+      ]
+    },
+    {
+      "key": "rhfmt",
+      "name": "RH Format",
+      "zh": "请求头格式",
+      "bits": "1 字节",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "指明 RH 的格式类型（FMH），决定后续字段的含义，如是否包含功能管理头（Function Management Header）。",
+      "points": [
+        "决定 RH 布局",
+        "影响 FMH 解析"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "User Data",
+      "zh": "用户数据",
+      "bits": "变长",
+      "group": "用户数据",
+      "color": "#8396a9",
+      "desc": "上层应用的数据。对于 LU 6.2 会话，这里承载 APPC 的动词与参数；对于终端会话，则是 3270 数据流。",
+      "points": [
+        "APPC 或 3270 数据",
+        "承载应用信息"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "nau",
+      "num": "03",
+      "title": "NAU 与会话模型",
+      "en": "NAU & Sessions",
+      "intro": [
+        "SNA 用 NAU 与会话构建整个网络的通信模型，所有通信都发生在两个 NAU 之间的会话中。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "英文",
+          "说明"
+        ],
+        "rows": [
+          [
+            "网络可寻址单元",
+            "NAU",
+            "网络中可通信的实体：LU（逻辑单元）、PU（物理单元）、SSCP（系统服务控制点）"
+          ],
+          [
+            "逻辑单元",
+            "LU",
+            "应用与终端之间的接口，LU 6.2 支持程序间通信"
+          ],
+          [
+            "物理单元",
+            "PU",
+            "节点的管理实体，负责链路与资源配置"
+          ],
+          [
+            "会话",
+            "Session",
+            "两个 NAU 之间的逻辑连接，数据传输的前提"
+          ],
+          [
+            "VTAM",
+            "VTAM",
+            "主机上的 SNA 核心软件，管理会话与网络资源"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lu62",
+      "num": "04",
+      "title": "LU 6.2 与 APPC",
+      "en": "LU 6.2 & APPC",
+      "intro": [
+        "LU 6.2 是 SNA 中最重要的逻辑单元类型，支持<strong>程序到程序的对等通信</strong>（APPC，Advanced Program-to-Program Communication）。它不同于早期的主机—终端模式，允许两个应用程序直接对话。",
+        "APPC 用「动词」（Verb）定义操作，如 ALLOCATE（分配会话）、SEND（发送数据）、RECEIVE（接收）、CONFIRM（确认）、DEALLOCATE（释放）。它支持事务 semantics 与同步点控制，是 DB2、CICS 等 IBM 产品互操作的基础。"
+      ],
+      "callout": {
+        "title": "APPC 的现代回声",
+        "text": "APPC 的对等通信与事务模型可视为现代 RPC 与消息队列的早期形态。理解它有助于把握 IBM 大型机应用集成的历史脉络。"
+      }
+    },
+    {
+      "id": "modern",
+      "num": "05",
+      "title": "现代化与遗留",
+      "en": "Modernization",
+      "intro": [
+        "随着 TCP/IP 普及，SNA 网络逐步迁移。<strong>Enterprise Extender（EE）</strong>把 SNA 的 LU 6.2 流量封装在 UDP/IP 中（RFC 1390/2353），让 SNA 会话穿越 IP 网络，成为大型机网络现代化的主流方案。",
+        "DLSw（Data Link Switching）则通过 TCP 隧道桥接远端 SNA 与 NetBIOS 流量。这些技术让遗留大型机系统在现代 IP 网络中继续运行，保护了巨额的投资。"
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "IBM MQ",
+      "label": "IBM MQ · 消息中间件",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DRDA",
+      "label": "DRDA · 数据库访问",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TN3270",
+      "label": "TN3270 · 终端仿真",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "CICS",
+      "label": "CICS · 事务处理",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "SDLC",
+      "label": "SDLC · 链路层",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "Token Ring",
+      "label": "Token Ring · 局域网",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议都是 SNA 生态的组成部分，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "SDLC",
+        "同步数据链路控制",
+        "SNA 的数据链路层协议，HDLC 的前身，提供面向比特的可靠帧传输。",
+        "IBM SDLC"
+      ],
+      [
+        "Token Ring",
+        "令牌环",
+        "IBM 主导的局域网技术，SNA 网络常见的链路层承载。",
+        "IEEE 802.5"
+      ],
+      [
+        "VTAM",
+        "虚拟远程通信访问方法",
+        "主机上的 SNA 核心软件，管理会话、NAU 与网络资源。",
+        "IBM VTAM"
+      ],
+      [
+        "SNA Routing",
+        "SNA 路由",
+        "SNA 网络中的路径选择与拓扑更新机制。",
+        "IBM SNA"
+      ],
+      [
+        "APPC",
+        "高级程序间通信",
+        "基于 LU 6.2 的对等程序通信接口，用动词定义会话操作。",
+        "IBM APPC"
+      ],
+      [
+        "LU 6.2",
+        "逻辑单元类型 6.2",
+        "支持程序间通信的 LU 类型，APPC 的底层会话基础。",
+        "IBM LU 6.2"
+      ],
+      [
+        "APPN",
+        "高级对等网络",
+        "SNA 的对等网络扩展，支持动态路由与分布式会话管理。",
+        "IBM APPN"
+      ],
+      [
+        "HPR",
+        "高性能路由",
+        "APPN 的增强路由协议，提供快速会话建立与自适应路由。",
+        "IBM HPR"
+      ],
+      [
+        "AnyNet",
+        "任意网络",
+        "IBM 的 SNA/IP 互通方案，让 SNA 应用运行在 TCP/IP 网络上。",
+        "IBM AnyNet"
+      ],
+      [
+        "DLSw",
+        "数据链路交换",
+        "通过 TCP 隧道桥接远端 SNA/NetBIOS 流量，实现跨 IP 网络的链路层互联。",
+        "RFC 1795"
+      ],
+      [
+        "Enterprise Extender",
+        "企业扩展器",
+        "把 LU 6.2 流量封装在 UDP/IP 中，让 SNA 穿越现代 IP 网络。",
+        "RFC 2353"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "IBM SNA Reference · LU 6.2 · RFC 2353 (Enterprise Extender)"
+}

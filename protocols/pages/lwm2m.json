@@ -1,0 +1,408 @@
+{
+  "file": "lwm2m.html",
+  "abbr": "LwM2M",
+  "titleCn": "轻量机器到机器管理",
+  "eyebrow": "Lightweight Machine to Machine",
+  "crumb": "IOT / LAYER 7 / LWM2M",
+  "tagline": "物联网设备的远程管家。LwM2M 定义统一的对象模型，让服务器能读取传感器、升级固件、重启设备——不管设备是哪个厂商的。",
+  "facts": [
+    [
+      "协议族",
+      "物联网"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "OMA LwM2M 1.1"
+    ],
+    [
+      "承载",
+      "CoAP / DTLS 或 HTTP/TLS"
+    ],
+    [
+      "数据模型",
+      "对象 / 实例 / 资源"
+    ],
+    [
+      "典型操作",
+      "读 / 写 / 执行 / 观察"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "LwM2M 是 OMA 制定的<strong>设备管理协议</strong>。它在 CoAP 之上定义标准化的数据模型：设备信息、固件、电池、位置、连接管理等都被建模为对象（Object），每个对象包含若干资源（Resource）。",
+      "服务器通过 Read/Write/Execute/Observe 等操作管理设备。因为模型统一，管理平台无需为每个厂商写私有适配器——这是大规模设备部署的关键。"
+    ],
+    "callout": {
+      "title": "LwM2M 与 CoAP 的分工",
+      "text": "CoAP 提供<strong>传输与请求响应机制</strong>，LwM2M 定义<strong>管理什么、怎么组织</strong>。就像 HTTP 与 REST API 的关系：一个管怎么送，一个管送什么。"
+    }
+  },
+  "format": {
+    "title": "LwM2M 对象资源路径",
+    "en": "Object / Instance / Resource URI",
+    "intro": [
+      "LwM2M 用 URI 唯一定位一个资源：<code>/对象ID/实例ID/资源ID</code>。例如 <code>/3/0/0</code> 表示设备对象的制造商字段，<code>/5/0/3</code> 是固件对象的包版本。",
+      "下图按 URI 各段与操作类型排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "LWM2M RESOURCE URI · OMA 1.1",
+    "diagramSub": "Object / Instance / Resource · CoAP 操作 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "object",
+          "name": "Object ID",
+          "bits": "如 3 = Device",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "instance",
+          "name": "Instance ID",
+          "bits": "如 0",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "resource",
+          "name": "Resource ID",
+          "bits": "如 0 = Manufacturer",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "method",
+          "name": "CoAP Method",
+          "bits": "GET / PUT / POST",
+          "span": 8,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "value",
+          "name": "Resource Value",
+          "bits": "TLV / CBOR / JSON",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "observe",
+          "name": "Observe",
+          "bits": "订阅选项",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "auth",
+          "name": "Security",
+          "bits": "DTLS / 证书",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "bootstrap",
+          "name": "Bootstrap",
+          "bits": "初始配置",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "资源定位"
+      },
+      {
+        "color": "#25808e",
+        "label": "操作与编码"
+      },
+      {
+        "color": "#74569c",
+        "label": "资源值"
+      },
+      {
+        "color": "#a57322",
+        "label": "订阅与安全"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "object",
+      "name": "Object ID",
+      "zh": "对象标识",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#1f639e",
+      "desc": "标准化对象编号：0=Security，1=Server，3=Device，4=Connectivity Monitoring，5=Firmware Update，6=Location。厂商也可定义私有对象。",
+      "points": [
+        "3=Device · 5=Firmware",
+        "支持私有对象扩展"
+      ]
+    },
+    {
+      "key": "instance",
+      "name": "Object Instance",
+      "zh": "对象实例",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#1f639e",
+      "desc": "同一对象可以有多个实例。例如设备可连接多个服务器，每个 Server 对象实例代表一个账户关系；单实例对象固定用 0。",
+      "points": [
+        "多服务器对应多实例",
+        "单实例固定为 0"
+      ]
+    },
+    {
+      "key": "resource",
+      "name": "Resource ID",
+      "zh": "资源标识",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#25808e",
+      "desc": "对象内的具体数据项，如 Device 对象的 0=Manufacturer、1=Model、2=Serial Number、9=Battery Level。资源可以是单个值或多个实例。",
+      "points": [
+        "2=序列号 · 9=电量",
+        "可多实例"
+      ]
+    },
+    {
+      "key": "method",
+      "name": "CoAP Method",
+      "zh": "CoAP 方法",
+      "bits": "GET / PUT / POST",
+      "group": "操作与编码",
+      "color": "#25808e",
+      "desc": "Read 用 GET，Write 用 PUT/POST，Execute 用 POST。LwM2M 的操作语义映射到 CoAP 方法，因此能直接复用 CoAP 的重传与确认机制。",
+      "points": [
+        "Read → GET",
+        "Execute → POST"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "Resource Value",
+      "zh": "资源值",
+      "bits": "编码格式",
+      "group": "资源值",
+      "color": "#74569c",
+      "desc": "LwM2M 1.0 用 TLV 二进制编码，1.1 起支持 CBOR 与 JSON。传感器上报的数值、字符串与布尔值按资源定义的数据类型编码。",
+      "points": [
+        "TLV / CBOR / JSON",
+        "类型由对象定义决定"
+      ]
+    },
+    {
+      "key": "observe",
+      "name": "Observe Option",
+      "zh": "观察选项",
+      "bits": "CoAP 选项",
+      "group": "订阅与安全",
+      "color": "#a57322",
+      "desc": "服务器对资源发起 Observe 请求后，设备在数据变化时主动推送通知。这比轮询省电得多，特别适合电池供电设备。",
+      "points": [
+        "变化推送，减少轮询",
+        "需维护观察关系"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Security Object",
+      "zh": "安全对象",
+      "bits": "Object 0",
+      "group": "订阅与安全",
+      "color": "#a57322",
+      "desc": "Object 0 存储服务器地址、安全模式、身份凭据与密钥。支持 PSK、Raw Public Key 与 X.509 证书三种 DTLS 认证方式。",
+      "points": [
+        "Object 0 管凭据",
+        "PSK / RPK / 证书"
+      ]
+    },
+    {
+      "key": "bootstrap",
+      "name": "Bootstrap",
+      "zh": "引导配置",
+      "bits": "流程",
+      "group": "引导",
+      "color": "#8396a9",
+      "desc": "设备首次启动时从引导服务器获取初始的安全凭据与服务器地址。生产时烧录的身份凭证让设备在首次上线时完成安全入网。",
+      "points": [
+        "首次上线自动配置",
+        "生产烧录身份凭据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "对象模型",
+      "en": "Information Model",
+      "intro": [
+        "LwM2M 把设备能力抽象为三层：Object（一类功能）、Object Instance（具体实例）、Resource（数据项）。这种结构与文件系统的目录树类似，路径直观、易于调试。",
+        "标准对象由 OMA 注册并分配 ID，厂商可以定义私有对象来暴露特有功能，标准与扩展互不冲突。"
+      ],
+      "table": {
+        "head": [
+          "对象 ID",
+          "名称",
+          "典型资源"
+        ],
+        "rows": [
+          [
+            "0",
+            "Security",
+            "服务器地址、安全模式、密钥"
+          ],
+          [
+            "1",
+            "Server",
+            "生命周期、绑定、更新策略"
+          ],
+          [
+            "3",
+            "Device",
+            "厂商、型号、序列号、电量、重启"
+          ],
+          [
+            "5",
+            "Firmware Update",
+            "包版本、状态、执行更新"
+          ],
+          [
+            "6",
+            "Location",
+            "经纬度、海拔、时间戳"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "operations",
+      "num": "04",
+      "title": "管理操作",
+      "en": "Device Management Operations",
+      "intro": [
+        "服务器可对资源执行四种基本操作：Read 读取、Write 写入、Execute 执行动作、Observe 订阅变化。固件升级是这些操作组合出的典型流程。",
+        "设备也可以主动发起 Register 向服务器报到，或 Update 更新注册信息。"
+      ],
+      "table": {
+        "head": [
+          "操作",
+          "CoAP 方法",
+          "用途"
+        ],
+        "rows": [
+          [
+            "Read",
+            "GET",
+            "读取传感器值或设备信息"
+          ],
+          [
+            "Write",
+            "PUT / POST",
+            "修改配置参数"
+          ],
+          [
+            "Execute",
+            "POST",
+            "触发重启、固件安装等动作"
+          ],
+          [
+            "Observe",
+            "GET + Observe",
+            "订阅资源变化，被动接收通知"
+          ],
+          [
+            "Register / Update",
+            "POST",
+            "设备上线报到与续约"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "firmware",
+      "num": "05",
+      "title": "固件升级流程",
+      "en": "Firmware Update",
+      "intro": [
+        "LwM2M 的 Firmware Update 对象定义了标准升级状态机：服务器写入固件包URI，设备下载并校验，验证通过后执行更新，最后上报结果。",
+        "整个过程可断点续传、可取消、可回滚，并支持差分升级以减少流量——对带宽昂贵的 LPWAN 尤其重要。"
+      ],
+      "callout": {
+        "title": "升级是最危险的设备操作",
+        "text": "固件升级失败可能让设备变砖。LwM2M 要求设备先校验包完整性、确认电量充足，再执行更新。生产部署通常还会分批灰度升级。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "LwM2M 跑在 CoAP 之上，用 DTLS 加密；也可通过 HTTP/TLS 承载，便于云端管理平台接入。它与 6LoWPAN、LoRaWAN 等底层承载无关，可在多种物联网网络上运行。",
+        "在设备管理层面，它与 MQTT 互补：MQTT 负责遥测数据流，LwM2M 负责设备生命周期管理。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "设备管理平台 · 固件服务"
+        },
+        {
+          "label": "LwM2M",
+          "names": "对象模型 · Read/Write/Execute ← 当前协议"
+        },
+        {
+          "label": "承载",
+          "names": "CoAP（UDP 5683/5684）或 HTTP/TLS"
+        },
+        {
+          "label": "底层",
+          "names": "6LoWPAN · LoRaWAN · Ethernet"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · 承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DTLS",
+      "label": "DTLS · 安全层",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "6LoWPAN",
+      "label": "6LoWPAN · 网络承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 遥测互补",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "CBOR",
+      "label": "CBOR · 数据编码",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "LoRaWAN",
+      "label": "LoRaWAN · 广域承载",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "OMA LwM2M 1.1 · RFC 7252 · RFC 6690"
+}

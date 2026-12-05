@@ -1,0 +1,621 @@
+{
+  "file": "dns.html",
+  "abbr": "DNS",
+  "titleCn": "域名系统",
+  "eyebrow": "Domain Name System",
+  "crumb": "TCP/IP SUITE / LAYER 7 / DNS",
+  "tagline": "人类记名字，机器记数字。DNS 就是互联网的电话簿——把 www.example.com 翻译成 93.184.216.34，让每一次访问得以开始。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 1034 / RFC 1035"
+    ],
+    [
+      "发布",
+      "1983 年（Paul Mockapetris）"
+    ],
+    [
+      "默认端口",
+      "UDP 53（区域传送用 TCP 53）"
+    ],
+    [
+      "报文结构",
+      "12 字节头部 + 4 个变长区段"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DNS 是一个<strong>分布式、层级化的数据库</strong>。它把便于人类记忆的域名映射到 IP 地址，也承载邮件路由（MX）、服务发现（SRV）等信息。没有它，上网就得背下一串串数字。",
+      "查询从<strong>根域名服务器</strong>开始，逐级委托到顶级域（.com）、权威域（example.com），最终拿到答案。整个过程通常由本地递归解析器代你完成，你只需问一句「www.example.com 在哪」。"
+    ],
+    "callout": {
+      "title": "UDP 为主，TCP 为辅",
+      "text": "普通查询/应答短小，走 <em>UDP 53</em> 一次往返即可。当应答超过 512 字节（如大量记录、DNSSEC 签名），或进行区域传送（AXFR）时，改用可靠的 <em>TCP 53</em>。DoT / DoH 则把 DNS 装进 TLS / HTTPS。"
+    }
+  },
+  "format": {
+    "title": "DNS 报文格式",
+    "en": "DNS Message Format",
+    "intro": [
+      "所有 DNS 报文共享同一种结构：<strong>12 字节固定头部</strong>后跟四个区段——问题（Question）、回答（Answer）、授权（Authority）、附加（Additional）。头部中的四个计数字段分别指出各区段有多少条记录。",
+      "下图头部按真实位宽绘制；域名与资源记录是变长的，采用<strong>视觉跨度</strong>表示，方块宽度不代表真实字节数。"
+    ],
+    "diagramTitle": "DNS MESSAGE · HEADER + FOUR SECTIONS",
+    "diagramSub": "头部按真实位宽 · 变长字段为视觉跨度 · 颜色区分头部 / 问题 / 记录",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "id",
+          "name": "ID",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "qdcount",
+          "name": "QDCOUNT",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "ancount",
+          "name": "ANCOUNT",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "nscount",
+          "name": "NSCOUNT",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "arcount",
+          "name": "ARCOUNT",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "qname",
+          "name": "QNAME",
+          "bits": "变长",
+          "span": 20,
+          "color": "#74569c"
+        },
+        {
+          "key": "qtype",
+          "name": "QTYPE",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "qclass",
+          "name": "QCLASS",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "rr-name",
+          "name": "NAME",
+          "bits": "变长",
+          "span": 12,
+          "color": "#a84270"
+        },
+        {
+          "key": "rr-type",
+          "name": "TYPE",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#a84270"
+        },
+        {
+          "key": "rr-class",
+          "name": "CLASS",
+          "bits": "16 bit",
+          "span": 12,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "ttl",
+          "name": "TTL",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#a84270"
+        },
+        {
+          "key": "rdlength",
+          "name": "RDLENGTH",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "rdata",
+          "name": "RDATA",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文标识与控制"
+      },
+      {
+        "color": "#25808e",
+        "label": "区段计数"
+      },
+      {
+        "color": "#74569c",
+        "label": "问题区段"
+      },
+      {
+        "color": "#a84270",
+        "label": "资源记录"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "id",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "16 bit",
+      "group": "报文标识与控制",
+      "color": "#1f639e",
+      "desc": "由客户端随机生成的 16 位编号，用于把应答与查询配对。应答原样带回这个 ID。它也是早期 DNS 缓存投毒攻击的突破口——因此现代实现会同时随机化源端口。",
+      "points": [
+        "应答原样回显，用来匹配查询",
+        "与随机源端口共同抵御缓存投毒"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "16 bit",
+      "group": "报文标识与控制",
+      "color": "#1f639e",
+      "desc": "16 位标志字段，细分为：<em>QR</em>（0=查询/1=应答）、<em>Opcode</em>（查询类型）、<em>AA</em>（权威应答）、<em>TC</em>（报文被截断）、<em>RD</em>（期望递归）、<em>RA</em>（服务器支持递归）、3 位保留、<em>RCODE</em>（响应码，如 0=NOERROR、3=NXDOMAIN）。",
+      "points": [
+        "QR / Opcode / AA / TC / RD / RA / RCODE",
+        "RCODE=3 表示域名不存在（NXDOMAIN）"
+      ]
+    },
+    {
+      "key": "qdcount",
+      "name": "QDCOUNT",
+      "zh": "问题数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Question 区段中的条目数。普通查询为 <em>1</em>；应答中通常也为 1，用来回显原始问题。",
+      "points": [
+        "普通查询通常为 1",
+        "应答里回显原始问题"
+      ]
+    },
+    {
+      "key": "ancount",
+      "name": "ANCOUNT",
+      "zh": "回答数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Answer 区段中的资源记录条数。客户端真正要的结果就在这里。多条 A 记录会一起返回，实现简单的负载均衡。",
+      "points": [
+        "客户端要的答案在这里",
+        "多条记录可用于轮询负载均衡"
+      ]
+    },
+    {
+      "key": "nscount",
+      "name": "NSCOUNT",
+      "zh": "授权数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Authority 区段中的记录数，指出哪个服务器对该域名具有权威。递归解析过程中，根与顶级域服务器返回的「去问谁」就放在这里。",
+      "points": [
+        "返回权威服务器信息",
+        "递归解析的委托线索"
+      ]
+    },
+    {
+      "key": "arcount",
+      "name": "ARCOUNT",
+      "zh": "附加数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Additional 区段中的记录数，附带与查询相关但非直接答案的信息——典型如 NS 记录对应的 A/AAAA 地址（Glue 记录），让客户端不必再查一次。",
+      "points": [
+        "常携带 Glue 记录",
+        "减少额外往返"
+      ]
+    },
+    {
+      "key": "qname",
+      "name": "QNAME",
+      "zh": "查询域名",
+      "bits": "变长",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "要查询的域名，采用<strong>标签长度前缀</strong>编码：每个标签前加 1 字节长度，以 0 字节结尾。例如 <code>www.example.com</code> 编码为 <code>3www7example3com0</code>。这种格式支持压缩指针以缩短报文。",
+      "points": [
+        "标签前带长度字节，0 结尾",
+        "可用压缩指针指向已出现的域名"
+      ]
+    },
+    {
+      "key": "qtype",
+      "name": "QTYPE",
+      "zh": "查询类型",
+      "bits": "16 bit",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "想查询的记录类型：<em>1=A</em>、<em>28=AAAA</em>、<em>5=CNAME</em>、<em>15=MX</em>、<em>2=NS</em>、<em>16=TXT</em>、<em>255=ANY</em>。它决定了应答中 RDATA 的解释方式。",
+      "points": [
+        "A=1 · AAAA=28 · MX=15 · CNAME=5",
+        "决定 RDATA 的格式"
+      ]
+    },
+    {
+      "key": "qclass",
+      "name": "QCLASS",
+      "zh": "查询类别",
+      "bits": "16 bit",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "查询的类别空间，互联网使用中为 <em>IN=1</em>。其他类别（如 CH、HS）历史上用于实验性网络，现已极少见到。",
+      "points": [
+        "互联网查询固定为 IN=1",
+        "其他类别已基本不用"
+      ]
+    },
+    {
+      "key": "rr-name",
+      "name": "NAME",
+      "zh": "记录名",
+      "bits": "变长",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "这条资源记录所属的域名，编码方式与 QNAME 相同。在 Answer 区段中它通常回显查询名；在 CNAME 应答中则指向别名目标。",
+      "points": [
+        "与 QNAME 同编码",
+        "可使用域名压缩"
+      ]
+    },
+    {
+      "key": "rr-type",
+      "name": "TYPE",
+      "zh": "记录类型",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "本条记录的类型编号，与 QTYPE 取值空间相同。应答里它可能不同于查询类型——例如查询 A 时因别名而返回 CNAME 记录。",
+      "points": [
+        "与 QTYPE 共用编号空间",
+        "可能返回与查询不同的类型（如 CNAME）"
+      ]
+    },
+    {
+      "key": "rr-class",
+      "name": "CLASS",
+      "zh": "记录类别",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "记录所属类别，通常为 <em>IN</em>。DNSSEC 相关的 CDS、DNSKEY 等记录同样在这个类别下发布。",
+      "points": [
+        "通常为 IN",
+        "DNSSEC 记录也在 IN 类下"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "生存时间",
+      "bits": "32 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "以秒为单位的缓存有效期。递归解析器与浏览器会在此时间内直接使用缓存答案，不再询问权威服务器。TTL 越小，变更生效越快，但查询负载越高。",
+      "points": [
+        "单位：秒",
+        "过期后必须重新解析"
+      ]
+    },
+    {
+      "key": "rdlength",
+      "name": "RDLENGTH",
+      "zh": "数据长度",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "紧跟其后的 RDATA 字段的字节数。解析器必须先读它，才能知道该为这条记录取多少数据。",
+      "points": [
+        "以字节为单位",
+        "决定 RDATA 的边界"
+      ]
+    },
+    {
+      "key": "rdata",
+      "name": "RDATA",
+      "zh": "记录数据",
+      "bits": "变长",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "记录的实际内容，格式由 TYPE 决定：A 记录是 <strong>4 字节 IPv4 地址</strong>，AAAA 是 16 字节，CNAME/NS 是域名，MX 是优先级 + 交换主机名，TXT 是一串字符串。",
+      "points": [
+        "格式随 TYPE 而变",
+        "A 记录为 4 字节二进制地址"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "hierarchy",
+      "num": "03",
+      "title": "域名空间与解析过程",
+      "en": "Name Space and Resolution",
+      "intro": [
+        "域名空间是一棵<strong>倒立的树</strong>：根（.）在下，顶级域（.com、.cn）居中，二级域（example.com）在上，主机名（www）是叶子。每一级由不同的服务器负责，形成天然的分布式结构。",
+        "一次典型解析：本地缓存 → 递归解析器 → 根服务器（告诉你 .com 在哪）→ 顶级域服务器（告诉你 example.com 的权威在哪）→ 权威服务器（给出 A 记录）→ 层层缓存后返回客户端。"
+      ],
+      "callout": {
+        "title": "递归与迭代的分工",
+        "text": "客户端向递归解析器发出的是<strong>递归查询</strong>——「你必须给我最终答案」；解析器向各级服务器发出的是<strong>迭代查询</strong>——「我不知道，但你可以去问它」。根服务器只回答委托线索，从不替你跑完全程。"
+      }
+    },
+    {
+      "id": "records",
+      "num": "04",
+      "title": "常见资源记录",
+      "en": "Resource Record Types",
+      "intro": [
+        "DNS 不只是「域名 → IP」。它通过不同类型的资源记录承载多种映射关系，以下是一些最常用的类型："
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "编号",
+          "作用",
+          "RDATA 内容"
+        ],
+        "rows": [
+          [
+            "A",
+            "1",
+            "域名指向 IPv4 地址",
+            "4 字节 IP"
+          ],
+          [
+            "AAAA",
+            "28",
+            "域名指向 IPv6 地址",
+            "16 字节 IP"
+          ],
+          [
+            "CNAME",
+            "5",
+            "域名别名，指向另一个域名",
+            "域名"
+          ],
+          [
+            "NS",
+            "2",
+            "指定该域的权威服务器",
+            "域名"
+          ],
+          [
+            "MX",
+            "15",
+            "邮件交换服务器及优先级",
+            "优先级 + 域名"
+          ],
+          [
+            "TXT",
+            "16",
+            "任意文本，常用于 SPF/域名验证",
+            "字符串"
+          ],
+          [
+            "SOA",
+            "6",
+            "区域起始记录，含管理员与序列号",
+            "多字段结构"
+          ],
+          [
+            "PTR",
+            "12",
+            "反向解析：IP 指向域名",
+            "域名"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cache",
+      "num": "05",
+      "title": "缓存、安全与隐私",
+      "en": "Caching and Security",
+      "intro": [
+        "DNS 的高效很大程度依赖<strong>多级缓存</strong>：浏览器、操作系统、本地解析器、各级服务器都会按 TTL 缓存答案。这也意味着修改 DNS 后需要等 TTL 过期才能全球生效。",
+        "传统 DNS 没有认证与加密，容易被窃听、篡改或投毒。<strong>DNSSEC</strong> 用数字签名验证应答来源与完整性；<strong>DoT</strong>（853 端口）与 <strong>DoH</strong>（443 端口）则把查询装进 TLS 以保护隐私。"
+      ],
+      "table": {
+        "head": [
+          "技术",
+          "解决问题",
+          "代价"
+        ],
+        "rows": [
+          [
+            "DNSSEC",
+            "应答来源验证与完整性",
+            "报文变大、部署复杂"
+          ],
+          [
+            "DoT / DoH",
+            "查询内容不被窃听篡改",
+            "加密开销、绕过企业策略"
+          ],
+          [
+            "随机源端口",
+            "降低缓存投毒成功率",
+            "需网络设备配合"
+          ],
+          [
+            "EDNS0",
+            "支持大报文与扩展选项",
+            "兼容性需测试"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "DNS 是典型的应用层协议，通常封装在 UDP 中（端口 53），大报文与区域传送改用 TCP。它是几乎所有互联网应用的<strong>第一步</strong>——HTTP、SMTP、MQTT 建立连接前都要先解析域名。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · SMTP · MQTT ← 依赖 DNS 解析"
+        },
+        {
+          "label": "L7 · 应用",
+          "names": "DNS ← 当前协议 · DNSSEC · DoH",
+          "focus": true
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 53（常规） · TCP 53（区域传送）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "8",
+  "related": [
+    {
+      "abbr": "UDP",
+      "label": "UDP · 常规承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 大报文承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DNSSEC",
+      "label": "DNSSEC · 安全扩展",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "mDNS",
+      "label": "mDNS · 局域网解析",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "DHCP",
+      "label": "DHCP · 下发 DNS 地址",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · DoT / DoH",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "HTTPS",
+      "label": "HTTPS · 基于 DNS 定位",
+      "color": "#4a64ad"
+    }
+  ],
+  "reference": "RFC 1034 · RFC 1035 · RFC 4033",
+  "variants": {
+    "num": "7",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "DNSSEC 为应答加签、mDNS 做局域网零配置、DNS SRV 发现服务、ENUM 把电话号码映射进域名树——它们都建立在<strong>同一套域名与资源记录机制</strong>之上。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "DNSSEC",
+        "DNS 安全扩展",
+        "为 DNS 应答提供来源验证与完整性。",
+        "RFC 4033"
+      ],
+      [
+        "mDNS",
+        "多播 DNS",
+        "局域网内无服务器的主机名解析。",
+        "RFC 6762"
+      ],
+      [
+        "DNS SRV",
+        "DNS 服务定位",
+        "通过 DNS 发现 SIP 等服务端点。",
+        "RFC 2782"
+      ],
+      [
+        "ENUM",
+        "电话号码映射",
+        "把 E.164 号码映射为 DNS 中的 URI。",
+        "RFC 3761"
+      ]
+    ]
+  }
+}

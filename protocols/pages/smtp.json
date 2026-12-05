@@ -1,0 +1,575 @@
+{
+  "file": "smtp.html",
+  "abbr": "SMTP",
+  "titleCn": "简单邮件传输协议",
+  "eyebrow": "Simple Mail Transfer Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 7 / SMTP",
+  "tagline": "互联网的邮政系统。SMTP 用一串简短的命令把邮件从发件人推向收件服务器，三十多年过去，它依然是电子邮件传输的核心。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 5321 / RFC 5322"
+    ],
+    [
+      "发布",
+      "1982 年"
+    ],
+    [
+      "默认端口",
+      "25 / 587 / 465"
+    ],
+    [
+      "工作模式",
+      "推式 · 文本命令/响应"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SMTP 是一种<strong>推式协议</strong>：发件方主动把邮件推送到服务器，服务器再逐跳转发，直到抵达收件人的邮件服务器。与之相对，POP3 和 IMAP 是<strong>拉式协议</strong>——收件人从服务器取回邮件。",
+      "一次 SMTP 会话是纯粹的文本对话：客户端发命令，服务器回三位状态码。命令简洁到只有 <code>EHLO</code>、<code>MAIL FROM</code>、<code>RCPT TO</code>、<code>DATA</code> 几条，却支撑起全球电子邮件系统。"
+    ],
+    "callout": {
+      "title": "25、587 与 465 的区别",
+      "text": "<em>25</em> 用于服务器之间的邮件中继；<em>587</em> 是邮件客户端提交邮件的标准端口，通常要求 STARTTLS 与认证；<em>465</em> 是历史遗留的隐式 TLS 端口（SMTPS），如今被 RFC 8314 重新标准化。"
+    }
+  },
+  "format": {
+    "title": "邮件报文结构",
+    "en": "Mail Message Format",
+    "intro": [
+      "SMTP 负责<strong>怎么送</strong>（RFC 5321），RFC 5322 负责<strong>送什么</strong>：邮件由头部与正文组成，中间用一个空行分隔。头部是若干 <code>字段名: 值</code> 的文本行，正文默认 ASCII，附件需经 MIME 编码。",
+      "文本协议没有位级布局，下图方块采用<strong>视觉跨度</strong>展示一封典型邮件的内部结构。"
+    ],
+    "diagramTitle": "RFC 5322 MESSAGE · HEADERS + BODY",
+    "diagramSub": "文本协议 · 方块为视觉跨度 · 头部与正文以空行分隔",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "from",
+          "name": "From",
+          "bits": "头部",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "to",
+          "name": "To",
+          "bits": "头部",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "subject",
+          "name": "Subject",
+          "bits": "头部",
+          "span": 8,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "date",
+          "name": "Date",
+          "bits": "头部",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "message-id",
+          "name": "Message-ID",
+          "bits": "头部",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "mime-version",
+          "name": "MIME-Version",
+          "bits": "头部",
+          "span": 10,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "content-type",
+          "name": "Content-Type",
+          "bits": "头部",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "cte",
+          "name": "Content-Transfer-Encoding",
+          "bits": "头部",
+          "span": 20,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "blank",
+          "name": "空行 CRLF",
+          "bits": "2 字节",
+          "span": 32,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "body",
+          "name": "Message Body",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "基本头部"
+      },
+      {
+        "color": "#25808e",
+        "label": "标识与版本"
+      },
+      {
+        "color": "#74569c",
+        "label": "内容描述"
+      },
+      {
+        "color": "#8396a9",
+        "label": "分隔符"
+      },
+      {
+        "color": "#a84270",
+        "label": "正文"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "from",
+      "name": "From",
+      "zh": "发件人",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "邮件作者的地址，格式如 <code>Alice &lt;alice@example.com&gt;</code>。注意它与 SMTP 信封里的 <code>MAIL FROM</code> 不同——后者是实际投递用的<strong>退回地址</strong>，两者可以不一致。",
+      "points": [
+        "展示给收件人的作者身份",
+        "与信封 MAIL FROM 不必相同"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "To",
+      "zh": "收件人",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "主要收件人列表，可有多个地址。抄送与密送分别使用 <code>Cc</code> 与 <code>Bcc</code>；Bcc 不会出现在最终投递给其他收件人的副本里。",
+      "points": [
+        "支持多个地址",
+        "Bcc 对其他收件人不可见"
+      ]
+    },
+    {
+      "key": "subject",
+      "name": "Subject",
+      "zh": "主题",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "邮件主题。包含非 ASCII 字符时必须按 RFC 2047 编码，形如 <code>=?UTF-8?B?...?=</code>。现代客户端会自动解码显示。",
+      "points": [
+        "非 ASCII 需 RFC 2047 编码",
+        "客户端自动解码显示"
+      ]
+    },
+    {
+      "key": "date",
+      "name": "Date",
+      "zh": "日期",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "邮件创建时间，带时区信息，如 <code>Mon, 5 Dec 2026 17:00:00 +0800</code>。反垃圾系统常检查它与实际接收时间的差距。",
+      "points": [
+        "包含时区偏移",
+        "时间异常是可疑信号"
+      ]
+    },
+    {
+      "key": "message-id",
+      "name": "Message-ID",
+      "zh": "消息标识",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "全局唯一的邮件标识符，形如 <code>&lt;abc123@example.com&gt;</code>。用于会话线索（In-Reply-To / References）与去重，邮件线程靠它串起来。",
+      "points": [
+        "全局唯一",
+        "支撑邮件线程与去重"
+      ]
+    },
+    {
+      "key": "mime-version",
+      "name": "MIME-Version",
+      "zh": "MIME 版本",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "声明使用 MIME 规范，通常为 <code>1.0</code>。MIME（多用途互联网邮件扩展）让邮件能承载富文本、图片与二进制附件。",
+      "points": [
+        "通常为 1.0",
+        "是多附件与富文本的基础"
+      ]
+    },
+    {
+      "key": "content-type",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "头部字段",
+      "group": "内容描述",
+      "color": "#74569c",
+      "desc": "正文的媒体类型：<code>text/plain</code>、<code>text/html</code>，或 <code>multipart/mixed</code>（正文 + 附件）、<code>multipart/alternative</code>（纯文本与 HTML 两版）。边界参数用 <code>boundary=</code> 指定。",
+      "points": [
+        "multipart 支持多段内容",
+        "boundary 定义分段边界"
+      ]
+    },
+    {
+      "key": "cte",
+      "name": "Content-Transfer-Encoding",
+      "zh": "传输编码",
+      "bits": "头部字段",
+      "group": "内容描述",
+      "color": "#74569c",
+      "desc": "把二进制内容转成 SMTP 可安全传输的 ASCII 形式。常见值：<em>7bit</em>、<em>8bit</em>、<em>base64</em>（附件常用）、<em>quoted-printable</em>（带少量非 ASCII 的文本）。",
+      "points": [
+        "base64 用于二进制附件",
+        "quoted-printable 适合文本内容"
+      ]
+    },
+    {
+      "key": "blank",
+      "name": "Empty Line",
+      "zh": "空行分隔符",
+      "bits": "CRLF CRLF",
+      "group": "分隔符",
+      "color": "#8396a9",
+      "desc": "一个仅含 CRLF 的空行，标志头部结束。解析器读到它之后，所有内容都被视为正文——即使看起来像 <code>From:</code> 的行也不再是头部。",
+      "points": [
+        "标志头部结束",
+        "之后所有内容都是正文"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Message Body",
+      "zh": "邮件正文",
+      "bits": "变长",
+      "group": "正文",
+      "color": "#a84270",
+      "desc": "邮件的实际内容。在多段邮件中，正文由 boundary 分隔为多个部分，每部分有自己的 Content-Type 与 Content-Transfer-Encoding。SMTP 以仅含一个句点 <code>.</code> 的行作为 DATA 命令的结束标志。",
+      "points": [
+        "以单独一行「.」结束传输",
+        "多段内容由 boundary 分隔"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "session",
+      "num": "03",
+      "title": "一次 SMTP 会话",
+      "en": "Session Flow",
+      "intro": [
+        "客户端连上服务器后，服务器先回 <code>220</code> 问候。客户端用 <code>EHLO</code> 打招呼并获知服务器能力，随后依次声明发件人、收件人，最后用 <code>DATA</code> 发送完整邮件内容。",
+        "所有命令都以 CRLF 结尾；正文部分以单独一行的句点 <code>.</code> 结束。为防止正文里真有句点行，发送端会做「点填充」（在句点前再加一个点）。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "客户端命令",
+          "服务器响应"
+        ],
+        "rows": [
+          [
+            "连接",
+            "（等待）",
+            "220 example.com ESMTP ready"
+          ],
+          [
+            "问候",
+            "EHLO client.example.org",
+            "250-... 能力列表"
+          ],
+          [
+            "发件人",
+            "MAIL FROM:&lt;alice@example.org&gt;",
+            "250 OK"
+          ],
+          [
+            "收件人",
+            "RCPT TO:&lt;bob@example.com&gt;",
+            "250 OK"
+          ],
+          [
+            "传输正文",
+            "DATA",
+            "354 End with &lt;CRLF&gt;.&lt;CRLF&gt;"
+          ],
+          [
+            "结束",
+            "（发送邮件内容 + .）",
+            "250 Message accepted"
+          ],
+          [
+            "断开",
+            "QUIT",
+            "221 Bye"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "codes",
+      "num": "04",
+      "title": "响应状态码",
+      "en": "Reply Codes",
+      "intro": [
+        "SMTP 响应是三位数字加一段说明文字。第一位定义结果类别，后两位细化原因——这套简短编码让自动化客户端能可靠判断每一步该继续还是重试。"
+      ],
+      "table": {
+        "head": [
+          "类别",
+          "含义",
+          "典型例子"
+        ],
+        "rows": [
+          [
+            "2xx",
+            "成功，命令已完成",
+            "220 服务就绪 · 250 操作完成 · 221 关闭连接"
+          ],
+          [
+            "3xx",
+            "中间响应，等待更多输入",
+            "354 开始输入邮件内容，以 . 结束"
+          ],
+          [
+            "4xx",
+            "临时失败，稍后可重试",
+            "421 服务不可用 · 450 邮箱暂时拒绝 · 452 存储不足"
+          ],
+          [
+            "5xx",
+            "永久失败，不应重试",
+            "500 语法错误 · 550 邮箱不存在 · 554 事务失败"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "num": "05",
+      "title": "中继、反垃圾与安全",
+      "en": "Relay and Anti-Spam",
+      "intro": [
+        "早期 SMTP 默认开放中继，垃圾邮件制造者可借任意服务器转发邮件。现代服务器必须配置 Relay 策略：只允许本域用户提交，或对 Relay 请求强制认证。",
+        "由于 SMTP 本身没有身份验证机制，业界在其之上叠加了多种技术，从传输加密到域名级签名，形成多层防御。"
+      ],
+      "table": {
+        "head": [
+          "技术",
+          "解决什么问题",
+          "大致原理"
+        ],
+        "rows": [
+          [
+            "STARTTLS",
+            "传输被窃听",
+            "在已有 SMTP 连接上升级为 TLS"
+          ],
+          [
+            "SPF",
+            "伪造发件域名",
+            "用 DNS TXT 声明哪些 IP 可发信"
+          ],
+          [
+            "DKIM",
+            "邮件内容被篡改",
+            "用域名私钥签名，收方用 DNS 公钥验签"
+          ],
+          [
+            "DMARC",
+            "SPF/DKIM 失败后怎么办",
+            "发布策略并要求对齐与举报"
+          ],
+          [
+            "SPF/DKIM/DMARC",
+            "三者协同",
+            "验证来源 + 完整性 + 处置策略"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mime",
+      "num": "06",
+      "title": "MIME 与附件",
+      "en": "MIME and Attachments",
+      "intro": [
+        "原始 SMTP 只能传输 7 位 ASCII 文本。MIME 通过<strong>分段结构</strong>与<strong>传输编码</strong>突破了这个限制：一个 multipart 邮件可以同时包含纯文本、HTML、图片和任意二进制附件。",
+        "每部分用自己的 Content-Type 与 Content-Transfer-Encoding 描述，接收端按 boundary 切分后分别解码。"
+      ],
+      "callout": {
+        "title": "base64 为什么会变大",
+        "text": "base64 把每 <strong>3 字节</strong>二进制数据编码为 <strong>4 个</strong>ASCII 字符，体积增加约 33%。这是为了让数据只使用 SMTP 能安全传输的字符——今天的 MIME 仍沿用这个设计以保持兼容。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "07",
+      "title": "与 POP3 / IMAP 的分工",
+      "en": "SMTP vs POP3 vs IMAP",
+      "intro": [
+        "三者构成电子邮件的完整链路：SMTP 负责<strong>发送与中继</strong>，POP3 / IMAP 负责<strong>收取与阅读</strong>。混淆它们是最常见的理解误区。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "方向",
+          "端口",
+          "特点"
+        ],
+        "rows": [
+          [
+            "SMTP",
+            "推：客户端 → 服务器 → 服务器",
+            "25 / 587 / 465",
+            "负责投递与中继，不管理邮箱"
+          ],
+          [
+            "POP3",
+            "拉：服务器 → 客户端",
+            "110 / 995",
+            "下载到本地，默认删除服务器副本"
+          ],
+          [
+            "IMAP",
+            "双向同步",
+            "143 / 993",
+            "邮件留在服务器，多设备状态同步"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "08",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "SMTP 是应用层协议，依赖 TCP 提供可靠的有序字节流——邮件正文丢失一个字节都可能导致内容损坏。加密版本在 SMTP 与 TCP 之间插入 TLS，即 SMTPS 或 STARTTLS。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "SMTP ← 当前协议 · POP3 · IMAP · MIME"
+        },
+        {
+          "label": "L6 · 表示",
+          "names": "TLS（STARTTLS / SMTPS）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP：25 · 587 · 465"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "10",
+  "related": [
+    {
+      "abbr": "TCP",
+      "label": "TCP · 可靠承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · MX / SPF / DKIM",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · STARTTLS",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "POP3",
+      "label": "POP3 · 收取邮件",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IMAP",
+      "label": "IMAP · 同步邮箱",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "HTTPS",
+      "label": "HTTPS · Web 邮箱",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "mTLS",
+      "label": "mTLS · 双向认证",
+      "color": "#8396a9"
+    }
+  ],
+  "reference": "RFC 5321 · RFC 5322 · RFC 8314",
+  "variants": {
+    "num": "9",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "SMTP 只负责<strong>发送与中继</strong>；POP3 把邮件拉到本地，IMAP 在服务器端管理邮箱并同步状态。三者合起来才构成完整的邮件访问链路。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "POP3",
+        "邮局协议 v3",
+        "将邮件从服务器拉取到本地。",
+        "RFC 1939"
+      ],
+      [
+        "IMAP",
+        "互联网消息访问协议",
+        "在服务器端管理邮箱并同步状态。",
+        "RFC 3501"
+      ]
+    ]
+  }
+}

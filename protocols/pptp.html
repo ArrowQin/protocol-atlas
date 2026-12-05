@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPTP · 点对点隧道协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 2 / PPTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">PPTP: Point-to-Point Tunneling Protocol</div>
+      <h1>PPTP <span>点对点隧道协议</span></h1>
+      <p class="hero-tagline">最早被广泛部署的 VPN 协议之一。PPTP 把 PPP 帧用 GRE 封装穿过 IP 网络，用 MS-CHAPv2 认证、MPPE 加密，配置简单但安全性已过时。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft / IETF</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层 · 数据链路</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2637</dd></div><div class="fact-row"><dt>控制端口</dt><dd>TCP 1723</dd></div><div class="fact-row"><dt>数据封装</dt><dd>GRE（IP 协议 47）</dd></div><div class="fact-row"><dt>加密</dt><dd>MPPE（RC4）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>PPTP 是 Microsoft 主导开发的<strong>早期 VPN 协议</strong>，把 PPP 帧封装在 GRE 隧道中穿越 IP 网络。它分两条通道：TCP 1723 用于建立、管理与断开隧道的<strong>控制连接</strong>，GRE（IP 协议号 47）承载加密后的<strong>数据帧</strong>。</p><p>PPTP 沿用了 PPP 的认证机制（PAP/CHAP/MS-CHAPv2）与 MPPE 加密。它的最大优点是<strong>配置极其简单</strong>，几乎所有操作系统内置客户端，因此在 1990–2000 年代广泛部署。</p><p>然而 PPTP 的安全性已被认定不足：MS-CHAPv2 的 NT 哈希极易被离线破解，MPPE 使用 RC4，且协议没有完整性保护。现代环境应改用 WireGuard、IPsec 或 OpenVPN。</p></div><div class="callout"><b>PPTP 与 L2TP 的区别：</b>PPTP 用 GRE 封装且自带加密（MPPE）；L2TP 本身不加密，通常配合 IPsec 提供安全。两者都属于第 2 层隧道协议，但 L2TP/IPsec 的安全性显著更强。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>PPTP 控制消息格式</h2><span class="section-en">PPTP Control Message</span></div>
+    <div class="prose"><p>PPTP 控制连接运行在 TCP 1723 上，消息由固定 8 字节头加控制数据组成。头部的 Cookie 字段用于同步与识别。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PPTP CONTROL MESSAGE · RFC 2637</div>
+          <div class="diagram-sub">8 字节控制头 · 隧道与会话寻址 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Message Type">Message Type</span><span class="fbits">2 B</span></div><div class="bit" data-field="cookie" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Cookie">Cookie</span><span class="fbits">4 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control Data">Control Data</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>长度与类型</span><span style="--c:#25808e"><i></i>同步 Cookie</span><span style="--c:#74569c"><i></i>控制数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "消息长度",
+      "bits": "2 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "整个控制消息的长度（含 8 字节头）。接收方据此从 TCP 流中切分消息。",
+      "points": [
+        "含头总长度",
+        "TCP 分帧"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "2 字节",
+      "group": "长度与类型",
+      "color": "#1f639e",
+      "desc": "1=StartControlConnectionRequest/Reply，2=StopCC，3=OutgoingCallRequest/Reply，4=IncomingCall，5=IncomingCallConnected，7=WANErrorNotify，9=SetLinkInfo。",
+      "points": [
+        "1 建连 · 3 呼出 · 7 错误",
+        "决定控制流程"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Cookie",
+      "zh": "同步标识",
+      "bits": "4 字节",
+      "group": "同步 Cookie",
+      "color": "#25808e",
+      "desc": "固定为 0x1A2B3C4D，用于接收方定位消息边界与验证对端。在数据包的 GRE 头中也有类似标识。",
+      "points": [
+        "固定值 0x1A2B3C4D",
+        "用于同步与识别"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Control Data",
+      "zh": "控制数据",
+      "bits": "变长",
+      "group": "控制数据",
+      "color": "#74569c",
+      "desc": "依消息类型而定：协议版本、隧道 ID、会话 ID、呼叫序号、Bearer 类型、浮点序号位等。",
+      "points": [
+        "版本/隧道ID/会话ID",
+        "携带协商参数"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="tunnel">
+      <div class="section-head"><span class="section-num">03</span><h2>隧道与会话建立</h2><span class="section-en">Tunnel &amp; Session Setup</span></div><div class="prose"><p>PPTP 分两层建立：先建立隧道控制连接，再在隧道内建立 PPP 会话。</p></div><div class="callout"><b>GRE 中的数据封装：</b>PPP 帧被封装在 GRE 头（IP 协议 47）中，GRE 头携带 Call ID 用于区分同一隧道内的多个会话。防火墙若只放行 TCP 1723 而阻断 GRE，隧道将建立但无法传数据。</div><table class="addr-table"><thead><tr><th>阶段</th><th>消息</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td>StartControlConnectionRequest/Reply</td><td>在 TCP 1723 上建立控制连接，交换版本与功能</td></tr><tr><td>2</td><td>OutgoingCallRequest/Reply</td><td>请求建立 PPP 会话，分配 Call ID</td></tr><tr><td>3</td><td>PPP LCP/NCP</td><td>在 GRE 通道内协商 PPP 链路（LCP）与 IP 参数（IPCP）</td></tr><tr><td>4</td><td>MS-CHAPv2 认证</td><td>PPP 阶段完成用户认证</td></tr><tr><td>5</td><td>MPPE 加密启动</td><td>协商 MPPE 密钥，后续数据加密传输</td></tr><tr><td>6</td><td>StopCCRequest/Reply</td><td>断开会话与隧道</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">04</span><h2>安全性分析</h2><span class="section-en">Security Analysis</span></div><div class="prose"><p>PPTP 已被证实存在多项严重安全缺陷：</p><p><strong>MS-CHAPv2 弱哈希</strong>：响应中的 NT 哈希可被分离并离线暴力破解，现代 GPU 集群可在数小时内破解常见密码。</p><p><strong>MPPE 使用 RC4</strong>：密钥从 NT 哈希派生，若哈希被破解，加密形同虚设；且 RC4 本身已被认为不安全。</p><p><strong>无消息完整性</strong>：GRE 数据未做认证，可被注入或篡改。</p></div><div class="callout"><b>结论：不要再用 PPTP：</b>即使打过补丁，PPTP 的安全模型仍落后于现代标准。需要兼容老客户端时可用作最后手段，但新部署应选择 WireGuard、IKEv2/IPsec 或 OpenVPN。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>PPTP 是第 2 层隧道协议，把完整的 PPP 帧封装后穿越 IP 网络。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">内层 IP 包（用户的实际流量）</span></div><div class="stack-layer"><span class="slabel">L2 · PPP</span><span class="snames">PPP 帧 · LCP/NCP · MS-CHAPv2 · MPPE</span></div><div class="stack-layer"><span class="slabel">PPTP</span><span class="snames">GRE 封装（Call ID 复用）← 当前层</span></div><div class="stack-layer"><span class="slabel">控制通道</span><span class="snames">TCP 1723（隧道管理）</span></div><div class="stack-layer"><span class="slabel">L3 · 承载</span><span class="snames">外层 IP（GRE 协议号 47）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>PPTP 与下列隧道协议同属第 2 层 VPN 家族，但安全模型差异很大。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>MS-CHAPv2</td><td>微软质询握手认证协议 v2</td><td>PPTP 常用的认证协议，挑战—响应机制，但 NT 哈希易被离线破解。</td><td>RFC 2759</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=L2TP"><span class="rdot"></span>L2TP · 第 2 层隧道</a><a class="rel-chip" style="--c:#25808e" href="/#p=PPP"><span class="rdot"></span>PPP · PPTP 封装的对象</a><a class="rel-chip" style="--c:#74569c" href="/#p=IPsec"><span class="rdot"></span>IPsec · 更安全的替代</a><a class="rel-chip" style="--c:#a57322" href="/#p=WireGuard"><span class="rdot"></span>WireGuard · 现代 VPN</a><a class="rel-chip" style="--c:#8396a9" href="/#p=NTLM"><span class="rdot"></span>NTLM · 哈希来源</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=GRE"><span class="rdot"></span>GRE · 数据封装</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2637 · RFC 2759 · MS-PPPT</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

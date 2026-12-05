@@ -1,0 +1,357 @@
+{
+  "file": "drda.html",
+  "abbr": "DRDA",
+  "titleCn": "分布式关系数据库架构",
+  "eyebrow": "DRDA: Distributed Relational Database Architecture",
+  "crumb": "IBM / MAINFRAME / LAYER 7 / DRDA",
+  "tagline": "IBM DB2 的「SQL 语言」。DRDA 定义了客户端与远程 DB2 之间如何建立会话、绑定 SQL 语句与获取结果集，是大型机数据库访问的核心协议。",
+  "facts": [
+    [
+      "协议族",
+      "IBM"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用"
+    ],
+    [
+      "标准",
+      "IBM DRDA · DDM"
+    ],
+    [
+      "默认端口",
+      "50000 / TCP（DB2 LUW）"
+    ],
+    [
+      "数据格式",
+      "DDM（分布式数据管理）"
+    ],
+    [
+      "典型应用",
+      "DB2 · z/OS 大型机"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DRDA 是 IBM 制定的<strong>分布式数据库访问协议</strong>，让客户端访问远程 DB2 数据库就像访问本地一样。它定义了从连接建立、SQL 语句准备与执行，到结果集返回与事务管理的完整流程。",
+      "DRDA 基于 <strong>DDM（Distributed Data Management）</strong>架构，用一种分层的命令—响应模型：客户端发送 DDM 命令（如 ACCSEC、BIND、EXCSQLSTT），服务器返回对应的响应与数据。SQL 语句与参数用 DRDA 的数据类型编码。",
+      "DRDA 支持<strong>两阶段提交（2PC）</strong>，可协调跨多个 DB2 实例的分布式事务。它是 IBM 大型机数据库生态的关键，与 Microsoft 的 TDS（SQL Server）形成对应。"
+    ],
+    "callout": {
+      "title": "DRDA 与 TDS 的对应",
+      "text": "DRDA 之于 DB2，正如 TDS 之于 SQL Server：都是数据库客户端—服务器协议，都处理连接、SQL 执行与结果返回。但 DRDA 基于 DDM 架构，编码方式不同。"
+    }
+  },
+  "format": {
+    "title": "DDM 命令结构",
+    "en": "DDM Command Structure",
+    "intro": [
+      "DRDA 的报文基于 <strong>DDM（Distributed Data Management）</strong>命令格式：每个命令由长度、魔术字节、格式类型、命令码与参数组成，参数本身也是嵌套的 DDM 结构。"
+    ],
+    "diagramTitle": "DDM COMMAND · DRDA",
+    "diagramSub": "长度 · 命令码 · 嵌套参数 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "magic",
+          "name": "Magic",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "fmt",
+          "name": "Format",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "6 B",
+          "span": 5,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "rdbnam",
+          "name": "RDBNAM",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "sqlstt",
+          "name": "SQLSTT",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "parms",
+          "name": "Parameters",
+          "bits": "变长",
+          "span": 6,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "DDM 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "命令码"
+      },
+      {
+        "color": "#74569c",
+        "label": "关键参数"
+      },
+      {
+        "color": "#a57322",
+        "label": "嵌套参数"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "4 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "整个 DDM 命令的长度（含自身）。DDM 用长度前缀分帧，接收方据此从 TCP 流中切出完整命令。",
+      "points": [
+        "含头的命令长度",
+        "用于 TCP 分帧"
+      ]
+    },
+    {
+      "key": "magic",
+      "name": "Magic",
+      "zh": "魔术字节",
+      "bits": "1 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "固定为 0x0A（D0 的编码），标识这是一个 DDM 数据流。接收方据此识别 DRDA 协议。",
+      "points": [
+        "固定值 0x0A",
+        "标识 DDM 流"
+      ]
+    },
+    {
+      "key": "fmt",
+      "name": "Format",
+      "zh": "格式类型",
+      "bits": "1 字节",
+      "group": "DDM 头",
+      "color": "#1f639e",
+      "desc": "指明命令的格式类别（如 DDM 命令、SQL 子命令等），决定后续命令码的解释方式。",
+      "points": [
+        "决定命令解析",
+        "影响命令码含义"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令码",
+      "bits": "6 字节",
+      "group": "命令码",
+      "color": "#25808e",
+      "desc": "DDM 命令的唯一标识，如 0x200A（ACCSEC 安全协商）、0x2408（BIND）、0x240D（EXCSQLSTT 执行 SQL）。",
+      "points": [
+        "如 EXCSQLSTT",
+        "决定操作类型"
+      ]
+    },
+    {
+      "key": "rdbnam",
+      "name": "RDBNAM",
+      "zh": "关系数据库名",
+      "bits": "变长",
+      "group": "关键参数",
+      "color": "#74569c",
+      "desc": "目标数据库的名称（Relational Database Name），用于标识要访问的 DB2 实例，特别是跨系统访问时。",
+      "points": [
+        "目标 DB2 实例",
+        "用于数据库定位"
+      ]
+    },
+    {
+      "key": "sqlstt",
+      "name": "SQLSTT",
+      "zh": "SQL 语句",
+      "bits": "变长",
+      "group": "关键参数",
+      "color": "#74569c",
+      "desc": "要执行的 SQL 语句文本（或预处理后的语句），在 EXCSQLSTT 等命令中携带。支持参数化查询。",
+      "points": [
+        "SQL 文本",
+        "执行的核心内容"
+      ]
+    },
+    {
+      "key": "parms",
+      "name": "Parameters",
+      "zh": "参数",
+      "bits": "变长",
+      "group": "嵌套参数",
+      "color": "#a57322",
+      "desc": "命令的参数集合，每个参数本身是嵌套的 DDM 结构（带长度与类型）。这种递归结构让 DDM 高度可扩展。",
+      "points": [
+        "嵌套的 DDM 结构",
+        "递归可扩展"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow",
+      "num": "03",
+      "title": "DRDA 会话流程",
+      "en": "Session Flow",
+      "intro": [
+        "一次 DRDA 数据库访问经过安全协商、会话建立、SQL 绑定与执行、结果返回几个阶段。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "DDM 命令",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1 · 安全协商",
+            "ACCSEC / ACCSEC RM",
+            "客户端与服务器协商认证方式与加密级别"
+          ],
+          [
+            "2 · 建立会话",
+            "BIND",
+            "建立 RDB 会话，交换产品与能力信息"
+          ],
+          [
+            "3 · 准备 SQL",
+            "PREPARE / BIND",
+            "准备 SQL 语句，生成访问计划"
+          ],
+          [
+            "4 · 执行",
+            "EXCSQLSTT / EXCSQLIMM",
+            "执行语句（带参数或不带）"
+          ],
+          [
+            "5 · 取结果",
+            "FETCH / QRYDSC",
+            "获取结果集描述与行数据"
+          ],
+          [
+            "6 · 提交",
+            "RDBCMM / RDBRLLBCK",
+            "提交或回滚事务"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "twophase",
+      "num": "04",
+      "title": "分布式事务与两阶段提交",
+      "en": "Distributed Transaction",
+      "intro": [
+        "DRDA 支持跨多个 DB2 实例的<strong>分布式事务</strong>：一个事务可以更新多个数据库，通过两阶段提交（2PC）保证所有节点要么全部提交、要么全部回滚。",
+        "协调者（通常是客户端所在的应用服务器）先向所有参与者发送 PREPARE，收集投票；全部同意后再发送 COMMIT。这个过程由 DRDA 的同步点管理器（Sync Point Manager）协调。"
+      ],
+      "callout": {
+        "title": "2PC 的经典问题",
+        "text": "两阶段提交在网络分区时可能阻塞：如果协调者在发出 COMMIT 前崩溃，参与者处于「不确定」状态。XA 与三阶段提交等机制试图缓解这些问题。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与其它数据库协议对比",
+      "en": "Comparison",
+      "intro": [
+        "DRDA 是数据库协议家族中的 IBM 代表，与其它协议各有生态。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "数据库",
+          "特点"
+        ],
+        "rows": [
+          [
+            "DRDA",
+            "IBM DB2",
+            "基于 DDM，支持 2PC，大型机核心"
+          ],
+          [
+            "TDS",
+            "Microsoft SQL Server",
+            "令牌流编码，TDS 8.0 强制 TLS"
+          ],
+          [
+            "PostgreSQL 协议",
+            "PostgreSQL",
+            "简洁的消息格式，开源生态"
+          ],
+          [
+            "MySQL 协议",
+            "MySQL",
+            "紧凑的二进制协议"
+          ]
+        ]
+      }
+    }
+  ],
+  "related": [
+    {
+      "abbr": "TDS",
+      "label": "TDS · SQL Server 对应",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SNA",
+      "label": "SNA · 大型机网络",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IBM MQ",
+      "label": "IBM MQ · 消息中间件",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "CICS",
+      "label": "CICS · 事务处理",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载传输",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 加密通道",
+      "color": "#2f7d5b"
+    }
+  ],
+  "reference": "IBM DRDA · DDM Architecture · DB2 Protocol"
+}

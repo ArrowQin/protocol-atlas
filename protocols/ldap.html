@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LDAP · 轻量目录访问协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / LDAP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Lightweight Directory Access Protocol</div>
+      <h1>LDAP <span>轻量目录访问协议</span></h1>
+      <p class="hero-tagline">企业账号体系的底层骨架。LDAP 把用户、组和设备组织成一棵可快速查询的树，让登录、通讯录和权限系统共享同一份身份数据。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4511 / 4512</dd></div><div class="fact-row"><dt>默认端口</dt><dd>389（LDAPS 为 636）</dd></div><div class="fact-row"><dt>数据模型</dt><dd>DIT 目录信息树</dd></div><div class="fact-row"><dt>编码</dt><dd>ASN.1 BER</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LDAP 是访问<strong>目录服务</strong>的协议。目录是一种专为「读多写少」优化的数据库：数据按树形组织，用可分辨名称（DN）唯一定位，查询速度远快于通用关系库，但不擅长频繁事务更新。</p><p>最典型的应用是企业域账号——Windows Active Directory 与开源 OpenLDAP 都对外提供 LDAP 接口。应用系统通过 Bind 验证口令、通过 Search 读取用户属性，从而把身份管理集中到一处。</p></div><div class="callout"><b>LDAP 不等于 Active Directory：</b>AD 是一套完整的目录服务产品，LDAP 只是它对外暴露的<strong>访问协议</strong>。就像 HTTP 不等于网站：协议规定怎么问和怎么答，目录服务决定里面存什么、怎么管。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LDAP SearchRequest 结构</h2><span class="section-en">LDAP Message · SearchRequest</span></div>
+    <div class="prose"><p>所有 LDAP 操作都封装在 LDAPMessage 中：消息 ID 用于配对请求与响应，protocolOp 指明操作类型，SearchRequest 还携带查询范围、过滤条件与期望返回的属性。</p><p>LDAP 用 ASN.1 BER 编码，下图方块按字段顺序排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LDAP SEARCH REQUEST · RFC 4511</div>
+          <div class="diagram-sub">消息 ID · 操作类型 · 查询参数 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Msg ID">Msg ID</span><span class="fbits">INTEGER</span></div><div class="bit" data-field="op" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="ProtocolOp">ProtocolOp</span><span class="fbits">CHOICE</span></div><div class="bit" data-field="base" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="Base DN">Base DN</span><span class="fbits">LDAPDN</span></div><div class="bit" data-field="scope" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Scope">Scope</span><span class="fbits">ENUM</span></div><div class="bit" data-field="deref" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Deref">Deref</span><span class="fbits">ENUM</span></div><div class="bit" data-field="size" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Size">Size</span><span class="fbits">INTEGER</span></div><div class="bit" data-field="time" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Time">Time</span><span class="fbits">INTEGER</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="filter" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Filter">Filter</span><span class="fbits">Filter</span></div><div class="bit" data-field="attrs" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Attrs">Attrs</span><span class="fbits">AttributeSelection</span></div><div class="bit" data-field="controls" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Controls">Controls</span><span class="fbits">可选扩展</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息封装</span><span style="--c:#25808e"><i></i>查询定位</span><span style="--c:#74569c"><i></i>查询限制</span><span style="--c:#a57322"><i></i>过滤与投影</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "msgid",
+      "name": "Message ID",
+      "zh": "消息标识",
+      "bits": "正整数",
+      "group": "消息封装",
+      "color": "#1f639e",
+      "desc": "客户端为每次请求分配非零编号，服务器在对应的响应中原样带回。LDAP 允许一条连接上并发多个请求，消息 ID 是配对它们的依据。",
+      "points": [
+        "非零正整数",
+        "响应中原样返回"
+      ]
+    },
+    {
+      "key": "op",
+      "name": "Protocol Op",
+      "zh": "操作类型",
+      "bits": "CHOICE",
+      "group": "消息封装",
+      "color": "#1f639e",
+      "desc": "指明本次操作：BindRequest、SearchRequest、ModifyRequest、AddRequest、DelRequest 或 UnbindRequest 等。响应方向则有 SearchResultEntry 与 SearchResultDone。",
+      "points": [
+        "Bind / Search / Modify 等",
+        "请求与响应各有类型"
+      ]
+    },
+    {
+      "key": "base",
+      "name": "Base Object",
+      "zh": "基准 DN",
+      "bits": "LDAPDN 字符串",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "查询起始节点的可分辨名称，例如 <code>ou=people,dc=example,dc=com</code>。空 DN 表示从目录根开始搜索。DN 由若干 RDN 从具体到宽泛依次拼接。",
+      "points": [
+        "从具体到宽泛书写",
+        "空 DN 表示整棵树"
+      ]
+    },
+    {
+      "key": "scope",
+      "name": "Scope",
+      "zh": "搜索范围",
+      "bits": "枚举 0–2",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "0 为 baseObject（只读基准条目自身），1 为 singleLevel（只查直接子节点），2 为 wholeSubtree（查整棵子树）。范围越大，服务器负担越重。",
+      "points": [
+        "0=基准 · 1=单层 · 2=子树",
+        "范围影响查询开销"
+      ]
+    },
+    {
+      "key": "deref",
+      "name": "Deref Aliases",
+      "zh": "别名解引用",
+      "bits": "枚举 0–3",
+      "group": "查询定位",
+      "color": "#25808e",
+      "desc": "遇到别名条目时如何处理：从不解引用、仅在搜索基准解、仅在子树内解、始终解引用。别名让同一条目可以出现在树的多处。",
+      "points": [
+        "控制别名是否跟随",
+        "避免环路由服务器处理"
+      ]
+    },
+    {
+      "key": "size",
+      "name": "Size Limit",
+      "zh": "结果数量限制",
+      "bits": "整数",
+      "group": "查询限制",
+      "color": "#74569c",
+      "desc": "客户端愿意接受的最大结果条数，0 表示不限制。超过限制时服务器返回 sizeLimitExceeded，但已返回的结果仍然有效。",
+      "points": [
+        "0 表示不限制",
+        "超限返回 sizeLimitExceeded"
+      ]
+    },
+    {
+      "key": "time",
+      "name": "Time Limit",
+      "zh": "时间限制",
+      "bits": "整数秒",
+      "group": "查询限制",
+      "color": "#74569c",
+      "desc": "服务器处理本次查询的最长秒数，0 表示不限制。超时返回 timeLimitExceeded，是防止慢查询拖垮目录服务的常用保护。",
+      "points": [
+        "单位为秒",
+        "超时返回 timeLimitExceeded"
+      ]
+    },
+    {
+      "key": "filter",
+      "name": "Search Filter",
+      "zh": "搜索过滤器",
+      "bits": "Filter 类型",
+      "group": "过滤与投影",
+      "color": "#a57322",
+      "desc": "用前缀表达式描述筛选条件，例如 <code>(&amp;(objectClass=person)(sn=张*))</code>。支持与、或、非、相等、子串、存在、大于等于、小于等于等运算。",
+      "points": [
+        "前缀记法，括号包裹",
+        "支持通配符 * 做子串匹配"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性选择",
+      "bits": "字符串列表",
+      "group": "过滤与投影",
+      "color": "#a57322",
+      "desc": "指定希望返回的属性名列表。空列表表示返回所有用户属性；<code>*</code> 表示所有属性，<code>+</code> 表示所有操作属性。这就是 LDAP 的「投影」能力。",
+      "points": [
+        "空列表返回全部属性",
+        "可只取 cn / mail 等字段"
+      ]
+    },
+    {
+      "key": "controls",
+      "name": "Controls",
+      "zh": "控制扩展",
+      "bits": "可选 SEQUENCE",
+      "group": "扩展",
+      "color": "#8396a9",
+      "desc": "附加在请求或响应上的扩展信息，如分页查询（PagedResultsControl）、排序、服务器侧排序与通知。它让 LDAP 在保持协议稳定的前提下演进。",
+      "points": [
+        "分页依赖此字段",
+        "扩展无需改协议主体"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="dit">
+      <div class="section-head"><span class="section-num">03</span><h2>目录信息树 DIT</h2><span class="section-en">Directory Information Tree</span></div><div class="prose"><p>LDAP 的数据是一棵树。每个节点称为条目（entry），由若干属性组成，其中至少一个属性构成 RDN（相对可分辨名）。把从根到该节点的 RDN 依次用逗号连接，就得到全局唯一的 DN。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>示例</th><th>说明</th></tr></thead><tbody><tr><td>Suffix / 根</td><td>dc=example,dc=com</td><td>树的顶级命名上下文</td></tr><tr><td>组织单元</td><td>ou=people</td><td>按部门或用途划分的容器</td></tr><tr><td>条目 DN</td><td>uid=alice,ou=people,dc=example,dc=com</td><td>唯一标识一个用户</td></tr><tr><td>属性</td><td>cn: Alice Zhang</td><td>类型 + 一个或多个值</td></tr></tbody></table></section>
+  <section class="section" id="bind">
+      <div class="section-head"><span class="section-num">04</span><h2>Bind 认证与查询流程</h2><span class="section-en">Bind &amp; Search</span></div><div class="prose"><p>客户端通常先以服务账号 Bind 到目录服务器，再执行 Search。简单 Bind 会发送 DN 与口令，因此生产环境必须配合 LDAPS（636）或 StartTLS 加密。</p><p>匿名 Bind 也广泛存在——用于查询公开的通讯录信息。是否允许匿名读取由服务器策略决定。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>操作</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td>BindRequest</td><td>验证身份并确定后续操作权限</td></tr><tr><td>2</td><td>SearchRequest</td><td>按 Base DN + 范围 + 过滤器查询</td></tr><tr><td>3</td><td>SearchResultEntry</td><td>服务器逐条返回匹配的条目</td></tr><tr><td>4</td><td>SearchResultDone</td><td>标记查询结束并给出结果码</td></tr><tr><td>5</td><td>UnbindRequest</td><td>关闭连接（无需响应）</td></tr></tbody></table></section>
+  <section class="section" id="filter">
+      <div class="section-head"><span class="section-num">05</span><h2>过滤器语法</h2><span class="section-en">Filter Syntax</span></div><div class="prose"><p>LDAP 过滤器用<strong>前缀记法</strong>：运算符写在前面，操作数紧跟其后，整体用括号包裹。理解这一种写法，就能读懂几乎所有 LDAP 查询语句。</p></div><div class="callout"><b>过滤器注入风险：</b>把用户输入直接拼进过滤器字符串，可能被插入多余的括号改变查询语义——这与 SQL 注入同源。正确做法是对特殊字符做转义，或使用封装好的目录查询库。</div><table class="addr-table"><thead><tr><th>写法</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td>(attr=value)</td><td>精确相等</td><td>(uid=alice)</td></tr><tr><td>(attr=*text*)</td><td>子串匹配</td><td>(cn=*张*)</td></tr><tr><td>(attr=*)</td><td>属性存在</td><td>(mail=*)</td></tr><tr><td>(&amp;(…)(…))</td><td>逻辑与</td><td>(&amp;(objectClass=person)(sn=张*))</td></tr><tr><td>(|(…)(…))</td><td>逻辑或</td><td>(|(uid=alice)(uid=bob))</td></tr><tr><td>(!(…))</td><td>逻辑非</td><td>(!(accountStatus=disabled))</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>LDAP 默认跑在 TCP 389 端口，LDAPS 使用 636 端口，也可以先建立 TCP 连接再用 StartTLS 升级为加密。它与 Kerberos 常配合用于企业单点登录。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">账号系统 · 通讯录 · 权限平台</span></div><div class="stack-layer"><span class="slabel">LDAP</span><span class="snames">DIT 模型 · Bind / Search · 过滤器 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">安全层</span><span class="snames">LDAPS / StartTLS（TLS）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 389 / 636</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=DNS"><span class="rdot"></span>DNS · 另一棵命名树</a><a class="rel-chip" style="--c:#25808e" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 票据认证</a><a class="rel-chip" style="--c:#74569c" href="/#p=TLS"><span class="rdot"></span>TLS · LDAPS 加密</a><a class="rel-chip" style="--c:#a57322" href="/#p=SNMP"><span class="rdot"></span>SNMP · 网络设备管理</a><a class="rel-chip" style="--c:#1f639e" href="/#p=HTTP"><span class="rdot"></span>HTTP · 应用接口</a><a class="rel-chip" style="--c:#25808e" href="/#p=RADIUS"><span class="rdot"></span>RADIUS · 接入认证</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4510 · RFC 4511 · RFC 4512 · RFC 4515</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

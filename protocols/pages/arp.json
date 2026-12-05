@@ -1,0 +1,427 @@
+{
+  "file": "arp.html",
+  "abbr": "ARP",
+  "titleCn": "地址解析协议",
+  "eyebrow": "Address Resolution Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 2.5 / ARP",
+  "tagline": "IPv4 数据报要真正发出去，必须先知道下一跳的 MAC 地址。ARP 就是那座桥——把网络层的 IP 地址翻译成链路层的硬件地址，一句广播提问、一句单播应答，简单到近乎朴素。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 2.5 层 · 介于链路与网络之间"
+    ],
+    [
+      "标准",
+      "RFC 826"
+    ],
+    [
+      "发布",
+      "1982 年 11 月"
+    ],
+    [
+      "报文长度",
+      "28 字节（以太网环境）"
+    ],
+    [
+      "承载方式",
+      "直接封装在以太网帧中"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "当你访问 <code>192.168.1.1</code> 时，数据包最终要变成电信号送到某块网卡。IP 地址是逻辑的、可变的，而网卡只认 48 位的 MAC 地址。ARP 解决的问题就是：<strong>给定 IP，找出对应的 MAC</strong>。",
+      "它的工作方式非常直接：主机在局域网上<em>广播</em>喊一声「谁是 192.168.1.1？」，拥有这个 IP 的设备<em>单播</em>回答「是我，我的 MAC 是……」。问到的结果会缓存起来，避免每次都喊。"
+    ],
+    "callout": {
+      "title": "只在本地链路有效",
+      "text": "ARP 只在同一个局域网（广播域）内工作。访问外网地址时，主机解析的是<strong>默认网关</strong>的 MAC，而不是远端服务器的——跨网段的寻址由路由器接力完成。"
+    }
+  },
+  "format": {
+    "title": "ARP 报文格式",
+    "en": "ARP Packet Format",
+    "intro": [
+      "以太网上的 ARP 报文固定为 28 字节。前 8 字节是通用头部，描述地址类型与长度；后 20 字节是四个地址字段。它直接封装在以太网帧的数据区，EtherType 为 <code>0x0806</code>，不经过 IP 层。"
+    ],
+    "diagramTitle": "ARP PACKET · 28 BYTES / 224 BITS",
+    "diagramSub": "头部按真实位数占格 · 地址字段各占一行并标注真实长度 · 颜色区分发送方与目标方",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "htype",
+          "name": "Hardware Type",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ptype",
+          "name": "Protocol Type",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "hlen",
+          "name": "Hlen",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "plen",
+          "name": "Plen",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "oper",
+          "name": "Opcode",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "sha",
+          "name": "Sender MAC",
+          "bits": "48 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "spa",
+          "name": "Sender IP",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "tha",
+          "name": "Target MAC",
+          "bits": "48 bit",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ],
+      [
+        {
+          "key": "tpa",
+          "name": "Target IP",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "类型声明"
+      },
+      {
+        "color": "#25808e",
+        "label": "长度与操作"
+      },
+      {
+        "color": "#74569c",
+        "label": "发送方"
+      },
+      {
+        "color": "#a84270",
+        "label": "目标方"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "htype",
+      "name": "Hardware Type",
+      "zh": "硬件类型",
+      "bits": "16 bit",
+      "group": "类型声明",
+      "color": "#1f639e",
+      "desc": "指明链路层的硬件类型。以太网的值是 <em>1</em>。这个字段让 ARP 不局限于以太网——它也能用于其他链路层网络。",
+      "points": [
+        "以太网 = 1",
+        "因特网协议栈之外的网络也可用 ARP"
+      ]
+    },
+    {
+      "key": "ptype",
+      "name": "Protocol Type",
+      "zh": "协议类型",
+      "bits": "16 bit",
+      "group": "类型声明",
+      "color": "#1f639e",
+      "desc": "指明要解析的上层协议类型，取值与 EtherType 相同。IPv4 是 <em>0x0800</em>。这说明 ARP 理论上能为任何网络层协议服务，不只 IPv4。",
+      "points": [
+        "IPv4 = 0x0800",
+        "与以太网帧 EtherType 字段使用同一编号空间"
+      ]
+    },
+    {
+      "key": "hlen",
+      "name": "Hardware Length",
+      "zh": "硬件地址长度",
+      "bits": "8 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "硬件地址的字节数。以太网 MAC 地址是 6 字节，所以取值为 <em>6</em>。它决定了后面 MAC 地址字段的实际长度。",
+      "points": [
+        "以太网 = 6",
+        "让报文能适应不同长度的硬件地址"
+      ]
+    },
+    {
+      "key": "plen",
+      "name": "Protocol Length",
+      "zh": "协议地址长度",
+      "bits": "8 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "网络层地址的字节数。IPv4 地址是 4 字节，所以取值为 <em>4</em>。若解析 IPv6，这里会是 16，但那项工作由 NDP 承担。",
+      "points": [
+        "IPv4 = 4",
+        "IPv6 不用 ARP，改用 ICMPv6 邻居发现"
+      ]
+    },
+    {
+      "key": "oper",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "16 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "报文类型：<em>1 = 请求（Request）、2 = 应答（Reply）</em>。请求以广播发出，应答以单播回给请求者。",
+      "points": [
+        "1 = ARP 请求，2 = ARP 应答",
+        "RARP 使用 3/4，已废弃"
+      ]
+    },
+    {
+      "key": "sha",
+      "name": "Sender MAC",
+      "zh": "发送方 MAC",
+      "bits": "48 bit",
+      "group": "发送方",
+      "color": "#74569c",
+      "desc": "发送者的硬件地址。在请求报文中填自己的 MAC；应答报文中也填自己的 MAC——这也是接收方要学的东西。",
+      "points": [
+        "接收方直接从这里提取 MAC 写入缓存",
+        "无偿 ARP 利用此字段宣告自己的新地址"
+      ]
+    },
+    {
+      "key": "spa",
+      "name": "Sender IP",
+      "zh": "发送方 IP",
+      "bits": "32 bit",
+      "group": "发送方",
+      "color": "#74569c",
+      "desc": "发送者的 IP 地址。请求报文里说明「我是谁」，应答报文里说明「我就是你要找的那个 IP」。",
+      "points": [
+        "与 Sender MAC 配对，构成一条可缓存的映射"
+      ]
+    },
+    {
+      "key": "tha",
+      "name": "Target MAC",
+      "zh": "目标 MAC",
+      "bits": "48 bit",
+      "group": "目标方",
+      "color": "#a84270",
+      "desc": "目标的硬件地址。<strong>请求报文中此字段全为 0</strong>——因为发起者正是不知道它才发问的；应答报文中填入请求者要找的 MAC。",
+      "points": [
+        "请求时填 00:00:00:00:00:00",
+        "应答时填解析出的真实 MAC"
+      ]
+    },
+    {
+      "key": "tpa",
+      "name": "Target IP",
+      "zh": "目标 IP",
+      "bits": "32 bit",
+      "group": "目标方",
+      "color": "#a84270",
+      "desc": "要解析的目标 IP 地址。每台收到广播的主机都拿自己的 IP 与它比对，只有匹配的那台才会应答。",
+      "points": [
+        "这是「要找谁」的核心字段",
+        "不匹配者静默丢弃，不应答"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow",
+      "num": "03",
+      "title": "请求与应答流程",
+      "en": "Request and Reply",
+      "intro": [
+        "假设主机 A（192.168.1.10）要给同网段的 B（192.168.1.20）发包，但缓存里没有 B 的 MAC。流程是：",
+        "① A 构造 ARP 请求，Target MAC 填全 0，<strong>以广播帧发出</strong>；② 网段内所有网卡都收到，解封装后检查 Target IP；③ 只有 B 发现匹配，构造应答，<strong>以单播帧</strong>回给 A；④ A 收到应答，把 B 的 IP→MAC 映射写进缓存，然后才发送原本的数据包。"
+      ],
+      "callout": {
+        "title": "缓存是关键",
+        "text": "如果每次通信都广播问一遍，网络会被 ARP 请求淹没。所以每台主机都维护一张 <strong>ARP 缓存表</strong>，条目有老化时间（通常几分钟）。用 <code>arp -a</code> 可以查看本机缓存。"
+      }
+    },
+    {
+      "id": "proxy",
+      "num": "04",
+      "title": "跨网段与代理 ARP",
+      "en": "Proxy ARP",
+      "intro": [
+        "ARP 请求是广播，而路由器<strong>不转发广播</strong>——所以 ARP 天然局限于本地链路。当主机要访问外网地址时，它会用子网掩码判断出目标不在本地，于是改为解析<strong>默认网关</strong>的 MAC，把数据交给路由器转发。",
+        "特殊情况下，路由器可以开启<strong>代理 ARP</strong>：冒充目标主机回答 ARP 请求，用自己的 MAC 作为应答，把流量引到自己这里再转发。这在早期网络中被用来分割网段而不用改主机配置，如今较少使用。"
+      ]
+    },
+    {
+      "id": "security",
+      "num": "05",
+      "title": "ARP 欺骗与防护",
+      "en": "Security",
+      "intro": [
+        "ARP 的设计有一个致命前提：<strong>它完全信任应答者</strong>。任何主机都可以发一个伪造的 ARP 应答，声称「某个 IP 的 MAC 是我」。由于主机收到应答就会更新缓存，攻击者可以把自己伪装成网关，把全网流量引到自己这里——这就是 <strong>ARP 欺骗（ARP Spoofing）</strong>。",
+        "防护手段包括：静态绑定关键设备的 IP-MAC 映射、交换机端口安全（限制 MAC 数量）、动态 ARP 检测（DAI，校验应答的合法性）。IPv6 用带密码学保护的 NDP 替代了 ARP，从协议层面消除了这个隐患。"
+      ],
+      "protoGrid": [
+        {
+          "num": "0x0806",
+          "nm": "ARP · 本协议的 EtherType"
+        },
+        {
+          "num": "0x8035",
+          "nm": "RARP · 反向解析（已废弃）"
+        },
+        {
+          "num": "1",
+          "nm": "Request · ARP 请求操作码"
+        },
+        {
+          "num": "2",
+          "nm": "Reply · ARP 应答操作码"
+        },
+        {
+          "num": "6",
+          "nm": "Hlen · 以太网 MAC 字节数"
+        },
+        {
+          "num": "4",
+          "nm": "Plen · IPv4 地址字节数"
+        }
+      ]
+    },
+    {
+      "id": "encap",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "ARP 的位置很特殊：它的报文<strong>不经过 IP 层</strong>，而是直接封装在以太网帧里（EtherType = 0x0806）。因此常被称为「第 2.5 层」协议——它服务于网络层，却运行在链路层之上。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · SMTP · MQTT"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · UDP · SCTP"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · ICMP · IGMP · IPsec"
+        },
+        {
+          "label": "L2.5",
+          "names": "ARP  ← 当前协议 · 直接封装于以太网帧 · 邻居：RARP",
+          "focus": true
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · VLAN · Wi-Fi · STP"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "8",
+  "related": [
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 以太网帧",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 网际协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RARP",
+      "label": "RARP · 反向解析",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "DHCP",
+      "label": "DHCP · 地址分配",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "ICMP",
+      "label": "ICMP · 诊断报文",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 广播域隔离",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · NDP 取代 ARP",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 安全加固",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 826 · IEEE 802.3",
+  "variants": {
+    "num": "7",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "RARP 是 ARP 的反向操作：已知 MAC 求 IP。它曾用于无盘工作站启动，如今已被 DHCP 全面取代，但仍是理解地址解析演进的重要一环。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "RARP",
+        "反向地址解析协议",
+        "由 MAC 地址获取 IP，已被 DHCP 取代。",
+        "RFC 903"
+      ]
+    ]
+  }
+}

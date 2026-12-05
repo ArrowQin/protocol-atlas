@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LwM2M · 轻量机器到机器管理 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT / LAYER 7 / LWM2M</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Lightweight Machine to Machine</div>
+      <h1>LwM2M <span>轻量机器到机器管理</span></h1>
+      <p class="hero-tagline">物联网设备的远程管家。LwM2M 定义统一的对象模型，让服务器能读取传感器、升级固件、重启设备——不管设备是哪个厂商的。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>OMA LwM2M 1.1</dd></div><div class="fact-row"><dt>承载</dt><dd>CoAP / DTLS 或 HTTP/TLS</dd></div><div class="fact-row"><dt>数据模型</dt><dd>对象 / 实例 / 资源</dd></div><div class="fact-row"><dt>典型操作</dt><dd>读 / 写 / 执行 / 观察</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LwM2M 是 OMA 制定的<strong>设备管理协议</strong>。它在 CoAP 之上定义标准化的数据模型：设备信息、固件、电池、位置、连接管理等都被建模为对象（Object），每个对象包含若干资源（Resource）。</p><p>服务器通过 Read/Write/Execute/Observe 等操作管理设备。因为模型统一，管理平台无需为每个厂商写私有适配器——这是大规模设备部署的关键。</p></div><div class="callout"><b>LwM2M 与 CoAP 的分工：</b>CoAP 提供<strong>传输与请求响应机制</strong>，LwM2M 定义<strong>管理什么、怎么组织</strong>。就像 HTTP 与 REST API 的关系：一个管怎么送，一个管送什么。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LwM2M 对象资源路径</h2><span class="section-en">Object / Instance / Resource URI</span></div>
+    <div class="prose"><p>LwM2M 用 URI 唯一定位一个资源：<code>/对象ID/实例ID/资源ID</code>。例如 <code>/3/0/0</code> 表示设备对象的制造商字段，<code>/5/0/3</code> 是固件对象的包版本。</p><p>下图按 URI 各段与操作类型排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LWM2M RESOURCE URI · OMA 1.1</div>
+          <div class="diagram-sub">Object / Instance / Resource · CoAP 操作 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="object" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Object ID">Object ID</span><span class="fbits">如 3 = Device</span></div><div class="bit" data-field="instance" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Instance ID">Instance ID</span><span class="fbits">如 0</span></div><div class="bit" data-field="resource" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Resource ID">Resource ID</span><span class="fbits">如 0 = Manufacturer</span></div><div class="bit" data-field="method" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="CoAP Method">CoAP Method</span><span class="fbits">GET / PUT / POST</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Resource Value">Resource Value</span><span class="fbits">TLV / CBOR / JSON</span></div><div class="bit" data-field="observe" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Observe">Observe</span><span class="fbits">订阅选项</span></div><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Security">Security</span><span class="fbits">DTLS / 证书</span></div><div class="bit" data-field="bootstrap" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Bootstrap">Bootstrap</span><span class="fbits">初始配置</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>资源定位</span><span style="--c:#25808e"><i></i>操作与编码</span><span style="--c:#74569c"><i></i>资源值</span><span style="--c:#a57322"><i></i>订阅与安全</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "object",
+      "name": "Object ID",
+      "zh": "对象标识",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#1f639e",
+      "desc": "标准化对象编号：0=Security，1=Server，3=Device，4=Connectivity Monitoring，5=Firmware Update，6=Location。厂商也可定义私有对象。",
+      "points": [
+        "3=Device · 5=Firmware",
+        "支持私有对象扩展"
+      ]
+    },
+    {
+      "key": "instance",
+      "name": "Object Instance",
+      "zh": "对象实例",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#1f639e",
+      "desc": "同一对象可以有多个实例。例如设备可连接多个服务器，每个 Server 对象实例代表一个账户关系；单实例对象固定用 0。",
+      "points": [
+        "多服务器对应多实例",
+        "单实例固定为 0"
+      ]
+    },
+    {
+      "key": "resource",
+      "name": "Resource ID",
+      "zh": "资源标识",
+      "bits": "整数",
+      "group": "资源定位",
+      "color": "#25808e",
+      "desc": "对象内的具体数据项，如 Device 对象的 0=Manufacturer、1=Model、2=Serial Number、9=Battery Level。资源可以是单个值或多个实例。",
+      "points": [
+        "2=序列号 · 9=电量",
+        "可多实例"
+      ]
+    },
+    {
+      "key": "method",
+      "name": "CoAP Method",
+      "zh": "CoAP 方法",
+      "bits": "GET / PUT / POST",
+      "group": "操作与编码",
+      "color": "#25808e",
+      "desc": "Read 用 GET，Write 用 PUT/POST，Execute 用 POST。LwM2M 的操作语义映射到 CoAP 方法，因此能直接复用 CoAP 的重传与确认机制。",
+      "points": [
+        "Read → GET",
+        "Execute → POST"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "Resource Value",
+      "zh": "资源值",
+      "bits": "编码格式",
+      "group": "资源值",
+      "color": "#74569c",
+      "desc": "LwM2M 1.0 用 TLV 二进制编码，1.1 起支持 CBOR 与 JSON。传感器上报的数值、字符串与布尔值按资源定义的数据类型编码。",
+      "points": [
+        "TLV / CBOR / JSON",
+        "类型由对象定义决定"
+      ]
+    },
+    {
+      "key": "observe",
+      "name": "Observe Option",
+      "zh": "观察选项",
+      "bits": "CoAP 选项",
+      "group": "订阅与安全",
+      "color": "#a57322",
+      "desc": "服务器对资源发起 Observe 请求后，设备在数据变化时主动推送通知。这比轮询省电得多，特别适合电池供电设备。",
+      "points": [
+        "变化推送，减少轮询",
+        "需维护观察关系"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Security Object",
+      "zh": "安全对象",
+      "bits": "Object 0",
+      "group": "订阅与安全",
+      "color": "#a57322",
+      "desc": "Object 0 存储服务器地址、安全模式、身份凭据与密钥。支持 PSK、Raw Public Key 与 X.509 证书三种 DTLS 认证方式。",
+      "points": [
+        "Object 0 管凭据",
+        "PSK / RPK / 证书"
+      ]
+    },
+    {
+      "key": "bootstrap",
+      "name": "Bootstrap",
+      "zh": "引导配置",
+      "bits": "流程",
+      "group": "引导",
+      "color": "#8396a9",
+      "desc": "设备首次启动时从引导服务器获取初始的安全凭据与服务器地址。生产时烧录的身份凭证让设备在首次上线时完成安全入网。",
+      "points": [
+        "首次上线自动配置",
+        "生产烧录身份凭据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>对象模型</h2><span class="section-en">Information Model</span></div><div class="prose"><p>LwM2M 把设备能力抽象为三层：Object（一类功能）、Object Instance（具体实例）、Resource（数据项）。这种结构与文件系统的目录树类似，路径直观、易于调试。</p><p>标准对象由 OMA 注册并分配 ID，厂商可以定义私有对象来暴露特有功能，标准与扩展互不冲突。</p></div><table class="addr-table"><thead><tr><th>对象 ID</th><th>名称</th><th>典型资源</th></tr></thead><tbody><tr><td>0</td><td>Security</td><td>服务器地址、安全模式、密钥</td></tr><tr><td>1</td><td>Server</td><td>生命周期、绑定、更新策略</td></tr><tr><td>3</td><td>Device</td><td>厂商、型号、序列号、电量、重启</td></tr><tr><td>5</td><td>Firmware Update</td><td>包版本、状态、执行更新</td></tr><tr><td>6</td><td>Location</td><td>经纬度、海拔、时间戳</td></tr></tbody></table></section>
+  <section class="section" id="operations">
+      <div class="section-head"><span class="section-num">04</span><h2>管理操作</h2><span class="section-en">Device Management Operations</span></div><div class="prose"><p>服务器可对资源执行四种基本操作：Read 读取、Write 写入、Execute 执行动作、Observe 订阅变化。固件升级是这些操作组合出的典型流程。</p><p>设备也可以主动发起 Register 向服务器报到，或 Update 更新注册信息。</p></div><table class="addr-table"><thead><tr><th>操作</th><th>CoAP 方法</th><th>用途</th></tr></thead><tbody><tr><td>Read</td><td>GET</td><td>读取传感器值或设备信息</td></tr><tr><td>Write</td><td>PUT / POST</td><td>修改配置参数</td></tr><tr><td>Execute</td><td>POST</td><td>触发重启、固件安装等动作</td></tr><tr><td>Observe</td><td>GET + Observe</td><td>订阅资源变化，被动接收通知</td></tr><tr><td>Register / Update</td><td>POST</td><td>设备上线报到与续约</td></tr></tbody></table></section>
+  <section class="section" id="firmware">
+      <div class="section-head"><span class="section-num">05</span><h2>固件升级流程</h2><span class="section-en">Firmware Update</span></div><div class="prose"><p>LwM2M 的 Firmware Update 对象定义了标准升级状态机：服务器写入固件包URI，设备下载并校验，验证通过后执行更新，最后上报结果。</p><p>整个过程可断点续传、可取消、可回滚，并支持差分升级以减少流量——对带宽昂贵的 LPWAN 尤其重要。</p></div><div class="callout"><b>升级是最危险的设备操作：</b>固件升级失败可能让设备变砖。LwM2M 要求设备先校验包完整性、确认电量充足，再执行更新。生产部署通常还会分批灰度升级。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>LwM2M 跑在 CoAP 之上，用 DTLS 加密；也可通过 HTTP/TLS 承载，便于云端管理平台接入。它与 6LoWPAN、LoRaWAN 等底层承载无关，可在多种物联网网络上运行。</p><p>在设备管理层面，它与 MQTT 互补：MQTT 负责遥测数据流，LwM2M 负责设备生命周期管理。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">设备管理平台 · 固件服务</span></div><div class="stack-layer"><span class="slabel">LwM2M</span><span class="snames">对象模型 · Read/Write/Execute ← 当前协议</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">CoAP（UDP 5683/5684）或 HTTP/TLS</span></div><div class="stack-layer"><span class="slabel">底层</span><span class="snames">6LoWPAN · LoRaWAN · Ethernet</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=CoAP"><span class="rdot"></span>CoAP · 承载协议</a><a class="rel-chip" style="--c:#25808e" href="/#p=DTLS"><span class="rdot"></span>DTLS · 安全层</a><a class="rel-chip" style="--c:#74569c" href="/#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · 网络承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=MQTT"><span class="rdot"></span>MQTT · 遥测互补</a><a class="rel-chip" style="--c:#1f639e" href="/#p=CBOR"><span class="rdot"></span>CBOR · 数据编码</a><a class="rel-chip" style="--c:#25808e" href="/#p=LoRaWAN"><span class="rdot"></span>LoRaWAN · 广域承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：OMA LwM2M 1.1 · RFC 7252 · RFC 6690</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

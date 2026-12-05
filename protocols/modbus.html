@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modbus TCP · Modbus 协议族 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">INDUSTRIAL CONTROL / LAYER 7 / MODBUS TCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Modbus Protocol Family</div>
+      <h1>Modbus TCP <span>Modbus 协议族</span></h1>
+      <p class="hero-tagline">工业现场最长寿的通信协议。1979 年诞生至今，Modbus 仍用最简单的主从问答，把 PLC、传感器与仪表连在一起。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>Modbus Application Protocol</dd></div><div class="fact-row"><dt>发布</dt><dd>1979 年（Modicon）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>502（Modbus TCP）</dd></div><div class="fact-row"><dt>通信模型</dt><dd>主站请求 / 从站响应</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Modbus 是一种<strong>主从式请求/响应协议</strong>。主站（通常是 PLC 或 SCADA）发起请求，从站（传感器、变频器、仪表）被动响应。协议定义了四种数据表：线圈、离散输入、输入寄存器与保持寄存器。</p><p>它没有认证、没有加密，甚至没有复杂的状态机——简单到可以在几 KB 内存的单片机上实现。正是这种朴素让它在工业现场存活了四十多年。</p></div><div class="callout"><b>一个协议，三种帧：</b><strong>Modbus RTU</strong> 用二进制帧跑在 RS-485 上，<strong>Modbus ASCII</strong> 用可读字符编码，<strong>Modbus TCP</strong> 把协议数据单元装进 TCP 报文。三者共享同一套功能码与数据模型，只是封装不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Modbus 帧结构对照</h2><span class="section-en">Modbus Frame Formats</span></div>
+    <div class="prose"><p>Modbus TCP 的报文叫 <strong>ADU</strong>：7 字节 MBAP 头 + PDU（功能码 + 数据）。MBAP 里的单元标识符用于桥接到串行总线上的从站。</p><p>Modbus RTU 则没有 MBAP，直接在地址后跟功能码与数据，末尾用 2 字节 CRC 校验。下图上半部是 TCP ADU，下半部是 RTU ADU，均采用<strong>视觉跨度</strong>。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MODBUS TCP ADU / RTU ADU · FUNCTION CODE + DATA</div>
+          <div class="diagram-sub">上半：Modbus TCP 的 MBAP + PDU · 下半：Modbus RTU 的二进制帧</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="txn-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits">16 bit</span></div><div class="bit" data-field="protocol-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Protocol ID">Protocol ID</span><span class="fbits">16 bit</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="unit-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Unit ID">Unit ID</span><span class="fbits">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="function-code" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Function Code">Function Code</span><span class="fbits">8 bit</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#25808e"><span class="fname" title="Data">Data</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rtu-addr" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="RTU Address">RTU Address</span><span class="fbits">8 bit</span></div><div class="bit" data-field="rtu-fc" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Function Code">Function Code</span><span class="fbits">8 bit</span></div><div class="bit" data-field="rtu-data" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Data">Data</span><span class="fbits">变长</span></div><div class="bit" data-field="rtu-crc" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a84270"><span class="fname" title="CRC-16">CRC-16</span><span class="fbits">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>MBAP 头（TCP）</span><span style="--c:#25808e"><i></i>PDU · 协议数据单元</span><span style="--c:#74569c"><i></i>RTU 帧主体</span><span style="--c:#a84270"><i></i>RTU 校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "txn-id",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "16 bit",
+      "group": "MBAP 头（TCP）",
+      "color": "#1f639e",
+      "desc": "主站为每个请求分配的事务编号，从站的响应<strong>原样回显</strong>。在一条 TCP 连接上流水线化多个请求时，客户端靠它把响应与请求配对。",
+      "points": [
+        "主站分配，从站回显",
+        "支持请求流水线化"
+      ]
+    },
+    {
+      "key": "protocol-id",
+      "name": "Protocol ID",
+      "zh": "协议标识",
+      "bits": "16 bit",
+      "group": "MBAP 头（TCP）",
+      "color": "#1f639e",
+      "desc": "用于复用同一端口上的其他协议，Modbus TCP 中固定为 <em>0</em>。某些厂商协议（如 Modbus Plus 网关）会使用非零值。",
+      "points": [
+        "Modbus TCP 固定为 0",
+        "为协议复用预留"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "MBAP 头（TCP）",
+      "color": "#1f639e",
+      "desc": "从 Unit ID 开始到报文结束的字节数。因为 TCP 是字节流，接收方必须先读 MBAP 头，才能知道本次 PDU 有多长。",
+      "points": [
+        "计入 Unit ID 之后的全部字节",
+        "TCP 字节流分帧的依据"
+      ]
+    },
+    {
+      "key": "unit-id",
+      "name": "Unit Identifier",
+      "zh": "单元标识",
+      "bits": "8 bit",
+      "group": "MBAP 头（TCP）",
+      "color": "#1f639e",
+      "desc": "串行总线上的从站地址，也叫 Slave ID。直连 TCP 设备时通常为 0xFF；经过网关访问 RTU 设备时，用来指定网关后面的具体从站。",
+      "points": [
+        "标量总线从站地址",
+        "经网关时用于选择从站"
+      ]
+    },
+    {
+      "key": "function-code",
+      "name": "Function Code",
+      "zh": "功能码",
+      "bits": "8 bit",
+      "group": "PDU",
+      "color": "#25808e",
+      "desc": "指定要执行的操作：<em>1</em> 读线圈、<em>2</em> 读离散输入、<em>3</em> 读保持寄存器、<em>4</em> 读输入寄存器、<em>5</em> 写单线圈、<em>6</em> 写单寄存器、<em>15/16</em> 批量写。最高位为 1 表示异常响应。",
+      "points": [
+        "1/2 读位 · 3/4 读寄存器",
+        "最高位置 1 表示异常"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "PDU",
+      "color": "#25808e",
+      "desc": "请求中是起始地址、数量或待写入的值；响应中是读回的数据。地址从 <em>0</em> 开始编号，而协议里的地址字段习惯从 1 开始——这个差异常导致读到错位的数据。",
+      "points": [
+        "请求带地址与数量，响应带读回值",
+        "注意 0 基址与 1 基址的偏移"
+      ]
+    },
+    {
+      "key": "rtu-addr",
+      "name": "Slave Address",
+      "zh": "从站地址",
+      "bits": "8 bit",
+      "group": "RTU 帧主体",
+      "color": "#74569c",
+      "desc": "RS-485 总线上的从站地址，范围 1–247，0 为广播地址。总线上所有从站都能收到主站发出的帧，只有地址匹配者才响应。",
+      "points": [
+        "1–247，0 表示广播",
+        "RS-485 多点总线的选址依据"
+      ]
+    },
+    {
+      "key": "rtu-fc",
+      "name": "Function Code",
+      "zh": "功能码",
+      "bits": "8 bit",
+      "group": "RTU 帧主体",
+      "color": "#74569c",
+      "desc": "与 TCP 版本共用同一套功能码编号，语义完全一致——这正是不同物理形态能归为同一协议族的原因。",
+      "points": [
+        "与 Modbus TCP 共用编号",
+        "异常时最高位置 1"
+      ]
+    },
+    {
+      "key": "rtu-data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "RTU 帧主体",
+      "color": "#74569c",
+      "desc": "与 PDU 数据区含义相同。RTU 帧必须在<strong>静默间隔</strong>中被识别——总线上 3.5 个字符时间的空闲被视为一帧的边界。",
+      "points": [
+        "内容与 TCP 版 PDU 相同",
+        "靠 3.5 字符静默时间分帧"
+      ]
+    },
+    {
+      "key": "rtu-crc",
+      "name": "CRC-16",
+      "zh": "循环冗余校验",
+      "bits": "16 bit",
+      "group": "RTU 校验",
+      "color": "#a84270",
+      "desc": "覆盖整个 RTU 帧的 16 位 CRC，<strong>低字节在前</strong>。接收方校验失败就丢弃该帧。Modbus TCP 因 TCP 自身已有校验，不再附加 CRC。",
+      "points": [
+        "低字节先发",
+        "TCP 版本不需要 CRC"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>功能码与数据模型</h2><span class="section-en">Function Codes and Data Model</span></div><div class="prose"><p>Modbus 把从站数据抽象成四类：两种位（线圈可读写、离散输入只读）与两种 16 位寄存器（保持寄存器可读写、输入寄存器只读）。功能码就是对这些表的读写操作。</p></div><table class="addr-table"><thead><tr><th>功能码</th><th>操作</th><th>对象</th><th>读/写</th></tr></thead><tbody><tr><td>01</td><td>Read Coils</td><td>线圈</td><td>读位</td></tr><tr><td>02</td><td>Read Discrete Inputs</td><td>离散输入</td><td>读位</td></tr><tr><td>03</td><td>Read Holding Registers</td><td>保持寄存器</td><td>读 16 位</td></tr><tr><td>04</td><td>Read Input Registers</td><td>输入寄存器</td><td>读 16 位</td></tr><tr><td>05 / 06</td><td>Write Single Coil / Register</td><td>线圈 / 寄存器</td><td>写单个</td></tr><tr><td>15 / 16</td><td>Write Multiple Coils / Registers</td><td>线圈 / 寄存器</td><td>批量写</td></tr></tbody></table></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">04</span><h2>三种帧形态对比</h2><span class="section-en">RTU, ASCII and TCP</span></div><div class="prose"><p>三种形态的<strong>功能码与数据模型完全相同</strong>，区别只在封装、校验和传输介质。同一个设备常可通过网关在 RTU 与 TCP 之间转换，上层应用无需修改。</p></div><table class="addr-table"><thead><tr><th>形态</th><th>介质</th><th>编码</th><th>校验</th><th>分帧方式</th></tr></thead><tbody><tr><td>RTU</td><td>RS-485 / RS-232</td><td>二进制</td><td>CRC-16</td><td>3.5 字符静默</td></tr><tr><td>ASCII</td><td>RS-485 / 串口</td><td>ASCII 十六进制字符</td><td>LRC</td><td>冒号开头、CRLF 结尾</td></tr><tr><td>TCP</td><td>以太网 / TCP 502</td><td>二进制 ADU</td><td>由 TCP 保证</td><td>MBAP Length 字段</td></tr></tbody></table></section>
+  <section class="section" id="polling">
+      <div class="section-head"><span class="section-num">05</span><h2>轮询与异常响应</h2><span class="section-en">Polling and Exceptions</span></div><div class="prose"><p>Modbus 是严格的<strong>主从轮询</strong>：从站永远不会主动发消息。主站按顺序询问每个从站，从站给出响应。若请求的地址不存在或数据非法，从站把功能码最高位置 1 返回，并在数据区给出异常码。</p><p>RS-485 总线上多个主站同时发话会造成冲突，因此网络拓扑通常是一条总线配一个主站。</p></div><div class="callout"><b>异常功能码怎么读：</b>读到功能码 <code>0x83</code> 表示这是对 03 功能（读保持寄存器）的异常响应。数据区的 <code>0x02</code> 代表非法数据地址——把最高位去掉再查表即可。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">06</span><h2>安全问题</h2><span class="section-en">Security Considerations</span></div><div class="prose"><p>Modbus 设计于 1979 年，<strong>没有任何认证、加密或完整性保护</strong>。任何能接入网络的人都可以读取寄存器、写入控制值——这在工业控制系统中是严重风险。</p><p>现代部署通常把 Modbus 网络物理隔离，或通过安全网关、VPN 与工业防火墙访问；新项目则倾向采用带认证与加密的 OPC UA。</p></div><table class="addr-table"><thead><tr><th>风险</th><th>原因</th><th>缓解手段</th></tr></thead><tbody><tr><td>无身份认证</td><td>报文不含凭证</td><td>网络隔离 + 访问控制</td></tr><tr><td>明文传输</td><td>数据未加密</td><td>工业 VPN / TLS 隧道</td></tr><tr><td>写入无保护</td><td>功能码 05/06/15/16 可直接改值</td><td>网关过滤写操作</td></tr><tr><td>重放攻击</td><td>无序列号或时间戳</td><td>限制来源 + 会话监控</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>Modbus TCP 直接把 ADU 放进 TCP 报文（端口 502），不经过 HTTP 等上层协议；Modbus RTU/ASCII 则直接跑在 RS-485 串口链路上。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">L7 · 应用</span><span class="snames">Modbus TCP ← 当前协议 · OPC UA · EtherNet/IP</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 502（TCP 版）</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">RS-485 / RS-232（RTU 与 ASCII 版）</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">双绞线串口总线 · 以太网物理层</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#74569c" href="/#p=Modbus%20RTU"><span class="rdot"></span>Modbus RTU · 串行帧</a><a class="rel-chip" style="--c:#8396a9" href="/#p=Modbus%20ASCII"><span class="rdot"></span>Modbus ASCII · 字符帧</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · TCP 版承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=RS-485"><span class="rdot"></span>RS-485 · 物理总线</a><a class="rel-chip" style="--c:#25808e" href="/#p=EtherNet%2FIP"><span class="rdot"></span>EtherNet/IP · 工业以太网</a><a class="rel-chip" style="--c:#a84270" href="/#p=OPC%20UA"><span class="rdot"></span>OPC UA · 现代替代</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=PROFINET"><span class="rdot"></span>PROFINET · 工业网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Modbus Application Protocol V1.1b3 · Modbus TCP Specification</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

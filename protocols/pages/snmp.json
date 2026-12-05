@@ -1,0 +1,458 @@
+{
+  "file": "snmp.html",
+  "abbr": "SNMP",
+  "titleCn": "简单网络管理协议",
+  "eyebrow": "Simple Network Management Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 7 / SNMP",
+  "tagline": "网络设备的通用体检接口。SNMP 用一棵 OID 树把路由器、交换机、服务器的内部状态变成可查询、可告警的数据点。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 1157 / 3416 / 3418"
+    ],
+    [
+      "默认端口",
+      "161（Trap 为 162）"
+    ],
+    [
+      "传输",
+      "UDP"
+    ],
+    [
+      "数据模型",
+      "MIB · OID 树"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SNMP 采用<strong>管理器—代理</strong>模型：网管系统（NMS）向设备上的代理发起查询或修改，代理则从本地的 MIB（管理信息库）中取值回应。MIB 用层次化的 OID 命名每个可管理对象，比如 <code>1.3.6.1.2.1.1.1</code> 是系统描述。",
+      "它刻意做得简单：基于 UDP、请求—响应、不建立长连接。这种轻量设计让资源受限的交换机和打印机也能实现，代价是早期版本几乎没有安全——SNMPv3 才补上认证与加密。"
+    ],
+    "callout": {
+      "title": "默认团体名是公开的秘密",
+      "text": "SNMPv1/v2c 用<strong>团体名（community string）</strong>当作口令，而且在网络上明文传输。与管理地址 ACL 配合还算可控；暴露到公网则等于把设备状态拱手让人。生产环境应优先使用 SNMPv3。"
+    }
+  },
+  "format": {
+    "title": "SNMPv1 GetRequest 报文",
+    "en": "SNMP GetRequest Message",
+    "intro": [
+      "一条 SNMP 报文由三部分组成：版本号、团体名和一个协议数据单元（PDU）。PDU 携带请求 ID、差错字段与变量绑定列表，后者是一串「OID—值」对。",
+      "下图方块按报文字段顺序排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "SNMPv1 PDU · RFC 1157",
+    "diagramSub": "版本 · 团体名 · PDU · 变量绑定 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "version",
+          "name": "Version",
+          "bits": "整数",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "community",
+          "name": "Community",
+          "bits": "字符串",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "pduType",
+          "name": "PDU Type",
+          "bits": "标签",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "reqid",
+          "name": "Request ID",
+          "bits": "整数",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "errstatus",
+          "name": "Err Status",
+          "bits": "整数",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "errindex",
+          "name": "Err Index",
+          "bits": "整数",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "varbind",
+          "name": "VarBinds",
+          "bits": "序列",
+          "span": 12,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "oid",
+          "name": "Object Name",
+          "bits": "OID",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "value",
+          "name": "Value",
+          "bits": "ANY",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文头"
+      },
+      {
+        "color": "#25808e",
+        "label": "PDU 控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "差错指示"
+      },
+      {
+        "color": "#a57322",
+        "label": "变量绑定"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "整数",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "SNMP 版本：0 表示 v1，1 表示 v2c，3 表示 v3。两端版本不匹配时报文会被直接丢弃，这是网管对接中最常见的故障点。",
+      "points": [
+        "0 = v1 · 1 = v2c · 3 = v3",
+        "版本不匹配直接丢弃"
+      ]
+    },
+    {
+      "key": "community",
+      "name": "Community",
+      "zh": "团体名",
+      "bits": "octet string",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "v1/v2c 的简易认证凭据，区分只读（通常 public）与读写（private）。它以明文出现在报文中，SNMPv3 改用了基于用户的安全模型。",
+      "points": [
+        "v1/v2c 的明文凭据",
+        "v3 由 USM 取代"
+      ]
+    },
+    {
+      "key": "pduType",
+      "name": "PDU Type",
+      "zh": "协议数据单元类型",
+      "bits": "BER 标签",
+      "group": "PDU 控制",
+      "color": "#25808e",
+      "desc": "表明本次操作是 Get、GetNext、Set、GetBulk 还是 Trap/Inform。不同类型决定代理该如何解释后续的变量绑定列表。",
+      "points": [
+        "Get / Set / Trap 等",
+        "用 ASN.1 BER 编码"
+      ]
+    },
+    {
+      "key": "reqid",
+      "name": "Request ID",
+      "zh": "请求标识",
+      "bits": "整数",
+      "group": "PDU 控制",
+      "color": "#25808e",
+      "desc": "管理器分配的编号，代理在响应中原样带回。因为 SNMP 基于无连接的 UDP，请求 ID 是配对请求与响应的唯一依据。",
+      "points": [
+        "响应中原样返回",
+        "UDP 下配对请求与响应"
+      ]
+    },
+    {
+      "key": "errstatus",
+      "name": "Error Status",
+      "zh": "差错状态",
+      "bits": "整数 0–5",
+      "group": "差错指示",
+      "color": "#74569c",
+      "desc": "响应报文中的差错码：0 为成功，1 为 tooBig，2 为 noSuchName，3 为 badValue，4 为 readOnly，5 为 genErr。请求报文中该字段置 0。",
+      "points": [
+        "0 = noError",
+        "2 = noSuchName（OID 不存在）"
+      ]
+    },
+    {
+      "key": "errindex",
+      "name": "Error Index",
+      "zh": "差错索引",
+      "bits": "整数",
+      "group": "差错指示",
+      "color": "#74569c",
+      "desc": "当差错状态非 0 时，指出变量绑定列表中出问题的那一项序号（从 1 开始）。这让管理器能精确定位是哪个 OID 读写失败。",
+      "points": [
+        "从 1 开始计数",
+        "配合 Error Status 定位"
+      ]
+    },
+    {
+      "key": "varbind",
+      "name": "Variable Bindings",
+      "zh": "变量绑定列表",
+      "bits": "SEQUENCE OF",
+      "group": "变量绑定",
+      "color": "#a57322",
+      "desc": "一组「对象名—对象值」的有序对。GetRequest 中值留空，响应中填入实际读数；SetRequest 中由管理器填入期望值。",
+      "points": [
+        "OID—值 的有序对",
+        "一条报文可批量查询"
+      ]
+    },
+    {
+      "key": "oid",
+      "name": "Object Name",
+      "zh": "对象标识",
+      "bits": "OBJECT IDENTIFIER",
+      "group": "变量绑定",
+      "color": "#a57322",
+      "desc": "以点分十进制表示 MIB 中的对象实例，例如 <code>1.3.6.1.2.1.1.1.0</code>。末尾的 .0 表示标量对象的唯一实例。",
+      "points": [
+        "点分十进制路径",
+        "标量实例以 .0 结尾"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "Object Value",
+      "zh": "对象值",
+      "bits": "ASN.1 ANY",
+      "group": "变量绑定",
+      "color": "#a57322",
+      "desc": "对象当前的值，类型由 MIB 定义：整数、字符串、OID、计数器、量表等。网管软件根据 MIB 文件把它渲染成人类可读的状态。",
+      "points": [
+        "类型由 MIB 规定",
+        "Counter 会回绕，Gauge 不会"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "mib",
+      "num": "03",
+      "title": "MIB 与 OID 树",
+      "en": "Management Information Base",
+      "intro": [
+        "MIB 不是数据库，而是一份<strong>对象定义的文本文件</strong>：它说明每个 OID 叫什么、是什么类型、可读还是可写。代理真正保存的是这些对象的值。",
+        "OID 树由国际机构统一分配，<code>1.3.6.1</code> 下的 <code>1.3.6.1.2.1</code>（mgmt/mib-2）是最常用的标准分支，厂商私有定义放在 <code>1.3.6.1.4.1</code> 下。"
+      ],
+      "table": {
+        "head": [
+          "OID 前缀",
+          "分支",
+          "内容"
+        ],
+        "rows": [
+          [
+            "1.3.6.1.2.1",
+            "mib-2",
+            "标准定义：接口、系统、IP、TCP 等"
+          ],
+          [
+            "1.3.6.1.4.1",
+            "enterprises",
+            "厂商私有 MIB，如接口扩展状态"
+          ],
+          [
+            "1.3.6.1.2.1.1",
+            "system",
+            "系统描述、名称、位置、运行时间"
+          ],
+          [
+            "1.3.6.1.2.1.2",
+            "interfaces",
+            "网卡数量、速率、流量与错误计数"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pdu",
+      "num": "04",
+      "title": "操作与报文类型",
+      "en": "PDU Operations",
+      "intro": [
+        "SNMP 的操作很少，但组合起来能完成从巡检到配置的全套动作。v2c 增加的 GetBulk 大幅提升了批量查询效率。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "方向",
+          "用途"
+        ],
+        "rows": [
+          [
+            "GetRequest",
+            "NMS → 代理",
+            "读取一个或多个指定 OID 的值"
+          ],
+          [
+            "GetNextRequest",
+            "NMS → 代理",
+            "按字典序读取下一个 OID，用于遍历表"
+          ],
+          [
+            "GetBulkRequest",
+            "NMS → 代理",
+            "v2c 起支持，一次取回大块数据"
+          ],
+          [
+            "SetRequest",
+            "NMS → 代理",
+            "修改可写对象，用于下发配置"
+          ],
+          [
+            "Trap / Inform",
+            "代理 → NMS",
+            "主动上报事件；Inform 需要管理器确认"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trap",
+      "num": "05",
+      "title": "Trap：设备主动告警",
+      "en": "Notifications",
+      "intro": [
+        "轮询能发现「当前状态」，却容易漏掉瞬间发生的事件。Trap 让代理在链路断开、设备重启、电源异常时立即推送通知。它走 UDP 162 端口，不需要响应。",
+        "Inform 是 Trap 的可靠版本：管理器收到后必须回确认，否则代理会重发。代价是代理要维护待确认状态，占用更多资源。"
+      ],
+      "callout": {
+        "title": "告警风暴需要治理",
+        "text": "一台核心交换机故障可能触发上百个 Trap。生产环境通常在采集侧做<strong>去重、抑制与关联</strong>，把「链路 down」和「接口错误」收敛成一条事件，避免监控系统被淹没。"
+      }
+    },
+    {
+      "id": "v3",
+      "num": "06",
+      "title": "SNMPv3 的安全模型",
+      "en": "Security Model",
+      "intro": [
+        "v3 用基于用户的安全模型（USM）替代团体名：每个用户有独立的认证密钥与加密密钥，支持 MD5/SHA 认证、DES/AES 加密，并提供 authNoPriv、authPriv 等安全级别。",
+        "视图访问控制模型（VACM）进一步限制某个用户能看到或修改 MIB 的哪一部分，实现了细粒度的权限划分。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "网管系统 NMS · 告警平台"
+        },
+        {
+          "label": "SNMP",
+          "names": "SMI 结构 · MIB 定义 · USM 安全"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 161（查询） · UDP 162（Trap）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "Syslog 与 SNMP 是设备运维的两条腿：SNMP 擅长结构化查询与阈值监控，Syslog 擅长记录非结构化的文本事件。它们经常被部署在同一套监控体系中互补使用。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "Syslog",
+        "系统日志协议",
+        "把设备的文本日志集中发送到日志服务器。",
+        "RFC 5424"
+      ],
+      [
+        "SNMPv2c",
+        "第二版团体名 SNMP",
+        "增加 GetBulk 与更丰富的差错码，仍为明文认证。",
+        "RFC 3416"
+      ],
+      [
+        "SNMPv3",
+        "第三版 SNMP",
+        "加入用户认证、加密与基于视图的访问控制。",
+        "RFC 3412"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "Syslog",
+      "label": "Syslog · 文本日志",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "NTP",
+      "label": "NTP · 时间同步",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载传输",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 目录服务",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "SSH",
+      "label": "SSH · 加密登录",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · 名字解析",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 1157 · RFC 3416 · RFC 3418 · RFC 5424"
+}

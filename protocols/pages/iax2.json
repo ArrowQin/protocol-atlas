@@ -1,0 +1,509 @@
+{
+  "file": "iax2.html",
+  "abbr": "IAX2",
+  "titleCn": "Asterisk 交换协议",
+  "eyebrow": "IAX2: Inter-Asterisk eXchange v2",
+  "crumb": "VOICE & VIDEO / LAYER 7 / IAX2",
+  "tagline": "把信令与媒体塞进同一条 UDP 流。IAX2 用极简帧头与单端口设计，成为 Asterisk 生态的轻量 VoIP 协议。",
+  "facts": [
+    [
+      "协议族",
+      "语音视频"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用"
+    ],
+    [
+      "标准",
+      "RFC 5456"
+    ],
+    [
+      "默认端口",
+      "UDP 4569"
+    ],
+    [
+      "设计目标",
+      "单端口 · 低带宽"
+    ],
+    [
+      "承载",
+      "信令与媒体同流"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IAX2 最鲜明的设计是<strong>信令与媒体共用 UDP 4569 一个端口</strong>。SIP 需要分开的信令与 RTP 端口，还要处理 NAT 映射；IAX2 的所有帧都从同一个端口进出，NAT 穿越因此简单很多。",
+      "它的帧头极短——最小只有 4 字节，常见语音帧 12 字节左右，远低于 SIP 文本头加 RTP 头的开销。在带宽紧张或大量并发呼叫的场景里，这点节省相当可观。"
+    ],
+    "callout": {
+      "title": "为 Asterisk 而生",
+      "text": "IAX2 由 Asterisk 项目设计，在开源 PBX 生态里支持最好。它也算明文传输，可通过 AES 加密媒体，但控制信令默认不加密，跨公网部署要额外评估。"
+    }
+  },
+  "format": {
+    "title": "IAX2 完整帧结构",
+    "en": "IAX2 Full Frame",
+    "intro": [
+      "IAX2 帧的第一个字节包含全帧标志、帧类型与子类；第二个字节包含重传标志与序号；时间戳可选；之后是一串信息元素。下图中两行分别展示帧头与常见信息元素。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "IAX2 · FULL FRAME · RFC 5456",
+    "diagramSub": "帧头 · 序号 · 时间戳 · 信息元素 · 校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "full",
+          "name": "Full Flag",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "ftype",
+          "name": "Frame Type",
+          "bits": "3 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "subclass",
+          "name": "Subclass",
+          "bits": "5 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "retry",
+          "name": "Retry / Seq",
+          "bits": "1 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "ts",
+          "name": "Timestamp",
+          "bits": "0 / 4 B",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "iecount",
+          "name": "IEs",
+          "bits": "变长",
+          "span": 5,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "protover",
+          "name": "Protocol Ver",
+          "bits": "IE",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "callno",
+          "name": "Call Number",
+          "bits": "IE",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "auth",
+          "name": "Auth Method",
+          "bits": "IE",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "format",
+          "name": "Codec Format",
+          "bits": "IE",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "capability",
+          "name": "Capability",
+          "bits": "IE",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "csdsp",
+          "name": "CSDSP",
+          "bits": "IE",
+          "span": 5,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "序号与重传"
+      },
+      {
+        "color": "#74569c",
+        "label": "时间戳与格式"
+      },
+      {
+        "color": "#a57322",
+        "label": "信息元素"
+      },
+      {
+        "color": "#8396a9",
+        "label": "标志与扩展"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "full",
+      "name": "Full Frame Flag",
+      "zh": "全帧标志",
+      "bits": "1 位",
+      "group": "标志与扩展",
+      "color": "#8396a9",
+      "desc": "置 1 表示这是完整帧，后面跟序号与信息元素；置 0 是迷你帧，只有 4 字节，用于携带语音等高频小数据。",
+      "points": [
+        "1 = 完整帧",
+        "0 = 4 字节迷你帧"
+      ]
+    },
+    {
+      "key": "ftype",
+      "name": "Frame Type",
+      "zh": "帧类型",
+      "bits": "3 位",
+      "group": "帧类型",
+      "color": "#1f639e",
+      "desc": "0 是 DTMF，1 是语音，2 是视频，3 是控制帧，4 是空语音帧。接收方按类型决定交给媒体通道还是状态机。",
+      "points": [
+        "1 语音 · 3 控制",
+        "4 空语音帧"
+      ]
+    },
+    {
+      "key": "subclass",
+      "name": "Frame Subclass",
+      "bits": "5 位",
+      "group": "帧类型",
+      "color": "#1f639e",
+      "zh": "帧子类",
+      "desc": "语音帧中是编码格式编号，控制帧中是具体子消息，如 NEW、HANGUP、RINGING、ANSWER、ACCEPT。类型与子类共同决定帧语义。",
+      "points": [
+        "编码格式或控制子消息",
+        "与类型共同决定语义"
+      ]
+    },
+    {
+      "key": "retry",
+      "name": "Retry / Sequence",
+      "zh": "重传与序号",
+      "bits": "1 字节",
+      "group": "序号与重传",
+      "color": "#25808e",
+      "desc": "低 6 位是帧序号，用于乱序重排与重复检测；高位标记是否是重传。丢失的控制帧靠序号触发重传，媒体帧则不重传。",
+      "points": [
+        "6 位序号",
+        "控制帧重传 · 媒体不重传"
+      ]
+    },
+    {
+      "key": "ts",
+      "name": "Timestamp",
+      "zh": "时间戳",
+      "bits": "0 或 4 字节",
+      "group": "时间戳与格式",
+      "color": "#74569c",
+      "desc": "相对媒体时间戳，以采样为单位。第二个字节的时间戳标志位决定它是否出现。接收方据此做抖动缓冲与播放定时。",
+      "points": [
+        "以采样为单位",
+        "标志位决定是否存在"
+      ]
+    },
+    {
+      "key": "iecount",
+      "name": "Information Elements",
+      "zh": "信息元素区",
+      "bits": "变长",
+      "group": "信息元素",
+      "color": "#a57322",
+      "desc": "一串类型—长度—值结构，承载版本、号码、认证、编解码能力等控制信息。信息元素以 0 类型结束，顺序不敏感。",
+      "points": [
+        "TLV 结构",
+        "以 0 类型结尾"
+      ]
+    },
+    {
+      "key": "protover",
+      "name": "Protocol Version",
+      "zh": "协议版本",
+      "bits": "信息元素",
+      "group": "信息元素",
+      "color": "#a57322",
+      "desc": "IAX2 版本号，当前为 2。版本不匹配的对端可以降级或直接拒绝，避免把 IAX1 的帧误当成 IAX2 解析。",
+      "points": [
+        "当前版本 2",
+        "用于兼容性检查"
+      ]
+    },
+    {
+      "key": "callno",
+      "name": "Call Number",
+      "zh": "呼叫号",
+      "bits": "信息元素",
+      "group": "信息元素",
+      "color": "#a57322",
+      "desc": "本地与远端呼叫号，各 15 位。双方各自分配，用这一对号码在同一端口上区分多路并发呼叫。",
+      "points": [
+        "本地 + 远端号码",
+        "单端口区分多路呼叫"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Authentication Method",
+      "zh": "认证方式",
+      "bits": "信息元素",
+      "group": "信息元素",
+      "color": "#a57322",
+      "desc": "声明支持的认证算法，如 MD5 或 RSA。挑战—响应流程在 IAX2 自己的帧里完成，不依赖外部 SIP 认证机制。",
+      "points": [
+        "MD5 / RSA",
+        "帧内完成挑战响应"
+      ]
+    },
+    {
+      "key": "format",
+      "name": "Codec Format",
+      "zh": "编解码格式",
+      "bits": "信息元素",
+      "group": "时间戳与格式",
+      "color": "#74569c",
+      "desc": "本端希望使用的语音编码，如 G.711 μ-law、G.729、GSM、Opus。双方交换后确定实际使用的格式。",
+      "points": [
+        "G.711 / G.729 / Opus",
+        "双方协商确定"
+      ]
+    },
+    {
+      "key": "capability",
+      "name": "Capability",
+      "zh": "能力集合",
+      "bits": "信息元素",
+      "group": "时间戳与格式",
+      "color": "#74569c",
+      "desc": "本端支持的全部编码格式的位图。对端从交集里挑选实际格式，这与 H.245 能力集的作用类似但编码紧凑得多。",
+      "points": [
+        "编码格式位图",
+        "类似 H.245 能力集"
+      ]
+    },
+    {
+      "key": "csdsp",
+      "name": "Called / Calling Party",
+      "zh": "主被叫信息",
+      "bits": "信息元素",
+      "group": "标志与扩展",
+      "color": "#8396a9",
+      "desc": "被叫号码、主叫号码与上下文名称。它们被编码成字符串信息元素，用于路由选择与拨号计划匹配。",
+      "points": [
+        "号码与上下文",
+        "用于拨号计划"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "single",
+      "num": "03",
+      "title": "单端口与低开销",
+      "en": "Single Port Design",
+      "intro": [
+        "SIP 通常需要 5060 信令端口加一段 RTP 端口范围，防火墙要开放多个端口；IAX2 只用 UDP 4569，信令与媒体全走这一条路。",
+        "帧头也短得多：迷你帧仅 4 字节，语音帧通常 12–20 字节。相比之下 SIP 的文本头动辄数百字节，RTP 还要再加 12 字节。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "IAX2",
+          "SIP + RTP"
+        ],
+        "rows": [
+          [
+            "端口",
+            "UDP 4569 单端口",
+            "5060 + RTP 端口范围"
+          ],
+          [
+            "语音帧头",
+            "4–20 字节",
+            "RTP 12 字节 + 信令头"
+          ],
+          [
+            "NAT 穿越",
+            "天然友好",
+            "需要 STUN / 端口映射"
+          ],
+          [
+            "可读性",
+            "二进制，需工具解析",
+            "文本，可直接阅读"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trunk",
+      "num": "04",
+      "title": "中继与抖动缓冲",
+      "en": "Trunking",
+      "intro": [
+        "IAX2 支持中继模式：多路呼叫的语音帧被复用进同一个 UDP 包，大幅降低每路呼叫的包速率与协议开销。这在跨地域的 PBX 互联中尤其有用。",
+        "时间戳与序号让接收端能重排乱序帧、掩盖抖动。媒体帧丢失时不做重传，而是用 PLC（丢包隐藏）填充，避免延迟累积。"
+      ],
+      "callout": {
+        "title": "加密要单独确认",
+        "text": "IAX2 可以用 AES 加密媒体，但控制帧默认明文，且部分实现不支持。跨公网部署时常把整个 UDP 流放进 IPsec 或 WireGuard 隧道。"
+      }
+    },
+    {
+      "id": "sccp",
+      "num": "05",
+      "title": "与 SCCP / SIP 对照",
+      "en": "Comparison",
+      "intro": [
+        "SCCP（Skinny Client Control Protocol）是思科 IP 电话与 CallManager 之间的专有协议，同样使用单端口与二进制消息，但生态封闭在思科设备内。",
+        "IAX2 开放且轻量，适合 Asterisk 互联；SIP 开放且标准完善，是跨厂商互通的主流选择。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "IAX2",
+          "SCCP",
+          "SIP"
+        ],
+        "rows": [
+          [
+            "开放性",
+            "开源标准",
+            "思科专有",
+            "IETF 标准"
+          ],
+          [
+            "端口",
+            "UDP 4569",
+            "TCP 2000",
+            "5060 + RTP"
+          ],
+          [
+            "信令与媒体",
+            "同流",
+            "分离",
+            "分离"
+          ],
+          [
+            "典型生态",
+            "Asterisk",
+            "Cisco CallManager",
+            "全行业"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IAX2 在 UDP 之上同时实现呼叫控制与媒体传输，因此它横跨会话层与应用层。加密可选地作用在媒体载荷上，帧头和控制信息保持明文。",
+        "与 Asterisk 对接时，上层是拨号计划与 PBX 应用；与其他系统互通则需要 SIP/IAX2 网关。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "Asterisk 拨号计划 · PBX"
+        },
+        {
+          "label": "L7 · IAX2",
+          "names": "控制帧 · 信息元素 · 媒体帧 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 4569（单端口）"
+        },
+        {
+          "label": "可选",
+          "names": "AES 媒体加密 · 外层 VPN"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "SCCP 是思科 IP 电话体系里的轻量控制协议，与 IAX2 类似地追求紧凑与单端口，但只在思科生态内使用。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "SCCP",
+        "Skinny 客户端控制",
+        "思科 IP 电话与 CallManager 之间的专有控制协议，使用 TCP 2000。",
+        "Cisco"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "SIP",
+      "label": "SIP · 通用 VoIP 信令",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 分离媒体承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 电信级框架",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IAX2",
+      "label": "IAX2 · 当前协议",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 单端口承载",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "WireGuard",
+      "label": "WireGuard · 外层加密",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "RFC 5456 · Asterisk IAX2 Implementation Guide"
+}

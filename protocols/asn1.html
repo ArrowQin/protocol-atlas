@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASN.1 · 抽象语法标记一 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / OSI / LAYER 6 / ASN.1</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">ASN.1: Abstract Syntax Notation One</div>
+      <h1>ASN.1 <span>抽象语法标记一</span></h1>
+      <p class="hero-tagline">数据结构的「通用语言」。ASN.1 定义如何描述数据类型，BER/DER/PER 定义如何编码成字节，是 X.509、SNMP、LDAP 等协议的数据表示基础。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO / OSI · ITU-T</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 层 · 表示</dd></div><div class="fact-row"><dt>标准</dt><dd>X.680 / X.690</dd></div><div class="fact-row"><dt>编码规则</dt><dd>BER · DER · PER · CER</dd></div><div class="fact-row"><dt>典型应用</dt><dd>X.509 · SNMP · LDAP</dd></div><div class="fact-row"><dt>编码形式</dt><dd>TLV（Tag-Length-Value）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ASN.1 是 ISO 与 ITU-T 联合制定的<strong>接口描述语言</strong>，用于定义数据结构与类型，而与具体机器、语言和实现无关。它本身只描述「数据长什么样」，真正的字节编码由配套的编码规则完成。</p><p>ASN.1 采用 <strong>TLV（Tag-Length-Value）</strong>编码：每个值由标签（类型）、长度与内容三部分组成。这种自描述结构让接收方无需预先知道完整格式就能解析数据。</p><p>常用编码规则有 <strong>BER</strong>（基本编码，宽松）、<strong>DER</strong>（规范编码，用于密码学与证书，编码唯一）、<strong>PER</strong>（压缩编码，用于 3GPP 等带宽敏感场景）。X.509 证书、SNMP MIB、LDAP 报文都建立在 ASN.1 之上。</p></div><div class="callout"><b>DER 为什么对证书至关重要：</b>BER 允许多种合法编码（如长度可用长/短形式），但数字签名要求「同样的数据永远得到同样的字节」。DER 通过强制唯一编码规则保证了这一点，因此 X.509 证书必须用 DER。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ASN.1 TLV 编码结构</h2><span class="section-en">TLV Encoding</span></div>
+    <div class="prose"><p>ASN.1 的 BER/DER 编码由三部分构成：<strong>Tag</strong>（标识类型）、<strong>Length</strong>（内容长度）、<strong>Value</strong>（内容字节）。Tag 的高位编码标签类别与构造性。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ASN.1 TLV · X.690</div>
+          <div class="diagram-sub">Tag · Length · Value · 自描述编码 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="class" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Class">Class</span><span class="fbits">2 bit</span></div><div class="bit" data-field="pc" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="P/C">P/C</span><span class="fbits">1 bit</span></div><div class="bit" data-field="tag" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Tag Number">Tag Number</span><span class="fbits">5 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">1+ B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Value（内容字节）">Value（内容字节）</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>Tag 标签</span><span style="--c:#25808e"><i></i>Length 长度</span><span style="--c:#74569c"><i></i>Value 内容</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "class",
+      "name": "标签类别",
+      "zh": "Tag Class",
+      "bits": "2 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "高 2 位表示标签类别：00=通用（Universal），01=应用（Application），10=上下文特定（Context-specific），11=私有（Private）。",
+      "points": [
+        "00 通用 · 10 上下文",
+        "决定命名空间"
+      ]
+    },
+    {
+      "key": "pc",
+      "name": "构造性",
+      "zh": "P/C 位",
+      "bits": "1 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "0=简单类型（Primitive，内容直接是值），1=构造类型（Constructed，内容是其它 TLV 的嵌套）。SEQUENCE 是构造类型。",
+      "points": [
+        "0 简单 · 1 构造",
+        "决定 Value 是否嵌套"
+      ]
+    },
+    {
+      "key": "tag",
+      "name": "标签号",
+      "zh": "Tag Number",
+      "bits": "5 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "低 5 位为标签号，标识具体类型：0x01=BOOLEAN，0x02=INTEGER，0x03=BIT STRING，0x04=OCTET STRING，0x10=SEQUENCE。大于 30 时用扩展形式。",
+      "points": [
+        "标识数据类型",
+        "30 以上用高位扩展"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "长度字段",
+      "zh": "Length",
+      "bits": "1+ 字节",
+      "group": "长度",
+      "color": "#25808e",
+      "desc": "内容字节数。短形式用 1 字节（<128），长形式首字节高位置 1 并给出后续长度字节数。DER 强制使用最短形式。",
+      "points": [
+        "短形式 <128",
+        "DER 要求最短编码"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "值字段",
+      "zh": "Value",
+      "bits": "变长",
+      "group": "值",
+      "color": "#74569c",
+      "desc": "内容的实际字节。简单类型直接编码（INTEGER 用补码），构造类型则包含一串嵌套的 TLV。解析时按 Length 精确切分。",
+      "points": [
+        "直接值或嵌套 TLV",
+        "自描述可递归解析"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="rules">
+      <div class="section-head"><span class="section-num">03</span><h2>BER / DER / PER 对比</h2><span class="section-en">Encoding Rules</span></div><div class="prose"><p>ASN.1 定义了多种编码规则，在「编码自由度」与「紧凑度」之间取舍。</p></div><div class="callout"><b>DER 的唯一性：</b>DER 规定长度必须用最短形式、BOOLEAN 的 TRUE 必须编码为 0xFF、SET OF 元素必须按字典序排列。这些约束保证同一数据结构只有一种 DER 编码，签名才可验证。</div><table class="addr-table"><thead><tr><th>编码规则</th><th>特点</th><th>典型应用</th></tr></thead><tbody><tr><td>BER</td><td>基本编码，允许多种合法形式，简单但冗余</td><td>SNMP、早期协议</td></tr><tr><td>DER</td><td>规范编码，强制唯一表示，可重复签名</td><td>X.509 证书、密码学</td></tr><tr><td>PER</td><td>压缩编码，去除冗余位，编码紧凑</td><td>3GPP、H.323、LTE</td></tr><tr><td>CER</td><td>规范编码的流式变体</td><td>大数据集传输</td></tr></tbody></table></section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">04</span><h2>常用数据类型</h2><span class="section-en">Common Types</span></div><div class="prose"><p>ASN.1 提供丰富的基础与构造类型，覆盖从简单整数到复杂嵌套结构的各种数据：</p><p>基础类型包括 BOOLEAN、INTEGER、BIT STRING、OCTET STRING、NULL、OBJECT IDENTIFIER 等；构造类型包括 SEQUENCE、SET、SEQUENCE OF、SET OF 等。</p></div><table class="addr-table"><thead><tr><th>类型</th><th>Tag（通用类）</th><th>说明</th></tr></thead><tbody><tr><td>BOOLEAN</td><td>0x01</td><td>真/假，DER 中 TRUE 编码为 0xFF</td></tr><tr><td>INTEGER</td><td>0x02</td><td>有符号整数，补码表示</td></tr><tr><td>BIT STRING</td><td>0x03</td><td>比特串，首字节表示未用位数</td></tr><tr><td>OCTET STRING</td><td>0x04</td><td>字节串</td></tr><tr><td>OBJECT IDENTIFIER</td><td>0x06</td><td>OID，层级标识（如 SNMP MIB）</td></tr><tr><td>SEQUENCE</td><td>0x10</td><td>有序的构造类型，字段按声明顺序</td></tr></tbody></table></section>
+  <section class="section" id="usage">
+      <div class="section-head"><span class="section-num">05</span><h2>在协议栈中的位置</h2><span class="section-en">Role in Protocols</span></div><div class="prose"><p>ASN.1 是表示层的典型实现，为上层协议提供与平台无关的数据序列化能力。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">X.509 证书 · SNMP · LDAP · H.323</span></div><div class="stack-layer"><span class="slabel">ASN.1</span><span class="snames">类型定义（X.680）← 当前层</span></div><div class="stack-layer"><span class="slabel">编码规则</span><span class="snames">BER / DER / PER / CER（X.690）</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">TLS · TCP · UDP · HTTP 等</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下编码规则与 ASN.1 紧密相关，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>BER</td><td>基本编码规则</td><td>ASN.1 的基础编码，允许多种表示形式，实现简单但编码较大。</td><td>X.690</td></tr><tr><td>DER</td><td>规范编码规则</td><td>BER 的严格子集，编码唯一，用于 X.509 证书与数字签名。</td><td>X.690</td></tr><tr><td>PER</td><td>压缩编码规则</td><td>按位压缩的编码，去除冗余，用于带宽敏感的移动通信。</td><td>X.691</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=X.509"><span class="rdot"></span>X.509 · 主要应用</a><a class="rel-chip" style="--c:#25808e" href="/#p=SNMP"><span class="rdot"></span>SNMP · 使用 BER</a><a class="rel-chip" style="--c:#74569c" href="/#p=LDAP"><span class="rdot"></span>LDAP · 使用 BER</a><a class="rel-chip" style="--c:#a57322" href="/#p=TLS"><span class="rdot"></span>TLS · 承载证书</a><a class="rel-chip" style="--c:#8396a9" href="/#p=CBOR"><span class="rdot"></span>CBOR · 现代替代品</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=H.225"><span class="rdot"></span>H.225 · 使用 PER</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：X.680 · X.690 · X.691 · ISO 8824/8825</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

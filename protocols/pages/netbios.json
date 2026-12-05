@@ -1,0 +1,342 @@
+{
+  "file": "netbios.html",
+  "abbr": "NetBIOS",
+  "titleCn": "网络基本输入输出系统",
+  "eyebrow": "NetBIOS: Network Basic Input/Output System",
+  "crumb": "MICROSOFT / LAYER 5–7 / NETBIOS",
+  "tagline": "局域网名字服务的「老祖宗」。NetBIOS 用 16 字符名字标识主机与服务，通过广播或 WINS 把名字解析成 IP，是早期 Windows 网络的基石。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft / IBM"
+    ],
+    [
+      "OSI 层次",
+      "第 5–7 层 · 会话/应用"
+    ],
+    [
+      "标准",
+      "RFC 1001 / RFC 1002"
+    ],
+    [
+      "端口",
+      "UDP 137 · UDP 138 · TCP 139"
+    ],
+    [
+      "名字长度",
+      "16 字节（15 字符 + 类型后缀）"
+    ],
+    [
+      "现状",
+      "已被 DNS/LLMNR 取代"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "NetBIOS 最初是 IBM 为局域网设计的<strong>应用编程接口</strong>，后来被 Microsoft 广泛采用。它定义了 16 字节的「NetBIOS 名字」：前 15 字节是主机名，最后 1 字节是服务类型后缀（如 <code>\\x20</code> 表示文件服务器，<code>\\x00</code> 表示工作站）。",
+      "在 TCP/IP 网络上，NetBIOS 通过 <strong>NBT（NetBIOS over TCP/IP）</strong>运行，拆成三个服务：名字服务（UDP 137，把名字解析为 IP）、数据报服务（UDP 138，无连接通信）、会话服务（TCP 139，可靠连接，承载 SMB 与早期 MSRPC）。",
+      "NetBIOS 依赖<strong>广播</strong>进行名字注册与解析，无法跨网段，且广播流量随网络规模增长。WINS 作为集中式名字服务器缓解了这个问题，但两者如今都已被 DNS 与 LLMNR/mDNS 取代。"
+    ],
+    "callout": {
+      "title": "NetBIOS 名字解析的广播风暴",
+      "text": "每台主机上线都要广播注册自己的名字，解析时也要广播询问。大型二层网络中这些广播会显著消耗带宽，这也是网络分段与禁用 NetBIOS 的常见理由。"
+    }
+  },
+  "format": {
+    "title": "NBT 会话头格式",
+    "en": "NetBIOS Session Header",
+    "intro": [
+      "NBT 会话服务在 TCP 之上增加一个 4 字节头，用于指明报文类型与载荷长度。SMB1 就跑在这个会话服务之上。"
+    ],
+    "diagramTitle": "NBT SESSION HEADER · RFC 1002",
+    "diagramSub": "4 字节会话头 · 类型与长度 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "data",
+          "name": "NetBIOS Data",
+          "bits": "变长",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "会话控制"
+      },
+      {
+        "color": "#25808e",
+        "label": "长度分帧"
+      },
+      {
+        "color": "#74569c",
+        "label": "载荷（如 SMB）"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "会话控制",
+      "color": "#1f639e",
+      "desc": "0=Session Request（建立会话），1=Session Accept（接受），2=Session Retarget（重定向），3=Session Keep-Alive（保活），4=Session Message（数据）。",
+      "points": [
+        "0 请求 · 1 接受 · 4 数据",
+        "决定连接状态"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 字节",
+      "group": "会话控制",
+      "color": "#1f639e",
+      "desc": "保留标志，通常为零。在数据报服务中用于指明是否分包，会话服务中一般不使用。",
+      "points": [
+        "通常为 0",
+        "保留字段"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "载荷长度",
+      "bits": "2 字节",
+      "group": "长度分帧",
+      "color": "#25808e",
+      "desc": "后续 NetBIOS 数据的字节数（不含 4 字节头）。最大 65535，接收方据此从 TCP 流中切出完整报文。",
+      "points": [
+        "最大 65535",
+        "用于 TCP 分帧"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "NetBIOS Data",
+      "zh": "NetBIOS 数据",
+      "bits": "变长",
+      "group": "载荷（如 SMB）",
+      "color": "#74569c",
+      "desc": "会话建立后承载上层协议数据，最常见的是 SMB1 报文。SMB2 起不再使用 NBT，直接跑在 TCP 445 上。",
+      "points": [
+        "常为 SMB1 报文",
+        "SMB2 后逐渐淘汰"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "services",
+      "num": "03",
+      "title": "NBT 的三种服务",
+      "en": "Three Services",
+      "intro": [
+        "NetBIOS over TCP/IP 把原名服务拆成三个独立的服务，分别使用不同的端口与传输方式。"
+      ],
+      "callout": {
+        "title": "端口 139 与 445 的分工",
+        "text": "SMB1 可走 NetBIOS 会话服务（TCP 139），也可直接跑在 TCP 445（RFC 1002 的「直接承载」模式）。SMB2/3 只使用 445，彻底摆脱 NetBIOS。"
+      },
+      "table": {
+        "head": [
+          "服务",
+          "端口",
+          "传输",
+          "用途"
+        ],
+        "rows": [
+          [
+            "名字服务 (NBNS)",
+            "UDP 137",
+            "无连接",
+            "名字注册、查询、释放；广播或 WINS"
+          ],
+          [
+            "数据报服务 (NBDS)",
+            "UDP 138",
+            "无连接",
+            "无确认的小数据报，用于浏览服务"
+          ],
+          [
+            "会话服务 (NBSS)",
+            "TCP 139",
+            "面向连接",
+            "可靠传输，承载 SMB1、早期 MSRPC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "naming",
+      "num": "04",
+      "title": "16 字节名字结构",
+      "en": "Name Encoding",
+      "intro": [
+        "NetBIOS 名字固定 16 字节：15 字节的名字（不足补空格）+ 1 字节的服务后缀。同一台主机可以注册多个名字，每个名字对应不同服务。",
+        "在 UDP 137 的报文中，名字被编码为「长度前缀 + 大写字符 + 0x00 结尾」的格式，并用一种特殊的半字节编码（每个字符拆成两个半字节加 A）。"
+      ],
+      "table": {
+        "head": [
+          "后缀（十六进制）",
+          "服务类型",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "0x00",
+            "工作站服务",
+            "主机名注册"
+          ],
+          [
+            "0x20",
+            "文件服务器服务",
+            "SMB 文件共享"
+          ],
+          [
+            "0x1D",
+            "主浏览器",
+            "网络邻居浏览列表"
+          ],
+          [
+            "0x1E",
+            "域控制器",
+            "域控制器通告"
+          ],
+          [
+            "0x03",
+            "Messenger",
+            "信使服务（已停用）"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "NetBIOS 在现代网络中已基本退场，但理解它有助于解读遗留流量。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "文件共享、打印、网络邻居浏览"
+        },
+        {
+          "label": "SMB1",
+          "names": "SMB 报文（旧版）"
+        },
+        {
+          "label": "NetBIOS 会话",
+          "names": "NBT 会话头 ← 当前层"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 139 / UDP 137 / UDP 138"
+        },
+        {
+          "label": "替代者",
+          "names": "DNS（名字） · LLMNR/mDNS（本地） · TCP 445（SMB）"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "SMB",
+      "label": "SMB · 会话服务承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · 现代名字服务",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "DHCP",
+      "label": "DHCP · 地址与名字配置",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MSRPC",
+      "label": "MSRPC · 早期承载",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 传输层",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 名字/数据报服务",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 NetBIOS 名字服务紧密相关，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "NetBEUI",
+        "NetBIOS 扩展用户界面",
+        "NetBIOS 的原始传输实现，非路由的广播协议，曾用于小型 LAN，现已淘汰。",
+        "NetBEUI"
+      ],
+      [
+        "NetBEUI Frames",
+        "NetBEUI 帧格式",
+        "NetBEUI 在链路层使用的帧结构，用于标识符与令牌环网络上的 NetBIOS 传输。",
+        "—"
+      ],
+      [
+        "WINS",
+        "Windows 互联网名字服务",
+        "NetBIOS 名字的集中式解析服务器，用单播替代广播，支持跨网段，已被 DNS 取代。",
+        "RFC 1001/1002"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "RFC 1001 · RFC 1002 · MS-NBT"
+}

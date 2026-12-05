@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RADIUS · 远程用户拨号认证 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / SECURITY / LAYER 7 / RADIUS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Remote Authentication Dial-In User Service</div>
+      <h1>RADIUS <span>远程用户拨号认证</span></h1>
+      <p class="hero-tagline">网络准入的中央门禁。Wi-Fi、VPN、交换机端口把认证请求交给 RADIUS 服务器，由它统一决定谁能连、连了能做什么。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2865 / 2866</dd></div><div class="fact-row"><dt>默认端口</dt><dd>1812（认证）· 1813（计费）</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP</dd></div><div class="fact-row"><dt>模型</dt><dd>AAA 客户端—服务器</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RADIUS 是<strong>集中式 AAA 协议</strong>：认证（Authentication）、授权（Authorization）、计费（Accounting）三项职能由一台服务器统一提供。网络设备作为客户端，把用户的凭据转发过去，再根据返回结果放行或拒绝。</p><p>它基于 UDP，设计目标是轻量与容错：丢包由客户端重传，服务器无状态。这种简单性让它成为 Wi-Fi 企业认证、宽带拨号、VPN 与交换机 802.1X 的事实标准。</p></div><div class="callout"><b>口令不在网络上明文传输：</b>Access-Request 中的用户口令用共享密钥与请求认证器做<strong>单向哈希混淆</strong>后发送。虽然现代标准更推荐 EAP-TLS 等强认证，但 RADIUS 至少避免了明口令直接上线。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RADIUS 报文格式</h2><span class="section-en">RADIUS Packet Format</span></div>
+    <div class="prose"><p>RADIUS 报文有一个 20 字节的固定头：类型、标识、长度、认证器，后面跟着一串 TLV 属性。属性承载用户名、口令、NAS 标识、IP 地址等具体信息。</p><p>下图按报文字段排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RADIUS PACKET · RFC 2865</div>
+          <div class="diagram-sub">20 字节头 · TLV 属性序列 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits">1 B</span></div><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Identifier">Identifier</span><span class="fbits">1 B</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Authenticator">Authenticator</span><span class="fbits">16 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="alen" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">1 B</span></div><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:22;--c:#a57322"><span class="fname" title="Value">Value</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文头</span><span style="--c:#74569c"><i></i>认证器</span><span style="--c:#25808e"><i></i>属性头</span><span style="--c:#a57322"><i></i>属性值</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "常用类型：1=Access-Request，2=Access-Accept，3=Access-Reject，4=Accounting-Request，5=Accounting-Response，11=Access-Challenge。",
+      "points": [
+        "1 请求 · 2 接受 · 3 拒绝",
+        "11 表示需要继续挑战"
+      ]
+    },
+    {
+      "key": "id",
+      "name": "Identifier",
+      "zh": "标识",
+      "bits": "1 字节",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "客户端分配的编号，响应中原样带回。配合认证器与源端口，用于在重传与并发请求中配对请求与响应。",
+      "points": [
+        "响应原样返回",
+        "配合重传检测"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "2 字节",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "整个报文的字节数，包含头与所有属性。最小 20，最大 4096。超出范围的报文会被直接丢弃。",
+      "points": [
+        "含头与属性",
+        "范围 20–4096"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Authenticator",
+      "zh": "认证器",
+      "bits": "16 字节",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "请求中是随机数，用于口令混淆与响应验证；响应中是对「响应码+ID+长度+请求认证器+属性+共享密钥」的 MD5 哈希，接收方据此确认服务器身份。",
+      "points": [
+        "请求中为随机数",
+        "响应中作为完整性校验"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Attribute Type",
+      "zh": "属性类型",
+      "bits": "1 字节",
+      "group": "属性头",
+      "color": "#25808e",
+      "desc": "标识属性含义：1=User-Name，2=User-Password，4=NAS-IP-Address，8=NAS-Identifier，18=Reply-Message，26=厂商私有属性（VSAs）。",
+      "points": [
+        "1=用户名 · 2=口令",
+        "26 为厂商扩展"
+      ]
+    },
+    {
+      "key": "alen",
+      "name": "Attribute Length",
+      "zh": "属性长度",
+      "bits": "1 字节",
+      "group": "属性头",
+      "color": "#25808e",
+      "desc": "包含 Type、Length 与 Value 在内的整个属性字节数，最小 3，最大 255。解析器据此跳过属性值、定位下一属性。",
+      "points": [
+        "最小为 3",
+        "上限 255 字节"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "Attribute Value",
+      "zh": "属性值",
+      "bits": "0–253 字节",
+      "group": "属性内容",
+      "color": "#a57322",
+      "desc": "属性的实际数据，格式由类型决定：字符串、整数、IP 地址或嵌套 TLV。一个 RADIUS 报文可以携带多个属性。",
+      "points": [
+        "格式依类型而定",
+        "一个报文可带多个属性"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="aaa">
+      <div class="section-head"><span class="section-num">03</span><h2>AAA 三职能</h2><span class="section-en">Authentication / Authorization / Accounting</span></div><div class="prose"><p>RADIUS 把三项职能分在两类报文中：认证与授权通过 Access-Request / Accept / Reject 完成，计费通过 Accounting-Request / Response 记录会话起止。</p><p>响应中携带的属性就是授权结果——比如下发 VLAN、ACL、带宽限速与会话超时时间。</p></div><table class="addr-table"><thead><tr><th>职能</th><th>报文</th><th>结果体现</th></tr></thead><tbody><tr><td>认证</td><td>Access-Request → Accept/Reject</td><td>确认用户身份是否合法</td></tr><tr><td>授权</td><td>Access-Accept 中的属性</td><td>下发 VLAN、ACL、限速、会话时长</td></tr><tr><td>计费</td><td>Accounting-Request → Response</td><td>记录上线/离线、流量与时长</td></tr></tbody></table></section>
+  <section class="section" id="e2e">
+      <div class="section-head"><span class="section-num">04</span><h2>一次 Wi-Fi 认证的往返</h2><span class="section-en">Authentication Flow</span></div><div class="prose"><p>终端连上企业 Wi-Fi 后，AP 作为 RADIUS 客户端把凭据封装成 Access-Request 发出。服务器验证通过则回 Access-Accept，AP 随即放行并应用下发的授权属性。</p><p>需要多轮挑战时（如 EAP），服务器回 Access-Challenge，客户端继续提交响应，直到给出最终接受或拒绝。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>消息</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td>Access-Request</td><td>AP 转发用户名、口令摘要、NAS 信息</td></tr><tr><td>2</td><td>Access-Challenge（可选）</td><td>EAP 多轮协商的中间挑战</td></tr><tr><td>3</td><td>Access-Accept</td><td>认证成功，附带授权属性</td></tr><tr><td>4</td><td>Accounting-Request(Start)</td><td>会话开始，开始计费</td></tr><tr><td>5</td><td>Accounting-Request(Stop)</td><td>会话结束，上报流量与时长</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>共享密钥与局限</h2><span class="section-en">Shared Secret</span></div><div class="prose"><p>RADIUS 客户端与服务器之间配置一个共享密钥，用于口令混淆与响应校验。它不加密整个报文——用户名、属性等字段仍以明文出现，因此管理链路应当使用 IPsec 或 RadSec（RADIUS over TLS）。</p><p>另外，UDP 无连接意味着服务器无法区分「请求丢失」与「响应丢失」，客户端需要靠超时重传与 ID 去重来处理。</p></div><div class="callout"><b>RadSec：给 RADIUS 加一层 TLS：</b>RFC 6614 定义了 RADIUS over TLS，用 TCP 2083 端口建立加密隧道。跨组织漫游（如 eduroam）与云 RADIUS 服务通常都依赖 RadSec 保护。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>RADIUS 本身跑在 UDP 上，由接入设备作为客户端发起请求。它常与 802.1X、EAP、LDAP/AD 组合使用：802.1X 管端口，EAP 承载认证方法，RADIUS 传消息，AD 存账号。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">LDAP / AD（用户库）· EAP 方法</span></div><div class="stack-layer"><span class="slabel">RADIUS</span><span class="snames">AAA 报文 · TLV 属性 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 1812 / 1813 · TCP 2083（RadSec）</span></div><div class="stack-layer"><span class="slabel">接入层</span><span class="snames">802.1X · Wi-Fi AP · VPN 网关</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>TACACS+ 是 Cisco 提出的替代方案，同样做 AAA，但把认证、授权、计费拆成独立流程，并使用 TCP 与整体加密。Diameter 则是 RADIUS 的后继者，面向下一代移动网络。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>TACACS+</td><td>终端访问控制器</td><td>Cisco 的 AAA 协议，TCP 49，认证授权分离且全报文加密。</td><td>RFC 1492</td></tr><tr><td>Diameter</td><td> diameter 协议</td><td>RADIUS 后继，面向 LTE/5G 的 AAA，支持 TCP/SCTP 与peer发现。</td><td>RFC 6733</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TACACS%2B"><span class="rdot"></span>TACACS+ · Cisco AAA</a><a class="rel-chip" style="--c:#25808e" href="/#p=802.1X"><span class="rdot"></span>802.1X · 端口准入</a><a class="rel-chip" style="--c:#74569c" href="/#p=EAP"><span class="rdot"></span>EAP · 认证框架</a><a class="rel-chip" style="--c:#a57322" href="/#p=LDAP"><span class="rdot"></span>LDAP · 账号来源</a><a class="rel-chip" style="--c:#1f639e" href="/#p=Kerberos"><span class="rdot"></span>Kerberos · 票据认证</a><a class="rel-chip" style="--c:#25808e" href="/#p=TLS"><span class="rdot"></span>TLS · RadSec 加密</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2865 · RFC 2866 · RFC 3579 · RFC 6614</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+{
+  "file": "isis.html",
+  "abbr": "IS-IS",
+  "titleCn": "中间系统到中间系统路由协议",
+  "eyebrow": "IS-IS: Intermediate System to Intermediate System",
+  "crumb": "ISO / OSI / LAYER 3 / IS-IS",
+  "tagline": "运营商骨干网的首选 IGP。IS-IS 是链路状态路由协议，直接运行在数据链路层之上，用 SPF 算法计算最短路径，以高稳定性与强扩展性著称。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层 · 网络"
+    ],
+    [
+      "标准",
+      "ISO 10589 · RFC 1142"
+    ],
+    [
+      "协议号",
+      "直接封装于 802.3（非 IP）"
+    ],
+    [
+      "算法",
+      "Dijkstra / SPF"
+    ],
+    [
+      "地址",
+      "NET/NSAP 地址"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IS-IS 是 ISO 为<strong>无连接网络协议 CLNP</strong> 设计的链路状态路由协议。它把网络看作一张图：每台中间系统（路由器）描述自己的链路状态，通过洪泛让所有路由器获得一致的拓扑视图，再用 Dijkstra 算法计算到各目的地的最短路径。",
+      "与 OSPF 不同，IS-IS <strong>直接封装在数据链路层</strong>（以太网类型为 0xFEFE），不依赖 IP。这一特性让它几乎不受 IP 层攻击影响，也让它能同时为 IP 与 CLNP 等多种网络层协议路由。",
+      "IS-IS 采用<strong>两级层次</strong>：Level-1 负责区域内路由，Level-2 负责区域间骨干路由，Level-1-2 路由器连接两者。它支持大规模网络、快速收敛与优雅重启，是全球运营商与大型数据中心骨干网的主力 IGP。"
+    ],
+    "callout": {
+      "title": "IS-IS 与 OSPF 的选择",
+      "text": "两者都是链路状态协议，功能相近。IS-IS 在扩展性、多协议支持与稳定性上略胜一筹，是大型运营商的首选；OSPF 在企业网中更简单普及。IS-IS 的报文直接跑在二层，抓包时要用 eth.type == 0xfefe 过滤。"
+    }
+  },
+  "format": {
+    "title": "IS-IS PDU 公共头",
+    "en": "IS-IS PDU Common Header",
+    "intro": [
+      "所有 IS-IS PDU（Hello、LSP、SNP、CSNP、PSNP）共享一个<strong>8 字节公共头</strong>，之后是各 PDU 专属字段与 TLV。公共头标识协议版本、PDU 类型与长度。"
+    ],
+    "diagramTitle": "IS-IS PDU HEADER · ISO 10589",
+    "diagramSub": "8 字节公共头 · PDU 类型与长度 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "intrinsic",
+          "name": "Intrinsic",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "idlen",
+          "name": "ID Length",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "PDU Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "ver2",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rsvd",
+          "name": "Reserved",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "maxarea",
+          "name": "Max Area",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "len",
+          "name": "PDU Length",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "PDU 类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "区域与长度"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "intrinsic",
+      "name": "Intrinsic",
+      "zh": "固有字段",
+      "bits": "1 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "固定为 0x83，标识这是一个 IS-IS PDU 的公共头起始。接收方据此在二层帧中识别 IS-IS 报文。",
+      "points": [
+        "固定值 0x83",
+        "用于二层识别"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "IS-IS 协议版本号，当前为 1。第二个 Version 字段是冗余的历史遗留，值也应为 1。",
+      "points": [
+        "当前为 1",
+        "两个版本字段须一致"
+      ]
+    },
+    {
+      "key": "idlen",
+      "name": "ID Length",
+      "zh": "系统 ID 长度",
+      "bits": "1 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "源 ID 字段的长度，通常为 6 字节。0 表示使用 0 字节的源 ID（某些特殊 PDU）。",
+      "points": [
+        "通常为 6",
+        "决定源 ID 字段长度"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "PDU Type",
+      "zh": "PDU 类型",
+      "bits": "1 字节",
+      "group": "PDU 类型",
+      "color": "#25808e",
+      "desc": "高 5 位为类型码：0x0F=L1 LAN Hello，0x10=L2 LAN Hello，0x12=L1 LSP，0x14=L2 LSP，0x18=CSNP，0x19=PSNP，低 3 位为版本号。",
+      "points": [
+        "Hello / LSP / SNP",
+        "低 3 位是类型版本"
+      ]
+    },
+    {
+      "key": "ver2",
+      "name": "Version（冗余）",
+      "zh": "版本字段",
+      "bits": "1 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "第二个版本字段，必须与第一个一致（值为 1）。ISO 10589 的历史设计保留了两个版本字段。",
+      "points": [
+        "须与第一个一致",
+        "历史遗留字段"
+      ]
+    },
+    {
+      "key": "rsvd",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "1 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "保留供未来扩展，当前必须为 0。接收方通常忽略其值。",
+      "points": [
+        "必须为 0",
+        "保留扩展"
+      ]
+    },
+    {
+      "key": "maxarea",
+      "name": "Max Area",
+      "zh": "最大区域数",
+      "bits": "1 字节",
+      "group": "区域与长度",
+      "color": "#74569c",
+      "desc": "该路由器支持的最大区域地址数量。IS-IS 允许一个路由器属于多个区域（最多 3 个），这个字段通告其能力。",
+      "points": [
+        "通常 0 或 1–3",
+        "与区域地址 TLV 对应"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "PDU Length",
+      "zh": "PDU 总长度",
+      "bits": "2 字节",
+      "group": "区域与长度",
+      "color": "#74569c",
+      "desc": "整个 IS-IS PDU 的长度（含公共头），不含二层帧头。用于接收方校验与分帧。",
+      "points": [
+        "含头的完整长度",
+        "用于校验与分帧"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "levels",
+      "num": "03",
+      "title": "两级层次与路由器角色",
+      "en": "Two-Level Hierarchy",
+      "intro": [
+        "IS-IS 用 Level 划分区域，使大型网络可分层管理并限制 LSP 洪泛范围。"
+      ],
+      "callout": {
+        "title": "为什么 Level-1 只需要默认路由",
+        "text": "Level-1 路由器不掌握其它区域的详细拓扑。Level-1-2 路由器把 Level-2 的路由以默认路由（ATT 位）注入 Level-1，大幅减少了区域内 LSP 数量。"
+      },
+      "table": {
+        "head": [
+          "角色",
+          "职责",
+          "LSP 洪泛范围"
+        ],
+        "rows": [
+          [
+            "Level-1",
+            "区域内路由，只与同区域路由器建立邻接",
+            "仅本区域"
+          ],
+          [
+            "Level-2",
+            "骨干路由，连接各区域",
+            "整个骨干域"
+          ],
+          [
+            "Level-1-2",
+            "同时参与两级，向 Level-1 通告默认路由",
+            "两级各自维护"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pdus",
+      "num": "04",
+      "title": "PDU 类型与数据库同步",
+      "en": "PDU & Database Sync",
+      "intro": [
+        "IS-IS 通过多种 PDU 完成邻接建立、链路状态通告与数据库同步：",
+        "<strong>IIH</strong>（IS-IS Hello）建立与维护邻接；<strong>LSP</strong>（Link State PDU）携带链路状态信息；<strong>CSNP/PSNP</strong>（完全/部分序列号报文）用于数据库同步。"
+      ],
+      "table": {
+        "head": [
+          "PDU",
+          "全称",
+          "用途"
+        ],
+        "rows": [
+          [
+            "IIH",
+            "IS-IS Hello",
+            "发现邻居、建立邻接（分 L1/L2 与 LAN/点到点）"
+          ],
+          [
+            "LSP",
+            "Link State PDU",
+            "通告链路状态，每台路由器为自身生成 LSP"
+          ],
+          [
+            "CSNP",
+            "Complete SNP",
+            "广播网络上周期性发送，列出数据库全部 LSP 摘要"
+          ],
+          [
+            "PSNP",
+            "Partial SNP",
+            "请求缺失 LSP 或确认收到的 LSP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "address",
+      "num": "05",
+      "title": "NSAP 地址与 NET",
+      "en": "NSAP Addressing",
+      "intro": [
+        "IS-IS 使用 <strong>NSAP（网络服务访问点）</strong>地址，长度可变（8–20 字节）。它由区域地址（Area ID）、系统 ID（通常 6 字节）与 SEL（服务选择符）组成。",
+        "当 SEL 为 0x00 时称为 <strong>NET（网络实体标题）</strong>，用于标识路由器本身。系统 ID 在全域唯一，常由路由器的 Loopback 地址映射而来。"
+      ],
+      "callout": {
+        "title": "与 OSPF Router ID 的对应",
+        "text": "IS-IS 的系统 ID 相当于 OSPF 的 Router ID，但长度固定为 6 字节且必须全域唯一。规划时通常用 Loopback IPv4 地址转换（如 10.1.2.3 → 0100.0102.0003）。"
+      }
+    }
+  ],
+  "related": [
+    {
+      "abbr": "OSPF",
+      "label": "OSPF · 同类 IGP",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CLNP",
+      "label": "CLNP · 服务对象",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 现代网络层",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 域间路由",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "RIP",
+      "label": "RIP · 距离矢量对比",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 直接承载",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 IS-IS 同属 CLNS/无连接网络层家族，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "CLNP",
+        "无连接网络协议",
+        "ISO 的网络层数据报协议，类似 IP，是 IS-IS 最初服务的对象。",
+        "ISO 8473"
+      ],
+      [
+        "ES-IS",
+        "终端系统到中间系统",
+        "主机（ES）发现路由器（IS）的协议，用 Hello 完成配置与路由发现。",
+        "ISO 9542"
+      ],
+      [
+        "CONS",
+        "面向连接的网络服务",
+        "基于 X.25 提供面向连接的网络层服务，与 CLNS 相对。",
+        "ISO 8878"
+      ],
+      [
+        "CLNS",
+        "无连接网络服务",
+        "基于 CLNP 提供无连接网络层服务，IS-IS 为其提供路由。",
+        "ISO 8473"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "ISO 10589 · RFC 1142 · RFC 5308"
+}

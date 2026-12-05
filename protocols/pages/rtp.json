@@ -1,0 +1,596 @@
+{
+  "file": "rtp.html",
+  "abbr": "RTP",
+  "titleCn": "实时传输协议",
+  "eyebrow": "Real-time Transport Protocol",
+  "crumb": "VOIP & RTC / LAYER 6 / RTP",
+  "tagline": "音视频在网上的「快递单」。RTP 给每个数据包打上时间戳和序号，让接收端能在丢包与抖动中重建连续的语音和画面。",
+  "facts": [
+    [
+      "协议族",
+      "语音视频 / RTC"
+    ],
+    [
+      "OSI 层次",
+      "第 6 / 4 层"
+    ],
+    [
+      "标准",
+      "RFC 3550"
+    ],
+    [
+      "发布",
+      "1996 年 1 月"
+    ],
+    [
+      "默认承载",
+      "UDP · 偶数端口"
+    ],
+    [
+      "固定头部",
+      "12 字节"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RTP 为<strong>实时音视频</strong>提供端到端传输。它不保证可靠交付—— retransmission 对实时通话毫无意义，迟到的数据不如丢弃。取而代之的是序列号、时间戳与同步源标识，让接收端能检测丢包、抑制抖动、同步多路媒体。",
+      "RTP 通常与 <strong>RTCP</strong> 成对使用：RTP 传媒体，RTCP 传质量控制信息。音视频通话、视频会议、IPTV 与 WebRTC 都建立在它之上。"
+    ],
+    "callout": {
+      "title": "为什么不用 TCP",
+      "text": "TCP 的<strong>重传与拥塞控制</strong>会增加不可预测的延迟。实时通话宁可丢掉一个语音包（产生短暂杂音），也不能等它重传——所以 RTP 几乎总是跑在 UDP 上。"
+    }
+  },
+  "format": {
+    "title": "RTP 固定头部格式",
+    "en": "RTP Fixed Header Format",
+    "intro": [
+      "RTP 固定头部为 <strong>12 字节</strong>：版本/填充/扩展/CSRC 计数、标记位/载荷类型、序列号、时间戳、同步源（SSRC），后面可选跟 CSRC 列表与扩展头。",
+      "下图中标注真实位宽，1–4 位的小字段做了<strong>视觉放大</strong>以便点击；载荷与 CSRC 为变长部分。"
+    ],
+    "diagramTitle": "RTP HEADER · 12 BYTES FIXED + EXTENSIONS",
+    "diagramSub": "小字段视觉放大以便交互 · 标注为真实位宽 · 每行 32 bit 为逻辑分组",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "version",
+          "name": "V",
+          "bits": "2 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "padding",
+          "name": "P",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "extension",
+          "name": "X",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cc",
+          "name": "CC",
+          "bits": "4 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "marker",
+          "name": "M",
+          "bits": "1 bit",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "payload-type",
+          "name": "PT",
+          "bits": "7 bit",
+          "span": 8,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "sequence",
+          "name": "Sequence Number",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "timestamp",
+          "name": "Timestamp",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "ssrc",
+          "name": "SSRC",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "csrc",
+          "name": "CSRC List（0–15 项）",
+          "bits": "32 bit × N",
+          "span": 32,
+          "color": "#8396a9",
+          "optional": true
+        }
+      ],
+      [
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "头部控制位"
+      },
+      {
+        "color": "#25808e",
+        "label": "载荷与序号"
+      },
+      {
+        "color": "#74569c",
+        "label": "时间与同步源"
+      },
+      {
+        "color": "#8396a9",
+        "label": "贡献源列表"
+      },
+      {
+        "color": "#a84270",
+        "label": "媒体数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "2 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "RTP 版本号，当前为 <em>2</em>。早期实验版本 0 和 1 已废弃，接收端遇到其他值直接丢弃报文。",
+      "points": [
+        "当前固定为 2",
+        "其他版本一律丢弃"
+      ]
+    },
+    {
+      "key": "padding",
+      "name": "Padding",
+      "zh": "填充",
+      "bits": "1 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "置 1 表示载荷末尾有填充字节，<strong>最后一个字节</strong>记录填充长度。用于满足加密算法要求的块对齐，例如某些模式要求数据长度为 16 字节的倍数。",
+      "points": [
+        "末尾字节给出填充长度",
+        "常用于加密块对齐"
+      ]
+    },
+    {
+      "key": "extension",
+      "name": "Extension",
+      "zh": "扩展标志",
+      "bits": "1 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "置 1 表示固定头部之后紧跟一个扩展头。扩展头含 16 位类型与 16 位长度，可承载绝对发送时间、音频电平或厂商自定义信息。",
+      "points": [
+        "标志可选扩展头存在",
+        "用于绝对时间与自定义元数据"
+      ]
+    },
+    {
+      "key": "cc",
+      "name": "CSRC Count",
+      "zh": "CSRC 计数",
+      "bits": "4 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "紧跟固定头部的 CSRC 标识符个数，范围 0–15。混音器把多路输入合成一路时会把各原始源的 SSRC 写进 CSRC 列表。",
+      "points": [
+        "0–15",
+        "由混音器填充"
+      ]
+    },
+    {
+      "key": "marker",
+      "name": "Marker",
+      "zh": "标记位",
+      "bits": "1 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "含义由载荷类型决定。音频中通常表示<strong>一段话的开始</strong>；视频中表示一帧的结束。接收端据此触发播放、更新画面或生成通话事件。",
+      "points": [
+        "音频：语音突发开始",
+        "视频：一帧结束"
+      ]
+    },
+    {
+      "key": "payload-type",
+      "name": "Payload Type",
+      "zh": "载荷类型",
+      "bits": "7 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "指出载荷使用的编解码格式。<em>0</em>=PCMU（G.711 μ-law）、<em>8</em>=PCMA（G.711 A-law）、<em>9</em>=G.722；96–127 为动态类型，由 SDP 在会话协商时绑定具体编码。",
+      "points": [
+        "静态类型 0/8/9 为常见音频编码",
+        "96–127 由 SDP 动态协商"
+      ]
+    },
+    {
+      "key": "sequence",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "16 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "每发一个 RTP 包加 1，起始值随机。接收端据此<strong>检测丢包与乱序</strong>，并重排数据包。序号_WRAP 后回绕，RTCP 会记录累计丢包数。",
+      "points": [
+        "每包递增，起始随机",
+        "用于丢包检测与重排"
+      ]
+    },
+    {
+      "key": "timestamp",
+      "name": "Timestamp",
+      "bits": "32 bit",
+      "group": "时间与同步源",
+      "color": "#74569c",
+      "desc": "采样时刻，单位是<strong>采样时钟</strong>而非毫秒：音频常用 8000 Hz，视频常用 90000 Hz。同一帧的所有分包时间戳相同。接收端用它做抖动缓冲与音视频同步。",
+      "points": [
+        "单位由编码的时钟频率决定",
+        "同帧分包共享时间戳"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "Synchronization Source",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "时间与同步源",
+      "color": "#74569c",
+      "desc": "随机生成的流标识符，同一 RTP 会话内唯一。接收端按 SSRC 区分不同的发送者——多方会议中每路音视频各有自己的 SSRC。",
+      "points": [
+        "随机值，会话内唯一",
+        "冲突时需重新生成"
+      ]
+    },
+    {
+      "key": "csrc",
+      "name": "Contributing Source",
+      "zh": "贡献源列表",
+      "bits": "32 bit × N",
+      "group": "贡献源列表",
+      "color": "#8396a9",
+      "desc": "列出参与生成本包内容的原始源 SSRC。当 SFU/MCU 混音多路语音时，CSRC 保留了「这包里混了谁的声音」的信息，便于显示讲话者与计费。",
+      "points": [
+        "混音器写入",
+        "用于识别实际参与者"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "媒体载荷",
+      "bits": "变长",
+      "group": "媒体数据",
+      "color": "#a84270",
+      "desc": "编码后的音视频数据，格式由 PT 决定。RTP 不解释载荷内容——它可以是一帧 Opus 音频、H.264 的 NAL 单元，或任意自定义数据。",
+      "points": [
+        "格式由 PT / SDP 决定",
+        "大帧会拆成多个 RTP 包"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "timing",
+      "num": "03",
+      "title": "时间戳、抖动与同步",
+      "en": "Timing and Jitter",
+      "intro": [
+        "网络传输的<strong>抖动</strong>让包到达间隔不均匀。接收端维护一个抖动缓冲区，把刚收到的包先暂存一小段时间，再按时间戳顺序均匀播放——缓冲越长越平滑，但延迟也越大。",
+        "音频与视频使用不同的时钟频率（8000 与 90000 Hz），RTCP 的发送者报告把 RTP 时间戳与 NTP 绝对时间关联起来，从而实现<strong>唇音同步</strong>。"
+      ],
+      "callout": {
+        "title": "时间戳不是墙钟时间",
+        "text": "RTP 时间戳从<strong>随机起点</strong>开始，按采样频率递增。它不表示「现在是几点」，而是「这是媒体流中的第几个采样时刻」——绝对时间由 RTCP SR 携带的 NTP 时间戳给出。"
+      }
+    },
+    {
+      "id": "rtcp",
+      "num": "04",
+      "title": "RTCP 反馈",
+      "en": "RTCP Feedback",
+      "intro": [
+        "RTCP 与 RTP 使用相邻端口（RTP 偶数、RTCP 奇数），周期性发送控制包。它报告丢包率、往返延迟与抖动，让发送方调整编码码率，也让接收方发现同步源冲突。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "名称",
+          "作用"
+        ],
+        "rows": [
+          [
+            "SR",
+            "Sender Report",
+            "发送方统计：NTP 时间、RTP 时间、包数"
+          ],
+          [
+            "RR",
+            "Receiver Report",
+            "接收质量：丢包率、抖动、上次 SR 时间"
+          ],
+          [
+            "SDES",
+            "Source Description",
+            "源描述信息，如 CNAME、用户名"
+          ],
+          [
+            "BYE",
+            "Goodbye",
+            "通告某个源离开会话"
+          ],
+          [
+            "APP",
+            "Application-defined",
+            "应用自定义扩展"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "codec",
+      "num": "05",
+      "title": "载荷类型与编解码",
+      "en": "Payload Types",
+      "intro": [
+        "静态载荷类型由 IANA 统一分配，覆盖经典 G 系列音频与部分视频编码。动态范围 96–127 需要通过 SDP 的 <code>a=rtpmap</code> 行映射到具体编码器，WebRTC 几乎都使用动态类型。"
+      ],
+      "table": {
+        "head": [
+          "PT",
+          "编码",
+          "典型速率"
+        ],
+        "rows": [
+          [
+            "0",
+            "PCMU（G.711 μ-law）",
+            "64 kbit/s"
+          ],
+          [
+            "8",
+            "PCMA（G.711 A-law）",
+            "64 kbit/s"
+          ],
+          [
+            "9",
+            "G.722 宽带音频",
+            "48–64 kbit/s"
+          ],
+          [
+            "26",
+            "JPEG 视频",
+            "可变"
+          ],
+          [
+            "96+",
+            "动态：Opus / H.264 / VP8 等",
+            "由 SDP 协商"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "num": "06",
+      "title": "安全与服务质量",
+      "en": "Security and QoS",
+      "intro": [
+        "RTP 本身不加密。<strong>SRTP</strong> 在 RTP 之上提供机密性、消息认证与重放保护，密钥由 SIP/TLS 或 DTLS-SRTP 协商。WebRTC 强制使用 SRTP。",
+        "QoS 方面可用 DSCP 标记优先级、差分服务队列与拥塞控制（如 GCC）根据 RTCP 反馈动态调整码率。"
+      ],
+      "table": {
+        "head": [
+          "手段",
+          "层次",
+          "作用"
+        ],
+        "rows": [
+          [
+            "SRTP",
+            "媒体加密",
+            "加密载荷并认证，防重放"
+          ],
+          [
+            "DTLS-SRTP",
+            "密钥协商",
+            "在媒体通道上交换密钥"
+          ],
+          [
+            "DSCP / EF",
+            "网络层",
+            "标记语音包优先转发"
+          ],
+          [
+            "拥塞控制",
+            "应用自适应",
+            "按 RTCP 反馈升降码率"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "07",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "RTP 位于 UDP 之上，与 SIP（信令）并行工作：SIP 用 SDP 协商出端口与编码，RTP 随即在这些端口上传送媒体。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 信令",
+          "names": "SIP · SDP（协商媒体参数）"
+        },
+        {
+          "label": "L6 · 媒体",
+          "names": "RTP ← 当前协议 · RTCP · SRTP",
+          "focus": true
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP：RTP 偶数端口 · RTCP 奇数端口"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6 + DSCP 标记"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "9",
+  "related": [
+    {
+      "abbr": "SIP",
+      "label": "SIP · 会话信令",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RTCP",
+      "label": "RTCP · 质量反馈",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SRTP",
+      "label": "SRTP · 加密媒体",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "SDP",
+      "label": "SDP · 媒体协商",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 实际承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Opus",
+      "label": "Opus · 现代音频编码",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "G.711",
+      "label": "G.711 · 经典语音编码",
+      "color": "#8396a9"
+    }
+  ],
+  "reference": "RFC 3550 · RFC 3551 · RFC 3711",
+  "variants": {
+    "num": "8",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "RTP 负责媒体承载，RTCP 做质量反馈，SRTP 补上加密，后面七项是常见<strong>音频编解码</strong>。它们共同构成一次实时通话的完整链路。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "RTCP",
+        "实时传输控制协议",
+        "RTP 的 QoS 反馈与媒体同步。",
+        "RFC 3550"
+      ],
+      [
+        "SRTP",
+        "安全实时传输协议",
+        "为 RTP 提供加密与认证。",
+        "RFC 3711"
+      ],
+      [
+        "RTCP XR",
+        "RTP 扩展报告",
+        "更细粒度的媒体质量统计。",
+        "RFC 3611"
+      ],
+      [
+        "Opus",
+        "Opus 音频编解码",
+        "低延迟、全带宽的开源音频编码。",
+        "RFC 6716"
+      ],
+      [
+        "G.711",
+        "脉冲编码调制语音",
+        "64 kbps 的 PCM 语音编码。",
+        "ITU-T G.711"
+      ],
+      [
+        "G.729",
+        "低码率语音编码",
+        "8 kbps 共轭结构代数激励线性预测。",
+        "ITU-T G.729"
+      ],
+      [
+        "G.722",
+        "宽带语音编码",
+        "7 kHz 宽带语音编码。",
+        "ITU-T G.722"
+      ],
+      [
+        "AMR",
+        "自适应多速率编解码",
+        "移动通信中的语音编码标准。",
+        "3GPP"
+      ],
+      [
+        "SILK",
+        "SILK 语音编码",
+        "Skype 开源的低延迟语音编码。",
+        "IETF"
+      ],
+      [
+        "iLBC",
+        "互联网低比特率编解码",
+        "丢包环境下稳健的语音编码。",
+        "RFC 3951"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPP · 点对点协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2 / PPP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Point-to-Point Protocol</div>
+      <h1>PPP <span>点对点协议</span></h1>
+      <p class="hero-tagline">两台设备之间的一条专线，如何承载起整个互联网。PPP 用一套帧格式和协商机制，让串口、ISDN、ADSL 都能跑 IP。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层 · 数据链路</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1661 / 1662</dd></div><div class="fact-row"><dt>发布</dt><dd>1994 年（RFC 1661）</dd></div><div class="fact-row"><dt>典型承载</dt><dd>串口 · ISDN · ADSL</dd></div><div class="fact-row"><dt>前身</dt><dd>SLIP</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>PPP 是<strong>点到点链路</strong>上的数据链路层协议：通信双方只有一条直连通道，不需要 MAC 寻址，也不需要处理介质争用。它的任务是把上层分组（通常是 IP）封装成帧，并在链路建立时协商好参数。</p><p>相比早年的 SLIP，PPP 带来了三件关键能力：<strong>链路建立与认证</strong>（LCP）、<strong>网络层协商</strong>（NCP）、以及<strong>错误检测</strong>。这让拨号上网、 leased line 和后来的宽带接入都能用同一套机制。</p></div><div class="callout"><b>PPP 至今仍在服役：</b>光纤与以太网普及后，纯串口 PPP 少了，但它的化身仍在：家用宽带的 <strong>PPPoE</strong> 就是把 PPP 帧放进以太网，沿用 PPP 的会话、认证与计费模型。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>PPP 帧格式</h2><span class="section-en">PPP Frame Format</span></div>
+    <div class="prose"><p>PPP 帧以标志字节 <code>0x7E</code> 开始和结束，中间依次是地址、控制、协议、信息与校验字段。地址字段固定为 <code>0xFF</code>（广播），因为点到点链路只有一个对端——它的存在只是为了兼容 HDLC 的血统。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PPP FRAME · RFC 1662</div>
+          <div class="diagram-sub">面向字节 · 0x7E 定界 · 默认无序号无确认</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="flag1" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="Flag">Flag</span><span class="fbits">1 B</span></div><div class="bit" data-field="addr" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="Address">Address</span><span class="fbits">1 B</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="Control">Control</span><span class="fbits">1 B</span></div><div class="bit" data-field="proto" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Protocol">Protocol</span><span class="fbits">1–2 B</span></div><div class="bit" data-field="info" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Information">Information</span><span class="fbits">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="FCS">FCS</span><span class="fbits">2 B</span></div><div class="bit" data-field="flag2" role="button" tabindex="0" aria-pressed="false" style="--span:1;--c:#8396a9"><span class="fname" title="Flag">F</span><span class="fbits">1 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>协议标识</span><span style="--c:#25808e"><i></i>上层数据</span><span style="--c:#74569c"><i></i>校验</span><span style="--c:#8396a9"><i></i>定界与固定字段</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "帧定界符",
+      "bits": "1 字节",
+      "group": "定界",
+      "color": "#8396a9",
+      "desc": "固定为二进制 <code>01111110</code>（0x7E），标记一帧的开始。连续两个定界符之间为空帧，可用于链路空闲填充。",
+      "points": [
+        "固定值 0x7E",
+        "连续发送表示链路空闲"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址字段",
+      "bits": "1 字节",
+      "group": "固定字段",
+      "color": "#8396a9",
+      "desc": "固定为 <code>0xFF</code>（全站广播地址）。点到点链路只有唯一对端，无需寻址；保留该字段是为了与 HDLC 帧结构兼容。",
+      "points": [
+        "固定 0xFF",
+        "继承 HDLC 的历史遗留"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制字段",
+      "bits": "1 字节",
+      "group": "固定字段",
+      "color": "#8396a9",
+      "desc": "默认 <code>0x00</code>，表示无编号信息帧（UI）。PPP 默认不提供序号与确认，可靠性交给上层协议；需要时可通过 LCP 协商启用编号模式。",
+      "points": [
+        "默认 0x00 无编号帧",
+        "可靠传输交给 TCP 等上层"
+      ]
+    },
+    {
+      "key": "proto",
+      "name": "Protocol",
+      "zh": "协议类型",
+      "bits": "1–2 字节",
+      "group": "协议标识",
+      "color": "#1f639e",
+      "desc": "指明信息字段承载的是哪种协议：<code>0x0021</code> 是 IPv4，<code>0x0057</code> 是 IPv6，<code>0xC021</code> 是 LCP，<code>0xC023</code> 是 PAP 认证。",
+      "points": [
+        "0x0021 = IPv4",
+        "0xC021 = LCP",
+        "奇数为单字节压缩形式"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Information",
+      "zh": "信息字段",
+      "bits": "0–1500 字节",
+      "group": "上层数据",
+      "color": "#25808e",
+      "desc": "真正要传的数据，默认是完整的上层分组。若 LCP 协商了字段压缩，可省去重复的协议前缀或控制字段。",
+      "points": [
+        "默认承载完整 IP 包",
+        "最大长度由 MRU 协商决定"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "2 字节",
+      "group": "校验",
+      "color": "#74569c",
+      "desc": "16 位循环冗余校验（CRC-16），覆盖地址、控制、协议与信息字段。接收方校验失败即静默丢帧——PPP 不重传，靠上层处理丢包。",
+      "points": [
+        "CRC-16 检错",
+        "错帧直接丢弃，不重传"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "帧结束符",
+      "bits": "1 字节",
+      "group": "定界",
+      "color": "#8396a9",
+      "desc": "另一个 0x7E 标记帧尾。为避免信息中出现 0x7E 造成误判，PPP 使用<strong>字节填充</strong>：把 0x7E 转义为 0x7D 5E，0x7D 转义为 0x7D 5D。",
+      "points": [
+        "字节填充避免定界冲突",
+        "0x7E → 0x7D 5E"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="phases">
+      <div class="section-head"><span class="section-num">03</span><h2>链路生命周期</h2><span class="section-en">Link Phases</span></div><div class="prose"><p>PPP 把一条链路的建立拆成明确的阶段：先由 LCP 协商物理与帧参数，再做认证，最后由各个 NCP 分别协商网络层。任何阶段失败都会回到链路关闭状态。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>主要协议</th><th>做什么</th></tr></thead><tbody><tr><td>链路建立</td><td>LCP</td><td>协商 MRU、认证协议、压缩、魔术字</td></tr><tr><td>认证（可选）</td><td>PAP / CHAP</td><td>验证对端身份，CHAP 不传明文口令</td></tr><tr><td>网络层协商</td><td>IPCP / IPv6CP</td><td>分配 IP 地址、协商 DNS 等参数</td></tr><tr><td>数据传送</td><td>—</td><td>封装并传输上层分组，持续监测链路质量</td></tr><tr><td>链路终止</td><td>LCP</td><td>交换 Terminate-Request / Ack 后关闭</td></tr></tbody></table></section>
+  <section class="section" id="auth">
+      <div class="section-head"><span class="section-num">04</span><h2>认证：PAP 与 CHAP</h2><span class="section-en">Authentication</span></div><div class="prose"><p>PAP 把用户名与口令<strong>明文</strong>发给对端，只在链路建立时发一次，容易被嗅探。CHAP 则采用挑战—响应：验证方发随机挑战，对端用口令做哈希后回传，口令本身不上线。</p></div><div class="callout"><b>CHAP 也不等于绝对安全：</b>CHAP 依赖共享密钥与哈希，能防重放（挑战值每次不同），但弱口令仍可被离线字典攻击。现代宽带里 PPP 的认证常被封装在更外层的加密隧道中。</div></section>
+  <section class="section" id="pppoe">
+      <div class="section-head"><span class="section-num">05</span><h2>PPPoE：宽带里的 PPP</h2><span class="section-en">PPP over Ethernet</span></div><div class="prose"><p>以太网本身是广播介质，没有点到点链路。PPPoE 用发现阶段（PADI/PADO/PADR/PADS）在以太网中找到接入服务器并建立会话，之后把 PPP 帧封装进以太网帧传输。</p><p>这解释了为什么家用宽带要「拨号」、要输入账号密码、还要注意 MTU 通常设为 1492——那是 1500 字节以太网帧头减去 PPPoE 与 PPP 头的余量。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>报文</th><th>作用</th></tr></thead><tbody><tr><td>发现</td><td>PADI → PADO → PADR → PADS</td><td>发现接入集中器并分配会话 ID</td></tr><tr><td>会话</td><td>PPP 帧封装在以太网中</td><td>走 LCP / 认证 / IPCP 全流程</td></tr><tr><td>终止</td><td>PADT</td><td>拆除会话</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>PPP 在串口上直接跑字节流；在以太网上要通过 PPPoE 做一层会话封装。两种情况下它向上都只提供「一条可靠的点到点通道」。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · 各类应用</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · IPCP 协商</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">PPP ← 当前协议 · LCP · PAP · CHAP</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">RS-232 · ISDN · DSL · 以太网（PPPoE）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>SLIP 是 PPP 的前身，只做最简单的 IP 封装；HDLC 是 PPP 帧结构的源头；PPPoE 则把 PPP 搬进以太网。它们与 PPP 共享点到点封装的核心思想。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>PPPoE</td><td>以太网上的 PPP</td><td>宽带接入中常见的会话封装。</td><td>RFC 2516</td></tr><tr><td>HDLC</td><td>高级数据链路控制</td><td>同步串行链路的位透明帧协议。</td><td>ISO 13209</td></tr><tr><td>SLIP</td><td>串行线路 IP</td><td>早期串行 IP 封装，已被 PPP 取代。</td><td>RFC 1055</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=PPPoE"><span class="rdot"></span>PPPoE · 宽带封装</a><a class="rel-chip" style="--c:#25808e" href="/#p=HDLC"><span class="rdot"></span>HDLC · 帧结构源头</a><a class="rel-chip" style="--c:#74569c" href="/#p=L2TP"><span class="rdot"></span>L2TP · 隧道中的 PPP</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IP"><span class="rdot"></span>IP · 承载的网络层</a><a class="rel-chip" style="--c:#a57322" href="/#p=DSL"><span class="rdot"></span>DSL · 物理接入</a><a class="rel-chip" style="--c:#25808e" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 以太网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1661 · RFC 1662 · RFC 2516 · RFC 1334</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

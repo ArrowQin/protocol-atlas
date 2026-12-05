@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetBIOS · 网络基本输入输出系统 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MICROSOFT / LAYER 5–7 / NETBIOS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">NetBIOS: Network Basic Input/Output System</div>
+      <h1>NetBIOS <span>网络基本输入输出系统</span></h1>
+      <p class="hero-tagline">局域网名字服务的「老祖宗」。NetBIOS 用 16 字符名字标识主机与服务，通过广播或 WINS 把名字解析成 IP，是早期 Windows 网络的基石。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft / IBM</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5–7 层 · 会话/应用</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1001 / RFC 1002</dd></div><div class="fact-row"><dt>端口</dt><dd>UDP 137 · UDP 138 · TCP 139</dd></div><div class="fact-row"><dt>名字长度</dt><dd>16 字节（15 字符 + 类型后缀）</dd></div><div class="fact-row"><dt>现状</dt><dd>已被 DNS/LLMNR 取代</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>NetBIOS 最初是 IBM 为局域网设计的<strong>应用编程接口</strong>，后来被 Microsoft 广泛采用。它定义了 16 字节的「NetBIOS 名字」：前 15 字节是主机名，最后 1 字节是服务类型后缀（如 <code>\x20</code> 表示文件服务器，<code>\x00</code> 表示工作站）。</p><p>在 TCP/IP 网络上，NetBIOS 通过 <strong>NBT（NetBIOS over TCP/IP）</strong>运行，拆成三个服务：名字服务（UDP 137，把名字解析为 IP）、数据报服务（UDP 138，无连接通信）、会话服务（TCP 139，可靠连接，承载 SMB 与早期 MSRPC）。</p><p>NetBIOS 依赖<strong>广播</strong>进行名字注册与解析，无法跨网段，且广播流量随网络规模增长。WINS 作为集中式名字服务器缓解了这个问题，但两者如今都已被 DNS 与 LLMNR/mDNS 取代。</p></div><div class="callout"><b>NetBIOS 名字解析的广播风暴：</b>每台主机上线都要广播注册自己的名字，解析时也要广播询问。大型二层网络中这些广播会显著消耗带宽，这也是网络分段与禁用 NetBIOS 的常见理由。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>NBT 会话头格式</h2><span class="section-en">NetBIOS Session Header</span></div>
+    <div class="prose"><p>NBT 会话服务在 TCP 之上增加一个 4 字节头，用于指明报文类型与载荷长度。SMB1 就跑在这个会话服务之上。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NBT SESSION HEADER · RFC 1002</div>
+          <div class="diagram-sub">4 字节会话头 · 类型与长度 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits">1 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="NetBIOS Data">NetBIOS Data</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>会话控制</span><span style="--c:#25808e"><i></i>长度分帧</span><span style="--c:#74569c"><i></i>载荷（如 SMB）</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "会话控制",
+      "color": "#1f639e",
+      "desc": "0=Session Request（建立会话），1=Session Accept（接受），2=Session Retarget（重定向），3=Session Keep-Alive（保活），4=Session Message（数据）。",
+      "points": [
+        "0 请求 · 1 接受 · 4 数据",
+        "决定连接状态"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 字节",
+      "group": "会话控制",
+      "color": "#1f639e",
+      "desc": "保留标志，通常为零。在数据报服务中用于指明是否分包，会话服务中一般不使用。",
+      "points": [
+        "通常为 0",
+        "保留字段"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "载荷长度",
+      "bits": "2 字节",
+      "group": "长度分帧",
+      "color": "#25808e",
+      "desc": "后续 NetBIOS 数据的字节数（不含 4 字节头）。最大 65535，接收方据此从 TCP 流中切出完整报文。",
+      "points": [
+        "最大 65535",
+        "用于 TCP 分帧"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "NetBIOS Data",
+      "zh": "NetBIOS 数据",
+      "bits": "变长",
+      "group": "载荷（如 SMB）",
+      "color": "#74569c",
+      "desc": "会话建立后承载上层协议数据，最常见的是 SMB1 报文。SMB2 起不再使用 NBT，直接跑在 TCP 445 上。",
+      "points": [
+        "常为 SMB1 报文",
+        "SMB2 后逐渐淘汰"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="services">
+      <div class="section-head"><span class="section-num">03</span><h2>NBT 的三种服务</h2><span class="section-en">Three Services</span></div><div class="prose"><p>NetBIOS over TCP/IP 把原名服务拆成三个独立的服务，分别使用不同的端口与传输方式。</p></div><div class="callout"><b>端口 139 与 445 的分工：</b>SMB1 可走 NetBIOS 会话服务（TCP 139），也可直接跑在 TCP 445（RFC 1002 的「直接承载」模式）。SMB2/3 只使用 445，彻底摆脱 NetBIOS。</div><table class="addr-table"><thead><tr><th>服务</th><th>端口</th><th>传输</th><th>用途</th></tr></thead><tbody><tr><td>名字服务 (NBNS)</td><td>UDP 137</td><td>无连接</td><td>名字注册、查询、释放；广播或 WINS</td></tr><tr><td>数据报服务 (NBDS)</td><td>UDP 138</td><td>无连接</td><td>无确认的小数据报，用于浏览服务</td></tr><tr><td>会话服务 (NBSS)</td><td>TCP 139</td><td>面向连接</td><td>可靠传输，承载 SMB1、早期 MSRPC</td></tr></tbody></table></section>
+  <section class="section" id="naming">
+      <div class="section-head"><span class="section-num">04</span><h2>16 字节名字结构</h2><span class="section-en">Name Encoding</span></div><div class="prose"><p>NetBIOS 名字固定 16 字节：15 字节的名字（不足补空格）+ 1 字节的服务后缀。同一台主机可以注册多个名字，每个名字对应不同服务。</p><p>在 UDP 137 的报文中，名字被编码为「长度前缀 + 大写字符 + 0x00 结尾」的格式，并用一种特殊的半字节编码（每个字符拆成两个半字节加 A）。</p></div><table class="addr-table"><thead><tr><th>后缀（十六进制）</th><th>服务类型</th><th>典型用途</th></tr></thead><tbody><tr><td>0x00</td><td>工作站服务</td><td>主机名注册</td></tr><tr><td>0x20</td><td>文件服务器服务</td><td>SMB 文件共享</td></tr><tr><td>0x1D</td><td>主浏览器</td><td>网络邻居浏览列表</td></tr><tr><td>0x1E</td><td>域控制器</td><td>域控制器通告</td></tr><tr><td>0x03</td><td>Messenger</td><td>信使服务（已停用）</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>NetBIOS 在现代网络中已基本退场，但理解它有助于解读遗留流量。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">文件共享、打印、网络邻居浏览</span></div><div class="stack-layer"><span class="slabel">SMB1</span><span class="snames">SMB 报文（旧版）</span></div><div class="stack-layer"><span class="slabel">NetBIOS 会话</span><span class="snames">NBT 会话头 ← 当前层</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 139 / UDP 137 / UDP 138</span></div><div class="stack-layer"><span class="slabel">替代者</span><span class="snames">DNS（名字） · LLMNR/mDNS（本地） · TCP 445（SMB）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>以下协议与 NetBIOS 名字服务紧密相关，点击全景图节点会跳转到本页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>NetBEUI</td><td>NetBIOS 扩展用户界面</td><td>NetBIOS 的原始传输实现，非路由的广播协议，曾用于小型 LAN，现已淘汰。</td><td>NetBEUI</td></tr><tr><td>NetBEUI Frames</td><td>NetBEUI 帧格式</td><td>NetBEUI 在链路层使用的帧结构，用于标识符与令牌环网络上的 NetBIOS 传输。</td><td>—</td></tr><tr><td>WINS</td><td>Windows 互联网名字服务</td><td>NetBIOS 名字的集中式解析服务器，用单播替代广播，支持跨网段，已被 DNS 取代。</td><td>RFC 1001/1002</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SMB"><span class="rdot"></span>SMB · 会话服务承载</a><a class="rel-chip" style="--c:#25808e" href="/#p=DNS"><span class="rdot"></span>DNS · 现代名字服务</a><a class="rel-chip" style="--c:#74569c" href="/#p=DHCP"><span class="rdot"></span>DHCP · 地址与名字配置</a><a class="rel-chip" style="--c:#a57322" href="/#p=MSRPC"><span class="rdot"></span>MSRPC · 早期承载</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · 传输层</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=UDP"><span class="rdot"></span>UDP · 名字/数据报服务</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1001 · RFC 1002 · MS-NBT</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

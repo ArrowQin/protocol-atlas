@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoAP · 受限应用协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT / LAYER 7 / COAP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Constrained Application Protocol</div>
+      <h1>CoAP <span>受限应用协议</span></h1>
+      <p class="hero-tagline">给传感器和小设备用的 HTTP。CoAP 只有 4 字节头，跑在 UDP 上，却保留了 RESTful 的 GET/POST/PUT/DELETE 语义。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 7252</dd></div><div class="fact-row"><dt>默认端口</dt><dd>5683 / UDP</dd></div><div class="fact-row"><dt>头部</dt><dd>固定 4 字节</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP + 重传</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>CoAP 是<strong>为受限设备设计的 Web 协议</strong>。它把 HTTP 的请求—响应模型压缩到极小：固定头部只有 4 字节，整个报文常能塞进一个 UDP 数据报，适合内存只有几十 KB 的传感器。</p><p>它保留了 URI、方法、状态码与 MIME 类型，还能通过代理与 HTTP 互通。但传输换成 UDP，可靠性由自己的轻量重传机制负责；观察（Observe）选项让服务器能主动推送资源变化。</p></div><div class="callout"><b>CoAP 不是 MQTT 的替代品：</b>CoAP 走<strong>请求—响应</strong>，适合点对点查询与控制；MQTT 走<strong>发布—订阅</strong>，适合一对多遥测分发。两者常在同一物联网系统中各司其职。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CoAP 报文格式</h2><span class="section-en">CoAP Message Format</span></div>
+    <div class="prose"><p>CoAP 头部固定 4 字节：版本、类型、Token 长度、方法与状态码，加一个消息 ID。后面依次是可选的 Token、选项（Options）与载荷分隔符。</p><p>下图按报文字段排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">COAP MESSAGE · RFC 7252</div>
+          <div class="diagram-sub">4 字节头 · Token · Options · 载荷 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Ver">Ver</span><span class="fbits">2 bit</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">2 bit</span></div><div class="bit" data-field="tkl" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="TKL">TKL</span><span class="fbits">4 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Code">Code</span><span class="fbits">1 B</span></div><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Message ID">Message ID</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="token" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Token">Token</span><span class="fbits">0–8 B</span></div><div class="bit" data-field="options" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Options">Options</span><span class="fbits">TLV 序列</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#8396a9"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>头部控制</span><span style="--c:#25808e"><i></i>方法与标识</span><span style="--c:#74569c"><i></i>请求令牌</span><span style="--c:#a57322"><i></i>选项与载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "2 位",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "CoAP 协议版本，当前为 01（1）。接收方遇到不支持的版本会静默丢弃报文。",
+      "points": [
+        "当前为 1",
+        "不匹配则丢弃"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "2 位",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "0=CON（需确认），1=NON（无需确认），2=ACK（确认），3=RST（重置）。CON 报文必须收到 ACK，否则按指数退避重传。",
+      "points": [
+        "CON 需要 ACK",
+        "NON 用于无需可靠的通知"
+      ]
+    },
+    {
+      "key": "tkl",
+      "name": "Token Length",
+      "zh": "令牌长度",
+      "bits": "4 位",
+      "group": "头部控制",
+      "color": "#1f639e",
+      "desc": "Token 字段的字节数，0–8。取值 9–15 为非法报文。Token 用于在异步响应中配对请求。",
+      "points": [
+        "范围 0–8",
+        "9–15 为非法"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "方法 / 响应码",
+      "bits": "1 字节",
+      "group": "方法与标识",
+      "color": "#25808e",
+      "desc": "请求时表示方法：1=GET，2=POST，3=PUT，4=DELETE；响应时表示状态码，如 2.05 Content、4.04 Not Found，格式类似 HTTP 的三位数字。",
+      "points": [
+        "1 GET · 2 POST",
+        "响应码形如 2.05 / 4.04"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "Message ID",
+      "zh": "消息标识",
+      "bits": "2 字节",
+      "group": "方法与标识",
+      "color": "#25808e",
+      "desc": "用于检测重复报文与配对 CON/ACK。重传时消息 ID 保持不变；新请求则递增。它是传输层的标识，与应用层的 Token 分工不同。",
+      "points": [
+        "用于重传与去重",
+        "重传时保持不变"
+      ]
+    },
+    {
+      "key": "token",
+      "name": "Token",
+      "zh": "请求令牌",
+      "bits": "0–8 字节",
+      "group": "请求令牌",
+      "color": "#74569c",
+      "desc": "应用层的请求标识，响应中必须原样带回。与 Message ID 不同，Token 在「分离响应」场景中依然有效——响应可以延迟很久才到达。",
+      "points": [
+        "响应原样返回",
+        "支持延迟的分离响应"
+      ]
+    },
+    {
+      "key": "options",
+      "name": "Options",
+      "zh": "选项序列",
+      "bits": "TLV",
+      "group": "选项与载荷",
+      "color": "#a57322",
+      "desc": "用增量编码压缩的选项列表：Uri-Path、Content-Format、Observe、Max-Age 等。相邻选项只编码编号差值，大幅节省字节。",
+      "points": [
+        "增量编号压缩",
+        "Uri-Path 等以选项表示"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "0–1024 字节",
+      "group": "选项与载荷",
+      "color": "#8396a9",
+      "desc": "可选的实际数据，若有载荷则前面加一个 0xFF 分隔字节。单个 CoAP 报文通常不超过 1024 字节，以适应受限网络。",
+      "points": [
+        "以 0xFF 与选项分隔",
+        "适合单 UDP 数据报"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="rest">
+      <div class="section-head"><span class="section-num">03</span><h2>与 HTTP 的对应关系</h2><span class="section-en">CoAP vs HTTP</span></div><div class="prose"><p>CoAP 刻意模仿 HTTP 的设计，让熟悉 Web 的开发者能快速上手：方法、状态码、URI、内容类型都有对应物。区别在于它用 UDP、二进制编码与极小的头部。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>HTTP</th><th>CoAP</th></tr></thead><tbody><tr><td>传输</td><td>TCP</td><td>UDP</td></tr><tr><td>头部</td><td>文本，数十字节起</td><td>二进制，固定 4 字节</td></tr><tr><td>地址</td><td>URL</td><td>coap:// URI</td></tr><tr><td>状态码</td><td>200 / 404</td><td>2.05 / 4.04</td></tr><tr><td>可靠性</td><td>TCP 保证</td><td>CON/ACK 轻量重传</td></tr></tbody></table></section>
+  <section class="section" id="observe">
+      <div class="section-head"><span class="section-num">04</span><h2>观察与资源发现</h2><span class="section-en">Observe &amp; Discovery</span></div><div class="prose"><p>Observe 选项让客户端「订阅」一个资源：服务器在资源变化时主动推送新值，不必反复轮询。这对电池供电的传感器尤其重要。</p><p>资源发现通过 <code>/.well-known/core</code> 完成，返回设备支持的资源列表与属性，类似于 Web 的 robots.txt 加 API 目录。</p></div><div class="callout"><b>观察不是 MQTT 订阅：</b>CoAP 观察是<strong>一对一</strong>的：每个客户端单独建立观察关系，服务器要维护列表。MQTT 由消息代理统一分发，扩展性更适合大规模设备。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>DTLS 与代理</h2><span class="section-en">Security &amp; Proxy</span></div><div class="prose"><p>CoAP 用 DTLS 加密（类似 TLS 的 UDP 版本），支持预共享密钥、证书与原始公钥模式。受限设备常用 PSK，避免证书验证的开销。</p><p>CoAP—HTTP 代理让浏览器直接访问传感器：代理把 CoAP 资源映射为 HTTP URI，处理两套协议之间的转换。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>凭据</th><th>适用场景</th></tr></thead><tbody><tr><td>PSK</td><td>预共享密钥</td><td>资源极少的传感器</td></tr><tr><td>Raw Public Key</td><td>裸公钥，无证书链</td><td>中等资源设备</td></tr><tr><td>Certificate</td><td>X.509 证书</td><td>与 Web PKI 互通</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>CoAP 通常跑在 6LoWPAN 承载的 IPv6/UDP 之上，是物联网协议栈的应用层。它常与 LwM2M 配合：CoAP 传消息，LwM2M 定义设备管理的数据模型。</p><p>多播 CoAP 还能一次性向一组设备下发命令，用于灯光控制等场景。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">LwM2M · 设备管理 · 传感器 API</span></div><div class="stack-layer"><span class="slabel">CoAP</span><span class="snames">方法 / 状态码 · Options · Observe ← 当前协议</span></div><div class="stack-layer"><span class="slabel">安全层</span><span class="snames">DTLS（PSK / RPK / 证书）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 5683（加密 5684）</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=HTTP"><span class="rdot"></span>HTTP · 设计参照</a><a class="rel-chip" style="--c:#25808e" href="/#p=UDP"><span class="rdot"></span>UDP · 承载传输</a><a class="rel-chip" style="--c:#74569c" href="/#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · IPv6 承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=LwM2M"><span class="rdot"></span>LwM2M · 设备管理</a><a class="rel-chip" style="--c:#1f639e" href="/#p=MQTT"><span class="rdot"></span>MQTT · 发布订阅对比</a><a class="rel-chip" style="--c:#25808e" href="/#p=DTLS"><span class="rdot"></span>DTLS · 加密层</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 7252 · RFC 7641 · RFC 6690 · RFC 6347</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

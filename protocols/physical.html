@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physical · 物理接口与信号 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 1 / PHYSICAL</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Physical Interfaces &amp; Signalling</div>
+      <h1>Physical <span>物理接口与信号</span></h1>
+      <p class="hero-tagline">比特最终要变成电压、电流或光脉冲。这一页梳理串口、总线、连接器与过程控制里最常见的物理层标准。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1 层 · 物理</dd></div><div class="fact-row"><dt>覆盖</dt><dd>串口 · 总线 · 连接器 · 电流环</dd></div><div class="fact-row"><dt>关键差异</dt><dd>电压 vs 电流 · 单端 vs 差分</dd></div><div class="fact-row"><dt>典型距离</dt><dd>厘米（USB）至千米（RS-485）</dd></div><div class="fact-row"><dt>字数说明</dt><dd>本页为物理层主题页，非单一协议</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>物理层标准定义的是<strong>电气特性、连接器形状与信号时序</strong>，而不是数据内容。同一个比特流，跑在 RS-232 的单端电压上、RS-485 的差分总线上、或 1000BASE-T 的四对双绞线上，对上层完全透明。</p><p>本页把全景图中分散在 L1 的接口类协议收在一起对照：RS-232 与 RS-485 代表两种截然不同的抗干扰思路，USB 与 RJ45 是日常最常见的连接形式，4–20mA 则来自工业过程控制。</p></div><div class="callout"><b>单端与差分是理解物理层的主线：</b>单端信号以地为参考，简单但易受干扰；差分信号看两条线的<strong>电压差</strong>，共模噪声被自然抵消。RS-232 是单端，RS-485 与以太网双绞线是差分。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>典型接口信号对照</h2><span class="section-en">Interface Signals</span></div>
+    <div class="prose"><p>物理层没有统一的「报文格式」。下图把几种典型接口的<strong>关键信号线</strong>并排呈现，方块宽度仅表示相对组织关系，不代表引脚数量。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PHYSICAL INTERFACES · SIGNAL GROUPS</div>
+          <div class="diagram-sub">主题页 · 方块为信号类别 · 非位级布局</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="tx" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="TX">TX</span><span class="fbits">发送</span></div><div class="bit" data-field="rx" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="RX">RX</span><span class="fbits">接收</span></div><div class="bit" data-field="gnd" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="GND">GND</span><span class="fbits">参考地</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="控制线">控制线</span><span class="fbits">握手</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="diff" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="差分对 A/B">差分对 A/B</span><span class="fbits">抗干扰</span></div><div class="bit" data-field="power" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a84270"><span class="fname" title="供电 / 电流环">供电 / 电流环</span><span class="fbits">可选</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>发送通道</span><span style="--c:#25808e"><i></i>接收通道</span><span style="--c:#8396a9"><i></i>参考地</span><span style="--c:#74569c"><i></i>流控与握手</span><span style="--c:#a57322"><i></i>差分信号</span><span style="--c:#a84270"><i></i>供电与电流环</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "tx",
+      "name": "Transmit",
+      "zh": "发送线",
+      "bits": "信号线",
+      "group": "数据通道",
+      "color": "#1f639e",
+      "desc": "设备输出数据的通道。RS-232 用 ±3–15V 表示逻辑 0/1；USB 用差分对 D+ / D−；以太网则通过变压器耦合到双绞线。",
+      "points": [
+        "RS-232：±3–15V 单端",
+        "USB：差分 D+ / D−"
+      ]
+    },
+    {
+      "key": "rx",
+      "name": "Receive",
+      "zh": "接收线",
+      "bits": "信号线",
+      "group": "数据通道",
+      "color": "#25808e",
+      "desc": "接收对端数据的通道。全双工接口（RS-232、USB、以太网）收发独立；半双工总线（RS-485 两线制）共用一对线，靠方向控制切换。",
+      "points": [
+        "全双工：收发独立",
+        "两线制 RS-485：共用一对线"
+      ]
+    },
+    {
+      "key": "gnd",
+      "name": "Ground",
+      "zh": "参考地",
+      "bits": "公共线",
+      "group": "参考",
+      "color": "#8396a9",
+      "desc": "单端信号的电压参考点。长距离通信中两端地电位可能不同，形成<strong>地环路</strong>——这正是差分接口更可靠的原因：它不依赖共同的绝对地电位。",
+      "points": [
+        "单端信号的基准",
+        "长距离易形成地环路"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制与握手",
+      "bits": "信号线",
+      "group": "流控",
+      "color": "#74569c",
+      "desc": "RS-232 有 RTS/CTS、DTR/DSR 等握手线，用于流量控制与设备就绪通知。现代高速接口多把流控嵌入协议层，不再单独拉线。",
+      "points": [
+        "RTS/CTS 硬件流控",
+        "现代接口多改为协议层流控"
+      ]
+    },
+    {
+      "key": "diff",
+      "name": "Differential Pair",
+      "zh": "差分信号对",
+      "bits": "成对线",
+      "group": "抗干扰",
+      "color": "#a57322",
+      "desc": "用两条线的<strong>电压差</strong>表示逻辑状态。外部噪声同时叠加在两条线上，相减时被抵消。RS-485、USB、以太网、CAN 都采用差分。",
+      "points": [
+        "看电压差而非绝对值",
+        "共模噪声被自然抵消"
+      ]
+    },
+    {
+      "key": "power",
+      "name": "Power / Loop",
+      "zh": "供电与电流环",
+      "bits": "可选",
+      "group": "供电",
+      "color": "#a84270",
+      "desc": "USB 可在数据线上同时提供 5V 供电；4–20mA 电流环则用电流大小直接表示物理量，抗干扰能力强且天生适合远距离模拟传输。",
+      "points": [
+        "USB 可对外供电",
+        "4–20mA 用电流表示测量值"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">03</span><h2>接口标准对照</h2><span class="section-en">Interface Comparison</span></div><div class="prose"><p>不同物理层标准的取舍，集中在距离、速度、抗干扰与供电四个维度。</p></div><table class="addr-table"><thead><tr><th>接口</th><th>信号方式</th><th>典型距离</th><th>典型用途</th></tr></thead><tbody><tr><td>RS-232</td><td>单端电压</td><td>10–15 m</td><td>老式串口、调试口</td></tr><tr><td>RS-485</td><td>差分电压</td><td>1200 m</td><td>工业总线、门禁</td></tr><tr><td>USB</td><td>差分 + 供电</td><td>5 m（无源）</td><td>外设连接</td></tr><tr><td>RJ45 / 1000BASE-T</td><td>4 对双绞线差分</td><td>100 m</td><td>以太网接入</td></tr><tr><td>10GBASE-T</td><td>4 对双绞线 PAM-16</td><td>100 m</td><td>万兆以太网</td></tr><tr><td>4–20mA</td><td>电流环</td><td>数百 m</td><td>过程控制传感器</td></tr></tbody></table></section>
+  <section class="section" id="twisted">
+      <div class="section-head"><span class="section-num">04</span><h2>双绞线为什么还在使用</h2><span class="section-en">Twisted Pair</span></div><div class="prose"><p>RJ45 里的八根线被绞成四对，每对内部绞距不同。绞合让两条线受到几乎相同的外部干扰，差分接收时噪声相消；不同绞距则减少线对之间的串扰。</p><p>从 10BASE-T 到 10GBASE-T，双绞线通过更复杂的编码（PAM-16、LDPC 纠错、回波抵消）不断榨取带宽，因此在 100 米范围内仍是以太网的主流介质。</p></div></section>
+  <section class="section" id="currentloop">
+      <div class="section-head"><span class="section-num">05</span><h2>4–20mA 电流环</h2><span class="section-en">Current Loop</span></div><div class="prose"><p>工业过程控制里，传感器用 4mA 代表量程下限、20mA 代表上限。为什么不用 0mA 作起点？因为<strong>断线时电流为零</strong>——系统能立刻区分「测量值最低」和「线路故障」。</p><p>电流信号对线路电阻不敏感，也不受电压降影响，因此适合跨越长距离传输模拟量。</p></div><div class="callout"><b>物理层与工业协议的关系：</b>Modbus RTU 常跑在 RS-485 上，HART 在 4–20mA 电流环上叠加数字信号。理解物理层，才能明白这些工业协议的距离、节点数与抗干扰能力从何而来。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>物理层位于最底层，向上只提供「比特管道」。它的选择决定了上层链路协议的可达距离与速率上限。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · PPP · Modbus RTU · CAN</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">RS-232 · RS-485 · USB · RJ45 ← 当前主题</span></div><div class="stack-layer"><span class="slabel">信号</span><span class="snames">单端 / 差分 / 电流环 / 光脉冲</span></div><div class="stack-layer"><span class="slabel">介质</span><span class="snames">铜线 · 双绞线 · 光纤 · 空气</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>本页覆盖的物理层节点</h2><span class="section-en">Covered Nodes</span></div>
+      <div class="prose"><p>以下节点没有独立的位级报文，都是物理介质或接口标准，统一在本页对照讲解。点击全景图中的节点会跳转到这里。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>RS-232</td><td>串行通信接口</td><td>经典异步串行通信电气标准。</td><td>TIA-232</td></tr><tr><td>RS-485</td><td>差分串行总线</td><td>抗干扰差分总线，工业现场常用。</td><td>TIA-485</td></tr><tr><td>USB</td><td>通用串行总线</td><td>外设连接与供电的标准总线。</td><td>USB-IF</td></tr><tr><td>RJ45</td><td>8P8C 连接器</td><td>以太网双绞线的物理接口。</td><td>IEEE 802.3</td></tr><tr><td>4–20mA</td><td>电流环</td><td>过程控制经典模拟信号标准。</td><td>IEC</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=RS-485"><span class="rdot"></span>RS-485 · 差分总线</a><a class="rel-chip" style="--c:#25808e" href="/#p=1000BASE-T"><span class="rdot"></span>1000BASE-T · 千兆物理层</a><a class="rel-chip" style="--c:#1f639e" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 上层链路</a><a class="rel-chip" style="--c:#74569c" href="/#p=Modbus%20TCP"><span class="rdot"></span>Modbus · 工业应用</a><a class="rel-chip" style="--c:#a57322" href="/#p=DSL"><span class="rdot"></span>DSL · 铜线宽带</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：TIA-232-F · TIA-485-A · IEEE 802.3 · IEC 60381</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

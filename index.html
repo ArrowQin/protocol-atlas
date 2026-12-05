@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="网络协议全景图 — 按 OSI 层次与协议族浏览数百种网络协议及其承载关系。">
+  <title>网络协议全景图 · Protocol Atlas</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">PROTOCOL ATLAS / 01</span>
+      <h1>网络协议全景图 <span>按层次与协议族索引</span></h1>
+    </div>
+    <div class="stats" aria-label="统计">
+      <span><b>8</b> 协议族</span>
+      <span><b>7</b> OSI 层</span>
+      <span><b id="totalStat">—</b> 协议</span>
+      <span><b id="relStat">—</b> 关系</span>
+      <span class="stat-detail"><b id="detailStat">—</b> 详解</span>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="切换到深色" title="切换深浅色">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="筛选与视图控制">
+    <div class="search-wrap">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="搜索协议名称或标准…" autocomplete="off" role="combobox"
+               aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-label="搜索协议">
+        <kbd>/</kbd>
+      </label>
+      <div class="suggest" id="suggest" role="listbox" aria-label="搜索结果" hidden></div>
+    </div>
+    <button id="clearSearch" class="icon-btn" type="button" aria-label="清空搜索" title="清空搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <span class="tool-label">协议族</span>
+    <div class="chips" role="group" aria-label="协议族筛选">
+      <button class="chip" type="button" data-family="tcpip" aria-pressed="false"><span class="dot"></span>TCP/IP</button>
+      <button class="chip" type="button" data-family="iso" aria-pressed="false"><span class="dot"></span>ISO</button>
+      <button class="chip" type="button" data-family="iot" aria-pressed="false"><span class="dot"></span>物联网</button>
+      <button class="chip" type="button" data-family="ics" aria-pressed="false"><span class="dot"></span>工业控制</button>
+      <button class="chip" type="button" data-family="voip" aria-pressed="false"><span class="dot"></span>语音视频</button>
+      <button class="chip" type="button" data-family="vpn" aria-pressed="false"><span class="dot"></span>VPN/安全</button>
+      <button class="chip" type="button" data-family="ms" aria-pressed="false"><span class="dot"></span>Microsoft</button>
+      <button class="chip" type="button" data-family="ibm" aria-pressed="false"><span class="dot"></span>IBM</button>
+    </div>
+
+    <span class="toolbar-sep" aria-hidden="true"></span>
+
+    <span class="tool-label">OSI 层</span>
+    <div class="layer-pick" role="group" aria-label="OSI 层筛选">
+      <button type="button" data-layer="7" aria-pressed="false" title="应用层">7</button>
+      <button type="button" data-layer="6" aria-pressed="false" title="表示层">6</button>
+      <button type="button" data-layer="5" aria-pressed="false" title="会话层">5</button>
+      <button type="button" data-layer="4" aria-pressed="false" title="传输层">4</button>
+      <button type="button" data-layer="3" aria-pressed="false" title="网络层">3</button>
+      <button type="button" data-layer="2" aria-pressed="false" title="数据链路层">2</button>
+      <button type="button" data-layer="1" aria-pressed="false" title="物理层">1</button>
+    </div>
+
+    <div class="filter-status" aria-live="polite">
+      <span id="resultNote">—</span>
+      <button id="clearFilters" type="button" hidden>清除筛选</button>
+    </div>
+
+    <div class="zoom" role="group" aria-label="缩放">
+      <button id="zoomOut" type="button" aria-label="缩小" title="缩小">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn" type="button" aria-label="放大" title="放大">+</button>
+      <button id="zoomReset" type="button" aria-label="重置缩放" title="重置">↺</button>
+    </div>
+  </div>
+
+  <main class="map-shell">
+    <div class="map-scroll">
+      <div class="canvas" id="canvas">
+        <svg id="wires" class="wires" aria-hidden="true"></svg>
+        <div id="familyHeads"></div>
+        <div id="layerRail"></div>
+        <div id="grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="legend" aria-label="图例">
+    <b>读图</b>
+    <span>横向 = 协议族 · 纵向 = OSI 层次 · 左侧色条 = 所属协议族</span>
+    <span class="detail-key"><i>↗</i>已有详解页</span>
+    <span class="line-key">
+      <svg viewBox="0 0 26 6" aria-hidden="true"><path d="M1 3 Q 13 -2 25 3" fill="none" stroke="var(--ink-3)" stroke-width="1" opacity=".7"/></svg>
+      承载 / 依赖关系
+    </span>
+    <span class="swatch" style="--fc:var(--f-tcpip)"><i></i>TCP/IP</span>
+    <span class="swatch" style="--fc:var(--f-iso)"><i></i>ISO</span>
+    <span class="swatch" style="--fc:var(--f-iot)"><i></i>物联网</span>
+    <span class="swatch" style="--fc:var(--f-ics)"><i></i>工业控制</span>
+    <span class="swatch" style="--fc:var(--f-voip)"><i></i>语音视频</span>
+    <span class="swatch" style="--fc:var(--f-vpn)"><i></i>VPN/安全</span>
+    <span class="swatch" style="--fc:var(--f-ms)"><i></i>Microsoft</span>
+    <span class="swatch" style="--fc:var(--f-ibm)"><i></i>IBM</span>
+  </footer>
+
+  <aside class="drawer" id="drawer" aria-label="协议详情" aria-hidden="true">
+    <div class="drawer-head" id="drawerHead">
+      <div>
+        <div class="eyebrow" id="drawerEyebrow">—</div>
+        <h2 id="drawerTitle">—</h2>
+        <div class="cn-name" id="drawerCn">—</div>
+      </div>
+      <button id="drawerClose" class="icon-btn" type="button" aria-label="关闭详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <p class="drawer-desc" id="drawerDesc"></p>
+      <dl>
+        <div class="meta-row"><dt>所属协议族</dt><dd id="metaFamily"></dd></div>
+        <div class="meta-row"><dt>OSI 层次</dt><dd id="metaLayer"></dd></div>
+        <div class="meta-row"><dt>标准 / 出处</dt><dd id="metaStd"></dd></div>
+        <div class="meta-row"><dt>协议族说明</dt><dd id="metaNote"></dd></div>
+      </dl>
+      <a id="detailLink" class="detail-link" href="#" hidden>
+        <span>查看完整介绍 · 格式与字段详解</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </a>
+      <div class="rel-title">关联协议 · RELATED</div>
+      <div class="rel-list" id="relList"></div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="/data.js"></script>
+<script src="/app.js"></script>
+<script>
+  document.getElementById('totalStat').textContent =
+    FAMILIES.reduce((s, f) => s + Object.values(DATA[f.id]).reduce((t, a) => t + a.length, 0), 0);
+  document.getElementById('relStat').textContent = RELATIONS.length;
+</script>
+</body>
+</html>

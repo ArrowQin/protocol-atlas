@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROFINET · 过程现场网络 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">INDUSTRIAL / LAYER 7 / PROFINET</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">PROFINET: Process Field Net</div>
+      <h1>PROFINET <span>过程现场网络</span></h1>
+      <p class="hero-tagline">西门子主导的工业以太网标准。它保留标准以太网硬件，用优先级与专用帧类型把确定性带进车间。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 61158 / 61784</dd></div><div class="fact-row"><dt>以太类型</dt><dd>0x8892</dd></div><div class="fact-row"><dt>通信等级</dt><dd>NRT · RT · IRT</dd></div><div class="fact-row"><dt>前身</dt><dd>PROFIBUS DP</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>PROFINET 是<strong>基于工业以太网的现场总线</strong>。它用普通交换机与网线承载 IO 数据，但通过 VLAN 优先级与专用以太类型，让实时帧比普通 TCP 流量优先通过。</p><p>设备通过 GSD 文件描述自己有哪些模块、多少输入输出、支持哪些诊断。工程软件据此生成配置，控制器上电后自动与设备建立 AR（应用关系）并周期交换过程数据。</p></div><div class="callout"><b>IRT 需要专用硬件：</b>RT 靠 802.1Q 优先级即可实现毫秒级循环；<strong>IRT</strong> 则要求交换机支持时间调度，把等时帧固定在时间片的特定位置发送，抖动可压到微秒级。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>PROFINET IO 实时帧</h2><span class="section-en">PROFINET IO Real-Time Frame</span></div>
+    <div class="prose"><p>PROFINET RT 帧直接封装在以太网中，以太类型为 0x8892。Frame ID 标识帧的用途与来源，后面跟过程数据；普通 TCP/IP 帧走另一条路径，不会抢占实时通道。</p><p>方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PROFINET IO · RT FRAME · IEC 61158</div>
+          <div class="diagram-sub">前导码 · MAC · VLAN · 以太类型 · Frame ID · IO 数据 · FCS</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="Preamble">Preamble</span><span class="fbits">7 B</span></div><div class="bit" data-field="dst" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Dest MAC">Dest MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Src MAC">Src MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="vlan" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="VLAN Tag">VLAN Tag</span><span class="fbits">4 B</span></div><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EtherType">EtherType</span><span class="fbits">0x8892</span></div><div class="bit" data-field="frameid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Frame ID">Frame ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="iodata" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="IO Data">IO Data</span><span class="fbits">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>以太网寻址</span><span style="--c:#25808e"><i></i>优先级与类型</span><span style="--c:#74569c"><i></i>PROFINET 标识</span><span style="--c:#a57322"><i></i>过程数据</span><span style="--c:#8396a9"><i></i>物理层开销</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble & SFD",
+      "zh": "前导码与帧首定界",
+      "bits": "7 + 1 字节",
+      "group": "物理层",
+      "color": "#8396a9",
+      "desc": "用于接收端时钟同步的交替比特序列，最后一字节 SFD 标记帧正式开始。它是标准以太网的一部分，PROFINET 不做改动。",
+      "points": [
+        "7 字节前导 + 1 字节 SFD",
+        "用于时钟恢复"
+      ]
+    },
+    {
+      "key": "dst",
+      "name": "Destination MAC",
+      "zh": "目的地址",
+      "bits": "6 字节",
+      "group": "以太网寻址",
+      "color": "#1f639e",
+      "desc": "实时帧通常用组播 MAC 地址，一台控制器发出的过程数据可被多个设备同时接收，避免逐个单播复制。",
+      "points": [
+        "多为组播地址",
+        "一对多分发"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source MAC",
+      "zh": "源地址",
+      "bits": "6 字节",
+      "group": "以太网寻址",
+      "color": "#1f639e",
+      "desc": "发送方端口的 MAC 地址。接收方结合 Frame ID 判断数据来自哪个控制器或设备，并据此定位应用关系。",
+      "points": [
+        "标识发送端口",
+        "配合 Frame ID 定位来源"
+      ]
+    },
+    {
+      "key": "vlan",
+      "name": "VLAN Tag",
+      "zh": "虚拟局域网标签",
+      "bits": "4 字节",
+      "group": "优先级与类型",
+      "color": "#25808e",
+      "desc": "携带 802.1Q VLAN ID 与 802.1p 优先级。PROFINET RT 把实时帧设为高优先级，交换机优先转发，普通 IT 流量被排在后面。",
+      "points": [
+        "携带 VLAN ID",
+        "实时帧设高优先级"
+      ]
+    },
+    {
+      "key": "etype",
+      "name": "EtherType",
+      "zh": "以太类型",
+      "bits": "2 字节 · 0x8892",
+      "group": "优先级与类型",
+      "color": "#25808e",
+      "desc": "固定为 0x8892，告诉接收方这是 PROFINET 帧而不是 IPv4 或 ARP。交换机也可据此做专用转发策略。",
+      "points": [
+        "固定 0x8892",
+        "与 IP 流量区分"
+      ]
+    },
+    {
+      "key": "frameid",
+      "name": "Frame ID",
+      "zh": "帧标识",
+      "bits": "2 字节",
+      "group": "PROFINET 标识",
+      "color": "#74569c",
+      "desc": "标识帧的类型与通信关系：周期过程数据、报警帧、非周期读写各有不同 ID 范围。接收方不查 IP 就直接知道该如何处理。",
+      "points": [
+        "区分周期与报警帧",
+        "无需解析 IP 即可分派"
+      ]
+    },
+    {
+      "key": "iodata",
+      "name": "IO Data",
+      "zh": "过程数据",
+      "bits": "变长",
+      "group": "过程数据",
+      "color": "#a57322",
+      "desc": "实际输入输出值，按 GSD 文件描述的模块顺序排列。控制器与设备在每个通信周期内交换一次，长度通常只有几十到几百字节。",
+      "points": [
+        "按模块顺序排列",
+        "每周期交换一次"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "Frame Check Sequence",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "物理层",
+      "color": "#8396a9",
+      "desc": "以太网 CRC32 校验码。接收方校验失败直接丢弃该帧，应用层不会看到损坏的过程数据。",
+      "points": [
+        "CRC32 校验",
+        "错误帧直接丢弃"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="classes">
+      <div class="section-head"><span class="section-num">03</span><h2>三种通信等级</h2><span class="section-en">Communication Classes</span></div><div class="prose"><p>PROFINET 按确定性需求划分三档：NRT 用普通 TCP/IP，适合配置与诊断；RT 用以太网优先级，循环周期约 1–10 ms；IRT 用时间调度，周期可低于 1 ms 且抖动极小。</p><p>实际项目里三者共存——运动控制走 IRT，普通 IO 走 RT，参数下载与网页诊断走 NRT。</p></div><table class="addr-table"><thead><tr><th>等级</th><th>承载方式</th><th>典型周期</th><th>硬件要求</th></tr></thead><tbody><tr><td>NRT</td><td>TCP/IP</td><td>非周期</td><td>普通交换机</td></tr><tr><td>RT</td><td>0x8892 + VLAN 优先级</td><td>1–10 ms</td><td>支持 802.1p 的交换机</td></tr><tr><td>IRT</td><td>时间调度帧</td><td>< 1 ms</td><td>支持 IRT 的专用芯片</td></tr></tbody></table></section>
+  <section class="section" id="engineering">
+      <div class="section-head"><span class="section-num">04</span><h2>设备模型与工程</h2><span class="section-en">Device Model</span></div><div class="prose"><p>每台 PROFINET 设备用 GSDML 文件描述：有哪些槽位与模块、每个模块占用多少字节输入输出、支持哪些报警与诊断。工程软件导入 GSDML 后生成硬件组态。</p><p>控制器上电时通过 DCP 协议发现设备、设置名称与 IP，再建立 AR 应用关系。设备名称在 PROFINET 中比 IP 更根本——换 IP 不影响组态，改名称才会找不到设备。</p></div><div class="callout"><b>诊断信息很丰富：</b>PROFINET 的报警帧不仅能报「设备掉线」，还能定位到具体模块、通道与故障类型（短路、断线、欠压），大幅缩短排查时间。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 EtherCAT / PROFIBUS 对照</h2><span class="section-en">Comparison</span></div><div class="prose"><p>PROFIBUS 是串行现场总线，速率最高 12 Mbps，需要专用网卡与终端电阻；PROFINET 复用以太网基础设施，速率从 100 Mbps 起步，还能与办公网络融合。</p><p>EtherCAT 用主从环形拓扑与飞越转发，刷新效率更高；PROFINET 则更接近标准以太网，交换机、网线、诊断工具都能复用，生态迁移成本更低。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>PROFIBUS</th><th>PROFINET</th><th>EtherCAT</th></tr></thead><tbody><tr><td>物理层</td><td>RS-485 串行</td><td>以太网</td><td>以太网</td></tr><tr><td>拓扑</td><td>总线型</td><td>星型 / 树型</td><td>环形链式</td></tr><tr><td>实时机制</td><td>令牌轮询</td><td>VLAN 优先级 / IRT</td><td>飞越转发</td></tr><tr><td>诊断</td><td>有限</td><td>模块级通道诊断</td><td>分布式时钟 + 诊断</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>PROFINET 的 IO 数据绕过 TCP/IP 栈，直接封装在以太网帧里；非实时的配置、参数与诊断仍走 TCP/IP。这种双路径设计是它兼顾实时性与开放性的关键。</p><p>上层由 OPC UA 或厂商 HMI 提供语义，PROFINET 只负责把过程数据可靠、准时地送到控制器。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">OPC UA · HMI · 工程软件</span></div><div class="stack-layer"><span class="slabel">L7 · PROFINET</span><span class="snames">AR 应用关系 · IO 数据 · 报警 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">NRT 走 TCP/IP · RT/IRT 绕过 IP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">以太网 · 0x8892 · VLAN 优先级</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>PROFIBUS 是 PROFINET 之前的西门子主力现场总线，至今仍在大量存量产线运行。两者共用 GSD 工程概念，但物理层与实时机制完全不同。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>PROFIBUS</td><td>过程现场总线</td><td>基于 RS-485 的串行现场总线，DP 用于控制器与 IO，PA 用于过程自动化。</td><td>IEC 61158</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=EtherCAT"><span class="rdot"></span>EtherCAT · 环形实时以太网</a><a class="rel-chip" style="--c:#25808e" href="/#p=OPC%20UA"><span class="rdot"></span>OPC UA · 上层信息模型</a><a class="rel-chip" style="--c:#74569c" href="/#p=IEC%2061850"><span class="rdot"></span>IEC 61850 · 电力自动化</a><a class="rel-chip" style="--c:#a57322" href="/#p=CAN"><span class="rdot"></span>CAN · 车载现场总线</a><a class="rel-chip" style="--c:#8396a9" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 底层承载</a><a class="rel-chip" style="--c:#1f639e" href="/#p=VLAN"><span class="rdot"></span>VLAN · 优先级划分</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEC 61158 · IEC 61784-2 · PROFINET Specification</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

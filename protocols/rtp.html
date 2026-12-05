@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTP · 实时传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP &amp; RTC / LAYER 6 / RTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Real-time Transport Protocol</div>
+      <h1>RTP <span>实时传输协议</span></h1>
+      <p class="hero-tagline">音视频在网上的「快递单」。RTP 给每个数据包打上时间戳和序号，让接收端能在丢包与抖动中重建连续的语音和画面。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>语音视频 / RTC</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 / 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3550</dd></div><div class="fact-row"><dt>发布</dt><dd>1996 年 1 月</dd></div><div class="fact-row"><dt>默认承载</dt><dd>UDP · 偶数端口</dd></div><div class="fact-row"><dt>固定头部</dt><dd>12 字节</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RTP 为<strong>实时音视频</strong>提供端到端传输。它不保证可靠交付—— retransmission 对实时通话毫无意义，迟到的数据不如丢弃。取而代之的是序列号、时间戳与同步源标识，让接收端能检测丢包、抑制抖动、同步多路媒体。</p><p>RTP 通常与 <strong>RTCP</strong> 成对使用：RTP 传媒体，RTCP 传质量控制信息。音视频通话、视频会议、IPTV 与 WebRTC 都建立在它之上。</p></div><div class="callout"><b>为什么不用 TCP：</b>TCP 的<strong>重传与拥塞控制</strong>会增加不可预测的延迟。实时通话宁可丢掉一个语音包（产生短暂杂音），也不能等它重传——所以 RTP 几乎总是跑在 UDP 上。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RTP 固定头部格式</h2><span class="section-en">RTP Fixed Header Format</span></div>
+    <div class="prose"><p>RTP 固定头部为 <strong>12 字节</strong>：版本/填充/扩展/CSRC 计数、标记位/载荷类型、序列号、时间戳、同步源（SSRC），后面可选跟 CSRC 列表与扩展头。</p><p>下图中标注真实位宽，1–4 位的小字段做了<strong>视觉放大</strong>以便点击；载荷与 CSRC 为变长部分。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RTP HEADER · 12 BYTES FIXED + EXTENSIONS</div>
+          <div class="diagram-sub">小字段视觉放大以便交互 · 标注为真实位宽 · 每行 32 bit 为逻辑分组</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="V">V</span><span class="fbits">2 bit</span></div><div class="bit" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="P">P</span><span class="fbits">1 bit</span></div><div class="bit" data-field="extension" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="X">X</span><span class="fbits">1 bit</span></div><div class="bit" data-field="cc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="CC">CC</span><span class="fbits">4 bit</span></div><div class="bit" data-field="marker" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="M">M</span><span class="fbits">1 bit</span></div><div class="bit" data-field="payload-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="PT">PT</span><span class="fbits">7 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="sequence" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits">16 bit</span></div><div class="bit" data-field="timestamp" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Timestamp">Timestamp</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ssrc" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="SSRC">SSRC</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="csrc" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="CSRC List（0–15 项）">CSRC List（0–15 项）</span><span class="fbits">32 bit × N</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>头部控制位</span><span style="--c:#25808e"><i></i>载荷与序号</span><span style="--c:#74569c"><i></i>时间与同步源</span><span style="--c:#8396a9"><i></i>贡献源列表</span><span style="--c:#a84270"><i></i>媒体数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "2 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "RTP 版本号，当前为 <em>2</em>。早期实验版本 0 和 1 已废弃，接收端遇到其他值直接丢弃报文。",
+      "points": [
+        "当前固定为 2",
+        "其他版本一律丢弃"
+      ]
+    },
+    {
+      "key": "padding",
+      "name": "Padding",
+      "zh": "填充",
+      "bits": "1 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "置 1 表示载荷末尾有填充字节，<strong>最后一个字节</strong>记录填充长度。用于满足加密算法要求的块对齐，例如某些模式要求数据长度为 16 字节的倍数。",
+      "points": [
+        "末尾字节给出填充长度",
+        "常用于加密块对齐"
+      ]
+    },
+    {
+      "key": "extension",
+      "name": "Extension",
+      "zh": "扩展标志",
+      "bits": "1 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "置 1 表示固定头部之后紧跟一个扩展头。扩展头含 16 位类型与 16 位长度，可承载绝对发送时间、音频电平或厂商自定义信息。",
+      "points": [
+        "标志可选扩展头存在",
+        "用于绝对时间与自定义元数据"
+      ]
+    },
+    {
+      "key": "cc",
+      "name": "CSRC Count",
+      "zh": "CSRC 计数",
+      "bits": "4 bit",
+      "group": "头部控制位",
+      "color": "#1f639e",
+      "desc": "紧跟固定头部的 CSRC 标识符个数，范围 0–15。混音器把多路输入合成一路时会把各原始源的 SSRC 写进 CSRC 列表。",
+      "points": [
+        "0–15",
+        "由混音器填充"
+      ]
+    },
+    {
+      "key": "marker",
+      "name": "Marker",
+      "zh": "标记位",
+      "bits": "1 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "含义由载荷类型决定。音频中通常表示<strong>一段话的开始</strong>；视频中表示一帧的结束。接收端据此触发播放、更新画面或生成通话事件。",
+      "points": [
+        "音频：语音突发开始",
+        "视频：一帧结束"
+      ]
+    },
+    {
+      "key": "payload-type",
+      "name": "Payload Type",
+      "zh": "载荷类型",
+      "bits": "7 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "指出载荷使用的编解码格式。<em>0</em>=PCMU（G.711 μ-law）、<em>8</em>=PCMA（G.711 A-law）、<em>9</em>=G.722；96–127 为动态类型，由 SDP 在会话协商时绑定具体编码。",
+      "points": [
+        "静态类型 0/8/9 为常见音频编码",
+        "96–127 由 SDP 动态协商"
+      ]
+    },
+    {
+      "key": "sequence",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "16 bit",
+      "group": "载荷与序号",
+      "color": "#25808e",
+      "desc": "每发一个 RTP 包加 1，起始值随机。接收端据此<strong>检测丢包与乱序</strong>，并重排数据包。序号_WRAP 后回绕，RTCP 会记录累计丢包数。",
+      "points": [
+        "每包递增，起始随机",
+        "用于丢包检测与重排"
+      ]
+    },
+    {
+      "key": "timestamp",
+      "name": "Timestamp",
+      "zh": "",
+      "bits": "32 bit",
+      "group": "时间与同步源",
+      "color": "#74569c",
+      "desc": "采样时刻，单位是<strong>采样时钟</strong>而非毫秒：音频常用 8000 Hz，视频常用 90000 Hz。同一帧的所有分包时间戳相同。接收端用它做抖动缓冲与音视频同步。",
+      "points": [
+        "单位由编码的时钟频率决定",
+        "同帧分包共享时间戳"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "Synchronization Source",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "时间与同步源",
+      "color": "#74569c",
+      "desc": "随机生成的流标识符，同一 RTP 会话内唯一。接收端按 SSRC 区分不同的发送者——多方会议中每路音视频各有自己的 SSRC。",
+      "points": [
+        "随机值，会话内唯一",
+        "冲突时需重新生成"
+      ]
+    },
+    {
+      "key": "csrc",
+      "name": "Contributing Source",
+      "zh": "贡献源列表",
+      "bits": "32 bit × N",
+      "group": "贡献源列表",
+      "color": "#8396a9",
+      "desc": "列出参与生成本包内容的原始源 SSRC。当 SFU/MCU 混音多路语音时，CSRC 保留了「这包里混了谁的声音」的信息，便于显示讲话者与计费。",
+      "points": [
+        "混音器写入",
+        "用于识别实际参与者"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "媒体载荷",
+      "bits": "变长",
+      "group": "媒体数据",
+      "color": "#a84270",
+      "desc": "编码后的音视频数据，格式由 PT 决定。RTP 不解释载荷内容——它可以是一帧 Opus 音频、H.264 的 NAL 单元，或任意自定义数据。",
+      "points": [
+        "格式由 PT / SDP 决定",
+        "大帧会拆成多个 RTP 包"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="timing">
+      <div class="section-head"><span class="section-num">03</span><h2>时间戳、抖动与同步</h2><span class="section-en">Timing and Jitter</span></div><div class="prose"><p>网络传输的<strong>抖动</strong>让包到达间隔不均匀。接收端维护一个抖动缓冲区，把刚收到的包先暂存一小段时间，再按时间戳顺序均匀播放——缓冲越长越平滑，但延迟也越大。</p><p>音频与视频使用不同的时钟频率（8000 与 90000 Hz），RTCP 的发送者报告把 RTP 时间戳与 NTP 绝对时间关联起来，从而实现<strong>唇音同步</strong>。</p></div><div class="callout"><b>时间戳不是墙钟时间：</b>RTP 时间戳从<strong>随机起点</strong>开始，按采样频率递增。它不表示「现在是几点」，而是「这是媒体流中的第几个采样时刻」——绝对时间由 RTCP SR 携带的 NTP 时间戳给出。</div></section>
+  <section class="section" id="rtcp">
+      <div class="section-head"><span class="section-num">04</span><h2>RTCP 反馈</h2><span class="section-en">RTCP Feedback</span></div><div class="prose"><p>RTCP 与 RTP 使用相邻端口（RTP 偶数、RTCP 奇数），周期性发送控制包。它报告丢包率、往返延迟与抖动，让发送方调整编码码率，也让接收方发现同步源冲突。</p></div><table class="addr-table"><thead><tr><th>类型</th><th>名称</th><th>作用</th></tr></thead><tbody><tr><td>SR</td><td>Sender Report</td><td>发送方统计：NTP 时间、RTP 时间、包数</td></tr><tr><td>RR</td><td>Receiver Report</td><td>接收质量：丢包率、抖动、上次 SR 时间</td></tr><tr><td>SDES</td><td>Source Description</td><td>源描述信息，如 CNAME、用户名</td></tr><tr><td>BYE</td><td>Goodbye</td><td>通告某个源离开会话</td></tr><tr><td>APP</td><td>Application-defined</td><td>应用自定义扩展</td></tr></tbody></table></section>
+  <section class="section" id="codec">
+      <div class="section-head"><span class="section-num">05</span><h2>载荷类型与编解码</h2><span class="section-en">Payload Types</span></div><div class="prose"><p>静态载荷类型由 IANA 统一分配，覆盖经典 G 系列音频与部分视频编码。动态范围 96–127 需要通过 SDP 的 <code>a=rtpmap</code> 行映射到具体编码器，WebRTC 几乎都使用动态类型。</p></div><table class="addr-table"><thead><tr><th>PT</th><th>编码</th><th>典型速率</th></tr></thead><tbody><tr><td>0</td><td>PCMU（G.711 μ-law）</td><td>64 kbit/s</td></tr><tr><td>8</td><td>PCMA（G.711 A-law）</td><td>64 kbit/s</td></tr><tr><td>9</td><td>G.722 宽带音频</td><td>48–64 kbit/s</td></tr><tr><td>26</td><td>JPEG 视频</td><td>可变</td></tr><tr><td>96+</td><td>动态：Opus / H.264 / VP8 等</td><td>由 SDP 协商</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">06</span><h2>安全与服务质量</h2><span class="section-en">Security and QoS</span></div><div class="prose"><p>RTP 本身不加密。<strong>SRTP</strong> 在 RTP 之上提供机密性、消息认证与重放保护，密钥由 SIP/TLS 或 DTLS-SRTP 协商。WebRTC 强制使用 SRTP。</p><p>QoS 方面可用 DSCP 标记优先级、差分服务队列与拥塞控制（如 GCC）根据 RTCP 反馈动态调整码率。</p></div><table class="addr-table"><thead><tr><th>手段</th><th>层次</th><th>作用</th></tr></thead><tbody><tr><td>SRTP</td><td>媒体加密</td><td>加密载荷并认证，防重放</td></tr><tr><td>DTLS-SRTP</td><td>密钥协商</td><td>在媒体通道上交换密钥</td></tr><tr><td>DSCP / EF</td><td>网络层</td><td>标记语音包优先转发</td></tr><tr><td>拥塞控制</td><td>应用自适应</td><td>按 RTCP 反馈升降码率</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>RTP 位于 UDP 之上，与 SIP（信令）并行工作：SIP 用 SDP 协商出端口与编码，RTP 随即在这些端口上传送媒体。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 信令</span><span class="snames">SIP · SDP（协商媒体参数）</span></div><div class="stack-layer is-focus"><span class="slabel">L6 · 媒体</span><span class="snames">RTP ← 当前协议 · RTCP · SRTP</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP：RTP 偶数端口 · RTCP 奇数端口</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 + DSCP 标记</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>RTP 负责媒体承载，RTCP 做质量反馈，SRTP 补上加密，后面七项是常见<strong>音频编解码</strong>。它们共同构成一次实时通话的完整链路。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>RTCP</td><td>实时传输控制协议</td><td>RTP 的 QoS 反馈与媒体同步。</td><td>RFC 3550</td></tr><tr><td>SRTP</td><td>安全实时传输协议</td><td>为 RTP 提供加密与认证。</td><td>RFC 3711</td></tr><tr><td>RTCP XR</td><td>RTP 扩展报告</td><td>更细粒度的媒体质量统计。</td><td>RFC 3611</td></tr><tr><td>Opus</td><td>Opus 音频编解码</td><td>低延迟、全带宽的开源音频编码。</td><td>RFC 6716</td></tr><tr><td>G.711</td><td>脉冲编码调制语音</td><td>64 kbps 的 PCM 语音编码。</td><td>ITU-T G.711</td></tr><tr><td>G.729</td><td>低码率语音编码</td><td>8 kbps 共轭结构代数激励线性预测。</td><td>ITU-T G.729</td></tr><tr><td>G.722</td><td>宽带语音编码</td><td>7 kHz 宽带语音编码。</td><td>ITU-T G.722</td></tr><tr><td>AMR</td><td>自适应多速率编解码</td><td>移动通信中的语音编码标准。</td><td>3GPP</td></tr><tr><td>SILK</td><td>SILK 语音编码</td><td>Skype 开源的低延迟语音编码。</td><td>IETF</td></tr><tr><td>iLBC</td><td>互联网低比特率编解码</td><td>丢包环境下稳健的语音编码。</td><td>RFC 3951</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SIP"><span class="rdot"></span>SIP · 会话信令</a><a class="rel-chip" style="--c:#25808e" href="/#p=RTCP"><span class="rdot"></span>RTCP · 质量反馈</a><a class="rel-chip" style="--c:#a84270" href="/#p=SRTP"><span class="rdot"></span>SRTP · 加密媒体</a><a class="rel-chip" style="--c:#74569c" href="/#p=SDP"><span class="rdot"></span>SDP · 媒体协商</a><a class="rel-chip" style="--c:#1f639e" href="/#p=UDP"><span class="rdot"></span>UDP · 实际承载</a><a class="rel-chip" style="--c:#a57322" href="/#p=Opus"><span class="rdot"></span>Opus · 现代音频编码</a><a class="rel-chip" style="--c:#8396a9" href="/#p=G.711"><span class="rdot"></span>G.711 · 经典语音编码</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3550 · RFC 3551 · RFC 3711</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

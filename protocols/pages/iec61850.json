@@ -1,0 +1,528 @@
+{
+  "file": "iec61850.html",
+  "abbr": "IEC 61850",
+  "titleCn": "变电站通信标准",
+  "eyebrow": "IEC 61850: Communication Networks for Substations",
+  "crumb": "INDUSTRIAL / LAYER 7 / IEC 61850",
+  "tagline": "变电站自动化的通用语言。IEC 61850 用统一的数据模型与 GOOSE 组播，让保护装置之间直接对话。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用"
+    ],
+    [
+      "标准",
+      "IEC 61850"
+    ],
+    [
+      "核心报文",
+      "MMS · GOOSE · SV"
+    ],
+    [
+      "配置语言",
+      "SCL (XML)"
+    ],
+    [
+      "GOOSE 周期",
+      "事件驱动重传"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IEC 61850 不只是通信协议，更是<strong>变电站的数据建模与工程配置体系</strong>。它定义了逻辑设备、逻辑节点与数据对象，让不同厂商的保护装置用同一套名字表达电流、电压与开关状态。",
+      "它把通信按需求分成三类：MMS 走 TCP/IP 做监控与参数读写，GOOSE 用二层组播传保护跳闸等关键事件，SV 采样值以固定速率流送电流电压波形。"
+    ],
+    "callout": {
+      "title": "GOOSE 为什么不用 TCP",
+      "text": "保护跳闸必须在毫秒级送达。GOOSE 直接封装在以太网帧里，绕过 TCP/IP 栈，用组播一帧通知多个装置，并通过快速重传弥补无连接带来的不可靠。"
+    }
+  },
+  "format": {
+    "title": "GOOSE 报文结构",
+    "en": "GOOSE PDU",
+    "intro": [
+      "GOOSE 报文携带数据集引用、GoID、时间戳、状态号与序号，以及实际的数据值。状态号变化表示发生了新事件，序号递增表示同一事件的重传。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "GOOSE · IEC 61850-8-1",
+    "diagramSub": "应用标识 · 数据集 · 时间戳 · 状态号 · 数据值 · 校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "appid",
+          "name": "AppID",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#1f639e",
+          "short": "Len"
+        },
+        {
+          "key": "ttl",
+          "name": "Time Allowed",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#25808e",
+          "short": "T Allowed"
+        },
+        {
+          "key": "dataset",
+          "name": "Dataset Ref",
+          "bits": "变长",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "goid",
+          "name": "GoID",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "time",
+          "name": "Timestamp",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "stnum",
+          "name": "StNum",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "sqnum",
+          "name": "SqNum",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "sim",
+          "name": "Simulation",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#8396a9",
+          "short": "Sim"
+        },
+        {
+          "key": "confrev",
+          "name": "ConfRev",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "entries",
+          "name": "NumEntries",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#25808e",
+          "short": "NumEntry"
+        },
+        {
+          "key": "alldata",
+          "name": "AllData",
+          "bits": "变长",
+          "span": 14,
+          "color": "#a57322"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "应用标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "数据集与时效"
+      },
+      {
+        "color": "#74569c",
+        "label": "标识与时间"
+      },
+      {
+        "color": "#a57322",
+        "label": "状态与数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "配置与校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "appid",
+      "name": "Application ID",
+      "zh": "应用标识",
+      "bits": "2 字节",
+      "group": "应用标识",
+      "color": "#1f639e",
+      "desc": "唯一标识一个 GOOSE 控制块。接收方用 AppID 过滤组播帧，只处理自己订阅的那几路 GOOSE 消息。",
+      "points": [
+        "标识控制块",
+        "用于接收过滤"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 字节",
+      "group": "应用标识",
+      "color": "#1f639e",
+      "desc": "标明 GOOSE PDU 的长度，接收方据此判断是否收全，也用于区分不同版本报文格式。",
+      "points": [
+        "标识 PDU 长度",
+        "辅助完整性检查"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "Time Allowed to Live",
+      "zh": "允许生存时间",
+      "bits": "4 字节",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "告诉订阅方这条消息多久内有效。超过 TTL 没收到新报文，接收方就判定发布者失效并触发告警。",
+      "points": [
+        "心跳超时判据",
+        "用于通信中断检测"
+      ]
+    },
+    {
+      "key": "dataset",
+      "name": "DatSet Reference",
+      "zh": "数据集引用",
+      "bits": "变长",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "指向 SCL 配置文件中定义的数据集，声明 AllData 中各元素的顺序与含义。接收方据此把值映射回本地数据对象。",
+      "points": [
+        "指向 SCL 数据集",
+        "决定数据顺序"
+      ]
+    },
+    {
+      "key": "goid",
+      "name": "GOOSE ID",
+      "zh": "GOOSE 标识",
+      "bits": "变长",
+      "group": "标识与时间",
+      "color": "#74569c",
+      "desc": "控制块的字符串标识，便于工程配置与报文分析工具识别。它与 AppID 一一对应但可读性更好。",
+      "points": [
+        "字符串标识",
+        "便于工程识别"
+      ]
+    },
+    {
+      "key": "time",
+      "name": "Timestamp",
+      "zh": "时间戳",
+      "bits": "8 字节",
+      "group": "标识与时间",
+      "color": "#74569c",
+      "desc": "事件发生时刻的 UTC 时间，精确到毫秒。保护装置用这个时间做事件顺序记录与故障分析。",
+      "points": [
+        "UTC 时间戳",
+        "用于故障录波"
+      ]
+    },
+    {
+      "key": "stnum",
+      "name": "State Number",
+      "zh": "状态号",
+      "bits": "4 字节",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "每次数据集中的值发生变化就加一。接收方只把 StNum 增大的报文当作新事件，相同的 StNum 视为重传并忽略。",
+      "points": [
+        "值变化才递增",
+        "用于去重"
+      ]
+    },
+    {
+      "key": "sqnum",
+      "name": "Sequence Number",
+      "zh": "序号",
+      "bits": "4 字节",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "同一状态下每次重传递增。GOOSE 采用指数退避重传——先快后慢，既保证关键事件快速送达，又避免长期占用带宽。",
+      "points": [
+        "同状态重传递增",
+        "配合指数退避"
+      ]
+    },
+    {
+      "key": "sim",
+      "name": "Simulation Flag",
+      "zh": "仿真标志",
+      "bits": "1 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "指示报文来自测试模式。运行中的装置收到仿真 GOOSE 时只记录不动作，防止调试时误跳闸。",
+      "points": [
+        "标识测试报文",
+        "防止误动作"
+      ]
+    },
+    {
+      "key": "confrev",
+      "name": "Configuration Revision",
+      "zh": "配置版本",
+      "bits": "4 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "数据集配置变更的次数。接收方发现 ConfRev 不匹配时知道自己与发布者配置不一致，应重新读取 SCL 配置。",
+      "points": [
+        "配置变更计数",
+        "检测配置漂移"
+      ]
+    },
+    {
+      "key": "entries",
+      "name": "Number of Entries",
+      "zh": "数据项数",
+      "bits": "4 字节",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "AllData 中数据项的个数。接收方用它做一致性检查，确认收到的值数量与数据集定义相符。",
+      "points": [
+        "数据项计数",
+        "用于一致性校验"
+      ]
+    },
+    {
+      "key": "alldata",
+      "name": "All Data",
+      "zh": "数据值集合",
+      "bits": "变长",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "按数据集顺序排列的实际值：开关位置、保护动作标志、测量值等。编码遵循 ASN.1 BER 的 GOOSE 子集。",
+      "points": [
+        "按数据集顺序编码",
+        "ASN.1 BER 子集"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "Frame Check Sequence",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "以太网 CRC32 校验码。二层直接承载意味着没有 TCP 校验和兜底，FCS 是 GOOSE 完整性的第一道防线。",
+      "points": [
+        "CRC32 校验",
+        "二层唯一完整性保障"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "三层模型与抽象服务",
+      "en": "Three-Layer Model",
+      "intro": [
+        "IEC 61850 把变电站通信分成三层：站控层用 MMS 与后台监控交互，间隔层是保护装置之间的 GOOSE 对话，过程层用 SV 传输互感器采样值。",
+        "抽象通信服务接口（ACSI）定义了独立于具体网络的读写、控制、事件与文件服务，再映射到 MMS 或 GOOSE/SV。"
+      ],
+      "table": {
+        "head": [
+          "层次",
+          "通信方式",
+          "典型内容",
+          "实时性"
+        ],
+        "rows": [
+          [
+            "站控层",
+            "MMS over TCP/IP",
+            "遥测、遥信、定值、文件",
+            "秒级"
+          ],
+          [
+            "间隔层",
+            "GOOSE 二层组播",
+            "跳闸、闭锁、联动",
+            "毫秒级"
+          ],
+          [
+            "过程层",
+            "SV 采样值组播",
+            "电流电压波形",
+            "微秒级"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "goose",
+      "num": "04",
+      "title": "GOOSE 发布订阅与重传",
+      "en": "Publish & Subscribe",
+      "intro": [
+        "发布者把 GOOSE 帧组播到特定 VLAN，订阅者根据 AppID 与数据集引用决定是否接收。一个跳闸命令可以同时送达多个保护装置与断路器，不需要逐一建立连接。",
+        "由于没有 TCP 的确认机制，GOOSE 用状态号与序号配合指数退避重传：事件发生后立即连发数帧，随后间隔逐渐拉长，直到 TTL 到期或状态更新。"
+      ],
+      "callout": {
+        "title": "VLAN 是关键",
+        "text": "GOOSE 通常带 802.1Q VLAN 标签与优先级 4，交换机据此把它排在普通流量前面。没有正确配置 VLAN 的变电站网络，实时性会大幅下降。"
+      }
+    },
+    {
+      "id": "scl",
+      "num": "05",
+      "title": "SCL 配置语言",
+      "en": "Substation Configuration Language",
+      "intro": [
+        "SCL 是基于 XML 的工程配置语言，描述一次设备、逻辑节点、通信参数与数据集。不同厂商的设备用 ICD 文件描述自己的能力，工程工具整合成 SCD 文件下发给全站。",
+        "这套机制让跨厂商替换设备成为可能：只要 ICD 描述符合标准，保护装置与后台监控仍能互相理解。"
+      ],
+      "table": {
+        "head": [
+          "文件类型",
+          "全称",
+          "用途"
+        ],
+        "rows": [
+          [
+            "ICD",
+            "IED Capability Description",
+            "设备能力描述"
+          ],
+          [
+            "SCD",
+            "Substation Configuration Description",
+            "全站配置"
+          ],
+          [
+            "CID",
+            "Configured IED Description",
+            "单装置下装配置"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IEC 61850 横跨多层：MMS 走完整 TCP/IP 栈，GOOSE 与 SV 直接封装在以太网帧中。三者共享同一套 SCL 定义的数据模型，这是它能统一变电站通信的根本。",
+        "物理层通常使用光纤，抗电磁干扰能力强，适合高压变电站的强干扰环境。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "ACSI · MMS · GOOSE · SV ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "MMS 走 TCP/IP · GOOSE/SV 绕过 IP"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "以太网 · 802.1Q VLAN · 优先级"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "光纤 · 100/1000BASE-X"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "IEC 104 与 DNP3 都是电力与公用事业领域的远动协议，跑在 TCP 或串口之上，用于调度中心与厂站之间传输遥测遥信。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "IEC 104",
+        "IEC 60870-5-104",
+        "电力监控远动协议，基于 TCP 传输 IEC 60870-5-101 的 ASDU。",
+        "IEC 60870"
+      ],
+      [
+        "DNP3",
+        "分布式网络协议",
+        "电力、水利等 SCADA 通信协议，支持可靠事件上报与时间戳。",
+        "DNP3"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "OPC UA",
+      "label": "OPC UA · 通用信息模型",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 实时现场总线",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 优先级划分",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · MMS 承载",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "S7comm",
+      "label": "S7comm · 西门子 PLC",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "IEC 61850-8-1 · IEC 61850-9-2 · UCA IOP"
+}

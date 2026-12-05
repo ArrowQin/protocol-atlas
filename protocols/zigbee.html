@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zigbee · 紫蜂协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT / LAYER 2 / ZIGBEE</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Zigbee Wireless Mesh Protocol</div>
+      <h1>Zigbee <span>紫蜂协议</span></h1>
+      <p class="hero-tagline">智能家居里最安静的 Mesh 网络。Zigbee 用极低功耗把灯泡、门锁和传感器连成一张自修复的网。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 / 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.15.4 + Zigbee</dd></div><div class="fact-row"><dt>频段</dt><dd>2.4 GHz（全球）</dd></div><div class="fact-row"><dt>速率</dt><dd>250 kbps</dd></div><div class="fact-row"><dt>拓扑</dt><dd>星型 / 树型 / Mesh</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Zigbee 建立在 IEEE 802.15.4 之上，定义了网络层与应用层。它以<strong>低功耗、低速率、低成本</strong>为目标：一节电池可以让传感器工作数年，节点休眠时几乎不耗电。</p><p>它支持自组网与自修复：节点之间自动寻找多条路径，某个节点失效时数据会绕路。这让它特别适合灯泡、开关、门锁这类分布密集、布线困难的场景。</p></div><div class="callout"><b>Zigbee 不是 Wi-Fi 的低成本版：</b>两者定位完全不同：Wi-Fi 追求高带宽，Zigbee 追求<strong>低功耗与大规模组网</strong>。一个 Zigbee 协调器可管理数百个节点，而 Wi-Fi AP 带几十台设备就很吃力。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IEEE 802.15.4 帧结构</h2><span class="section-en">802.15.4 MAC Frame</span></div>
+    <div class="prose"><p>Zigbee 的底层是 802.15.4 MAC 帧：帧控制字段描述地址模式与安全选项，随后是序列号、目的与源地址，可选的安全辅助头，最后是载荷与校验。</p><p>下图方块按帧字段排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">802.15.4 MAC FRAME · ZIGBEE</div>
+          <div class="diagram-sub">帧控制 · 地址 · 安全头 · 载荷 · FCS · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Frame Control">Frame Control</span><span class="fbits">2 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Sequence">Sequence</span><span class="fbits">1 B</span></div><div class="bit" data-field="dstpan" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Dest PAN">Dest PAN</span><span class="fbits">0–2 B</span></div><div class="bit" data-field="dst" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Dest Addr">Dest Addr</span><span class="fbits">0–8 B</span></div><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Source Addr">Source Addr</span><span class="fbits">0–8 B</span></div><div class="bit" data-field="sec" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Aux Security">Aux Sec</span><span class="fbits">可选</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Payload">Payload</span><span class="fbits">0–102 B</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">2 B</span></div><div class="bit" data-field="ack" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="ACK">ACK</span><span class="fbits">确认帧</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧控制</span><span style="--c:#25808e"><i></i>地址字段</span><span style="--c:#74569c"><i></i>安全</span><span style="--c:#a57322"><i></i>载荷与校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "2 字节",
+      "group": "帧控制",
+      "color": "#1f639e",
+      "desc": "包含帧类型（数据/命令/ACK）、安全使能、帧待发送标志、确认请求以及源/目的地址模式。地址模式决定后面地址字段的长度。",
+      "points": [
+        "三类帧：数据/命令/ACK",
+        "地址模式决定长度"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "1 字节",
+      "group": "帧控制",
+      "color": "#1f639e",
+      "desc": "每发送一帧递增，接收方用它去重，ACK 帧也携带相同序列号确认具体哪一帧已收到。",
+      "points": [
+        "用于去重",
+        "ACK 中回传相同值"
+      ]
+    },
+    {
+      "key": "dstpan",
+      "name": "Destination PAN",
+      "zh": "目的 PAN 标识",
+      "bits": "0–2 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "标识目标个人局域网。同一 PAN 内通信时可省略，由目的地址唯一确定。",
+      "points": [
+        "可省略以省字节",
+        "区分不同 Zigbee 网络"
+      ]
+    },
+    {
+      "key": "dst",
+      "name": "Destination Address",
+      "zh": "目的地址",
+      "bits": "0–8 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "16 位短地址（网络分配）或 64 位 IEEE 地址（全球唯一）。广播目的地址用 0xFFFF。",
+      "points": [
+        "短地址 16 位",
+        "广播为 0xFFFF"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source Address",
+      "zh": "源地址",
+      "bits": "0–8 字节",
+      "group": "地址字段",
+      "color": "#25808e",
+      "desc": "发送方地址。入网后通常使用协调器分配的 16 位短地址，大幅降低报文开销。",
+      "points": [
+        "入网后使用短地址",
+        "可省至 0 字节"
+      ]
+    },
+    {
+      "key": "sec",
+      "name": "Auxiliary Security Header",
+      "zh": "安全辅助头",
+      "bits": "可选",
+      "group": "安全",
+      "color": "#74569c",
+      "desc": "安全使能时携带安全级别、密钥标识与帧计数器。密钥计数器用于防重放，Zigbee 网络层与应用层可以使用不同密钥。",
+      "points": [
+        "含帧计数器防重放",
+        "网络密钥与应用密钥分离"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Frame Payload",
+      "zh": "帧载荷",
+      "bits": "0–102 字节",
+      "group": "载荷与校验",
+      "color": "#a57322",
+      "desc": "上层数据，可能是 Zigbee 网络层命令、APS 层数据或应用集群消息。最大帧长 127 字节，payload 受其余字段挤占。",
+      "points": [
+        "受 127 字节帧长限制",
+        "承载集群消息"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "2 字节",
+      "group": "载荷与校验",
+      "color": "#8396a9",
+      "desc": "16 位 CRC，覆盖帧控制与载荷。校验失败的帧直接丢弃，不回 ACK，发送方超时后重传。",
+      "points": [
+        "CRC-16 检错",
+        "失败不回 ACK"
+      ]
+    },
+    {
+      "key": "ack",
+      "name": "Acknowledgement",
+      "zh": "确认帧",
+      "bits": "5 字节",
+      "group": "载荷与校验",
+      "color": "#8396a9",
+      "desc": "最短的帧类型，只有帧控制、序列号与 FCS。接收正确时立即回 ACK；发送方未收到 ACK 则重传（有次数上限）。",
+      "points": [
+        "仅 5 字节",
+        "超时触发重传"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="roles">
+      <div class="section-head"><span class="section-num">03</span><h2>三种设备角色</h2><span class="section-en">Device Roles</span></div><div class="prose"><p>Zigbee 网络中有协调器、路由器与终端节点三种角色。协调器负责启动网络与信道选择，路由器转发数据并永不休眠，终端节点可长期睡眠以省电。</p><p>终端节点不是直接通信，而是通过父节点代收消息——这让它可以在大部分时间关闭无线电。</p></div><table class="addr-table"><thead><tr><th>角色</th><th>供电</th><th>职责</th></tr></thead><tbody><tr><td>协调器 Coordinator</td><td>持续供电</td><td>启动网络、选择信道与 PAN ID、分配地址</td></tr><tr><td>路由器 Router</td><td>持续供电</td><td>转发数据、允许新节点入网、多路径冗余</td></tr><tr><td>终端 End Device</td><td>电池供电</td><td>只与父节点通信，其余时间深度睡眠</td></tr></tbody></table></section>
+  <section class="section" id="cluster">
+      <div class="section-head"><span class="section-num">04</span><h2>应用集群模型</h2><span class="section-en">Clusters &amp; Profiles</span></div><div class="prose"><p>Zigbee 的可互操作性来自<strong>集群（Cluster）</strong>：它定义一组属性与命令，如 On/Off、Level Control、Temperature Measurement。不同厂商的设备只要实现同一集群，就能互相理解。</p><p>应用配置文件（Profile）把若干集群组合成具体场景，如家庭自动化（HA）与商业楼宇自动化（BA）。</p></div><div class="callout"><b>为什么不同品牌的灯泡能互控：</b>因为它们都实现了 <code>On/Off</code> 与 <code>Level Control</code> 集群。开关发出的「开灯」命令按标准编码，灯泡无需知道对方是哪个品牌。</div></section>
+  <section class="section" id="mesh">
+      <div class="section-head"><span class="section-num">05</span><h2>Mesh 与自修复</h2><span class="section-en">Mesh &amp; Self-Healing</span></div><div class="prose"><p>Zigbee 的路由使用 AODV 风格的按需发现：源节点广播路由请求，目的节点回路由回复，中间节点建立转发表。节点会记录多条候选路径，主路径失效时自动切换。</p><p>这就是「自修复」：拔掉一个路由器，网络会在秒级内绕路恢复，而不需要人工干预。</p></div><table class="addr-table"><thead><tr><th>拓扑</th><th>特点</th><th>适用</th></tr></thead><tbody><tr><td>星型</td><td>所有节点直连协调器</td><td>节点少、距离近</td></tr><tr><td>树型</td><td>分层父子关系</td><td>中等规模、布线规整</td></tr><tr><td>Mesh</td><td>多路径冗余</td><td>大规模、环境复杂</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 6LoWPAN / BLE 的对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>Zigbee 与 6LoWPAN 共用 802.15.4 物理层，但网络层不同：Zigbee 用专有集群模型，6LoWPAN 用标准 IPv6。前者即插即用、生态成熟，后者更易与 IP 网络融合。</p><p>BLE 则面向手机直连与短促的高速率数据，不适合大规模自组网。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">ZCL 集群库 · 智能家居 Profile</span></div><div class="stack-layer"><span class="slabel">Zigbee</span><span class="snames">APS · 网络层（路由/安全）← 当前协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">IEEE 802.15.4 MAC（CSMA/CA · ACK）</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">2.4 GHz DSSS · 250 kbps</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · IPv6 路线</a><a class="rel-chip" style="--c:#25808e" href="/#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 高带宽对比</a><a class="rel-chip" style="--c:#74569c" href="/#p=LoRaWAN"><span class="rdot"></span>LoRaWAN · 远距离对比</a><a class="rel-chip" style="--c:#a57322" href="/#p=MQTT"><span class="rdot"></span>MQTT · 上层消息</a><a class="rel-chip" style="--c:#1f639e" href="/#p=CBOR"><span class="rdot"></span>CBOR · 轻量序列化</a><a class="rel-chip" style="--c:#25808e" href="/#p=RPL"><span class="rdot"></span>RPL · 低功耗路由</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.15.4 · Zigbee PRO · Zigbee Cluster Library</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

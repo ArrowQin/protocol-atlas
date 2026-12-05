@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARP · 地址解析协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 2.5 / ARP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Address Resolution Protocol</div>
+      <h1>ARP <span>地址解析协议</span></h1>
+      <p class="hero-tagline">IPv4 数据报要真正发出去，必须先知道下一跳的 MAC 地址。ARP 就是那座桥——把网络层的 IP 地址翻译成链路层的硬件地址，一句广播提问、一句单播应答，简单到近乎朴素。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2.5 层 · 介于链路与网络之间</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 826</dd></div><div class="fact-row"><dt>发布</dt><dd>1982 年 11 月</dd></div><div class="fact-row"><dt>报文长度</dt><dd>28 字节（以太网环境）</dd></div><div class="fact-row"><dt>承载方式</dt><dd>直接封装在以太网帧中</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>当你访问 <code>192.168.1.1</code> 时，数据包最终要变成电信号送到某块网卡。IP 地址是逻辑的、可变的，而网卡只认 48 位的 MAC 地址。ARP 解决的问题就是：<strong>给定 IP，找出对应的 MAC</strong>。</p><p>它的工作方式非常直接：主机在局域网上<em>广播</em>喊一声「谁是 192.168.1.1？」，拥有这个 IP 的设备<em>单播</em>回答「是我，我的 MAC 是……」。问到的结果会缓存起来，避免每次都喊。</p></div><div class="callout"><b>只在本地链路有效：</b>ARP 只在同一个局域网（广播域）内工作。访问外网地址时，主机解析的是<strong>默认网关</strong>的 MAC，而不是远端服务器的——跨网段的寻址由路由器接力完成。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ARP 报文格式</h2><span class="section-en">ARP Packet Format</span></div>
+    <div class="prose"><p>以太网上的 ARP 报文固定为 28 字节。前 8 字节是通用头部，描述地址类型与长度；后 20 字节是四个地址字段。它直接封装在以太网帧的数据区，EtherType 为 <code>0x0806</code>，不经过 IP 层。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ARP PACKET · 28 BYTES / 224 BITS</div>
+          <div class="diagram-sub">头部按真实位数占格 · 地址字段各占一行并标注真实长度 · 颜色区分发送方与目标方</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="htype" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Hardware Type">Hardware Type</span><span class="fbits">16 bit</span></div><div class="bit" data-field="ptype" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Protocol Type">Protocol Type</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="hlen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Hlen">Hlen</span><span class="fbits">8 bit</span></div><div class="bit" data-field="plen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Plen">Plen</span><span class="fbits">8 bit</span></div><div class="bit" data-field="oper" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Opcode">Opcode</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="sha" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Sender MAC">Sender MAC</span><span class="fbits">48 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="spa" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Sender IP">Sender IP</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="tha" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Target MAC">Target MAC</span><span class="fbits">48 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="tpa" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Target IP">Target IP</span><span class="fbits">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>类型声明</span><span style="--c:#25808e"><i></i>长度与操作</span><span style="--c:#74569c"><i></i>发送方</span><span style="--c:#a84270"><i></i>目标方</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "htype",
+      "name": "Hardware Type",
+      "zh": "硬件类型",
+      "bits": "16 bit",
+      "group": "类型声明",
+      "color": "#1f639e",
+      "desc": "指明链路层的硬件类型。以太网的值是 <em>1</em>。这个字段让 ARP 不局限于以太网——它也能用于其他链路层网络。",
+      "points": [
+        "以太网 = 1",
+        "因特网协议栈之外的网络也可用 ARP"
+      ]
+    },
+    {
+      "key": "ptype",
+      "name": "Protocol Type",
+      "zh": "协议类型",
+      "bits": "16 bit",
+      "group": "类型声明",
+      "color": "#1f639e",
+      "desc": "指明要解析的上层协议类型，取值与 EtherType 相同。IPv4 是 <em>0x0800</em>。这说明 ARP 理论上能为任何网络层协议服务，不只 IPv4。",
+      "points": [
+        "IPv4 = 0x0800",
+        "与以太网帧 EtherType 字段使用同一编号空间"
+      ]
+    },
+    {
+      "key": "hlen",
+      "name": "Hardware Length",
+      "zh": "硬件地址长度",
+      "bits": "8 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "硬件地址的字节数。以太网 MAC 地址是 6 字节，所以取值为 <em>6</em>。它决定了后面 MAC 地址字段的实际长度。",
+      "points": [
+        "以太网 = 6",
+        "让报文能适应不同长度的硬件地址"
+      ]
+    },
+    {
+      "key": "plen",
+      "name": "Protocol Length",
+      "zh": "协议地址长度",
+      "bits": "8 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "网络层地址的字节数。IPv4 地址是 4 字节，所以取值为 <em>4</em>。若解析 IPv6，这里会是 16，但那项工作由 NDP 承担。",
+      "points": [
+        "IPv4 = 4",
+        "IPv6 不用 ARP，改用 ICMPv6 邻居发现"
+      ]
+    },
+    {
+      "key": "oper",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "16 bit",
+      "group": "长度与操作",
+      "color": "#25808e",
+      "desc": "报文类型：<em>1 = 请求（Request）、2 = 应答（Reply）</em>。请求以广播发出，应答以单播回给请求者。",
+      "points": [
+        "1 = ARP 请求，2 = ARP 应答",
+        "RARP 使用 3/4，已废弃"
+      ]
+    },
+    {
+      "key": "sha",
+      "name": "Sender MAC",
+      "zh": "发送方 MAC",
+      "bits": "48 bit",
+      "group": "发送方",
+      "color": "#74569c",
+      "desc": "发送者的硬件地址。在请求报文中填自己的 MAC；应答报文中也填自己的 MAC——这也是接收方要学的东西。",
+      "points": [
+        "接收方直接从这里提取 MAC 写入缓存",
+        "无偿 ARP 利用此字段宣告自己的新地址"
+      ]
+    },
+    {
+      "key": "spa",
+      "name": "Sender IP",
+      "zh": "发送方 IP",
+      "bits": "32 bit",
+      "group": "发送方",
+      "color": "#74569c",
+      "desc": "发送者的 IP 地址。请求报文里说明「我是谁」，应答报文里说明「我就是你要找的那个 IP」。",
+      "points": [
+        "与 Sender MAC 配对，构成一条可缓存的映射"
+      ]
+    },
+    {
+      "key": "tha",
+      "name": "Target MAC",
+      "zh": "目标 MAC",
+      "bits": "48 bit",
+      "group": "目标方",
+      "color": "#a84270",
+      "desc": "目标的硬件地址。<strong>请求报文中此字段全为 0</strong>——因为发起者正是不知道它才发问的；应答报文中填入请求者要找的 MAC。",
+      "points": [
+        "请求时填 00:00:00:00:00:00",
+        "应答时填解析出的真实 MAC"
+      ]
+    },
+    {
+      "key": "tpa",
+      "name": "Target IP",
+      "zh": "目标 IP",
+      "bits": "32 bit",
+      "group": "目标方",
+      "color": "#a84270",
+      "desc": "要解析的目标 IP 地址。每台收到广播的主机都拿自己的 IP 与它比对，只有匹配的那台才会应答。",
+      "points": [
+        "这是「要找谁」的核心字段",
+        "不匹配者静默丢弃，不应答"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>请求与应答流程</h2><span class="section-en">Request and Reply</span></div><div class="prose"><p>假设主机 A（192.168.1.10）要给同网段的 B（192.168.1.20）发包，但缓存里没有 B 的 MAC。流程是：</p><p>① A 构造 ARP 请求，Target MAC 填全 0，<strong>以广播帧发出</strong>；② 网段内所有网卡都收到，解封装后检查 Target IP；③ 只有 B 发现匹配，构造应答，<strong>以单播帧</strong>回给 A；④ A 收到应答，把 B 的 IP→MAC 映射写进缓存，然后才发送原本的数据包。</p></div><div class="callout"><b>缓存是关键：</b>如果每次通信都广播问一遍，网络会被 ARP 请求淹没。所以每台主机都维护一张 <strong>ARP 缓存表</strong>，条目有老化时间（通常几分钟）。用 <code>arp -a</code> 可以查看本机缓存。</div></section>
+  <section class="section" id="proxy">
+      <div class="section-head"><span class="section-num">04</span><h2>跨网段与代理 ARP</h2><span class="section-en">Proxy ARP</span></div><div class="prose"><p>ARP 请求是广播，而路由器<strong>不转发广播</strong>——所以 ARP 天然局限于本地链路。当主机要访问外网地址时，它会用子网掩码判断出目标不在本地，于是改为解析<strong>默认网关</strong>的 MAC，把数据交给路由器转发。</p><p>特殊情况下，路由器可以开启<strong>代理 ARP</strong>：冒充目标主机回答 ARP 请求，用自己的 MAC 作为应答，把流量引到自己这里再转发。这在早期网络中被用来分割网段而不用改主机配置，如今较少使用。</p></div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>ARP 欺骗与防护</h2><span class="section-en">Security</span></div><div class="prose"><p>ARP 的设计有一个致命前提：<strong>它完全信任应答者</strong>。任何主机都可以发一个伪造的 ARP 应答，声称「某个 IP 的 MAC 是我」。由于主机收到应答就会更新缓存，攻击者可以把自己伪装成网关，把全网流量引到自己这里——这就是 <strong>ARP 欺骗（ARP Spoofing）</strong>。</p><p>防护手段包括：静态绑定关键设备的 IP-MAC 映射、交换机端口安全（限制 MAC 数量）、动态 ARP 检测（DAI，校验应答的合法性）。IPv6 用带密码学保护的 NDP 替代了 ARP，从协议层面消除了这个隐患。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">0x0806</span><span class="nm">ARP · 本协议的 EtherType</span></div><div class="proto-cell"><span class="num">0x8035</span><span class="nm">RARP · 反向解析（已废弃）</span></div><div class="proto-cell"><span class="num">1</span><span class="nm">Request · ARP 请求操作码</span></div><div class="proto-cell"><span class="num">2</span><span class="nm">Reply · ARP 应答操作码</span></div><div class="proto-cell"><span class="num">6</span><span class="nm">Hlen · 以太网 MAC 字节数</span></div><div class="proto-cell"><span class="num">4</span><span class="nm">Plen · IPv4 地址字节数</span></div></div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>ARP 的位置很特殊：它的报文<strong>不经过 IP 层</strong>，而是直接封装在以太网帧里（EtherType = 0x0806）。因此常被称为「第 2.5 层」协议——它服务于网络层，却运行在链路层之上。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · SMTP · MQTT</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP · SCTP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · ICMP · IGMP · IPsec</span></div><div class="stack-layer is-focus"><span class="slabel">L2.5</span><span class="snames">ARP  ← 当前协议 · 直接封装于以太网帧 · 邻居：RARP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · VLAN · Wi-Fi · STP</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>RARP 是 ARP 的反向操作：已知 MAC 求 IP。它曾用于无盘工作站启动，如今已被 DHCP 全面取代，但仍是理解地址解析演进的重要一环。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>RARP</td><td>反向地址解析协议</td><td>由 MAC 地址获取 IP，已被 DHCP 取代。</td><td>RFC 903</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">8</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=Ethernet"><span class="rdot"></span>Ethernet · 以太网帧</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 网际协议</a><a class="rel-chip" style="--c:#25808e" href="/#p=RARP"><span class="rdot"></span>RARP · 反向解析</a><a class="rel-chip" style="--c:#74569c" href="/#p=DHCP"><span class="rdot"></span>DHCP · 地址分配</a><a class="rel-chip" style="--c:#a84270" href="/#p=ICMP"><span class="rdot"></span>ICMP · 诊断报文</a><a class="rel-chip" style="--c:#25808e" href="/#p=VLAN"><span class="rdot"></span>VLAN · 广播域隔离</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · NDP 取代 ARP</a><a class="rel-chip" style="--c:#a57322" href="/#p=IPsec"><span class="rdot"></span>IPsec · 安全加固</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 826 · IEEE 802.3</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

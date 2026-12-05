@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IEC 61850 · 变电站通信标准 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">INDUSTRIAL / LAYER 7 / IEC 61850</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">IEC 61850: Communication Networks for Substations</div>
+      <h1>IEC 61850 <span>变电站通信标准</span></h1>
+      <p class="hero-tagline">变电站自动化的通用语言。IEC 61850 用统一的数据模型与 GOOSE 组播，让保护装置之间直接对话。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 61850</dd></div><div class="fact-row"><dt>核心报文</dt><dd>MMS · GOOSE · SV</dd></div><div class="fact-row"><dt>配置语言</dt><dd>SCL (XML)</dd></div><div class="fact-row"><dt>GOOSE 周期</dt><dd>事件驱动重传</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IEC 61850 不只是通信协议，更是<strong>变电站的数据建模与工程配置体系</strong>。它定义了逻辑设备、逻辑节点与数据对象，让不同厂商的保护装置用同一套名字表达电流、电压与开关状态。</p><p>它把通信按需求分成三类：MMS 走 TCP/IP 做监控与参数读写，GOOSE 用二层组播传保护跳闸等关键事件，SV 采样值以固定速率流送电流电压波形。</p></div><div class="callout"><b>GOOSE 为什么不用 TCP：</b>保护跳闸必须在毫秒级送达。GOOSE 直接封装在以太网帧里，绕过 TCP/IP 栈，用组播一帧通知多个装置，并通过快速重传弥补无连接带来的不可靠。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>GOOSE 报文结构</h2><span class="section-en">GOOSE PDU</span></div>
+    <div class="prose"><p>GOOSE 报文携带数据集引用、GoID、时间戳、状态号与序号，以及实际的数据值。状态号变化表示发生了新事件，序号递增表示同一事件的重传。</p><p>方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">GOOSE · IEC 61850-8-1</div>
+          <div class="diagram-sub">应用标识 · 数据集 · 时间戳 · 状态号 · 数据值 · 校验</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="appid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="AppID">AppID</span><span class="fbits">2 B</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Length">Len</span><span class="fbits">2 B</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Time Allowed">T Allowed</span><span class="fbits">4 B</span></div><div class="bit" data-field="dataset" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Dataset Ref">Dataset Ref</span><span class="fbits">变长</span></div><div class="bit" data-field="goid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="GoID">GoID</span><span class="fbits">变长</span></div><div class="bit" data-field="time" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Timestamp">Timestamp</span><span class="fbits">8 B</span></div><div class="bit" data-field="stnum" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="StNum">StNum</span><span class="fbits">4 B</span></div><div class="bit" data-field="sqnum" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="SqNum">SqNum</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="sim" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="Simulation">Sim</span><span class="fbits">1 B</span></div><div class="bit" data-field="confrev" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="ConfRev">ConfRev</span><span class="fbits">4 B</span></div><div class="bit" data-field="entries" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="NumEntries">NumEntry</span><span class="fbits">4 B</span></div><div class="bit" data-field="alldata" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="AllData">AllData</span><span class="fbits">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>应用标识</span><span style="--c:#25808e"><i></i>数据集与时效</span><span style="--c:#74569c"><i></i>标识与时间</span><span style="--c:#a57322"><i></i>状态与数据</span><span style="--c:#8396a9"><i></i>配置与校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "appid",
+      "name": "Application ID",
+      "zh": "应用标识",
+      "bits": "2 字节",
+      "group": "应用标识",
+      "color": "#1f639e",
+      "desc": "唯一标识一个 GOOSE 控制块。接收方用 AppID 过滤组播帧，只处理自己订阅的那几路 GOOSE 消息。",
+      "points": [
+        "标识控制块",
+        "用于接收过滤"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 字节",
+      "group": "应用标识",
+      "color": "#1f639e",
+      "desc": "标明 GOOSE PDU 的长度，接收方据此判断是否收全，也用于区分不同版本报文格式。",
+      "points": [
+        "标识 PDU 长度",
+        "辅助完整性检查"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "Time Allowed to Live",
+      "zh": "允许生存时间",
+      "bits": "4 字节",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "告诉订阅方这条消息多久内有效。超过 TTL 没收到新报文，接收方就判定发布者失效并触发告警。",
+      "points": [
+        "心跳超时判据",
+        "用于通信中断检测"
+      ]
+    },
+    {
+      "key": "dataset",
+      "name": "DatSet Reference",
+      "zh": "数据集引用",
+      "bits": "变长",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "指向 SCL 配置文件中定义的数据集，声明 AllData 中各元素的顺序与含义。接收方据此把值映射回本地数据对象。",
+      "points": [
+        "指向 SCL 数据集",
+        "决定数据顺序"
+      ]
+    },
+    {
+      "key": "goid",
+      "name": "GOOSE ID",
+      "zh": "GOOSE 标识",
+      "bits": "变长",
+      "group": "标识与时间",
+      "color": "#74569c",
+      "desc": "控制块的字符串标识，便于工程配置与报文分析工具识别。它与 AppID 一一对应但可读性更好。",
+      "points": [
+        "字符串标识",
+        "便于工程识别"
+      ]
+    },
+    {
+      "key": "time",
+      "name": "Timestamp",
+      "zh": "时间戳",
+      "bits": "8 字节",
+      "group": "标识与时间",
+      "color": "#74569c",
+      "desc": "事件发生时刻的 UTC 时间，精确到毫秒。保护装置用这个时间做事件顺序记录与故障分析。",
+      "points": [
+        "UTC 时间戳",
+        "用于故障录波"
+      ]
+    },
+    {
+      "key": "stnum",
+      "name": "State Number",
+      "zh": "状态号",
+      "bits": "4 字节",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "每次数据集中的值发生变化就加一。接收方只把 StNum 增大的报文当作新事件，相同的 StNum 视为重传并忽略。",
+      "points": [
+        "值变化才递增",
+        "用于去重"
+      ]
+    },
+    {
+      "key": "sqnum",
+      "name": "Sequence Number",
+      "zh": "序号",
+      "bits": "4 字节",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "同一状态下每次重传递增。GOOSE 采用指数退避重传——先快后慢，既保证关键事件快速送达，又避免长期占用带宽。",
+      "points": [
+        "同状态重传递增",
+        "配合指数退避"
+      ]
+    },
+    {
+      "key": "sim",
+      "name": "Simulation Flag",
+      "zh": "仿真标志",
+      "bits": "1 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "指示报文来自测试模式。运行中的装置收到仿真 GOOSE 时只记录不动作，防止调试时误跳闸。",
+      "points": [
+        "标识测试报文",
+        "防止误动作"
+      ]
+    },
+    {
+      "key": "confrev",
+      "name": "Configuration Revision",
+      "zh": "配置版本",
+      "bits": "4 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "数据集配置变更的次数。接收方发现 ConfRev 不匹配时知道自己与发布者配置不一致，应重新读取 SCL 配置。",
+      "points": [
+        "配置变更计数",
+        "检测配置漂移"
+      ]
+    },
+    {
+      "key": "entries",
+      "name": "Number of Entries",
+      "zh": "数据项数",
+      "bits": "4 字节",
+      "group": "数据集与时效",
+      "color": "#25808e",
+      "desc": "AllData 中数据项的个数。接收方用它做一致性检查，确认收到的值数量与数据集定义相符。",
+      "points": [
+        "数据项计数",
+        "用于一致性校验"
+      ]
+    },
+    {
+      "key": "alldata",
+      "name": "All Data",
+      "zh": "数据值集合",
+      "bits": "变长",
+      "group": "状态与数据",
+      "color": "#a57322",
+      "desc": "按数据集顺序排列的实际值：开关位置、保护动作标志、测量值等。编码遵循 ASN.1 BER 的 GOOSE 子集。",
+      "points": [
+        "按数据集顺序编码",
+        "ASN.1 BER 子集"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "Frame Check Sequence",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "配置与校验",
+      "color": "#8396a9",
+      "desc": "以太网 CRC32 校验码。二层直接承载意味着没有 TCP 校验和兜底，FCS 是 GOOSE 完整性的第一道防线。",
+      "points": [
+        "CRC32 校验",
+        "二层唯一完整性保障"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>三层模型与抽象服务</h2><span class="section-en">Three-Layer Model</span></div><div class="prose"><p>IEC 61850 把变电站通信分成三层：站控层用 MMS 与后台监控交互，间隔层是保护装置之间的 GOOSE 对话，过程层用 SV 传输互感器采样值。</p><p>抽象通信服务接口（ACSI）定义了独立于具体网络的读写、控制、事件与文件服务，再映射到 MMS 或 GOOSE/SV。</p></div><table class="addr-table"><thead><tr><th>层次</th><th>通信方式</th><th>典型内容</th><th>实时性</th></tr></thead><tbody><tr><td>站控层</td><td>MMS over TCP/IP</td><td>遥测、遥信、定值、文件</td><td>秒级</td></tr><tr><td>间隔层</td><td>GOOSE 二层组播</td><td>跳闸、闭锁、联动</td><td>毫秒级</td></tr><tr><td>过程层</td><td>SV 采样值组播</td><td>电流电压波形</td><td>微秒级</td></tr></tbody></table></section>
+  <section class="section" id="goose">
+      <div class="section-head"><span class="section-num">04</span><h2>GOOSE 发布订阅与重传</h2><span class="section-en">Publish &amp; Subscribe</span></div><div class="prose"><p>发布者把 GOOSE 帧组播到特定 VLAN，订阅者根据 AppID 与数据集引用决定是否接收。一个跳闸命令可以同时送达多个保护装置与断路器，不需要逐一建立连接。</p><p>由于没有 TCP 的确认机制，GOOSE 用状态号与序号配合指数退避重传：事件发生后立即连发数帧，随后间隔逐渐拉长，直到 TTL 到期或状态更新。</p></div><div class="callout"><b>VLAN 是关键：</b>GOOSE 通常带 802.1Q VLAN 标签与优先级 4，交换机据此把它排在普通流量前面。没有正确配置 VLAN 的变电站网络，实时性会大幅下降。</div></section>
+  <section class="section" id="scl">
+      <div class="section-head"><span class="section-num">05</span><h2>SCL 配置语言</h2><span class="section-en">Substation Configuration Language</span></div><div class="prose"><p>SCL 是基于 XML 的工程配置语言，描述一次设备、逻辑节点、通信参数与数据集。不同厂商的设备用 ICD 文件描述自己的能力，工程工具整合成 SCD 文件下发给全站。</p><p>这套机制让跨厂商替换设备成为可能：只要 ICD 描述符合标准，保护装置与后台监控仍能互相理解。</p></div><table class="addr-table"><thead><tr><th>文件类型</th><th>全称</th><th>用途</th></tr></thead><tbody><tr><td>ICD</td><td>IED Capability Description</td><td>设备能力描述</td></tr><tr><td>SCD</td><td>Substation Configuration Description</td><td>全站配置</td></tr><tr><td>CID</td><td>Configured IED Description</td><td>单装置下装配置</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>IEC 61850 横跨多层：MMS 走完整 TCP/IP 栈，GOOSE 与 SV 直接封装在以太网帧中。三者共享同一套 SCL 定义的数据模型，这是它能统一变电站通信的根本。</p><p>物理层通常使用光纤，抗电磁干扰能力强，适合高压变电站的强干扰环境。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">ACSI · MMS · GOOSE · SV ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">MMS 走 TCP/IP · GOOSE/SV 绕过 IP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">以太网 · 802.1Q VLAN · 优先级</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">光纤 · 100/1000BASE-X</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>IEC 104 与 DNP3 都是电力与公用事业领域的远动协议，跑在 TCP 或串口之上，用于调度中心与厂站之间传输遥测遥信。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>IEC 104</td><td>IEC 60870-5-104</td><td>电力监控远动协议，基于 TCP 传输 IEC 60870-5-101 的 ASDU。</td><td>IEC 60870</td></tr><tr><td>DNP3</td><td>分布式网络协议</td><td>电力、水利等 SCADA 通信协议，支持可靠事件上报与时间戳。</td><td>DNP3</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=OPC%20UA"><span class="rdot"></span>OPC UA · 通用信息模型</a><a class="rel-chip" style="--c:#25808e" href="/#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网</a><a class="rel-chip" style="--c:#74569c" href="/#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时现场总线</a><a class="rel-chip" style="--c:#a57322" href="/#p=VLAN"><span class="rdot"></span>VLAN · 优先级划分</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · MMS 承载</a><a class="rel-chip" style="--c:#1f639e" href="/#p=S7comm"><span class="rdot"></span>S7comm · 西门子 PLC</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEC 61850-8-1 · IEC 61850-9-2 · UCA IOP</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

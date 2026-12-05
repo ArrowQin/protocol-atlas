@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICMP · 互联网控制报文协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / ICMP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Internet Control Message Protocol</div>
+      <h1>ICMP <span>互联网控制报文协议</span></h1>
+      <p class="hero-tagline">IP 只管尽力转发，出了问题谁来告诉你？ICMP 就是网络的反馈通道——不可达、超时、重定向，以及你每天都在用的 ping，都靠它。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层 · 网络层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 792</dd></div><div class="fact-row"><dt>发布</dt><dd>1981 年 9 月</dd></div><div class="fact-row"><dt>封装</dt><dd>直接封装在 IP 中</dd></div><div class="fact-row"><dt>协议号</dt><dd>IP Protocol = 1</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ICMP 是 IP 的<strong>配套协议</strong>。IP 本身只管尽力而为地转发，不报告错误——ICMP 补上了这个缺口：当数据报无法送达、TTL 耗尽、路由需要调整时，路由器或主机会用 ICMP 报文通知发送方。</p><p>我们日常使用的 <code>ping</code> 和 <code>traceroute</code> 都建立在 ICMP 之上。它不承载应用数据，而是网络的<em>诊断与反馈通道</em>。</p></div><div class="callout"><b>不改变 IP 的不可靠本质：</b>ICMP 只是<strong>报告</strong>问题，不会重传丢失的数据，也不会让 IP 变得可靠——真正的可靠性由 TCP 等上层协议负责。而且 ICMP 报文本身也可能丢失，它传递的信息不保证送达。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ICMP 回显报文格式</h2><span class="section-en">Echo Request / Reply</span></div>
+    <div class="prose"><p>ICMP 报文种类很多，但都共享相同的前 4 字节：类型、代码、校验和。下图以最常用的<strong>回显请求 / 应答</strong>（ping 使用的类型）为例，展示其 8 字节头部与可变长数据区。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ICMP ECHO MESSAGE · TYPE 8 / 0</div>
+          <div class="diagram-sub">前 4 字节为所有 ICMP 报文通用 · 每格 1 bit · 每行 32 bit</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">8 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits">8 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="identifier" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Identifier">Identifier</span><span class="fbits">16 bit</span></div><div class="bit" data-field="sequence" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Data（可变长）">Data（可变长）</span><span class="fbits">可变</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>通用头部</span><span style="--c:#25808e"><i></i>回显标识</span><span style="--c:#8396a9"><i></i>数据区</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "报文类型。<em>8 = 回显请求（Echo Request）、0 = 回显应答（Echo Reply）</em>。其他常见值：3 = 目的地不可达、11 = 超时、5 = 重定向。",
+      "points": [
+        "ping 发出的就是 Type=8",
+        "Type=3 / 11 是差错报告的主力"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "对 Type 的进一步细分。回显报文中固定为 <em>0</em>；目的地不可达（Type=3）时用不同代码区分网络不可达、主机不可达、端口不可达等具体情况。",
+      "points": [
+        "Echo 报文中恒为 0",
+        "与 Type 组合确定报文的精确语义"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头部",
+      "color": "#1f639e",
+      "desc": "覆盖<strong>整个 ICMP 报文</strong>的 16 位反码校验和。与 IP 头部校验和不同，它还要校验数据区——计算时先把本字段置 0。",
+      "points": [
+        "覆盖 ICMP 头部 + 数据",
+        "计算时校验和字段先置 0"
+      ]
+    },
+    {
+      "key": "identifier",
+      "name": "Identifier",
+      "zh": "标识符",
+      "bits": "16 bit",
+      "group": "回显标识",
+      "color": "#25808e",
+      "desc": "区分同一主机上不同的 ping 会话。通常填入进程 ID，这样收到的应答才能对应到正确的请求。",
+      "points": [
+        "通常等于发送进程 PID",
+        "应答时原样返回"
+      ]
+    },
+    {
+      "key": "sequence",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "16 bit",
+      "group": "回显标识",
+      "color": "#25808e",
+      "desc": "从 0 开始递增的序号，用于匹配请求与应答、计算丢包率和往返时间。",
+      "points": [
+        "每发一个请求加 1",
+        "结合时间戳可算 RTT"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "可变",
+      "group": "数据区",
+      "color": "#8396a9",
+      "desc": "任意长度的载荷，内容由发送方决定。Linux 的 ping 会填入发送时间戳，用于精确计算往返时间。",
+      "points": [
+        "长度可变",
+        "ping 常在此填入时间戳"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">03</span><h2>报文类型全景</h2><span class="section-en">Message Types</span></div><div class="prose"><p>ICMP 报文用 8 位类型字段区分功能，大致分为两类：<strong>差错报告</strong>（如不可达、超时）与<strong>查询报文</strong>（如回显、时间戳）。右侧列出最常见的类型值。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">0</span><span class="nm">Echo Reply · 回显应答</span></div><div class="proto-cell"><span class="num">3</span><span class="nm">Destination Unreachable · 目的地不可达</span></div><div class="proto-cell"><span class="num">5</span><span class="nm">Redirect · 重定向</span></div><div class="proto-cell"><span class="num">8</span><span class="nm">Echo Request · 回显请求</span></div><div class="proto-cell"><span class="num">11</span><span class="nm">Time Exceeded · 超时</span></div><div class="proto-cell"><span class="num">12</span><span class="nm">Parameter Problem · 参数错误</span></div></div></section>
+  <section class="section" id="errors">
+      <div class="section-head"><span class="section-num">04</span><h2>差错报告机制</h2><span class="section-en">Error Reporting</span></div><div class="prose"><p>当路由器或主机无法处理数据报时，会用 ICMP 通知源端。差错报文总是把<strong>出错数据报的 IP 头部 + 前 8 字节</strong>一起回传，帮助源端定位是哪次通信出了问题。</p></div><div class="callout"><b>差错报文不再嵌套：</b>针对 ICMP 差错报文本身<strong>不会再产生</strong>新的 ICMP 差错——否则会形成无限循环。这是协议设计上的一个自我保护机制。</div></section>
+  <section class="section" id="tools">
+      <div class="section-head"><span class="section-num">05</span><h2>ping 与 traceroute</h2><span class="section-en">Diagnostic Tools</span></div><div class="prose"><p><code>ping</code> 发送 Type=8 的回显请求，收到 Type=0 的应答即证明目标可达，并据此计算丢包率与往返时间。</p><p><code>traceroute</code> 则巧妙地利用 TTL：依次把 TTL 设为 1、2、3……，每经过一台路由器 TTL 减到 0，该路由器回送 Type=11 超时报文，从而逐跳暴露整条路径。</p></div></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>ICMP 报文<strong>直接封装在 IP 数据报</strong>中（协议号 1），不被 TCP/UDP 承载。它与 IGMP、IPsec 同属 IP 层的配套协议，服务于网络层的控制与诊断。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · DNS · ping 工具</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP</span></div><div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · ICMP ← 当前协议 · IGMP · IPsec</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · ARP · VLAN</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 承载 ICMP</a><a class="rel-chip" style="--c:#25808e" href="/#p=ICMPv6"><span class="rdot"></span>ICMPv6 · IPv6 版本</a><a class="rel-chip" style="--c:#74569c" href="/#p=IGMP"><span class="rdot"></span>IGMP · 组播管理</a><a class="rel-chip" style="--c:#1f639e" href="/#p=IPv6"><span class="rdot"></span>IPv6 · 下一代 IP</a><a class="rel-chip" style="--c:#a57322" href="/#p=IPsec"><span class="rdot"></span>IPsec · IP 层安全</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=NAT"><span class="rdot"></span>NAT · 地址转换</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 792 · RFC 4443</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

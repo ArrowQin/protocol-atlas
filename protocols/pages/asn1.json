@@ -1,0 +1,366 @@
+{
+  "file": "asn1.html",
+  "abbr": "ASN.1",
+  "titleCn": "抽象语法标记一",
+  "eyebrow": "ASN.1: Abstract Syntax Notation One",
+  "crumb": "ISO / OSI / LAYER 6 / ASN.1",
+  "tagline": "数据结构的「通用语言」。ASN.1 定义如何描述数据类型，BER/DER/PER 定义如何编码成字节，是 X.509、SNMP、LDAP 等协议的数据表示基础。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI · ITU-T"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层 · 表示"
+    ],
+    [
+      "标准",
+      "X.680 / X.690"
+    ],
+    [
+      "编码规则",
+      "BER · DER · PER · CER"
+    ],
+    [
+      "典型应用",
+      "X.509 · SNMP · LDAP"
+    ],
+    [
+      "编码形式",
+      "TLV（Tag-Length-Value）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "ASN.1 是 ISO 与 ITU-T 联合制定的<strong>接口描述语言</strong>，用于定义数据结构与类型，而与具体机器、语言和实现无关。它本身只描述「数据长什么样」，真正的字节编码由配套的编码规则完成。",
+      "ASN.1 采用 <strong>TLV（Tag-Length-Value）</strong>编码：每个值由标签（类型）、长度与内容三部分组成。这种自描述结构让接收方无需预先知道完整格式就能解析数据。",
+      "常用编码规则有 <strong>BER</strong>（基本编码，宽松）、<strong>DER</strong>（规范编码，用于密码学与证书，编码唯一）、<strong>PER</strong>（压缩编码，用于 3GPP 等带宽敏感场景）。X.509 证书、SNMP MIB、LDAP 报文都建立在 ASN.1 之上。"
+    ],
+    "callout": {
+      "title": "DER 为什么对证书至关重要",
+      "text": "BER 允许多种合法编码（如长度可用长/短形式），但数字签名要求「同样的数据永远得到同样的字节」。DER 通过强制唯一编码规则保证了这一点，因此 X.509 证书必须用 DER。"
+    }
+  },
+  "format": {
+    "title": "ASN.1 TLV 编码结构",
+    "en": "TLV Encoding",
+    "intro": [
+      "ASN.1 的 BER/DER 编码由三部分构成：<strong>Tag</strong>（标识类型）、<strong>Length</strong>（内容长度）、<strong>Value</strong>（内容字节）。Tag 的高位编码标签类别与构造性。"
+    ],
+    "diagramTitle": "ASN.1 TLV · X.690",
+    "diagramSub": "Tag · Length · Value · 自描述编码 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "class",
+          "name": "Class",
+          "bits": "2 bit",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "pc",
+          "name": "P/C",
+          "bits": "1 bit",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tag",
+          "name": "Tag Number",
+          "bits": "5 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "1+ B",
+          "span": 4,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "value",
+          "name": "Value（内容字节）",
+          "bits": "变长",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "Tag 标签"
+      },
+      {
+        "color": "#25808e",
+        "label": "Length 长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "Value 内容"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "class",
+      "name": "标签类别",
+      "zh": "Tag Class",
+      "bits": "2 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "高 2 位表示标签类别：00=通用（Universal），01=应用（Application），10=上下文特定（Context-specific），11=私有（Private）。",
+      "points": [
+        "00 通用 · 10 上下文",
+        "决定命名空间"
+      ]
+    },
+    {
+      "key": "pc",
+      "name": "构造性",
+      "zh": "P/C 位",
+      "bits": "1 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "0=简单类型（Primitive，内容直接是值），1=构造类型（Constructed，内容是其它 TLV 的嵌套）。SEQUENCE 是构造类型。",
+      "points": [
+        "0 简单 · 1 构造",
+        "决定 Value 是否嵌套"
+      ]
+    },
+    {
+      "key": "tag",
+      "name": "标签号",
+      "zh": "Tag Number",
+      "bits": "5 bit",
+      "group": "Tag 标签",
+      "color": "#1f639e",
+      "desc": "低 5 位为标签号，标识具体类型：0x01=BOOLEAN，0x02=INTEGER，0x03=BIT STRING，0x04=OCTET STRING，0x10=SEQUENCE。大于 30 时用扩展形式。",
+      "points": [
+        "标识数据类型",
+        "30 以上用高位扩展"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "长度字段",
+      "zh": "Length",
+      "bits": "1+ 字节",
+      "group": "长度",
+      "color": "#25808e",
+      "desc": "内容字节数。短形式用 1 字节（<128），长形式首字节高位置 1 并给出后续长度字节数。DER 强制使用最短形式。",
+      "points": [
+        "短形式 <128",
+        "DER 要求最短编码"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "值字段",
+      "zh": "Value",
+      "bits": "变长",
+      "group": "值",
+      "color": "#74569c",
+      "desc": "内容的实际字节。简单类型直接编码（INTEGER 用补码），构造类型则包含一串嵌套的 TLV。解析时按 Length 精确切分。",
+      "points": [
+        "直接值或嵌套 TLV",
+        "自描述可递归解析"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "rules",
+      "num": "03",
+      "title": "BER / DER / PER 对比",
+      "en": "Encoding Rules",
+      "intro": [
+        "ASN.1 定义了多种编码规则，在「编码自由度」与「紧凑度」之间取舍。"
+      ],
+      "callout": {
+        "title": "DER 的唯一性",
+        "text": "DER 规定长度必须用最短形式、BOOLEAN 的 TRUE 必须编码为 0xFF、SET OF 元素必须按字典序排列。这些约束保证同一数据结构只有一种 DER 编码，签名才可验证。"
+      },
+      "table": {
+        "head": [
+          "编码规则",
+          "特点",
+          "典型应用"
+        ],
+        "rows": [
+          [
+            "BER",
+            "基本编码，允许多种合法形式，简单但冗余",
+            "SNMP、早期协议"
+          ],
+          [
+            "DER",
+            "规范编码，强制唯一表示，可重复签名",
+            "X.509 证书、密码学"
+          ],
+          [
+            "PER",
+            "压缩编码，去除冗余位，编码紧凑",
+            "3GPP、H.323、LTE"
+          ],
+          [
+            "CER",
+            "规范编码的流式变体",
+            "大数据集传输"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "types",
+      "num": "04",
+      "title": "常用数据类型",
+      "en": "Common Types",
+      "intro": [
+        "ASN.1 提供丰富的基础与构造类型，覆盖从简单整数到复杂嵌套结构的各种数据：",
+        "基础类型包括 BOOLEAN、INTEGER、BIT STRING、OCTET STRING、NULL、OBJECT IDENTIFIER 等；构造类型包括 SEQUENCE、SET、SEQUENCE OF、SET OF 等。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "Tag（通用类）",
+          "说明"
+        ],
+        "rows": [
+          [
+            "BOOLEAN",
+            "0x01",
+            "真/假，DER 中 TRUE 编码为 0xFF"
+          ],
+          [
+            "INTEGER",
+            "0x02",
+            "有符号整数，补码表示"
+          ],
+          [
+            "BIT STRING",
+            "0x03",
+            "比特串，首字节表示未用位数"
+          ],
+          [
+            "OCTET STRING",
+            "0x04",
+            "字节串"
+          ],
+          [
+            "OBJECT IDENTIFIER",
+            "0x06",
+            "OID，层级标识（如 SNMP MIB）"
+          ],
+          [
+            "SEQUENCE",
+            "0x10",
+            "有序的构造类型，字段按声明顺序"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "num": "05",
+      "title": "在协议栈中的位置",
+      "en": "Role in Protocols",
+      "intro": [
+        "ASN.1 是表示层的典型实现，为上层协议提供与平台无关的数据序列化能力。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "X.509 证书 · SNMP · LDAP · H.323"
+        },
+        {
+          "label": "ASN.1",
+          "names": "类型定义（X.680）← 当前层"
+        },
+        {
+          "label": "编码规则",
+          "names": "BER / DER / PER / CER（X.690）"
+        },
+        {
+          "label": "承载",
+          "names": "TLS · TCP · UDP · HTTP 等"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 主要应用",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SNMP",
+      "label": "SNMP · 使用 BER",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 使用 BER",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 承载证书",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "CBOR",
+      "label": "CBOR · 现代替代品",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "H.225",
+      "label": "H.225 · 使用 PER",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下编码规则与 ASN.1 紧密相关，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "BER",
+        "基本编码规则",
+        "ASN.1 的基础编码，允许多种表示形式，实现简单但编码较大。",
+        "X.690"
+      ],
+      [
+        "DER",
+        "规范编码规则",
+        "BER 的严格子集，编码唯一，用于 X.509 证书与数字签名。",
+        "X.690"
+      ],
+      [
+        "PER",
+        "压缩编码规则",
+        "按位压缩的编码，去除冗余，用于带宽敏感的移动通信。",
+        "X.691"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "X.680 · X.690 · X.691 · ISO 8824/8825"
+}

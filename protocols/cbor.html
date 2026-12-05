@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBOR · 简洁二进制对象表示 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT / LAYER 6 / CBOR</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Concise Binary Object Representation</div>
+      <h1>CBOR <span>简洁二进制对象表示</span></h1>
+      <p class="hero-tagline">JSON 的二进制近亲。CBOR 保留了 JSON 的数据模型，却把体积压到更小、解析更快——为受限设备而生。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 层 · 表示层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 8949</dd></div><div class="fact-row"><dt>数据模型</dt><dd>与 JSON 等价</dd></div><div class="fact-row"><dt>编码</dt><dd>自描述二进制 TLV</dd></div><div class="fact-row"><dt>典型应用</dt><dd>COSE · CWT · LwM2M</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>CBOR 是<strong>紧凑的二进制数据序列化格式</strong>。它支持与 JSON 相同的数据类型（整数、浮点数、字符串、数组、映射、布尔与 null），但用二进制编码，不需要解析文本。</p><p>设计目标是「足够小、足够快、无需预先定义模式」：每个数据项自带类型与长度信息，解析器一遍扫描即可完成。它广泛用于物联网、COSE 签名、CWT 令牌与 WebAuthn。</p></div><div class="callout"><b>CBOR 不是压缩过的 JSON：</b>CBOR 是<strong>独立的编码格式</strong>，不是把 JSON 压缩。它扩展了 JSON 没有的类型：二进制字节串、标签（语义标注）、半精度浮点数与不定长容器。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CBOR 数据项结构</h2><span class="section-en">CBOR Data Item</span></div>
+    <div class="prose"><p>每个 CBOR 数据项由初始字节（Initial Byte）开始：高 3 位编码主要类型，低 5 位编码附加信息（长度或值）。后面可选跟附加字节与数据内容。</p><p>下图方块按数据项结构排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">CBOR DATA ITEM · RFC 8949</div>
+          <div class="diagram-sub">Initial Byte · Additional Info · Payload · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="major" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Major Type">Major Type</span><span class="fbits">3 bit</span></div><div class="bit" data-field="ai" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Additional Info">Additional Info</span><span class="fbits">5 bit</span></div><div class="bit" data-field="extra" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Extra Bytes">Extra Bytes</span><span class="fbits">0–8 B</span></div><div class="bit" data-field="content" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Content">Content</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="unsigned" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="0 无符号整数">0 无符号整数</span><span class="fbits">Major 0</span></div><div class="bit" data-field="negative" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="1 负整数">1 负整数</span><span class="fbits">Major 1</span></div><div class="bit" data-field="bytes" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="2 字节串">2 字节串</span><span class="fbits">Major 2</span></div><div class="bit" data-field="text" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="3 文本串">3 文本串</span><span class="fbits">Major 3</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>初始字节</span><span style="--c:#25808e"><i></i>附加信息</span><span style="--c:#74569c"><i></i>内容</span><span style="--c:#a57322"><i></i>主要类型示例</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "major",
+      "name": "Major Type",
+      "zh": "主要类型",
+      "bits": "3 位",
+      "group": "初始字节",
+      "color": "#1f639e",
+      "desc": "0=无符号整数，1=负整数，2=字节串，3=文本串，4=数组，5=映射，6=标签，7=简单值与浮点数。共 8 种类型。",
+      "points": [
+        "0–5 对应 JSON 类型",
+        "6 标签 · 7 浮点"
+      ]
+    },
+    {
+      "key": "ai",
+      "name": "Additional Information",
+      "zh": "",
+      "bits": "5 位",
+      "group": "初始字节",
+      "color": "#1f639e",
+      "desc": "0–23 直接表示值或长度；24/25/26/27 表示后续 1/2/4/8 字节承载；28–30 保留；31 表示不定长容器（仅数组、映射与字符串）。",
+      "points": [
+        "0–23 直接编码",
+        "31 表示不定长"
+      ]
+    },
+    {
+      "key": "extra",
+      "name": "Additional Bytes",
+      "zh": "附加字节",
+      "bits": "0–8 字节",
+      "group": "附加信息",
+      "color": "#25808e",
+      "desc": "当附加信息为 24–27 时，跟随的大端整数表示实际值或长度。例如 <code>0x19 0x01 0xF4</code> 表示 500。",
+      "points": [
+        "大端整数",
+        "长度随 ai 值变化"
+      ]
+    },
+    {
+      "key": "content",
+      "name": "Content",
+      "zh": "数据内容",
+      "bits": "0–N 字节",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "字节串与文本串的内容直接跟在头部后；数组与映射的内容是嵌套的 CBOR 数据项，可以递归任意深度。",
+      "points": [
+        "容器可嵌套",
+        "长度由头部指定"
+      ]
+    },
+    {
+      "key": "unsigned",
+      "name": "Unsigned Integer",
+      "zh": "无符号整数",
+      "bits": "Major 0",
+      "group": "主要类型",
+      "color": "#a57322",
+      "desc": "0–23 只需一个字节；更大值用 1/2/4/8 字节承载。例如 <code>0x17</code> 表示 23，<code>0x18 0x18</code> 表示 24。",
+      "points": [
+        "小整数只需 1 字节",
+        "比 JSON 更紧凑"
+      ]
+    },
+    {
+      "key": "negative",
+      "name": "Negative Integer",
+      "zh": "负整数",
+      "bits": "Major 1",
+      "group": "主要类型",
+      "color": "#a57322",
+      "desc": "值为 -1-n，其中 n 是编码的无符号数。例如 <code>0x20</code> 表示 -1，<code>0x29</code> 表示 -10。",
+      "points": [
+        "-1 编码为 0x20",
+        "无符号编码加一取负"
+      ]
+    },
+    {
+      "key": "bytes",
+      "name": "Byte String",
+      "zh": "字节串",
+      "bits": "Major 2",
+      "group": "主要类型",
+      "color": "#8396a9",
+      "desc": "原始二进制数据，长度由附加信息指定。这是 JSON 没有的类型，适合承载密钥、签名、哈希与传感器二进制读数。",
+      "points": [
+        "JSON 无对应类型",
+        "适合密钥与签名"
+      ]
+    },
+    {
+      "key": "text",
+      "name": "Text String",
+      "zh": "文本串",
+      "bits": "Major 3",
+      "group": "主要类型",
+      "color": "#8396a9",
+      "desc": "UTF-8 编码的文本，对应 JSON 字符串。长度是字节数而非字符数，便于直接拷贝。",
+      "points": [
+        "UTF-8 编码",
+        "长度按字节计"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">03</span><h2>八种主要类型</h2><span class="section-en">Major Types</span></div><div class="prose"><p>前六种覆盖常见数据结构，标签为数据附加语义（如日期、IP 地址、bignum），简单值与浮点数容纳布尔、null 与 IEEE 754 浮点。</p><p>这种设计让解析器只需看第一个字节就能知道该读多少字节，无需回溯或复杂状态机。</p></div><table class="addr-table"><thead><tr><th>Major</th><th>类型</th><th>对应 JSON</th></tr></thead><tbody><tr><td>0</td><td>无符号整数</td><td>number</td></tr><tr><td>1</td><td>负整数</td><td>number</td></tr><tr><td>2</td><td>字节串</td><td>无（Base64 模拟）</td></tr><tr><td>3</td><td>文本串</td><td>string</td></tr><tr><td>4</td><td>数组</td><td>array</td></tr><tr><td>5</td><td>映射</td><td>object</td></tr><tr><td>6</td><td>标签</td><td>无（语义扩展）</td></tr><tr><td>7</td><td>简单值 / 浮点</td><td>true/false/null/number</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">04</span><h2>与 JSON 的对比</h2><span class="section-en">CBOR vs JSON</span></div><div class="prose"><p>两者表达力接近，但 CBOR 在嵌入式环境有显著优势：无需文本解析、体积更小、原生支持二进制与半精度浮点。代价是不可读——调试时需要专用工具转换为诊断notation。</p><p>很多系统同时支持两者：设备间用 CBOR 传输，日志与配置保留 JSON 便于人工查看。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>JSON</th><th>CBOR</th></tr></thead><tbody><tr><td>编码</td><td>UTF-8 文本</td><td>二进制</td></tr><tr><td>解析</td><td>需词法/语法分析</td><td>一遍扫描</td></tr><tr><td>二进制数据</td><td>需 Base64</td><td>原生字节串</td></tr><tr><td>可读性</td><td>人类可读</td><td>需工具</td></tr><tr><td>典型体积</td><td>较大</td><td>更小</td></tr></tbody></table></section>
+  <section class="section" id="tags">
+      <div class="section-head"><span class="section-num">05</span><h2>标签与 COSE</h2><span class="section-en">Tags &amp; COSE</span></div><div class="prose"><p>标签（Major 6）给数据项附加语义而不改变编码。例如标签 0 表示日期字符串，标签 2/3 表示大整数，标签 24 表示内嵌的 CBOR 数据。</p><p>COSE（CBOR Object Signing and Encryption）利用标签定义签名与加密结构，比 JSON 的 JWS/JWE 更紧凑，是 IoT 安全与 WebAuthn 的底层格式。</p></div><div class="callout"><b>确定性编码很重要：</b>同一个逻辑值可能有多种合法 CBOR 编码（如整数 24 可用 1 或 2 字节表示）。签名场景必须使用<strong>确定性编码规范</strong>，否则验证方编码不一致会导致签名失效。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>CBOR 属于表示层：它只管数据如何编码，不管如何传输。CoAP 用它携带传感器数据，LwM2M 1.1 用它替代 TLV，CWT 用它编码安全令牌。</p><p>在受限设备上，CBOR 的低解析开销直接转化为更少的 CPU 时间与更低的功耗。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">COSE · CWT · WebAuthn · LwM2M</span></div><div class="stack-layer"><span class="slabel">CBOR</span><span class="snames">数据模型 · TLV 编码 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">CoAP · HTTP · 蓝牙 GATT</span></div><div class="stack-layer"><span class="slabel">底层</span><span class="snames">UDP · TCP · 802.15.4</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>JSON 是 CBOR 的文本对照物，二者数据模型等价。在资源充足的环境里 JSON 仍更易调试；受限设备与签名场景倾向 CBOR。</p><p>MessagePack 是另一种二进制序列化格式，与 CBOR 目标相似但编码细节不同。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>JSON</td><td>对象简谱</td><td>人类可读的文本数据交换格式，Web API 的主流选择。</td><td>RFC 8259</td></tr><tr><td>MessagePack</td><td>消息打包</td><td>另一种紧凑二进制序列化，与 CBOR 目标相近但编码不同。</td><td>MessagePack</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=JSON"><span class="rdot"></span>JSON · 文本对照</a><a class="rel-chip" style="--c:#25808e" href="/#p=CoAP"><span class="rdot"></span>CoAP · 常见承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=LwM2M"><span class="rdot"></span>LwM2M · 设备管理</a><a class="rel-chip" style="--c:#a57322" href="/#p=DTLS"><span class="rdot"></span>DTLS · COSE 安全基础</a><a class="rel-chip" style="--c:#1f639e" href="/#p=CBOR"><span class="rdot"></span>CBOR · 当前协议</a><a class="rel-chip" style="--c:#25808e" href="/#p=HTTP"><span class="rdot"></span>HTTP · 另一种承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 8949 · RFC 8152 · RFC 8392 · RFC 8259</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

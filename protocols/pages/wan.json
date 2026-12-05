@@ -1,0 +1,140 @@
+{
+  "file": "wan.html",
+  "abbr": "WAN PHY",
+  "titleCn": "广域传输与铜线接入",
+  "eyebrow": "Wide Area Transport & Copper Access",
+  "crumb": "TCP/IP SUITE / LAYER 1 / TRANSPORT",
+  "tagline": "从运营商的同步光网络到家里的电话铜线，物理层用不同介质把比特送到远方。这一页梳理承载骨干与接入的传输标准。",
+  "facts": [
+    ["协议族", "TCP/IP"],
+    ["OSI 层次", "第 1 层 · 物理"],
+    ["覆盖", "SDH · OTN · DSL · BASE-T"],
+    ["介质", "单模光纤 · 双绞线 · 电话铜线"],
+    ["速率跨度", "kbps（DSL）至 Tbps（OTN）"],
+    ["字数说明", "本页为广域传输主题页，非单一协议"]
+  ],
+  "overview": {
+    "paras": [
+      "网络的核心与边缘用的是完全不同的物理技术。运营商骨干用<strong>光纤</strong>跑 SONET/SDH 与 OTN，追求大容量与可预测的保护倒换；接入网则受制于已铺好的<strong>电话铜线</strong>，用 DSL 榨出带宽；园区与数据中心内部是双绞线的 BASE-T 与光纤的天下。",
+      "理解这些标准的关键是分层复用：低速信号被层层打包进高速帧，就像把小信封塞进大箱子。SONET/SDH 的 OC/STM 等级、OTN 的 ODU 容器，都是这套思路的产物。"
+    ],
+    "callout": {
+      "title": "为什么骨干网不用以太网帧直接跑万公里",
+      "text": "以太网擅长统计复用与低成本，但缺乏<strong>确定性的性能监测与保护倒换</strong>。OTN 提供类似传统传输网的 OAM 与 50ms 保护，还能透明承载 100G/400G 以太网客户信号。"
+    }
+  },
+  "format": {
+    "title": "OTN 帧结构",
+    "en": "OTN Frame Structure",
+    "intro": [
+      "以 OTN 为例，它把客户信号封装进分层容器：客户信号 → OPU（净荷）→ ODU（数据单元）→ OTU（传输单元）。每一层加自己的开销用于监测与保护。"
+    ],
+    "diagramTitle": "OTN FRAME · G.709 HIERARCHY",
+    "diagramSub": "主题页 · 分层封装示意 · 方块为视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "otu", "name": "OTU 开销", "bits": "FEC + 段开销", "span": 8, "color": "#1f639e" },
+        { "key": "odu", "name": "ODU 开销", "bits": "通道开销", "span": 8, "color": "#25808e" },
+        { "key": "opu", "name": "OPU 开销", "bits": "净荷开销", "span": 8, "color": "#74569c" },
+        { "key": "payload", "name": "客户信号", "bits": "100G/400G 以太网等", "span": 8, "color": "#a84270" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "传输层开销与 FEC" },
+      { "color": "#25808e", "label": "数据单元通道开销" },
+      { "color": "#74569c", "label": "净荷映射开销" },
+      { "color": "#a84270", "label": "被承载的客户信号" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "otu", "name": "OTU Overhead", "zh": "传输单元开销", "bits": "段层开销 + FEC", "group": "封装层", "color": "#1f639e",
+      "desc": "OTU 层负责<strong>光通道段</strong>的成帧、告警与前向纠错（FEC）。G.709 用 16 字节交织 FEC，可纠正大量误码，让长距传输无需重传。",
+      "points": ["FEC 前向纠错", "段层告警与性能监测"]
+    },
+    {
+      "key": "odu", "name": "ODU Overhead", "zh": "数据单元开销", "bits": "通道层开销", "group": "封装层", "color": "#25808e",
+      "desc": "ODU 层提供端到端的<strong>通道监测</strong>、故障定位与保护倒换（ODUk SPRing）。它是 OTN 里实现 50ms 保护的核心层次。",
+      "points": ["端到端通道 OAM", "50ms 保护倒换"]
+    },
+    {
+      "key": "opu", "name": "OPU Overhead", "zh": "净荷开销", "bits": "映射开销", "group": "封装层", "color": "#74569c",
+      "desc": "OPU 负责把各种客户信号（以太网、SDH、FC）适配进固定大小的净荷区，包含映射与速率调整信息。",
+      "points": ["客户信号映射", "速率适配"]
+    },
+    {
+      "key": "payload", "name": "Client Signal", "zh": "客户信号", "bits": "变长", "group": "载荷", "color": "#a84270",
+      "desc": "被透明承载的上层信号，如 100GE、400GE 或 SDH 帧。OTN 的优势正是能透明传送客户信号而不改动其内容。",
+      "points": ["100G / 400G 以太网", "透明承载，不改变客户帧"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "compare", "num": "03", "title": "传输标准对照", "en": "Comparison",
+      "intro": [
+        "这些标准按位置分为三类：骨干光传输、铜线接入、园区以太网物理层。"
+      ],
+      "table": {
+        "head": ["标准", "介质", "速率量级", "典型位置"],
+        "rows": [
+          ["SONET/SDH", "单模光纤", "51 Mbps–40 Gbps", "运营商骨干（传统）"],
+          ["OTN (G.709)", "单模光纤", "100G–400G+", "运营商骨干（现代）"],
+          ["DSL", "电话铜线", "kbps–100 Mbps", "最后一公里接入"],
+          ["1000BASE-T", "4 对双绞线", "1 Gbps", "园区 / 家庭"],
+          ["10GBASE-T", "4 对双绞线", "10 Gbps", "数据中心 / 园区"]
+        ]
+      }
+    },
+    {
+      "id": "sdh", "num": "04", "title": "SONET/SDH 的复用体系", "en": "SDH Hierarchy",
+      "intro": [
+        "SONET（北美）与 SDH（国际）本质是同一套体系，用<strong>同步复用</strong>把低速支路装进高速帧：STS-1/STM-1 是 51.84/155.52 Mbps，更高等级通过字节交错直接复用到 OC-3/OC-12/OC-48 等。",
+        "它的设计目标是让运营商能<strong>从高速信号中直接分出一条低速电路</strong>，无需层层解复用——这在电话电路时代至关重要。"
+      ]
+    },
+    {
+      "id": "dsl", "num": "05", "title": "DSL：在铜线上榨带宽", "en": "DSL Access",
+      "intro": [
+        "普通电话线原本只传 4kHz 以下的语音。DSL 利用高频段传数据，用<strong>DMT 调制</strong>把频段切成数千个子载波，根据每个子载波的信噪比动态分配比特数。",
+        "ADSL 上下行不对称（下载快、上传慢），恰好符合家庭上网习惯；VDSL2 在短距离可达百兆。距离越远，高频衰减越大，速率越低——这就是「离机房越远网越慢」的物理原因。"
+      ],
+      "callout": {
+        "title": "PPPoE 与 DSL 的分工",
+        "text": "DSL 只负责物理层的比特传输；拨号、认证、IP 地址分配由上层 PPPoE 完成。所以装宽带时既要接 DSL 调制解调器，也要输入 PPPoE 账号密码。"
+      }
+    },
+    {
+      "id": "baset", "num": "06", "title": "BASE-T 的速率演进", "en": "Twisted-Pair Ethernet",
+      "intro": [
+        "1000BASE-T 用四对双绞线同时双向传输，通过回波抵消分离收发信号；10GBASE-T 进一步用 PAM-16 编码与 LDPC 纠错，在同样线缆上跑出十倍速率，代价是更高功耗与更严的线缆要求（Cat6a）。"
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "本页覆盖的传输节点",
+    "en": "Covered Nodes",
+    "intro": [
+      "以下节点都是物理层的传输或接入标准，没有独立的报文格式，统一在本页对照。点击全景图中的节点会跳转到这里。"
+    ],
+    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "rows": [
+      ["SONET/SDH", "同步光网络", "运营商光传输体系，提供级联速率。", "ITU-T"],
+      ["OTN", "光传送网", "大容量光层传送与组网。", "ITU-T G.709"],
+      ["DSL", "数字用户线路", "在电话铜线上提供宽带接入。", "ITU-T"],
+      ["1000BASE-T", "千兆以太网物理层", "四对双绞线上的千兆传输。", "IEEE 802.3ab"],
+      ["10GBASE-T", "万兆以太网物理层", "双绞线万兆传输标准。", "IEEE 802.3an"]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    { "abbr": "OTN", "label": "OTN · 光传送网", "color": "#1f639e" },
+    { "abbr": "DSL", "label": "DSL · 铜线接入", "color": "#a57322" },
+    { "abbr": "Ethernet", "label": "Ethernet · 上层链路", "color": "#25808e" },
+    { "abbr": "PPP", "label": "PPP · 拨号认证", "color": "#74569c" },
+    { "abbr": "MPLS", "label": "MPLS · 骨干转发", "color": "#a84270" }
+  ],
+  "reference": "ITU-T G.709 · ITU-T G.707 · IEEE 802.3ab/an · ITU-T G.992"
+}

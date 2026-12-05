@@ -1,0 +1,402 @@
+{
+  "file": "cics.html",
+  "abbr": "CICS",
+  "titleCn": "客户信息控制系统",
+  "eyebrow": "CICS: Customer Information Control System",
+  "crumb": "IBM / MAINFRAME / LAYER 7 / CICS",
+  "tagline": "大型机上的事务处理引擎。CICS 管理高并发的联机事务，支撑银行、保险的核心业务系统，是全球最关键软件基础设施之一。",
+  "facts": [
+    [
+      "协议族",
+      "IBM"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用"
+    ],
+    [
+      "标准",
+      "IBM CICS"
+    ],
+    [
+      "运行平台",
+      "z/OS 大型机"
+    ],
+    [
+      "核心能力",
+      "联机事务处理（OLTP）"
+    ],
+    [
+      "外部接口",
+      "ECI · EXCI · CICS TG"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "CICS 是 IBM 的<strong>联机事务处理（OLTP）系统</strong>，运行在 z/OS 大型机上。它为应用提供事务管理、资源管理、并发控制与恢复能力，让成千上万的用户同时可靠地执行业务交易。",
+      "CICS 的核心是<strong>事务（Transaction）</strong>：一个事务是一组不可分割的操作，要么全部成功提交，要么全部回滚。CICS 通过同步点（Syncpoint）与两阶段提交保证事务的 ACID 特性。",
+      "CICS 应用传统上用 3270 终端交互（通过 TN3270），现代则通过 <strong>ECI/EXCI、Web 服务、MQ 或 CICS TG</strong> 与外部系统集成。全球大量银行的核心账务系统仍运行在 CICS 上，每天处理数十亿笔交易。"
+    ],
+    "callout": {
+      "title": "CICS 为什么如此可靠",
+      "text": "CICS 诞生于 1968 年，历经数十年打磨，在事务一致性、故障恢复与高并发处理上极为成熟。它支撑着全球金融基础设施，可靠性是其不可替代的核心价值。"
+    }
+  },
+  "format": {
+    "title": "ECI 外部调用接口结构",
+    "en": "External Call Interface",
+    "intro": [
+      "外部系统通过 <strong>ECI（External Call Interface）</strong>调用 CICS 程序。ECI 控制块描述要调用的程序名、COMMAREA（数据区）与超时等参数，由 CICS Transaction Gateway 转发到主机。"
+    ],
+    "diagramTitle": "CICS ECI REQUEST · EXTERNAL CALL INTERFACE",
+    "diagramSub": "程序名 · 数据区 · 事务控制 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "EciVersion",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "EciCommand",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "timeout",
+          "name": "Timeout",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "prog",
+          "name": "Program Name",
+          "bits": "8 B",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "comm",
+          "name": "COMMAREA",
+          "bits": "变长",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "tid",
+          "name": "Transaction ID",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#8396a9"
+        },
+        {
+          "key": "reply",
+          "name": "Reply Data",
+          "bits": "变长",
+          "span": 5,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "接口标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "超时控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "目标程序"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据区"
+      },
+      {
+        "color": "#8396a9",
+        "label": "事务标识"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "EciVersion",
+      "zh": "接口版本",
+      "bits": "1 字节",
+      "group": "接口标识",
+      "color": "#1f639e",
+      "desc": "ECI 控制块的版本号，决定包含哪些字段与调用语义。不同 CICS TG 版本支持的 ECI 版本不同。",
+      "points": [
+        "决定字段集合",
+        "版本兼容"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "EciCommand",
+      "zh": "调用命令",
+      "bits": "1 字节",
+      "group": "接口标识",
+      "color": "#1f639e",
+      "desc": "指明调用类型：ECI_CALL_PROGRAM（调用程序）、ECI_CALL_TRANSACTION（启动事务）等，决定后续字段的解释。",
+      "points": [
+        "调用程序/事务",
+        "决定调用语义"
+      ]
+    },
+    {
+      "key": "timeout",
+      "name": "Timeout",
+      "zh": "超时时间",
+      "bits": "4 字节",
+      "group": "超时控制",
+      "color": "#25808e",
+      "desc": "等待 CICS 程序响应最长时间（毫秒）。超时后 CICS TG 返回错误，避免客户端无限等待。",
+      "points": [
+        "毫秒为单位",
+        "防止无限等待"
+      ]
+    },
+    {
+      "key": "prog",
+      "name": "Program Name",
+      "zh": "程序名",
+      "bits": "8 字节",
+      "group": "目标程序",
+      "color": "#74569c",
+      "desc": "要调用的 CICS 程序名（8 字符）。ECI 通过这个名称定位并执行主机上的对应程序。",
+      "points": [
+        "8 字符程序名",
+        "定位 CICS 程序"
+      ]
+    },
+    {
+      "key": "comm",
+      "name": "COMMAREA",
+      "zh": "通信区",
+      "bits": "变长",
+      "group": "数据区",
+      "color": "#a57322",
+      "desc": "调用方与 CICS 程序之间传递数据的缓冲区。请求时携带输入参数，返回时被程序写出的结果覆盖。",
+      "points": [
+        "输入/输出数据区",
+        "双向数据传递"
+      ]
+    },
+    {
+      "key": "tid",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "4 字节",
+      "group": "事务标识",
+      "color": "#8396a9",
+      "desc": "为这次调用分配的 CICS 事务标识，用于事务跟踪、日志与恢复。CICS 用它关联相关操作。",
+      "points": [
+        "用于事务追踪",
+        "关联日志与恢复"
+      ]
+    },
+    {
+      "key": "reply",
+      "name": "Reply Data",
+      "zh": "响应数据",
+      "bits": "变长",
+      "group": "数据区",
+      "color": "#a57322",
+      "desc": "CICS 程序返回的数据，通常写回 COMMAREA。包含业务结果、状态码与错误信息。",
+      "points": [
+        "业务结果",
+        "返回调用方"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "transaction",
+      "num": "03",
+      "title": "事务与同步点",
+      "en": "Transactions & Syncpoints",
+      "intro": [
+        "CICS 的事务模型是其可靠性的基石，通过同步点保证数据一致性。"
+      ],
+      "callout": {
+        "title": "ACID 保证",
+        "text": "CICS 事务具备原子性（全部提交或回滚）、一致性、隔离性与持久性。这是银行核心系统敢于把账务交给它的根本原因。"
+      },
+      "table": {
+        "head": [
+          "概念",
+          "说明"
+        ],
+        "rows": [
+          [
+            "事务（Transaction）",
+            "用户的一次业务操作，由 TRANSID 标识，是不可分割的工作单元"
+          ],
+          [
+            "任务（Task）",
+            "事务在 CICS 中的一次执行实例，拥有独立的执行环境"
+          ],
+          [
+            "同步点（Syncpoint）",
+            "事务的提交/回滚边界，EXEC CICS SYNCPOINT 触发"
+          ],
+          [
+            "两阶段提交",
+            "跨多个资源管理器（DB2、VSAM、MQ）时协调一致性"
+          ],
+          [
+            "UOW",
+            "Unit of Work，工作单元，与事务同义"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "integration",
+      "num": "04",
+      "title": "与外部系统集成",
+      "en": "Integration",
+      "intro": [
+        "现代系统通过多种方式访问 CICS：",
+        "<strong>CICS Transaction Gateway（CTG）</strong>提供 ECI/EXCI 网关；Web 服务支持 SOAP/REST 直接调用 CICS 程序；IBM MQ 通过触发器启动 CICS 事务；z/OS Connect 把 CICS 程序暴露为 REST API。"
+      ],
+      "table": {
+        "head": [
+          "接口",
+          "适用场景",
+          "特点"
+        ],
+        "rows": [
+          [
+            "ECI / EXCI",
+            "传统客户端调用",
+            "高性能，需要 CTG 或同类网关"
+          ],
+          [
+            "CICS Web 服务",
+            "SOAP/REST 集成",
+            "标准化，跨平台友好"
+          ],
+          [
+            "IBM MQ 触发",
+            "异步消息驱动",
+            "解耦，削峰填谷"
+          ],
+          [
+            "z/OS Connect",
+            "现代化 REST API",
+            "把 CICS 资产开放给移动/云应用"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与其它事务系统对比",
+      "en": "Comparison",
+      "intro": [
+        "CICS 是 OLTP 领域的先驱，与后来的事务系统有相似的模型。"
+      ],
+      "table": {
+        "head": [
+          "系统",
+          "平台",
+          "特点"
+        ],
+        "rows": [
+          [
+            "CICS",
+            "IBM z/OS",
+            "高并发、强一致，金融核心系统"
+          ],
+          [
+            "IMS TM",
+            "IBM z/OS",
+            "层次数据库 + 事务管理，与 CICS 并列"
+          ],
+          [
+            "Tuxedo",
+            "Unix",
+            "分布式事务处理，电信/金融"
+          ],
+          [
+            "现代微服务",
+            "云原生",
+            "Saga/TCC 等柔性事务，最终一致"
+          ]
+        ]
+      }
+    }
+  ],
+  "related": [
+    {
+      "abbr": "SNA",
+      "label": "SNA · 大型机网络",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IBM MQ",
+      "label": "IBM MQ · 消息集成",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "DRDA",
+      "label": "DRDA · 数据库访问",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TN3270",
+      "label": "TN3270 · 终端访问",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 通道加密",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载传输",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下系统与 CICS 同属 IBM 大型机生态，在事务处理中扮演不同角色。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "IMS",
+        "信息管理系统",
+        "IBM 的层次数据库与事务管理系统，与 CICS 并列为大型机两大 OLTP 平台。",
+        "IBM IMS"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "IBM CICS Documentation · ECI · CICS TG"
+}

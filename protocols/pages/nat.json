@@ -1,0 +1,410 @@
+{
+  "file": "nat.html",
+  "abbr": "NAT",
+  "titleCn": "网络地址转换",
+  "eyebrow": "Network Address Translation",
+  "crumb": "TCP/IP SUITE / LAYER 3-4 / NAT",
+  "tagline": "整个内网共享一个公网 IP 上网——NAT 用一张转换表重写地址与端口，延缓了 IPv4 耗尽，也悄悄改写了互联网的端到端原则。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 / 4 层 · 边界设备"
+    ],
+    [
+      "标准",
+      "RFC 3022"
+    ],
+    [
+      "发布",
+      "2001 年 1 月"
+    ],
+    [
+      "核心功能",
+      "私网 ↔ 公网地址转换"
+    ],
+    [
+      "典型形态",
+      "NAPT / PAT（端口复用）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "NAT 让整个内网共享少量公网 IP 上网，是延缓 IPv4 地址耗尽的关键技术。它在网络边界重写数据报的源 / 目的地址（以及传输层端口），并维护一张<strong>转换表</strong>记住映射关系。",
+      "最常见的形态是 <strong>NAPT</strong>（也叫 PAT）：用「公网 IP + 不同端口」区分上千条内网会话，实现多对一转换。家用路由器几乎都在用它。"
+    ],
+    "callout": {
+      "title": "破坏了端到端原则",
+      "text": "IP 的设计初衷是每台主机都有唯一地址、可直接通信。NAT 让内网主机<strong>对外部不可见</strong>，外部无法主动发起连接——P2P、VoIP 等应用因此需要 STUN / TURN 等穿透技术。"
+    }
+  },
+  "format": {
+    "title": "NAPT 转换表项",
+    "en": "NAPT Mapping Entry",
+    "intro": [
+      "NAT 没有独立的线上报文格式，它通过<strong>改写 IP 与 TCP/UDP 头部字段</strong>实现转换。下图展示 NAPT 转换表的一条映射项——这是 NAT 设备的核心数据结构，记录了内网会话与外部地址的对应关系。"
+    ],
+    "diagramTitle": "NAPT TRANSLATION ENTRY · LOGICAL STRUCTURE",
+    "diagramSub": "逻辑结构示意 · 地址字段标注真实位宽 · 非线上报文格式",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "inside-local",
+          "name": "Inside Local IP",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "inside-port",
+          "name": "Inside Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "inside-global",
+          "name": "Inside Global IP",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "global-port",
+          "name": "Global Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "outside-ip",
+          "name": "Outside Global IP",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "outside-port",
+          "name": "Outside Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "protocol",
+          "name": "Protocol",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "timer",
+          "name": "Timer",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "zone-flags",
+          "name": "Flags / Zone",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "内部侧"
+      },
+      {
+        "color": "#25808e",
+        "label": "映射侧"
+      },
+      {
+        "color": "#74569c",
+        "label": "外部侧"
+      },
+      {
+        "color": "#8396a9",
+        "label": "管理字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "inside-local",
+      "name": "Inside Local",
+      "zh": "内部本地地址",
+      "bits": "32 bit",
+      "group": "内部侧",
+      "color": "#1f639e",
+      "desc": "内网主机的私网 IP 地址，如 <em>192.168.1.10</em>。这是数据包离开内网前的原始源地址，位于 RFC 1918 保留的私有地址段。",
+      "points": [
+        "RFC 1918 私有地址",
+        "在公网上不可路由"
+      ]
+    },
+    {
+      "key": "inside-port",
+      "name": "Inside Local Port",
+      "zh": "内部本地端口",
+      "bits": "16 bit",
+      "group": "内部侧",
+      "color": "#1f639e",
+      "desc": "内网主机使用的源端口，与私网 IP 共同标识一条内网会话。",
+      "points": [
+        "与私网 IP 组成会话标识",
+        "通常是操作系统随机分配的高端口"
+      ]
+    },
+    {
+      "key": "inside-global",
+      "name": "Inside Global",
+      "zh": "内部全局地址",
+      "bits": "32 bit",
+      "group": "映射侧",
+      "color": "#25808e",
+      "desc": "NAT 设备对外的公网 IP，即内网主机在外部世界「呈现」的地址。多条会话可以共享同一个公网 IP。",
+      "points": [
+        "通常是路由器公网接口地址",
+        "多条会话可共享"
+      ]
+    },
+    {
+      "key": "global-port",
+      "name": "Inside Global Port",
+      "zh": "全局端口",
+      "bits": "16 bit",
+      "group": "映射侧",
+      "color": "#25808e",
+      "desc": "NAT 为这条会话分配的公网端口。NAPT 正是靠它区分共享同一公网 IP 的不同会话，是端口复用的关键。",
+      "points": [
+        "区分复用同一公网 IP 的会话",
+        "NAPT 的核心机制"
+      ]
+    },
+    {
+      "key": "outside-ip",
+      "name": "Outside Global",
+      "zh": "外部全局地址",
+      "bits": "32 bit",
+      "group": "外部侧",
+      "color": "#74569c",
+      "desc": "通信对端的公网 IP 地址。记录它可以让映射项只用于特定对端，提高安全性。",
+      "points": [
+        "对端公网地址",
+        "可限制映射的适用范围"
+      ]
+    },
+    {
+      "key": "outside-port",
+      "name": "Outside Port",
+      "zh": "外部端口",
+      "bits": "16 bit",
+      "group": "外部侧",
+      "color": "#74569c",
+      "desc": "通信对端的端口号，与对端 IP 一起构成完整的会话目标。",
+      "points": [
+        "对端端口",
+        "与对端 IP 配对"
+      ]
+    },
+    {
+      "key": "protocol",
+      "name": "Protocol",
+      "zh": "传输层协议",
+      "bits": "8 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "传输层协议类型（TCP / UDP）。由于端口空间按协议独立，映射项必须区分协议——TCP 的 5000 端口与 UDP 的 5000 端口是两条不同的映射。",
+      "points": [
+        "TCP = 6 · UDP = 17",
+        "端口空间按协议隔离"
+      ]
+    },
+    {
+      "key": "timer",
+      "name": "Timer",
+      "zh": "老化计时器",
+      "bits": "16 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "映射项的老化计时器。一段时间无流量后条目被回收，释放公网端口供其他会话使用。TCP 与 UDP 的默认超时时长不同。",
+      "points": [
+        "超时回收端口",
+        "TCP / UDP 超时时长不同"
+      ]
+    },
+    {
+      "key": "zone-flags",
+      "name": "Flags / Zone",
+      "zh": "标志与区域",
+      "bits": "16 bit",
+      "group": "管理字段",
+      "color": "#8396a9",
+      "desc": "记录转换方向、地址池区域等管理信息，用于区分入站 / 出站规则，并把映射项关联到相应的地址池。",
+      "points": [
+        "区分入站 / 出站",
+        "关联地址池"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "types",
+      "num": "03",
+      "title": "三种 NAT 类型",
+      "en": "NAT Types",
+      "intro": [
+        "静态 NAT 用于对外提供服务的服务器；动态 NAT 从地址池临时分配公网地址；而 NAPT 用端口复用让上千台主机共享一个公网 IP，是家用路由器和企业出口的主流选择。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "别名",
+          "映射方式"
+        ],
+        "rows": [
+          [
+            "静态 NAT",
+            "Static NAT",
+            "一个私网地址固定映射一个公网地址"
+          ],
+          [
+            "动态 NAT",
+            "Dynamic NAT",
+            "从地址池动态分配公网地址"
+          ],
+          [
+            "端口复用",
+            "NAPT / PAT / Overload",
+            "多私网地址 + 端口映射到一个公网 IP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "num": "04",
+      "title": "出站与入站流程",
+      "en": "Translation Flow",
+      "intro": [
+        "出站时，NAT 用「私网 IP + 源端口」查表，找到映射后把源地址改写为公网 IP:端口，并重新计算校验和。回包到达时，用「公网 IP + 目的端口」反查表，还原为内网地址后再转发给主机。"
+      ],
+      "callout": {
+        "title": "校验和必须重算",
+        "text": "因为 IP 地址与端口都被改写，<strong>IP 头部校验和与 TCP/UDP 校验和都要重算</strong>——这是 NAT 设备每包必须付出的处理成本。"
+      }
+    },
+    {
+      "id": "traversal",
+      "num": "05",
+      "title": "NAT 穿越",
+      "en": "NAT Traversal",
+      "intro": [
+        "NAT 让内网主机对外部不可见，P2P 和实时通信因此难以建立直连。常用对策包括：<strong>STUN</strong> 探测自身的公网映射地址；<strong>TURN</strong> 通过中继服务器转发；<strong>ICE</strong> 综合两者选择最佳路径；<strong>UPnP / NAT-PMP</strong> 让应用自动请求端口映射。"
+      ],
+      "callout": {
+        "title": "IPv6 的意义",
+        "text": "IPv6 恢复充足的端到端地址，理论上不再需要 NAT。过渡期仍有 NAT64 等转换机制，但设计目标已转向消除地址转换。"
+      }
+    },
+    {
+      "id": "encap",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "NAT 工作在<strong>网络层与传输层的交界</strong>：改写 IPv4 头部的地址字段（L3），同时改写 TCP/UDP 的端口字段（L4）。它通常运行在路由器或防火墙上，是网络边界设备的功能。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · SIP · P2P"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · UDP（端口被改写）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · NAT ← 当前协议 · 地址被改写",
+          "focus": true
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · PPPoE"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "8",
+  "related": [
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 被改写的地址",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "PAT",
+      "label": "PAT · 端口地址转换",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "NAT-T",
+      "label": "NAT-T · IPsec 穿越",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "STUN",
+      "label": "STUN · 地址探测",
+      "color": "#4a64ad"
+    },
+    {
+      "abbr": "TURN",
+      "label": "TURN · 中继穿越",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 端到端回归",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "RFC 3022 · RFC 2663",
+  "variants": {
+    "num": "7",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "PAT（端口地址转换）是最常见的 NAT 形式，让多台内网主机共享一个公网 IP。日常语境里的「NAT 上网」几乎都是 PAT。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "PAT",
+        "端口地址转换",
+        "NAT 的多路复用形式，即 NAT 过载。",
+        "RFC 3022"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "file": "l2tp.html",
+  "abbr": "L2TP",
+  "titleCn": "二层隧道协议",
+  "eyebrow": "Layer 2 Tunneling Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 2 / L2TP",
+  "tagline": "把一条二层的 PPP 会话装进 UDP 包里，穿越整个 IP 网络。L2TP 自己不加密，安全由 IPsec 补足。",
+  "facts": [
+    ["协议族", "TCP/IP / VPN"],
+    ["OSI 层次", "第 2 层 · 隧道封装"],
+    ["标准", "RFC 2661 / RFC 3931"],
+    ["发布", "1999 年（L2TPv2）"],
+    ["承载", "UDP 1701 端口"],
+    ["常见组合", "L2TP over IPsec"]
+  ],
+  "overview": {
+    "paras": [
+      "L2TP 把<strong>二层帧</strong>封装起来，通过 IP 网络透明传输。远端用户拨入后，仿佛直接连在公司内网的二层链路上——PPP 会话、认证、地址分配都端到端保留。",
+      "它本身<strong>没有加密与机密性</strong>。实际部署几乎总是 L2TP over IPsec：IPsec 提供加密与身份认证，L2TP 负责二层会话。这个组合内置于 Windows、macOS、iOS 的 VPN 客户端。"
+    ],
+    "callout": {
+      "title": "L2TP 与 PPTP 的区别",
+      "text": "PPTP 是微软主导的早期隧道协议，自带 MPPE 加密但已被证实不安全。L2TP 把安全问题交给成熟的 IPsec，架构更清晰，也是目前仍在用的方案。"
+    }
+  },
+  "format": {
+    "title": "L2TP 封装结构",
+    "en": "L2TP Encapsulation",
+    "intro": [
+      "L2TP 的报文由控制头、可选字段与承载的 PPP 帧组成。下图展示的是数据报文的典型结构——外层 UDP 与 IP 头由协议栈自动生成。"
+    ],
+    "diagramTitle": "L2TP DATA MESSAGE · ENCAPSULATION",
+    "diagramSub": "UDP 1701 · 控制头 + PPP 帧 · 加密由 IPsec 提供",
+    "maxBits": 32,
+    "rows": [
+      [
+        { "key": "flags", "name": "Flags", "bits": "16 bit", "span": 5, "color": "#1f639e" },
+        { "key": "len", "name": "Length", "bits": "16 bit", "span": 5, "color": "#1f639e" },
+        { "key": "sid", "name": "Session ID", "bits": "32 bit", "span": 7, "color": "#25808e" },
+        { "key": "tid", "name": "Tunnel ID", "bits": "32 bit", "span": 7, "color": "#25808e" },
+        { "key": "ns", "name": "Ns", "bits": "16 bit", "span": 4, "color": "#74569c" },
+        { "key": "nr", "name": "Nr", "bits": "16 bit", "span": 4, "color": "#74569c" }
+      ],
+      [
+        { "key": "payload", "name": "PPP 帧 / 载荷", "bits": "变长", "span": 32, "color": "#a84270" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "标志与长度" },
+      { "color": "#25808e", "label": "会话与隧道标识" },
+      { "color": "#74569c", "label": "序号" },
+      { "color": "#a84270", "label": "被封装的二层帧" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "flags", "name": "Flags", "zh": "标志位", "bits": "16 bit", "group": "控制头", "color": "#1f639e",
+      "desc": "包含类型位、长度标志与序号标志。T 位为 1 表示数据报文，L 位指示 Length 字段是否存在，S 位指示 Ns/Nr 序号字段是否存在。",
+      "points": ["T=1 为数据报文", "L/S 位决定可选字段有无"]
+    },
+    {
+      "key": "len", "name": "Length", "zh": "报文长度", "bits": "16 bit", "group": "控制头", "color": "#1f639e",
+      "desc": "整个 L2TP 报文的字节长度，包括控制头与载荷。仅当 Flags 中的 L 位置 1 时出现。",
+      "points": ["16 位字节数", "由 L 标志位控制是否出现"]
+    },
+    {
+      "key": "sid", "name": "Session ID", "zh": "会话标识", "bits": "32 bit", "group": "标识", "color": "#25808e",
+      "desc": "标识同一隧道内的某条会话。一个隧道可以承载多条二层会话，隧道与会话 ID 的组合在隧道内唯一。",
+      "points": ["32 位会话号", "同一隧道内唯一"]
+    },
+    {
+      "key": "tid", "name": "Tunnel ID", "zh": "隧道标识", "bits": "32 bit", "group": "标识", "color": "#25808e",
+      "desc": "标识一条 L2TP 隧道。隧道在控制连接建立时分配，双方各自维护自己的 Tunnel ID 命名空间。",
+      "points": ["32 位隧道号", "由控制连接协商分配"]
+    },
+    {
+      "key": "ns", "name": "Ns", "zh": "发送序号", "bits": "16 bit", "group": "序号", "color": "#74569c",
+      "desc": "当前报文的发送序号，从 0 开始递增。接收方用它检测丢包与乱序。仅在 S 标志置位时出现。",
+      "points": ["发送序号，逐包递增", "用于丢包检测"]
+    },
+    {
+      "key": "nr", "name": "Nr", "zh": "接收序号", "bits": "16 bit", "group": "序号", "color": "#74569c",
+      "desc": "期望收到的下一个报文序号，兼具确认作用。与 Ns 配合实现可靠传输与滑动窗口。",
+      "points": ["期望的下一包序号", "兼作 ACK"]
+    },
+    {
+      "key": "payload", "name": "PPP Frame", "zh": "二层载荷", "bits": "变长", "group": "载荷", "color": "#a84270",
+      "desc": "被透明传输的二层帧，通常是完整的 PPP 帧。L2TPv3 还能承载以太网等其它二层帧类型。",
+      "points": ["默认承载 PPP 帧", "L2TPv3 支持以太网等"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "tunnel", "num": "03", "title": "隧道与控制连接", "en": "Tunnel & Control",
+      "intro": [
+        "L2TP 先建立<strong>控制连接</strong>交换隧道参数与认证信息，再在隧道内创建会话。控制报文用 Ns/Nr 序号保证可靠，数据报文则可选是否携带序号。"
+      ],
+      "table": {
+        "head": ["阶段", "报文类型", "作用"],
+        "rows": [
+          ["隧道建立", "SCCRQ / SCCRP / SCCN", "协商隧道参数、验证对端"],
+          ["会话建立", "ICRQ / ICMP / ICN", "在隧道内创建二层会话"],
+          ["数据传输", "数据报文", "封装 PPP 帧，可选序号"],
+          ["会话/隧道拆除", "StopCCN / CDN", "逐层关闭会话与隧道"]
+        ]
+      }
+    },
+    {
+      "id": "ipsec", "num": "04", "title": "为什么必须搭配 IPsec", "en": "L2TP over IPsec",
+      "intro": [
+        "L2TP 设计时把安全责任外置。它的控制报文有认证选项（HMAC），但数据报文<strong>默认明文</strong>。因此实际 VPN 部署中，先用 IPsec 建立加密隧道，再让 L2TP 的 UDP 1701 流量走这条隧道。"
+      ],
+      "callout": {
+        "title": "端口与 NAT 的坑",
+        "text": "L2TP 用 UDP 1701，IPsec ESP 用协议号 50，IKE 用 UDP 500/4500。在 NAT 后需要启用 NAT-T（UDP 4500 封装 ESP），并让相关端口穿透防火墙，否则连接会卡在认证阶段。"
+      }
+    },
+    {
+      "id": "compare", "num": "05", "title": "隧道协议对照", "en": "Tunneling Comparison",
+      "intro": [
+        "二层隧道不止 L2TP 一种。不同协议在封装层次、加密能力与部署场景上各有取舍。"
+      ],
+      "table": {
+        "head": ["协议", "封装层次", "加密", "现状"],
+        "rows": [
+          ["PPTP", "PPP 帧（GRE）", "MPPE，已不安全", "基本弃用"],
+          ["L2TP", "二层帧（UDP）", "无，依赖 IPsec", "仍广泛使用"],
+          ["IPsec 隧道模式", "整个 IP 包", "原生 ESP 加密", "站点到站点主流"],
+          ["VXLAN", "二层帧（UDP）", "无，依赖下层", "数据中心内网"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "L2TP 位于二层，把 PPP 帧装进 UDP。加上 IPsec 后，外层再包一层 ESP。"
+      ],
+      "stack": [
+        { "label": "L3 · 网络", "names": "IPv4 · IPv6" },
+        { "label": "安全 · 可选", "names": "IPsec ESP · IKEv2 · NAT-T" },
+        { "label": "L4 · 传输", "names": "UDP 1701 ← L2TP 承载" },
+        { "label": "L2 · 链路", "names": "L2TP ← 当前协议 · PPP · 以太网" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "PPP", "label": "PPP · 被承载的会话", "color": "#1f639e" },
+    { "abbr": "IPsec", "label": "IPsec · 加密层", "color": "#a84270" },
+    { "abbr": "UDP", "label": "UDP · 承载传输", "color": "#25808e" },
+    { "abbr": "L2TP", "label": "L2TP · VPN 族节点", "color": "#74569c" },
+    { "abbr": "VXLAN", "label": "VXLAN · 另一种二层隧道", "color": "#a57322" }
+  ],
+  "reference": "RFC 2661 · RFC 3931 · RFC 3193"
+}

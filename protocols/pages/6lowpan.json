@@ -1,0 +1,199 @@
+{
+  "file": "6lowpan.html",
+  "abbr": "6LoWPAN",
+  "titleCn": "低功耗无线个域网 IPv6",
+  "eyebrow": "IPv6 over Low-Power Wireless Personal Area Networks",
+  "crumb": "IOT / LAYER 4 / 6LOWPAN",
+  "tagline": "让 IPv6 挤进 127 字节的小帧。6LoWPAN 用头压缩与分片，把庞大的 IPv6 协议栈搬到纽扣电池供电的传感器上。",
+  "facts": [
+    ["协议族", "物联网"],
+    ["OSI 层次", "第 4 层 · 适配层"],
+    ["标准", "RFC 4944 / 6282"],
+    ["底层", "IEEE 802.15.4"],
+    ["MTU", "127 字节"],
+    ["关键机制", "头压缩 · 分片 · 组播"]
+  ],
+  "overview": {
+    "paras": [
+      "6LoWPAN 是<strong>IPv6 与 IEEE 802.15.4 之间的适配层</strong>。802.15.4 一帧最多 127 字节，而 IPv6 光头部就占 40 字节，加上 UDP 与 CoAP 几乎没剩空间。6LoWPAN 通过压缩与分片解决这个矛盾。",
+      "它让每个传感器拥有真正的 IPv6 地址，可以直接接入互联网，不必经过私有协议网关转换。这对大规模物联网部署意义重大——端到端寻址、现有 IP 工具链与安全机制都能复用。"
+    ],
+    "callout": {
+      "title": "为什么不全用压缩",
+      "text": "压缩省下的每个字节都意味着更少的Radio开启时间与更低的功耗。典型场景下 40 字节 IPv6 头可被压到 <strong>2 字节</strong>，UDP 头也能从 8 字节压到 4 字节。"
+    }
+  },
+  "format": {
+    "title": "6LoWPAN IPHC 压缩头",
+    "en": "IP Header Compression",
+    "intro": [
+      "RFC 6282 定义 IPHC（IP Header Compression），把 IPv6 + UDP 头从 48 字节压缩到最少 4 字节。可压缩的字段包括版本号、流量类别、地址前缀与端口——未压缩的字段直接跟在后面。",
+      "下图方块按 IPHC 头结构排列，宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "6LOWPAN IPHC HEADER · RFC 6282",
+    "diagramSub": "压缩 IPv6 + UDP 头 · 最少 4 字节 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "dispatch", "name": "Dispatch", "bits": "3 bit", "span": 5, "color": "#1f639e" },
+        { "key": "tf", "name": "TF", "bits": "2 bit", "span": 4, "color": "#1f639e" },
+        { "key": "nh", "name": "NH", "bits": "1 bit", "span": 4, "color": "#1f639e" },
+        { "key": "hl", "name": "HLIM", "bits": "2 bit", "span": 4, "color": "#1f639e" },
+        { "key": "cid", "name": "CID", "bits": "1 bit", "span": 4, "color": "#25808e" },
+        { "key": "sac", "name": "SAM", "bits": "2 bit", "span": 5, "color": "#25808e" },
+        { "key": "dac", "name": "DAM", "bits": "2 bit", "span": 6, "color": "#25808e" }
+      ],
+      [
+        { "key": "hop", "name": "Hop Limit", "bits": "可选", "span": 6, "color": "#74569c" },
+        { "key": "src", "name": "Source Addr", "bits": "0–16 B", "span": 9, "color": "#a57322" },
+        { "key": "dst", "name": "Dest Addr", "bits": "0–16 B", "span": 9, "color": "#a57322" },
+        { "key": "udp", "name": "NHC UDP", "bits": "4 B", "span": 8, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "压缩控制位" },
+      { "color": "#25808e", "label": "地址模式" },
+      { "color": "#74569c", "label": "跳数限制" },
+      { "color": "#a57322", "label": "内联地址" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "dispatch", "name": "Dispatch", "zh": "分派类型", "bits": "3 位", "group": "压缩控制位", "color": "#1f639e",
+      "desc": "值为 011 表示 IPHC。其他取值标识分片头（11000/11001/11100）、组播头或保留类型，接收方据此选择解析方式。",
+      "points": ["011 = IPHC", "分片头用 110xx"]
+    },
+    {
+      "key": "tf", "name": "Traffic Class & Flow Label", "zh": "流类别与流标签", "bits": "2 位", "group": "压缩控制位", "color": "#1f639e",
+      "desc": "控制流量类别与流标签是否压缩：00 完全传输，01 省略流标签，10 置零流标签并部分传输流量类别，11 两者都置零。",
+      "points": ["11 表示全部省略", "传感器场景常置零"]
+    },
+    {
+      "key": "nh", "name": "Next Header", "zh": "下一头部", "bits": "1 位", "group": "压缩控制位", "color": "#1f639e",
+      "desc": "0 表示下一头部完整内联，1 表示使用 NHC（Next Header Compression）继续压缩，如 UDP 头可被压到 4 字节。",
+      "points": ["1 启用 NHC", "UDP 头可压缩至 4 字节"]
+    },
+    {
+      "key": "hl", "name": "Hop Limit", "zh": "跳数限制", "bits": "2 位", "group": "压缩控制位", "color": "#1f639e",
+      "desc": "00/01/10 分别用 1/16/64 作为跳数限制（无需内联），11 表示跳数实际值内联在头中。传感器常直接用 64 节省空间。",
+      "points": ["10 = 跳数 64", "11 才内联实际值"]
+    },
+    {
+      "key": "cid", "name": "Context Identifier", "zh": "上下文标识", "bits": "1 位", "group": "地址模式", "color": "#25808e",
+      "desc": "指示是否使用上下文（前缀）信息。上下文由路由器通过 ICMPv6 选项下发，节点保存后可省去重复传输网络前缀。",
+      "points": ["由路由器下发上下文", "前缀可完全省略"]
+    },
+    {
+      "key": "sac", "name": "Source Address Mode", "zh": "源地址模式", "bits": "2 位", "group": "地址模式", "color": "#25808e",
+      "desc": "决定源地址如何推导：从链路层地址生成、使用上下文前缀加接口标识、或直接内联完整 128 位地址。",
+      "points": ["可由 MAC 地址推导", "完全省略时最省字节"]
+    },
+    {
+      "key": "dac", "name": "Dest Address Mode", "zh": "目的地址模式", "bits": "2 位", "group": "地址模式", "color": "#25808e",
+      "desc": "与 SAM 类似，但针对目的地址。目的地址常可被压缩为链路层短地址，因为同一 PAN 内的邻居已知。",
+      "points": ["邻居地址可大幅压缩", "组播另有编码方式"]
+    },
+    {
+      "key": "hop", "name": "Hop Limit Inline", "zh": "内联跳数", "bits": "1 字节（可选）", "group": "跳数限制", "color": "#74569c",
+      "desc": "仅当 HLIM 位为 11 时出现，携带实际的跳数限制值。多跳网状网络中需要精确控制时才会用到。",
+      "points": ["仅 HLIM=11 时出现", "多跳场景才需要"]
+    },
+    {
+      "key": "src", "name": "Source Address", "zh": "源地址", "bits": "0–16 字节", "group": "内联地址", "color": "#a57322",
+      "desc": "当 SAM 无法完全推导源地址时，把未压缩的部分内联。最优情况下整个源地址可从链路层地址与上下文恢复，此处长度为 0。",
+      "points": ["可为 0 字节", "内联未压缩部分"]
+    },
+    {
+      "key": "dst", "name": "Destination Address", "zh": "目的地址", "bits": "0–16 字节", "group": "内联地址", "color": "#a57322",
+      "desc": "与源地址类似，内联目的地址未被压缩的部分。跨 PAN 通信时通常需要内联更多字节。",
+      "points": ["跨 PAN 时更长", "压缩依赖上下文"]
+    },
+    {
+      "key": "udp", "name": "NHC UDP Header", "zh": "UDP 压缩头", "bits": "4 字节", "group": "扩展", "color": "#8396a9",
+      "desc": "用 NHC 把 UDP 的 8 字节头压到 4 字节：端口可由 well-known 端口简写推导，长度字段可从 802.15.4 帧长推算，校验和通常保留。",
+      "points": ["8 字节 → 4 字节", "端口可用 4 位简写"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "fragment", "num": "03", "title": "分片与重组", "en": "Fragmentation",
+      "intro": [
+        "IPv6 最小 MTU 是 1280 字节，而 802.15.4 帧只有 127 字节，因此必须分片。6LoWPAN 定义了两种分片头：FRAG（完整 4 字节）与 FRAG-N（1 字节，用于已知上下文的相邻分片）。",
+        "分片带来额外开销与重组风险，实际部署通常尽量让上层报文小到无需分片——这也是 CoAP 强调单数据报的原因。"
+      ],
+      "table": {
+        "head": ["机制", "大小", "用途"],
+        "rows": [
+          ["FRAG", "4 字节", "首片携带总长度与标签，后续片携带偏移量"],
+          ["FRAG-N", "1 字节", "同一数据报的后续片，依赖前片建立的上下文"],
+          ["Mesh Header", "2–4 字节", "多跳转发时携带最终目的与源地址"]
+        ]
+      }
+    },
+    {
+      "id": "addressing", "num": "04", "title": "地址形成", "en": "Address Formation",
+      "intro": [
+        "6LoWPAN 节点通常用 64 位 EUI-64 作为接口标识，结合 64 位网络前缀形成 128 位 IPv6 地址。链路层也可以用 16 位短地址，由 PAN 协调器分配以节省空间。",
+        "无状态地址自动配置（SLAAC）让节点无需 DHCP 就能获得地址，上电即可通信。"
+      ],
+      "callout": {
+        "title": "端到端寻址的意义",
+        "text": "每个传感器都是一等 IP 节点，应用可以直接 <code>coap://[2001:db8::1]/temp</code> 读取温度，不再需要专有网关做协议翻译。这是物联网从孤岛走向互联网的关键一步。"
+      }
+    },
+    {
+      "id": "rpl", "num": "05", "title": "RPL：低功耗路由", "en": "Routing over LLN",
+      "intro": [
+        "6LoWPAN 解决封装问题，RPL 解决多跳路由问题。RPL 是针对低功耗有损网络（LLN）设计的距离矢量协议，用 DODAG 有向无环图组织拓扑，按目标函数（OF）选择最优父节点。",
+        "它考虑链路质量、剩余能量与跳数，而不是单纯的最短路径；支持向上（多对一）与向下（一对多）路由，适配传感器上报与命令下发两种流量。"
+      ],
+      "table": {
+        "head": ["概念", "说明"],
+        "rows": [
+          ["DODAG", "目标有向无环图，根节点为边界路由器"],
+          ["Rank", "节点在图中的层级，用于避免环路"],
+          ["Parent", "通往根节点的下一跳候选，多个父节点提供冗余"],
+          ["DAO / DIO", "路由通告与目的地通告消息"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "6LoWPAN 处在 802.15.4 MAC 与 IPv6 之间，是一个薄薄的适配层。上层对它无感，只看到标准的 IPv6/UDP 接口。",
+        "它常与 CoAP、RPL、LwM2M 一起构成完整的物联网协议栈。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "CoAP · LwM2M · MQTT-SN" },
+        { "label": "L4 · 传输", "names": "UDP / TCP（压缩）" },
+        { "label": "L3 · 网络", "names": "IPv6 · RPL 路由" },
+        { "label": "6LoWPAN", "names": "IPHC 压缩 · 分片 ← 当前协议" },
+        { "label": "L2 · 链路", "names": "IEEE 802.15.4 MAC" }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "RPL 是 6LoWPAN 网络中最常用的路由协议，专门为低功耗有损链路设计。它与传统 OSPF 等路由协议的目标不同：省电比带宽更重要。"
+    ],
+    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "rows": [
+      ["RPL", "低功耗有损网络路由", "基于 DODAG 的距离矢量路由，支持多父节点与目标函数。", "RFC 6550"],
+      ["LowPAN HC", "有损网络头压缩", "6LoWPAN 的另一类头压缩方案，针对 IP/UDP 之外的协议。", "RFC 6282"]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    { "abbr": "IPv6", "label": "IPv6 · 被承载协议", "color": "#1f639e" },
+    { "abbr": "RPL", "label": "RPL · 低功耗路由", "color": "#25808e" },
+    { "abbr": "CoAP", "label": "CoAP · 上层应用", "color": "#74569c" },
+    { "abbr": "Zigbee", "label": "Zigbee · 同为 802.15.4", "color": "#a57322" },
+    { "abbr": "LoRaWAN", "label": "LoRaWAN · 远距离广域网", "color": "#1f639e" },
+    { "abbr": "UDP", "label": "UDP · 传输层", "color": "#25808e" }
+  ],
+  "reference": "RFC 4944 · RFC 6282 · RFC 6550 · RFC 6775"
+}

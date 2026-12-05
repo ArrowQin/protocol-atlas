@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS · 域名系统 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / DNS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Domain Name System</div>
+      <h1>DNS <span>域名系统</span></h1>
+      <p class="hero-tagline">人类记名字，机器记数字。DNS 就是互联网的电话簿——把 www.example.com 翻译成 93.184.216.34，让每一次访问得以开始。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1034 / RFC 1035</dd></div><div class="fact-row"><dt>发布</dt><dd>1983 年（Paul Mockapetris）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>UDP 53（区域传送用 TCP 53）</dd></div><div class="fact-row"><dt>报文结构</dt><dd>12 字节头部 + 4 个变长区段</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DNS 是一个<strong>分布式、层级化的数据库</strong>。它把便于人类记忆的域名映射到 IP 地址，也承载邮件路由（MX）、服务发现（SRV）等信息。没有它，上网就得背下一串串数字。</p><p>查询从<strong>根域名服务器</strong>开始，逐级委托到顶级域（.com）、权威域（example.com），最终拿到答案。整个过程通常由本地递归解析器代你完成，你只需问一句「www.example.com 在哪」。</p></div><div class="callout"><b>UDP 为主，TCP 为辅：</b>普通查询/应答短小，走 <em>UDP 53</em> 一次往返即可。当应答超过 512 字节（如大量记录、DNSSEC 签名），或进行区域传送（AXFR）时，改用可靠的 <em>TCP 53</em>。DoT / DoH 则把 DNS 装进 TLS / HTTPS。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DNS 报文格式</h2><span class="section-en">DNS Message Format</span></div>
+    <div class="prose"><p>所有 DNS 报文共享同一种结构：<strong>12 字节固定头部</strong>后跟四个区段——问题（Question）、回答（Answer）、授权（Authority）、附加（Additional）。头部中的四个计数字段分别指出各区段有多少条记录。</p><p>下图头部按真实位宽绘制；域名与资源记录是变长的，采用<strong>视觉跨度</strong>表示，方块宽度不代表真实字节数。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DNS MESSAGE · HEADER + FOUR SECTIONS</div>
+          <div class="diagram-sub">头部按真实位宽 · 变长字段为视觉跨度 · 颜色区分头部 / 问题 / 记录</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="ID">ID</span><span class="fbits">16 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="qdcount" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="QDCOUNT">QDCOUNT</span><span class="fbits">16 bit</span></div><div class="bit" data-field="ancount" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="ANCOUNT">ANCOUNT</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="nscount" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="NSCOUNT">NSCOUNT</span><span class="fbits">16 bit</span></div><div class="bit" data-field="arcount" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="ARCOUNT">ARCOUNT</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="qname" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="QNAME">QNAME</span><span class="fbits">变长</span></div><div class="bit" data-field="qtype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="QTYPE">QTYPE</span><span class="fbits">16 bit</span></div><div class="bit" data-field="qclass" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="QCLASS">QCLASS</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rr-name" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a84270"><span class="fname" title="NAME">NAME</span><span class="fbits">变长</span></div><div class="bit" data-field="rr-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a84270"><span class="fname" title="TYPE">TYPE</span><span class="fbits">16 bit</span></div><div class="bit" data-field="rr-class" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a84270"><span class="fname" title="CLASS">CLASS</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a84270"><span class="fname" title="TTL">TTL</span><span class="fbits">32 bit</span></div><div class="bit" data-field="rdlength" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a84270"><span class="fname" title="RDLENGTH">RDLENGTH</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rdata" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="RDATA">RDATA</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文标识与控制</span><span style="--c:#25808e"><i></i>区段计数</span><span style="--c:#74569c"><i></i>问题区段</span><span style="--c:#a84270"><i></i>资源记录</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "id",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "16 bit",
+      "group": "报文标识与控制",
+      "color": "#1f639e",
+      "desc": "由客户端随机生成的 16 位编号，用于把应答与查询配对。应答原样带回这个 ID。它也是早期 DNS 缓存投毒攻击的突破口——因此现代实现会同时随机化源端口。",
+      "points": [
+        "应答原样回显，用来匹配查询",
+        "与随机源端口共同抵御缓存投毒"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "16 bit",
+      "group": "报文标识与控制",
+      "color": "#1f639e",
+      "desc": "16 位标志字段，细分为：<em>QR</em>（0=查询/1=应答）、<em>Opcode</em>（查询类型）、<em>AA</em>（权威应答）、<em>TC</em>（报文被截断）、<em>RD</em>（期望递归）、<em>RA</em>（服务器支持递归）、3 位保留、<em>RCODE</em>（响应码，如 0=NOERROR、3=NXDOMAIN）。",
+      "points": [
+        "QR / Opcode / AA / TC / RD / RA / RCODE",
+        "RCODE=3 表示域名不存在（NXDOMAIN）"
+      ]
+    },
+    {
+      "key": "qdcount",
+      "name": "QDCOUNT",
+      "zh": "问题数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Question 区段中的条目数。普通查询为 <em>1</em>；应答中通常也为 1，用来回显原始问题。",
+      "points": [
+        "普通查询通常为 1",
+        "应答里回显原始问题"
+      ]
+    },
+    {
+      "key": "ancount",
+      "name": "ANCOUNT",
+      "zh": "回答数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Answer 区段中的资源记录条数。客户端真正要的结果就在这里。多条 A 记录会一起返回，实现简单的负载均衡。",
+      "points": [
+        "客户端要的答案在这里",
+        "多条记录可用于轮询负载均衡"
+      ]
+    },
+    {
+      "key": "nscount",
+      "name": "NSCOUNT",
+      "zh": "授权数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Authority 区段中的记录数，指出哪个服务器对该域名具有权威。递归解析过程中，根与顶级域服务器返回的「去问谁」就放在这里。",
+      "points": [
+        "返回权威服务器信息",
+        "递归解析的委托线索"
+      ]
+    },
+    {
+      "key": "arcount",
+      "name": "ARCOUNT",
+      "zh": "附加数",
+      "bits": "16 bit",
+      "group": "区段计数",
+      "color": "#25808e",
+      "desc": "Additional 区段中的记录数，附带与查询相关但非直接答案的信息——典型如 NS 记录对应的 A/AAAA 地址（Glue 记录），让客户端不必再查一次。",
+      "points": [
+        "常携带 Glue 记录",
+        "减少额外往返"
+      ]
+    },
+    {
+      "key": "qname",
+      "name": "QNAME",
+      "zh": "查询域名",
+      "bits": "变长",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "要查询的域名，采用<strong>标签长度前缀</strong>编码：每个标签前加 1 字节长度，以 0 字节结尾。例如 <code>www.example.com</code> 编码为 <code>3www7example3com0</code>。这种格式支持压缩指针以缩短报文。",
+      "points": [
+        "标签前带长度字节，0 结尾",
+        "可用压缩指针指向已出现的域名"
+      ]
+    },
+    {
+      "key": "qtype",
+      "name": "QTYPE",
+      "zh": "查询类型",
+      "bits": "16 bit",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "想查询的记录类型：<em>1=A</em>、<em>28=AAAA</em>、<em>5=CNAME</em>、<em>15=MX</em>、<em>2=NS</em>、<em>16=TXT</em>、<em>255=ANY</em>。它决定了应答中 RDATA 的解释方式。",
+      "points": [
+        "A=1 · AAAA=28 · MX=15 · CNAME=5",
+        "决定 RDATA 的格式"
+      ]
+    },
+    {
+      "key": "qclass",
+      "name": "QCLASS",
+      "zh": "查询类别",
+      "bits": "16 bit",
+      "group": "问题区段",
+      "color": "#74569c",
+      "desc": "查询的类别空间，互联网使用中为 <em>IN=1</em>。其他类别（如 CH、HS）历史上用于实验性网络，现已极少见到。",
+      "points": [
+        "互联网查询固定为 IN=1",
+        "其他类别已基本不用"
+      ]
+    },
+    {
+      "key": "rr-name",
+      "name": "NAME",
+      "zh": "记录名",
+      "bits": "变长",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "这条资源记录所属的域名，编码方式与 QNAME 相同。在 Answer 区段中它通常回显查询名；在 CNAME 应答中则指向别名目标。",
+      "points": [
+        "与 QNAME 同编码",
+        "可使用域名压缩"
+      ]
+    },
+    {
+      "key": "rr-type",
+      "name": "TYPE",
+      "zh": "记录类型",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "本条记录的类型编号，与 QTYPE 取值空间相同。应答里它可能不同于查询类型——例如查询 A 时因别名而返回 CNAME 记录。",
+      "points": [
+        "与 QTYPE 共用编号空间",
+        "可能返回与查询不同的类型（如 CNAME）"
+      ]
+    },
+    {
+      "key": "rr-class",
+      "name": "CLASS",
+      "zh": "记录类别",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "记录所属类别，通常为 <em>IN</em>。DNSSEC 相关的 CDS、DNSKEY 等记录同样在这个类别下发布。",
+      "points": [
+        "通常为 IN",
+        "DNSSEC 记录也在 IN 类下"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "生存时间",
+      "bits": "32 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "以秒为单位的缓存有效期。递归解析器与浏览器会在此时间内直接使用缓存答案，不再询问权威服务器。TTL 越小，变更生效越快，但查询负载越高。",
+      "points": [
+        "单位：秒",
+        "过期后必须重新解析"
+      ]
+    },
+    {
+      "key": "rdlength",
+      "name": "RDLENGTH",
+      "zh": "数据长度",
+      "bits": "16 bit",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "紧跟其后的 RDATA 字段的字节数。解析器必须先读它，才能知道该为这条记录取多少数据。",
+      "points": [
+        "以字节为单位",
+        "决定 RDATA 的边界"
+      ]
+    },
+    {
+      "key": "rdata",
+      "name": "RDATA",
+      "zh": "记录数据",
+      "bits": "变长",
+      "group": "资源记录",
+      "color": "#a84270",
+      "desc": "记录的实际内容，格式由 TYPE 决定：A 记录是 <strong>4 字节 IPv4 地址</strong>，AAAA 是 16 字节，CNAME/NS 是域名，MX 是优先级 + 交换主机名，TXT 是一串字符串。",
+      "points": [
+        "格式随 TYPE 而变",
+        "A 记录为 4 字节二进制地址"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="hierarchy">
+      <div class="section-head"><span class="section-num">03</span><h2>域名空间与解析过程</h2><span class="section-en">Name Space and Resolution</span></div><div class="prose"><p>域名空间是一棵<strong>倒立的树</strong>：根（.）在下，顶级域（.com、.cn）居中，二级域（example.com）在上，主机名（www）是叶子。每一级由不同的服务器负责，形成天然的分布式结构。</p><p>一次典型解析：本地缓存 → 递归解析器 → 根服务器（告诉你 .com 在哪）→ 顶级域服务器（告诉你 example.com 的权威在哪）→ 权威服务器（给出 A 记录）→ 层层缓存后返回客户端。</p></div><div class="callout"><b>递归与迭代的分工：</b>客户端向递归解析器发出的是<strong>递归查询</strong>——「你必须给我最终答案」；解析器向各级服务器发出的是<strong>迭代查询</strong>——「我不知道，但你可以去问它」。根服务器只回答委托线索，从不替你跑完全程。</div></section>
+  <section class="section" id="records">
+      <div class="section-head"><span class="section-num">04</span><h2>常见资源记录</h2><span class="section-en">Resource Record Types</span></div><div class="prose"><p>DNS 不只是「域名 → IP」。它通过不同类型的资源记录承载多种映射关系，以下是一些最常用的类型：</p></div><table class="addr-table"><thead><tr><th>类型</th><th>编号</th><th>作用</th><th>RDATA 内容</th></tr></thead><tbody><tr><td>A</td><td>1</td><td>域名指向 IPv4 地址</td><td>4 字节 IP</td></tr><tr><td>AAAA</td><td>28</td><td>域名指向 IPv6 地址</td><td>16 字节 IP</td></tr><tr><td>CNAME</td><td>5</td><td>域名别名，指向另一个域名</td><td>域名</td></tr><tr><td>NS</td><td>2</td><td>指定该域的权威服务器</td><td>域名</td></tr><tr><td>MX</td><td>15</td><td>邮件交换服务器及优先级</td><td>优先级 + 域名</td></tr><tr><td>TXT</td><td>16</td><td>任意文本，常用于 SPF/域名验证</td><td>字符串</td></tr><tr><td>SOA</td><td>6</td><td>区域起始记录，含管理员与序列号</td><td>多字段结构</td></tr><tr><td>PTR</td><td>12</td><td>反向解析：IP 指向域名</td><td>域名</td></tr></tbody></table></section>
+  <section class="section" id="cache">
+      <div class="section-head"><span class="section-num">05</span><h2>缓存、安全与隐私</h2><span class="section-en">Caching and Security</span></div><div class="prose"><p>DNS 的高效很大程度依赖<strong>多级缓存</strong>：浏览器、操作系统、本地解析器、各级服务器都会按 TTL 缓存答案。这也意味着修改 DNS 后需要等 TTL 过期才能全球生效。</p><p>传统 DNS 没有认证与加密，容易被窃听、篡改或投毒。<strong>DNSSEC</strong> 用数字签名验证应答来源与完整性；<strong>DoT</strong>（853 端口）与 <strong>DoH</strong>（443 端口）则把查询装进 TLS 以保护隐私。</p></div><table class="addr-table"><thead><tr><th>技术</th><th>解决问题</th><th>代价</th></tr></thead><tbody><tr><td>DNSSEC</td><td>应答来源验证与完整性</td><td>报文变大、部署复杂</td></tr><tr><td>DoT / DoH</td><td>查询内容不被窃听篡改</td><td>加密开销、绕过企业策略</td></tr><tr><td>随机源端口</td><td>降低缓存投毒成功率</td><td>需网络设备配合</td></tr><tr><td>EDNS0</td><td>支持大报文与扩展选项</td><td>兼容性需测试</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>DNS 是典型的应用层协议，通常封装在 UDP 中（端口 53），大报文与区域传送改用 TCP。它是几乎所有互联网应用的<strong>第一步</strong>——HTTP、SMTP、MQTT 建立连接前都要先解析域名。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · SMTP · MQTT ← 依赖 DNS 解析</span></div><div class="stack-layer is-focus"><span class="slabel">L7 · 应用</span><span class="snames">DNS ← 当前协议 · DNSSEC · DoH</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 53（常规） · TCP 53（区域传送）</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>DNSSEC 为应答加签、mDNS 做局域网零配置、DNS SRV 发现服务、ENUM 把电话号码映射进域名树——它们都建立在<strong>同一套域名与资源记录机制</strong>之上。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>DNSSEC</td><td>DNS 安全扩展</td><td>为 DNS 应答提供来源验证与完整性。</td><td>RFC 4033</td></tr><tr><td>mDNS</td><td>多播 DNS</td><td>局域网内无服务器的主机名解析。</td><td>RFC 6762</td></tr><tr><td>DNS SRV</td><td>DNS 服务定位</td><td>通过 DNS 发现 SIP 等服务端点。</td><td>RFC 2782</td></tr><tr><td>ENUM</td><td>电话号码映射</td><td>把 E.164 号码映射为 DNS 中的 URI。</td><td>RFC 3761</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">8</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#25808e" href="/#p=UDP"><span class="rdot"></span>UDP · 常规承载</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 大报文承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=DNSSEC"><span class="rdot"></span>DNSSEC · 安全扩展</a><a class="rel-chip" style="--c:#a84270" href="/#p=mDNS"><span class="rdot"></span>mDNS · 局域网解析</a><a class="rel-chip" style="--c:#a57322" href="/#p=DHCP"><span class="rdot"></span>DHCP · 下发 DNS 地址</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · DoT / DoH</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=HTTPS"><span class="rdot"></span>HTTPS · 基于 DNS 定位</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1034 · RFC 1035 · RFC 4033</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

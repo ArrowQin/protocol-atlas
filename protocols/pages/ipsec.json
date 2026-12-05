@@ -1,0 +1,487 @@
+{
+  "file": "ipsec.html",
+  "abbr": "IPsec",
+  "titleCn": "IP 安全协议套件",
+  "eyebrow": "Internet Protocol Security",
+  "crumb": "VPN & SECURITY / LAYER 3 / IPSEC",
+  "tagline": "在 IP 层给每个数据包上锁。IPsec 用 ESP/AH 保护数据、用 IKE 协商密钥，构建出站点到站点与远程接入的加密隧道。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层 · 网络层"
+    ],
+    [
+      "标准",
+      "RFC 4301 系列"
+    ],
+    [
+      "发布",
+      "1995 年（RFC 1825 系列）"
+    ],
+    [
+      "核心协议",
+      "ESP · AH · IKEv2"
+    ],
+    [
+      "工作模式",
+      "传输模式 / 隧道模式"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IPsec 是一套<strong>网络层安全协议</strong>，为 IP 数据报提供加密、完整性校验与身份认证。与 TLS 保护单条连接不同，IPsec 保护的是<strong>两个网络实体之间的所有流量</strong>——对上层应用完全透明。",
+      "它由三部分组成：<strong>ESP</strong> 负责加密与认证、<strong>AH</strong> 只做认证、<strong>IKE</strong> 负责协商密钥与安全关联。VPN 网关、企业总部互联与部分 IPv6 场景都依赖它。"
+    ],
+    "callout": {
+      "title": "网络层加密的透明性",
+      "text": "应用无需任何改造，发出的普通 IP 包会被 IPsec 自动加密封装。代价是它无法像 TLS 那样区分应用——同一条隧道里的所有流量都得到同等保护，也更依赖端点配置正确。"
+    }
+  },
+  "format": {
+    "title": "ESP 报文格式",
+    "en": "ESP Packet Format",
+    "intro": [
+      "ESP（封装安全载荷）是 IPsec 最常用的协议，协议号 <strong>50</strong>。报文以安全参数索引（SPI）和序列号开头，中间是加密后的载荷，末尾是填充、填充长度、下一头部与认证数据。",
+      "下图为 ESP 报文结构。除标明真实位宽的字段外，其余采用<strong>视觉跨度</strong>。"
+    ],
+    "diagramTitle": "ESP PACKET · SPI + SEQUENCE + ENCRYPTED PAYLOAD + ICV",
+    "diagramSub": "加密区包含载荷与填充 · ICV 为完整性校验值 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "spi",
+          "name": "SPI",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence Number",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "payload",
+          "name": "Payload Data（已加密）",
+          "bits": "变长",
+          "span": 32,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "padding",
+          "name": "Padding",
+          "bits": "0–255 字节",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "pad-length",
+          "name": "Pad Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "next-header",
+          "name": "Next Header",
+          "bits": "8 bit",
+          "span": 14,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "icv",
+          "name": "Integrity Check Value",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a84270"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "SA 标识与防重放"
+      },
+      {
+        "color": "#25808e",
+        "label": "加密载荷"
+      },
+      {
+        "color": "#74569c",
+        "label": "填充与 trailer"
+      },
+      {
+        "color": "#a84270",
+        "label": "完整性校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "spi",
+      "name": "Security Parameters Index",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "SA 标识与防重放",
+      "color": "#1f639e",
+      "desc": "与目标地址、协议号一起<strong>唯一标识一条安全关联（SA）</strong>。接收端用它查 SAD 数据库，找到对应的密钥与算法——SPI 本身不保密。",
+      "points": [
+        "与目的 IP、协议号共同定位 SA",
+        "明文传输，不保密"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "SA 标识与防重放",
+      "color": "#1f639e",
+      "desc": "从 1 开始递增，即使启用加密也<strong>不加密</strong>。接收端维护滑动窗口，丢弃重复或过旧的包，防止重放攻击。序列号溢出前必须重新协商 SA。",
+      "points": [
+        "单调递增，不加密",
+        "滑动窗口防重放"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload Data",
+      "zh": "加密载荷",
+      "bits": "变长",
+      "group": "加密载荷",
+      "color": "#25808e",
+      "desc": "被加密的原始 IP 包（隧道模式）或上层协议数据（传输模式）。常用算法为 AES-CBC、AES-GCM 或 ChaCha20-Poly1305；若使用 AEAD，完整性校验会与加密合并。",
+      "points": [
+        "隧道模式封装整个 IP 包",
+        "AES-GCM 等 AEAD 算法兼顾加密与认证"
+      ]
+    },
+    {
+      "key": "padding",
+      "name": "Padding",
+      "zh": "填充",
+      "bits": "0–255 字节",
+      "group": "填充与 trailer",
+      "color": "#74569c",
+      "desc": "把明文长度补足到加密算法的块大小，同时隐藏真实载荷长度。填充字节通常是递增的序列号，接收端解密后按 Pad Length 剥离。",
+      "points": [
+        "满足块对齐要求",
+        "可掩盖真实流量长度"
+      ]
+    },
+    {
+      "key": "pad-length",
+      "name": "Pad Length",
+      "zh": "填充长度",
+      "bits": "8 bit",
+      "group": "填充与 trailer",
+      "color": "#74569c",
+      "desc": "指明填充了多少字节，接收端据此找到载荷的真正边界。这个字段本身<strong>不加密</strong>，但被完整性校验覆盖。",
+      "points": [
+        "接收端据此剥离填充",
+        "不加密但受完整性保护"
+      ]
+    },
+    {
+      "key": "next-header",
+      "name": "Next Header",
+      "zh": "下一头部",
+      "bits": "8 bit",
+      "group": "填充与 trailer",
+      "color": "#74569c",
+      "desc": "指出被封装的协议类型（如 4=IPv4、6=TCP、41=IPv6）。因为 ESP 头把原始协议号藏了起来，接收端必须靠这个字段知道解密后该交给谁。",
+      "points": [
+        "指明载荷里的协议",
+        "4=IPv4 · 6=TCP · 41=IPv6"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "Integrity Check Value",
+      "zh": "完整性校验值",
+      "bits": "变长",
+      "group": "完整性校验",
+      "color": "#a84270",
+      "desc": "覆盖整个 ESP 报文的认证标签，通常由 HMAC-SHA2 或 AEAD 算法生成。接收端重算后比对，不一致就丢弃。若使用 AEAD 模式，ICV 仍存在但由算法统一产生。",
+      "points": [
+        "检测篡改",
+        "HMAC-SHA2 或 AEAD 标签"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "sa",
+      "num": "03",
+      "title": "安全关联与数据库",
+      "en": "Security Associations",
+      "intro": [
+        "安全关联（SA）是 IPsec 的核心：它规定了对某个方向的流量用<strong>什么算法、什么密钥、什么生存期</strong>。SA 是<strong>单向</strong>的——双向通信需要两条 SA。",
+        "设备维护两个数据库：<strong>SPD</strong>（安全策略数据库）决定哪些流量需要保护，<strong>SAD</strong>（安全关联数据库）保存具体的 SA 参数。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "作用",
+          "关键点"
+        ],
+        "rows": [
+          [
+            "SPD",
+            "定义哪些包要加密/绕过/丢弃",
+            "按源目地址、端口、协议匹配"
+          ],
+          [
+            "SAD",
+            "存放活跃 SA 的密钥与参数",
+            "按 SPI + 目的地址 + 协议查询"
+          ],
+          [
+            "SA",
+            "单向的安全处理规则",
+            "双向通信需两条 SA"
+          ],
+          [
+            "SA 生存期",
+            "限制密钥使用时间或流量",
+            "到期前由 IKE 重新协商"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "modes",
+      "num": "04",
+      "title": "传输模式与隧道模式",
+      "en": "Transport and Tunnel Mode",
+      "intro": [
+        "<strong>传输模式</strong>只加密 IP 载荷，保留原始 IP 头——用于主机到主机的直接保护。<strong>隧道模式</strong>把整个原始 IP 包加密后封装进新的 IP 头——用于网关到网关的 VPN。",
+        "隧道模式多一层 IP 头，但能隐藏内部网络的拓扑与地址，是站点互联的标准做法。"
+      ],
+      "callout": {
+        "title": "NAT 与 ESP 的冲突",
+        "text": "ESP 加密后，NAT 设备<strong>无法修改内层端口</strong>。IPsec 用 <strong>NAT-T</strong>（UDP 4500 封装）解决：在 ESP 外面套一层 UDP，让端口映射能正常工作，并用 keepalive 维持映射。"
+      }
+    },
+    {
+      "id": "ike",
+      "num": "05",
+      "title": "IKEv2 密钥协商",
+      "en": "IKEv2 Key Exchange",
+      "intro": [
+        "IKE（Internet Key Exchange）在 UDP <strong>500</strong> 端口运行，负责身份认证、Diffie-Hellman 密钥交换与 SA 的协商/更新。IKEv2 把握手简化为两次往返，并内建 NAT-T、死对等体检测与重连机制。",
+        "认证方式包括预共享密钥（PSK）、RSA 证书与 EAP；后量子场景下还可叠加 PQ 密钥交换。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "消息",
+          "完成什么"
+        ],
+        "rows": [
+          [
+            "IKE_SA_INIT",
+            "发起方 → 响应方",
+            "协商算法、交换 DH 公钥、生成会话密钥"
+          ],
+          [
+            "IKE_AUTH",
+            "加密的认证交换",
+            "验证身份、建立第一条 Child SA"
+          ],
+          [
+            "CREATE_CHILD_SA",
+            "可选",
+            "新增或更新 SA，重新做 DH"
+          ],
+          [
+            "INFORMATIONAL",
+            "可选",
+            "保活、删除 SA、错误通知"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ahvs",
+      "num": "06",
+      "title": "AH 与 ESP 对比",
+      "en": "AH vs ESP",
+      "intro": [
+        "AH（认证头，协议号 51）只提供认证与完整性，<strong>不加密</strong>；但它校验的范围包含 IP 头中的源/目的地址等字段，能防止这些字段被篡改。ESP 的认证范围不包含外层 IP 头。"
+      ],
+      "table": {
+        "head": [
+          "能力",
+          "AH",
+          "ESP"
+        ],
+        "rows": [
+          [
+            "加密载荷",
+            "不支持",
+            "支持（核心能力）"
+          ],
+          [
+            "完整性校验",
+            "支持，覆盖 IP 头",
+            "支持，不覆盖外层 IP 头"
+          ],
+          [
+            "防重放",
+            "支持序列号窗口",
+            "支持序列号窗口"
+          ],
+          [
+            "NAT 兼容",
+            "差（校验 IP 头）",
+            "需 NAT-T 封装"
+          ],
+          [
+            "常见程度",
+            "很少单独使用",
+            "VPN 的主流选择"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "07",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IPsec 工作在网络层，位于 IP 之上、传输层之下。应用与 TCP/UDP 完全感知不到它的存在——这正是它区别于 TLS 的关键。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · SMTP · DNS（无感知）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · UDP（被加密封装）"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPsec ← 当前协议 · ESP / AH · IKEv2",
+          "focus": true
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · Wi-Fi"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "9",
+  "related": [
+    {
+      "abbr": "ESP",
+      "label": "ESP · 加密载荷",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "AH",
+      "label": "AH · 认证头",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IKEv2",
+      "label": "IKEv2 · 密钥协商",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 承载网络层",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 原生支持",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 传输层加密对比",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · NAT-T 场景",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "WireGuard",
+      "label": "WireGuard · 现代 VPN",
+      "color": "#8396a9"
+    }
+  ],
+  "reference": "RFC 4301 · RFC 4302 · RFC 4303 · RFC 7296",
+  "variants": {
+    "num": "8",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "IPsec 是一套协议族而非单个协议：ESP 负责加密认证，AH 只做认证，IKEv2 协商密钥，NAT-T 解决穿越问题。本节把四个组件放在同一张图里对照。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "ESP",
+        "封装安全载荷",
+        "IPsec 的加密与认证载荷。",
+        "RFC 4303"
+      ],
+      [
+        "AH",
+        "认证头",
+        "IPsec 的认证载荷，不提供加密。",
+        "RFC 4302"
+      ],
+      [
+        "IKEv2",
+        "互联网密钥交换 v2",
+        "IPsec 的密钥协商协议。",
+        "RFC 7296"
+      ],
+      [
+        "ISAKMP",
+        "安全关联密钥管理",
+        "协商安全关联与密钥管理。",
+        "RFC 2408"
+      ],
+      [
+        "NAT-T",
+        "NAT 穿越",
+        "IPsec 在 NAT 环境下的封装机制。",
+        "RFC 3947"
+      ],
+      [
+        "IPsec NAT-T",
+        "IPsec + NAT-T",
+        "IPsec 与 NAT-T 的典型组合。",
+        "RFC 3947"
+      ]
+    ]
+  }
+}

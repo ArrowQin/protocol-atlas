@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMTP · 简单邮件传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / SMTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Simple Mail Transfer Protocol</div>
+      <h1>SMTP <span>简单邮件传输协议</span></h1>
+      <p class="hero-tagline">互联网的邮政系统。SMTP 用一串简短的命令把邮件从发件人推向收件服务器，三十多年过去，它依然是电子邮件传输的核心。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5321 / RFC 5322</dd></div><div class="fact-row"><dt>发布</dt><dd>1982 年</dd></div><div class="fact-row"><dt>默认端口</dt><dd>25 / 587 / 465</dd></div><div class="fact-row"><dt>工作模式</dt><dd>推式 · 文本命令/响应</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SMTP 是一种<strong>推式协议</strong>：发件方主动把邮件推送到服务器，服务器再逐跳转发，直到抵达收件人的邮件服务器。与之相对，POP3 和 IMAP 是<strong>拉式协议</strong>——收件人从服务器取回邮件。</p><p>一次 SMTP 会话是纯粹的文本对话：客户端发命令，服务器回三位状态码。命令简洁到只有 <code>EHLO</code>、<code>MAIL FROM</code>、<code>RCPT TO</code>、<code>DATA</code> 几条，却支撑起全球电子邮件系统。</p></div><div class="callout"><b>25、587 与 465 的区别：</b><em>25</em> 用于服务器之间的邮件中继；<em>587</em> 是邮件客户端提交邮件的标准端口，通常要求 STARTTLS 与认证；<em>465</em> 是历史遗留的隐式 TLS 端口（SMTPS），如今被 RFC 8314 重新标准化。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>邮件报文结构</h2><span class="section-en">Mail Message Format</span></div>
+    <div class="prose"><p>SMTP 负责<strong>怎么送</strong>（RFC 5321），RFC 5322 负责<strong>送什么</strong>：邮件由头部与正文组成，中间用一个空行分隔。头部是若干 <code>字段名: 值</code> 的文本行，正文默认 ASCII，附件需经 MIME 编码。</p><p>文本协议没有位级布局，下图方块采用<strong>视觉跨度</strong>展示一封典型邮件的内部结构。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RFC 5322 MESSAGE · HEADERS + BODY</div>
+          <div class="diagram-sub">文本协议 · 方块为视觉跨度 · 头部与正文以空行分隔</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="from" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="From">From</span><span class="fbits">头部</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="To">To</span><span class="fbits">头部</span></div><div class="bit" data-field="subject" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Subject">Subject</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="date" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Date">Date</span><span class="fbits">头部</span></div><div class="bit" data-field="message-id" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Message-ID">Message-ID</span><span class="fbits">头部</span></div><div class="bit" data-field="mime-version" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="MIME-Version">MIME-Version</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="content-type" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits">头部</span></div><div class="bit" data-field="cte" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Content-Transfer-Encoding">Content-Transfer-Encoding</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="blank" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="空行 CRLF">空行 CRLF</span><span class="fbits">2 字节</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Message Body">Message Body</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>基本头部</span><span style="--c:#25808e"><i></i>标识与版本</span><span style="--c:#74569c"><i></i>内容描述</span><span style="--c:#8396a9"><i></i>分隔符</span><span style="--c:#a84270"><i></i>正文</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "from",
+      "name": "From",
+      "zh": "发件人",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "邮件作者的地址，格式如 <code>Alice &lt;alice@example.com&gt;</code>。注意它与 SMTP 信封里的 <code>MAIL FROM</code> 不同——后者是实际投递用的<strong>退回地址</strong>，两者可以不一致。",
+      "points": [
+        "展示给收件人的作者身份",
+        "与信封 MAIL FROM 不必相同"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "To",
+      "zh": "收件人",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "主要收件人列表，可有多个地址。抄送与密送分别使用 <code>Cc</code> 与 <code>Bcc</code>；Bcc 不会出现在最终投递给其他收件人的副本里。",
+      "points": [
+        "支持多个地址",
+        "Bcc 对其他收件人不可见"
+      ]
+    },
+    {
+      "key": "subject",
+      "name": "Subject",
+      "zh": "主题",
+      "bits": "头部字段",
+      "group": "基本头部",
+      "color": "#1f639e",
+      "desc": "邮件主题。包含非 ASCII 字符时必须按 RFC 2047 编码，形如 <code>=?UTF-8?B?...?=</code>。现代客户端会自动解码显示。",
+      "points": [
+        "非 ASCII 需 RFC 2047 编码",
+        "客户端自动解码显示"
+      ]
+    },
+    {
+      "key": "date",
+      "name": "Date",
+      "zh": "日期",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "邮件创建时间，带时区信息，如 <code>Mon, 5 Dec 2026 17:00:00 +0800</code>。反垃圾系统常检查它与实际接收时间的差距。",
+      "points": [
+        "包含时区偏移",
+        "时间异常是可疑信号"
+      ]
+    },
+    {
+      "key": "message-id",
+      "name": "Message-ID",
+      "zh": "消息标识",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "全局唯一的邮件标识符，形如 <code>&lt;abc123@example.com&gt;</code>。用于会话线索（In-Reply-To / References）与去重，邮件线程靠它串起来。",
+      "points": [
+        "全局唯一",
+        "支撑邮件线程与去重"
+      ]
+    },
+    {
+      "key": "mime-version",
+      "name": "MIME-Version",
+      "zh": "MIME 版本",
+      "bits": "头部字段",
+      "group": "标识与版本",
+      "color": "#25808e",
+      "desc": "声明使用 MIME 规范，通常为 <code>1.0</code>。MIME（多用途互联网邮件扩展）让邮件能承载富文本、图片与二进制附件。",
+      "points": [
+        "通常为 1.0",
+        "是多附件与富文本的基础"
+      ]
+    },
+    {
+      "key": "content-type",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "头部字段",
+      "group": "内容描述",
+      "color": "#74569c",
+      "desc": "正文的媒体类型：<code>text/plain</code>、<code>text/html</code>，或 <code>multipart/mixed</code>（正文 + 附件）、<code>multipart/alternative</code>（纯文本与 HTML 两版）。边界参数用 <code>boundary=</code> 指定。",
+      "points": [
+        "multipart 支持多段内容",
+        "boundary 定义分段边界"
+      ]
+    },
+    {
+      "key": "cte",
+      "name": "Content-Transfer-Encoding",
+      "zh": "传输编码",
+      "bits": "头部字段",
+      "group": "内容描述",
+      "color": "#74569c",
+      "desc": "把二进制内容转成 SMTP 可安全传输的 ASCII 形式。常见值：<em>7bit</em>、<em>8bit</em>、<em>base64</em>（附件常用）、<em>quoted-printable</em>（带少量非 ASCII 的文本）。",
+      "points": [
+        "base64 用于二进制附件",
+        "quoted-printable 适合文本内容"
+      ]
+    },
+    {
+      "key": "blank",
+      "name": "Empty Line",
+      "zh": "空行分隔符",
+      "bits": "CRLF CRLF",
+      "group": "分隔符",
+      "color": "#8396a9",
+      "desc": "一个仅含 CRLF 的空行，标志头部结束。解析器读到它之后，所有内容都被视为正文——即使看起来像 <code>From:</code> 的行也不再是头部。",
+      "points": [
+        "标志头部结束",
+        "之后所有内容都是正文"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Message Body",
+      "zh": "邮件正文",
+      "bits": "变长",
+      "group": "正文",
+      "color": "#a84270",
+      "desc": "邮件的实际内容。在多段邮件中，正文由 boundary 分隔为多个部分，每部分有自己的 Content-Type 与 Content-Transfer-Encoding。SMTP 以仅含一个句点 <code>.</code> 的行作为 DATA 命令的结束标志。",
+      "points": [
+        "以单独一行「.」结束传输",
+        "多段内容由 boundary 分隔"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="session">
+      <div class="section-head"><span class="section-num">03</span><h2>一次 SMTP 会话</h2><span class="section-en">Session Flow</span></div><div class="prose"><p>客户端连上服务器后，服务器先回 <code>220</code> 问候。客户端用 <code>EHLO</code> 打招呼并获知服务器能力，随后依次声明发件人、收件人，最后用 <code>DATA</code> 发送完整邮件内容。</p><p>所有命令都以 CRLF 结尾；正文部分以单独一行的句点 <code>.</code> 结束。为防止正文里真有句点行，发送端会做「点填充」（在句点前再加一个点）。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>客户端命令</th><th>服务器响应</th></tr></thead><tbody><tr><td>连接</td><td>（等待）</td><td>220 example.com ESMTP ready</td></tr><tr><td>问候</td><td>EHLO client.example.org</td><td>250-... 能力列表</td></tr><tr><td>发件人</td><td>MAIL FROM:&lt;alice@example.org&gt;</td><td>250 OK</td></tr><tr><td>收件人</td><td>RCPT TO:&lt;bob@example.com&gt;</td><td>250 OK</td></tr><tr><td>传输正文</td><td>DATA</td><td>354 End with &lt;CRLF&gt;.&lt;CRLF&gt;</td></tr><tr><td>结束</td><td>（发送邮件内容 + .）</td><td>250 Message accepted</td></tr><tr><td>断开</td><td>QUIT</td><td>221 Bye</td></tr></tbody></table></section>
+  <section class="section" id="codes">
+      <div class="section-head"><span class="section-num">04</span><h2>响应状态码</h2><span class="section-en">Reply Codes</span></div><div class="prose"><p>SMTP 响应是三位数字加一段说明文字。第一位定义结果类别，后两位细化原因——这套简短编码让自动化客户端能可靠判断每一步该继续还是重试。</p></div><table class="addr-table"><thead><tr><th>类别</th><th>含义</th><th>典型例子</th></tr></thead><tbody><tr><td>2xx</td><td>成功，命令已完成</td><td>220 服务就绪 · 250 操作完成 · 221 关闭连接</td></tr><tr><td>3xx</td><td>中间响应，等待更多输入</td><td>354 开始输入邮件内容，以 . 结束</td></tr><tr><td>4xx</td><td>临时失败，稍后可重试</td><td>421 服务不可用 · 450 邮箱暂时拒绝 · 452 存储不足</td></tr><tr><td>5xx</td><td>永久失败，不应重试</td><td>500 语法错误 · 550 邮箱不存在 · 554 事务失败</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>中继、反垃圾与安全</h2><span class="section-en">Relay and Anti-Spam</span></div><div class="prose"><p>早期 SMTP 默认开放中继，垃圾邮件制造者可借任意服务器转发邮件。现代服务器必须配置 Relay 策略：只允许本域用户提交，或对 Relay 请求强制认证。</p><p>由于 SMTP 本身没有身份验证机制，业界在其之上叠加了多种技术，从传输加密到域名级签名，形成多层防御。</p></div><table class="addr-table"><thead><tr><th>技术</th><th>解决什么问题</th><th>大致原理</th></tr></thead><tbody><tr><td>STARTTLS</td><td>传输被窃听</td><td>在已有 SMTP 连接上升级为 TLS</td></tr><tr><td>SPF</td><td>伪造发件域名</td><td>用 DNS TXT 声明哪些 IP 可发信</td></tr><tr><td>DKIM</td><td>邮件内容被篡改</td><td>用域名私钥签名，收方用 DNS 公钥验签</td></tr><tr><td>DMARC</td><td>SPF/DKIM 失败后怎么办</td><td>发布策略并要求对齐与举报</td></tr><tr><td>SPF/DKIM/DMARC</td><td>三者协同</td><td>验证来源 + 完整性 + 处置策略</td></tr></tbody></table></section>
+  <section class="section" id="mime">
+      <div class="section-head"><span class="section-num">06</span><h2>MIME 与附件</h2><span class="section-en">MIME and Attachments</span></div><div class="prose"><p>原始 SMTP 只能传输 7 位 ASCII 文本。MIME 通过<strong>分段结构</strong>与<strong>传输编码</strong>突破了这个限制：一个 multipart 邮件可以同时包含纯文本、HTML、图片和任意二进制附件。</p><p>每部分用自己的 Content-Type 与 Content-Transfer-Encoding 描述，接收端按 boundary 切分后分别解码。</p></div><div class="callout"><b>base64 为什么会变大：</b>base64 把每 <strong>3 字节</strong>二进制数据编码为 <strong>4 个</strong>ASCII 字符，体积增加约 33%。这是为了让数据只使用 SMTP 能安全传输的字符——今天的 MIME 仍沿用这个设计以保持兼容。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">07</span><h2>与 POP3 / IMAP 的分工</h2><span class="section-en">SMTP vs POP3 vs IMAP</span></div><div class="prose"><p>三者构成电子邮件的完整链路：SMTP 负责<strong>发送与中继</strong>，POP3 / IMAP 负责<strong>收取与阅读</strong>。混淆它们是最常见的理解误区。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>方向</th><th>端口</th><th>特点</th></tr></thead><tbody><tr><td>SMTP</td><td>推：客户端 → 服务器 → 服务器</td><td>25 / 587 / 465</td><td>负责投递与中继，不管理邮箱</td></tr><tr><td>POP3</td><td>拉：服务器 → 客户端</td><td>110 / 995</td><td>下载到本地，默认删除服务器副本</td></tr><tr><td>IMAP</td><td>双向同步</td><td>143 / 993</td><td>邮件留在服务器，多设备状态同步</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">08</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>SMTP 是应用层协议，依赖 TCP 提供可靠的有序字节流——邮件正文丢失一个字节都可能导致内容损坏。加密版本在 SMTP 与 TCP 之间插入 TLS，即 SMTPS 或 STARTTLS。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">SMTP ← 当前协议 · POP3 · IMAP · MIME</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">TLS（STARTTLS / SMTPS）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP：25 · 587 · 465</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">9</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>SMTP 只负责<strong>发送与中继</strong>；POP3 把邮件拉到本地，IMAP 在服务器端管理邮箱并同步状态。三者合起来才构成完整的邮件访问链路。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>POP3</td><td>邮局协议 v3</td><td>将邮件从服务器拉取到本地。</td><td>RFC 1939</td></tr><tr><td>IMAP</td><td>互联网消息访问协议</td><td>在服务器端管理邮箱并同步状态。</td><td>RFC 3501</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">10</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 可靠承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=DNS"><span class="rdot"></span>DNS · MX / SPF / DKIM</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · STARTTLS</a><a class="rel-chip" style="--c:#25808e" href="/#p=POP3"><span class="rdot"></span>POP3 · 收取邮件</a><a class="rel-chip" style="--c:#25808e" href="/#p=IMAP"><span class="rdot"></span>IMAP · 同步邮箱</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=HTTPS"><span class="rdot"></span>HTTPS · Web 邮箱</a><a class="rel-chip" style="--c:#8396a9" href="/#p=mTLS"><span class="rdot"></span>mTLS · 双向认证</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5321 · RFC 5322 · RFC 8314</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

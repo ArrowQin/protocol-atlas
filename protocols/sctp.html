@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCTP · 流控制传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 4 / SCTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Stream Control Transmission Protocol</div>
+      <h1>SCTP <span>流控制传输协议</span></h1>
+      <p class="hero-tagline">它像 TCP 一样可靠，却用「关联」取代连接、用「多流」避免队头阻塞、用「多宿主」扛住链路故障——为电信信令而生的传输层第三选择。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层 · 传输层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4960</dd></div><div class="fact-row"><dt>发布</dt><dd>2007 年 9 月</dd></div><div class="fact-row"><dt>连接方式</dt><dd>面向关联 · 可靠交付</dd></div><div class="fact-row"><dt>头部长度</dt><dd>通用头 12 字节 + 数据块</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SCTP 是传输层的第三种主流协议，最初为在 IP 网上承载<strong>电话信令（SS7）</strong>而设计。它保留了 TCP 的可靠性，却针对电信场景补上了三个关键能力。</p><p>它用<strong>多流</strong>避免一条流的数据丢失阻塞其他流，用<strong>多宿主</strong>让一个关联跨越多个 IP 地址、在主路径故障时无缝切换，并用<strong>消息边界保留</strong>替代 TCP 的字节流语义。</p></div><div class="callout"><b>生不逢时：</b>SCTP 技术上很先进，但在通用互联网中应用有限，主要活跃于电信核心网（如 Diameter、SIGTRAN）。Web 领域后来用 QUIC 实现了类似的多流思路。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SCTP 通用头部</h2><span class="section-en">Common Header</span></div>
+    <div class="prose"><p>SCTP 报文由<strong>通用头 + 若干数据块（Chunk）</strong>组成。通用头固定 12 字节， Verification Tag 用于防止旧报文误入新关联，Checksum 采用 CRC-32c。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SCTP COMMON HEADER · 12 BYTES</div>
+          <div class="diagram-sub">每格 1 bit · 每行 32 bit · 其后跟随可变数量的 Chunk</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="verification" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="Verification Tag">Verification Tag</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Checksum（CRC-32c）">Checksum（CRC-32c）</span><span class="fbits">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="chunks" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Chunks（数据块，可变）">Chunks（数据块，可变）</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>端口寻址</span><span style="--c:#25808e"><i></i>关联标识</span><span style="--c:#a84270"><i></i>校验</span><span style="--c:#8396a9"><i></i>数据块</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "source-port",
+      "name": "Source Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "发送方端口号。与 TCP/UDP 共用 16 位端口空间，但 SCTP 的「关联」概念不等同于连接。",
+      "points": [
+        "16 位端口号",
+        "与目的端口构成关联端点"
+      ]
+    },
+    {
+      "key": "dest-port",
+      "name": "Destination Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "端口寻址",
+      "color": "#1f639e",
+      "desc": "接收方端口号。电信信令中常见专用端口，如 Diameter 使用 3868。",
+      "points": [
+        "指明目标应用",
+        "Diameter 常用 3868"
+      ]
+    },
+    {
+      "key": "verification",
+      "name": "Verification Tag",
+      "zh": "验证标签",
+      "bits": "32 bit",
+      "group": "关联标识",
+      "color": "#25808e",
+      "desc": "关联建立时双方各自随机生成并交换。每个报文都携带对方分配的标签，<strong>标签不匹配就丢弃</strong>——这防止了旧关联的延迟报文误入新关联。",
+      "points": [
+        "关联建立时随机交换",
+        "防止旧报文误入新关联"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "32 bit",
+      "group": "校验",
+      "color": "#a84270",
+      "desc": "采用 <strong>CRC-32c</strong> 校验整个报文。相比 TCP/UDP 的 16 位反码校验和，检错能力更强——这是电信级可靠性的要求。",
+      "points": [
+        "CRC-32c，比 16 位校验更强",
+        "覆盖整个 SCTP 报文"
+      ]
+    },
+    {
+      "key": "chunks",
+      "name": "Chunks",
+      "zh": "数据块",
+      "bits": "变长",
+      "group": "数据块",
+      "color": "#8396a9",
+      "desc": "通用头之后跟随多个 Chunk，每个有自己的类型、标志、长度和内容。数据用 DATA 块承载，控制用 INIT / SACK / HEARTBEAT 等块——这种结构化设计便于扩展。",
+      "points": [
+        "DATA 块传数据，SACK 块确认",
+        "类型-长度-值结构，易扩展"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="association">
+      <div class="section-head"><span class="section-num">03</span><h2>关联与四次握手</h2><span class="section-en">Association Setup</span></div><div class="prose"><p>SCTP 用<strong>关联（Association）</strong>取代 TCP 的「连接」，因为它允许多地址参与。建立用四次握手：INIT → INIT ACK → COOKIE ECHO → COOKIE ACK。</p><p>引入 <strong>Cookie</strong> 机制是关键：服务端在 INIT ACK 中把状态信息编码成 Cookie 发回，自己不分配资源；直到收到 COOKIE ECHO 才建立状态。这从根本上防御了 SYN Flood 攻击。</p></div><div class="callout"><b>Cookie 的价值：</b>TCP 的 SYN Flood 之所以有效，是因为服务端一收到 SYN 就分配半开连接。SCTP 让服务端<strong>先保持无状态</strong>，用 Cookie 把状态回传给客户端保管，杜绝了这类资源耗尽攻击。</div></section>
+  <section class="section" id="multistream">
+      <div class="section-head"><span class="section-num">04</span><h2>多流与多宿主</h2><span class="section-en">Multi-streaming and Multi-homing</span></div><div class="prose"><p><strong>多流</strong>：一个关联内可包含多条独立的流，每条流有自己的序列号。某条流的数据丢失只影响该流，不会像 TCP 那样阻塞后续所有数据——避免了队头阻塞。</p><p><strong>多宿主</strong>：关联的两端都可以绑定多个 IP 地址。主路径故障时，SCTP 自动把流量切换到备用地址，无需重新建立关联——这对电信级可用性至关重要。</p></div><div class="proto-grid" style="margin-top:16px"><div class="proto-cell"><span class="num">INIT</span><span class="nm">关联初始化请求</span></div><div class="proto-cell"><span class="num">SACK</span><span class="nm">选择性确认（可确认非连续块）</span></div><div class="proto-cell"><span class="num">DATA</span><span class="nm">用户数据块</span></div><div class="proto-cell"><span class="num">HEARTBEAT</span><span class="nm">心跳 · 探测路径可用性</span></div><div class="proto-cell"><span class="num">ERROR</span><span class="nm">错误通知</span></div><div class="proto-cell"><span class="num">SHUTDOWN</span><span class="nm">正常关闭关联</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 TCP / UDP 的对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>SCTP 结合了 TCP 的可靠与 UDP 的消息导向：它可靠传输，但<strong>保留消息边界</strong>（应用层写一条消息，对端就收到一条，不会像 TCP 那样粘包）。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>TCP</th><th>UDP</th><th>SCTP</th></tr></thead><tbody><tr><td>可靠性</td><td>可靠</td><td>不可靠</td><td>可靠</td></tr><tr><td>数据模型</td><td>字节流</td><td>数据报</td><td>消息流</td></tr><tr><td>多流</td><td>无</td><td>无</td><td>支持</td></tr><tr><td>多宿主</td><td>无</td><td>无</td><td>支持</td></tr><tr><td>抗 SYN Flood</td><td>弱</td><td>不适用</td><td>Cookie 防御</td></tr><tr><td>头部开销</td><td>20+ 字节</td><td>8 字节</td><td>12+ 字节</td></tr></tbody></table></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>SCTP 处于传输层，可直接封装在 IPv4 / IPv6 中（IP 协议号 132），也可运行在 UDP 之上。它主要用于承载电信信令协议。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">SIGTRAN · Diameter · WebRTC（可选）</span></div><div class="stack-layer is-focus"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP · SCTP ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · Wi-Fi</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 字节流可靠传输</a><a class="rel-chip" style="--c:#25808e" href="/#p=UDP"><span class="rdot"></span>UDP · 数据报传输</a><a class="rel-chip" style="--c:#a57322" href="/#p=QUIC"><span class="rdot"></span>QUIC · 多流现代方案</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=IPv4"><span class="rdot"></span>IPv4 · 承载 SCTP</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · 加密层</a><a class="rel-chip" style="--c:#74569c" href="/#p=SIP"><span class="rdot"></span>SIP · 信令协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4960 · RFC 9260</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

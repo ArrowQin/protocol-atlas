@@ -1,0 +1,432 @@
+{
+  "file": "fieldbus.html",
+  "abbr": "Fieldbus",
+  "titleCn": "现场总线家族",
+  "eyebrow": "Fieldbus: HART · Foundation Fieldbus · S7comm · FINS",
+  "crumb": "INDUSTRIAL / LAYER 2 / FIELDBUS",
+  "tagline": "从 4–20mA 电流环到专有 PLC 协议，现场总线家族解决的是同一个问题：让控制器听懂现场设备的话。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制"
+    ],
+    [
+      "OSI 层次",
+      "第 1 / 2 / 7 层"
+    ],
+    [
+      "代表协议",
+      "HART · FF · S7comm"
+    ],
+    [
+      "典型介质",
+      "双绞线 · 电流环"
+    ],
+    [
+      "主要场景",
+      "过程控制 · PLC 通信"
+    ],
+    [
+      "共同挑战",
+      "厂商互操作"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "工业现场长期并存着多种通信方式，因为它们的出身不同：<strong>HART</strong> 想在不换线的情况下给模拟仪表加数字通道；<strong>基金会现场总线</strong>追求全数字的过程控制；<strong>S7comm</strong> 与 <strong>FINS</strong> 则是 PLC 厂商为自己设备设计的私有协议。",
+      "它们都解决「控制器如何读写现场数据」这个问题，但物理层、帧格式与语义模型各不相同。理解这一类协议的关键，是先看它跑在什么线上、再由谁发起通信。"
+    ],
+    "callout": {
+      "title": "为什么没有统一成一种",
+      "text": "工业设备寿命常达 20 年以上，换线成本远高于换协议。新协议只能叠加在既有布线上，于是形成了模拟、数字、专有协议长期共存的局面。"
+    }
+  },
+  "format": {
+    "title": "HART 请求帧",
+    "en": "HART Request Frame",
+    "intro": [
+      "HART 在 4–20mA 电流环上叠加 1200/2200 Hz 的 FSK 数字信号。请求帧由前导码、起始定界符、地址、命令、字节数、数据与校验组成。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "HART · REQUEST FRAME · HART 7",
+    "diagramSub": "前导码 · 定界符 · 地址 · 命令 · 字节数 · 数据 · 校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "Preamble",
+          "bits": "5–20 B",
+          "span": 6,
+          "color": "#8396a9"
+        },
+        {
+          "key": "delim",
+          "name": "Start Delim",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e",
+          "short": "Delim"
+        },
+        {
+          "key": "addr",
+          "name": "Address",
+          "bits": "1 / 5 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "count",
+          "name": "Byte Count",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e",
+          "short": "Byte Cnt"
+        },
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "0–33 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "checksum",
+          "name": "Checksum",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#8396a9",
+        "label": "同步前导"
+      },
+      {
+        "color": "#1f639e",
+        "label": "帧定界与寻址"
+      },
+      {
+        "color": "#25808e",
+        "label": "命令与长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "数据"
+      },
+      {
+        "color": "#a57322",
+        "label": "校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "5–20 字节",
+      "group": "同步前导",
+      "color": "#8396a9",
+      "desc": "连续的 0xFF 字节，用于让接收方的 FSK 解调器完成时钟同步。长度可由主站与设备协商，长前导抗干扰更好但开销更大。",
+      "points": [
+        "连续 0xFF",
+        "用于时钟同步"
+      ]
+    },
+    {
+      "key": "delim",
+      "name": "Start Delimiter",
+      "zh": "起始定界符",
+      "bits": "1 字节",
+      "group": "帧定界与寻址",
+      "color": "#1f639e",
+      "desc": "标志帧开始，并编码帧类型与物理层信息：0x02 是短帧请求，0x82 表示长帧，0x86 表示从设备突发模式。",
+      "points": [
+        "0x02 短帧请求",
+        "0x82 长帧"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "设备地址",
+      "bits": "1 或 5 字节",
+      "group": "帧定界与寻址",
+      "color": "#1f639e",
+      "desc": "短地址只用一个字节的低 4 位表示 0–15 号从站；长地址用 5 字节容纳 38 位唯一 ID，并带主机标志位区分主从。",
+      "points": [
+        "短地址 4 位",
+        "长地址 38 位唯一 ID"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Number",
+      "zh": "命令号",
+      "bits": "1 字节",
+      "group": "命令与长度",
+      "color": "#25808e",
+      "desc": "0–253 是标准命令，如读主变量、写量程；254/255 保留给设备专用命令。命令号决定数据区的格式与含义。",
+      "points": [
+        "标准命令 0–253",
+        "设备专用 254/255"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Byte Count",
+      "zh": "字节数",
+      "bits": "1 字节",
+      "group": "命令与长度",
+      "color": "#25808e",
+      "desc": "紧跟其后的数据区字节数。接收方按这个长度读取，响应帧里它还用来判断设备是否返回了更多数据。",
+      "points": [
+        "指示数据区长度",
+        "响应帧也有此字段"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Field",
+      "zh": "数据区",
+      "bits": "0–33 字节",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "命令的参数或返回值：主变量值、工程单位、量程上下限、设备状态等。格式由命令号对应的规范定义。",
+      "points": [
+        "格式由命令号决定",
+        "含变量值与状态"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "1 字节",
+      "group": "校验",
+      "color": "#a57322",
+      "desc": "从起始定界符到数据区末尾所有字节的纵向异或。接收方重算不一致就丢弃该帧，不向上层报告。",
+      "points": [
+        "纵向异或",
+        "不一致即丢弃"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "num": "03",
+      "title": "为什么现场总线这么多",
+      "en": "Why So Many Fieldbuses",
+      "intro": [
+        "现场总线的分裂是历史产物：不同厂商各自定义了物理层、帧格式与对象模型，设备一旦选型就被锁定在同一生态里。",
+        "工业以太网与 OPC UA 正在逐步收敛这一局面，但存量设备仍大量运行，网关与协议转换器在相当长时间内仍是刚需。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "发起方",
+          "主要阵地",
+          "物理层"
+        ],
+        "rows": [
+          [
+            "HART",
+            "Rosemount",
+            "过程仪表",
+            "4–20mA + FSK"
+          ],
+          [
+            "Foundation Fieldbus",
+            "FieldComm",
+            "流程工业",
+            "双绞线 H1 / 以太网 HSE"
+          ],
+          [
+            "S7comm",
+            "西门子",
+            "PLC 通信",
+            "RS-485 / 以太网"
+          ],
+          [
+            "FINS",
+            "欧姆龙",
+            "PLC 网络",
+            "RS-485 / 以太网"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hart",
+      "num": "04",
+      "title": "HART 与 4–20mA",
+      "en": "HART over Current Loop",
+      "intro": [
+        "4–20mA 电流环本身只传一个数值：4 mA 代表量程下限，20 mA 代表上限。HART 在这条线上叠加小幅高频 FSK 信号，数字通信不干扰模拟读数。",
+        "于是同一个两线制仪表既能被传统 PLC 当作模拟量读取，又能被手持器或资产管理系统读出型号、量程、诊断信息——这是它长盛不衰的原因。"
+      ],
+      "callout": {
+        "title": "突发模式",
+        "text": "HART 默认是主站请求、从站响应。设备进入突发模式后会主动连续发送测量值，适合手持调试，但同一回路不能有两个设备同时突发。"
+      }
+    },
+    {
+      "id": "proprietary",
+      "num": "05",
+      "title": "专有 PLC 协议",
+      "en": "Proprietary PLC Protocols",
+      "intro": [
+        "S7comm 是西门子 PLC 的专有协议，早期跑在 MPI/Profibus 上，后来封装进 TCP 的 ISO-on-TCP 连接。它读写 DB 块、输入映像区与输出映像区，是上位机与 S7 PLC 对话的主要方式。",
+        "FINS 是欧姆龙的对应方案，通过复杂指令帧访问 PLC 内存区。两者都不公开完整规范，第三方实现往往依赖逆向工程，互操作成本较高。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "S7comm",
+          "FINS",
+          "Foundation Fieldbus"
+        ],
+        "rows": [
+          [
+            "发起方",
+            "西门子",
+            "欧姆龙",
+            "FieldComm"
+          ],
+          [
+            "访问对象",
+            "DB / I / Q 区",
+            "PLC 内存地址",
+            "功能块参数"
+          ],
+          [
+            "开放性",
+            "专有",
+            "专有",
+            "开放标准"
+          ],
+          [
+            "典型承载",
+            "ISO-on-TCP",
+            "TCP / RS-485",
+            "H1 双绞线"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "现场总线家族横跨多层：HART 与 Foundation Fieldbus H1 定义了物理层到应用层；S7comm 与 FINS 主要是应用层协议，下面可以跑串口、Profibus 或 TCP/IP。",
+        "它们在上层通常接入 SCADA、DCS 或 OPC UA 服务器，由后者完成语义统一与数据上云。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "OPC UA · SCADA · DCS"
+        },
+        {
+          "label": "L7 · 专有应用",
+          "names": "S7comm · FINS · HART 命令 ← 当前主题"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "HART FSK · FF H1 · Profibus"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "4–20mA 电流环 · 双绞线 · RS-485"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "这四个协议分别代表叠加数字通信、全数字过程总线、厂商专有 PLC 通信与欧姆龙 PLC 网络，覆盖现场总线的主要形态。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "HART",
+        "可寻址远程传感器",
+        "在 4–20mA 上叠加 FSK 数字通信，兼容传统模拟仪表。",
+        "HART 7"
+      ],
+      [
+        "Foundation Fieldbus",
+        "基金会现场总线",
+        "全数字过程自动化总线，用功能块在现场完成控制。",
+        "FF H1 / HSE"
+      ],
+      [
+        "S7comm",
+        "西门子 S7 协议",
+        "访问西门子 PLC 数据块与映像区的专有通信协议。",
+        "Siemens"
+      ],
+      [
+        "FINS",
+        "FINS 协议",
+        "欧姆龙 PLC 的网络通信协议，支持内存读写与程序控制。",
+        "Omron"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "Modbus TCP",
+      "label": "Modbus TCP · 开放工业读写",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CAN",
+      "label": "CAN · 车载现场总线",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 实时以太网",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "OPC UA",
+      "label": "OPC UA · 语义统一",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "RS-485",
+      "label": "RS-485 · 差分串行",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "HART 7 Specification · FF-8050 · Siemens S7 Protocol · OMRON FINS"
+}

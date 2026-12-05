@@ -1,0 +1,127 @@
+{
+  "file": "igmp.html",
+  "abbr": "IGMP",
+  "titleCn": "互联网组管理协议",
+  "eyebrow": "Internet Group Management Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 3 / IGMP",
+  "tagline": "组播要高效，路由器得先知道谁想听。IGMP 就是主机向路由器「报名入组」的机制——一句报告，决定组播流该往哪条链路转发。",
+  "facts": [
+    ["协议族", "TCP/IP"],
+    ["OSI 层次", "第 3 层 · 网络层"],
+    ["标准", "RFC 3376（v3）"],
+    ["发布", "2002 年 10 月"],
+    ["封装", "直接封装在 IP 中"],
+    ["协议号", "IP Protocol = 2"]
+  ],
+  "overview": {
+    "paras": [
+      "IGMP 是 IPv4 组播的<strong>成员管理协议</strong>。组播要高效工作，路由器必须知道每条链路上是否有人想接收某个组——IGMP 就是主机向路由器「报名」的机制。",
+      "主机通过 IGMP 加入或离开组播组，路由器周期性查询以维护成员关系，从而<strong>只在需要的链路上转发</strong>组播流量，避免带宽浪费。"
+    ],
+    "callout": {
+      "title": "IGMP 只管本地链路",
+      "text": "IGMP 运行在<strong>主机与直连路由器之间</strong>，只反映本地链路的成员情况。组播数据如何在整个网络中路由，是 PIM、OSPF 等组播路由协议的事。"
+    }
+  },
+  "format": {
+    "title": "IGMPv2 报文格式",
+    "en": "IGMP Message Format",
+    "intro": [
+      "IGMP 报文直接封装在 IP 数据报中（协议号 2），长度固定为 <em>8 字节</em>。下图为 IGMPv2 查询 / 报告报文的通用结构，四个字段各司其职。"
+    ],
+    "diagramTitle": "IGMPV2 MESSAGE · 8 BYTES / 64 BITS",
+    "diagramSub": "每格 1 bit · 每行 32 bit · 共 8 字节",
+    "maxBits": 32,
+    "rows": [
+      [
+        { "key": "type", "name": "Type", "bits": "8 bit", "span": 8, "color": "#1f639e" },
+        { "key": "max-resp", "name": "Max Resp Time", "bits": "8 bit", "span": 8, "color": "#1f639e" },
+        { "key": "checksum", "name": "Checksum", "bits": "16 bit", "span": 16, "color": "#1f639e" }
+      ],
+      [
+        { "key": "group-addr", "name": "Group Address", "bits": "32 bit", "span": 32, "color": "#74569c" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "通用头部" },
+      { "color": "#74569c", "label": "组地址" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type", "name": "Type", "zh": "类型", "bits": "8 bit", "group": "通用头部", "color": "#1f639e",
+      "desc": "报文类型。<em>0x11 = 成员查询</em>（路由器发出）、<em>0x16 = v2 成员报告</em>（主机发出）、<em>0x17 = 离开组</em>。三种类型驱动了完整的加入 / 维护 / 离开流程。",
+      "points": ["0x11 查询 · 0x16 报告 · 0x17 离开", "IGMPv3 报告统一为 0x22"]
+    },
+    {
+      "key": "max-resp", "name": "Max Resp Time", "zh": "最大响应时间", "bits": "8 bit", "group": "通用头部", "color": "#1f639e",
+      "desc": "最大响应时间，以 <em>0.1 秒</em>为单位。查询报文指定主机必须在多长时间内应答，主机在此范围内随机选择回复时刻，从而<strong>抑制</strong>同组多台主机同时回复造成的应答风暴。",
+      "points": ["单位 0.1 秒", "随机化应答、避免风暴"]
+    },
+    {
+      "key": "checksum", "name": "Checksum", "zh": "校验和", "bits": "16 bit", "group": "通用头部", "color": "#1f639e",
+      "desc": "覆盖整个 8 字节 IGMP 报文的 16 位反码校验和。",
+      "points": ["覆盖 8 字节报文", "计算时本字段先置 0"]
+    },
+    {
+      "key": "group-addr", "name": "Group Address", "zh": "组播组地址", "bits": "32 bit", "group": "组地址", "color": "#74569c",
+      "desc": "组播组地址。通用查询时填 <em>0.0.0.0</em>，特定组查询时填具体组地址；成员报告中填要加入的组，离开报文中填要退出的组。",
+      "points": ["通用查询填 0.0.0.0", "报告 / 离开填具体组地址"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow", "num": "03", "title": "加入与离开流程", "en": "Join and Leave",
+      "intro": [
+        "路由器周期性（默认每 125 秒）向所有主机组 <em>224.0.0.1</em> 发送成员查询。想加入某组的主机在随机延时后回送报告；同一链路上其他同组主机收到报告后<strong>取消自己的应答</strong>，避免重复。",
+        "主机离开时发送离开报文，路由器随即发出特定组查询，确认链路上是否还有该组的其他成员——没有才停止向这条链路转发。"
+      ]
+    },
+    {
+      "id": "multicast", "num": "04", "title": "组播地址与 MAC 映射", "en": "Multicast Addressing",
+      "intro": [
+        "IPv4 组播使用 D 类地址 <em>224.0.0.0/4</em>。在以太网中，组播 IP 的低 23 位被映射到 MAC 地址 <em>01:00:5e:xx:xx:xx</em>。由于 32 位 IP 只有 23 位进入 MAC，会有 32 个 IP 组共享同一个 MAC 地址的可能，需要主机层再过滤。"
+      ],
+      "protoGrid": [
+        { "num": "224.0.0.1", "nm": "All Systems · 所有主机" },
+        { "num": "224.0.0.2", "nm": "All Routers · 所有路由器" },
+        { "num": "224.0.0.5", "nm": "OSPF · OSPF 路由器" },
+        { "num": "224.0.0.9", "nm": "RIPv2 · 路由协议" },
+        { "num": "224.0.0.251", "nm": "mDNS · 组播 DNS" },
+        { "num": "239.0.0.0/8", "nm": "Administrative · 管理作用域" }
+      ]
+    },
+    {
+      "id": "snooping", "num": "05", "title": "IGMP Snooping", "en": "IGMP Snooping",
+      "intro": [
+        "二层交换机默认会把组播帧泛洪到所有端口。开启 <strong>IGMP Snooping</strong> 后，交换机监听主机与路由器之间的 IGMP 报文，建立「组地址 → 端口」映射表，从而<strong>只向真正有成员的端口</strong>转发组播帧，显著节省带宽。"
+      ],
+      "callout": {
+        "title": "与 MLD 的关系",
+        "text": "IPv6 网络中，IGMP 的职责由 <strong>MLD</strong>（组播监听发现，基于 ICMPv6）承担，功能与 IGMPv2 / v3 一一对应。"
+      }
+    },
+    {
+      "id": "encap", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "IGMP 直接封装在 IP 数据报中（协议号 2），与 ICMP、IPsec 同为 IP 层的配套协议。组播数据面的传输通常承载在 UDP 之上，而 IGMP 只负责控制面的成员管理。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "视频会议 · IPTV · 组播应用" },
+        { "label": "L4 · 传输", "names": "UDP · RTP（组播常用）" },
+        { "label": "L3 · 网络", "names": "IPv4 · ICMP · IGMP ← 当前协议", "focus": true },
+        { "label": "L2 · 链路", "names": "Ethernet · IGMP Snooping 交换机" }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    { "abbr": "IPv4", "label": "IPv4 · 承载 IGMP", "color": "#1f639e" },
+    { "abbr": "MLD", "label": "MLD · IPv6 版本", "color": "#25808e" },
+    { "abbr": "ICMP", "label": "ICMP · 控制报文", "color": "#74569c" },
+    { "abbr": "UDP", "label": "UDP · 组播承载", "color": "#4a64ad" },
+    { "abbr": "RTP", "label": "RTP · 实时传输", "color": "#a84270" },
+    { "abbr": "IPv6", "label": "IPv6 · 下一代 IP", "color": "#1f639e" }
+  ],
+  "reference": "RFC 3376 · RFC 2236"
+}

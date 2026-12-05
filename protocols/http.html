@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP · 超文本传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / HTTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Hypertext Transfer Protocol</div>
+      <h1>HTTP <span>超文本传输协议</span></h1>
+      <p class="hero-tagline">一次点击背后的一问一答。HTTP 用简单的请求—响应模型撑起了整个 Web，从纯文本网页到视频流与 AI API，它始终是互联网最通用的应用语言。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 9110 / RFC 9112</dd></div><div class="fact-row"><dt>发布</dt><dd>1991 年（HTTP/0.9）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>80（HTTPS 为 443）</dd></div><div class="fact-row"><dt>报文形式</dt><dd>ASCII 文本（HTTP/2 起为二进制帧）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>HTTP 是<strong>客户端—服务器</strong>模型的请求/响应协议。客户端发出请求报文（要什么），服务器回以响应报文（给什么）。它本身<strong>无状态</strong>——每个请求独立处理，服务器不会主动记住上一次请求。</p><p>正是这种简单性让它极易扩展。URL、方法、状态码、头部字段构成了可自由组合的表达空间；Cookie、缓存与代理机制则在不破坏无状态模型的前提下，补上了会话与性能。</p></div><div class="callout"><b>HTTP 与 HTTPS 不是两个协议：</b>HTTPS 就是<strong>HTTP over TLS</strong>：在 HTTP 与 TCP 之间插入一层 TLS 加密与应用层身份认证。协议语义完全相同，只是传输被加密，端口从 80 换成 443。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HTTP 请求报文结构</h2><span class="section-en">HTTP Request Message</span></div>
+    <div class="prose"><p>HTTP/1.1 报文是<strong>纯文本</strong>：起始行、若干头部字段、一个空行、可选的消息正文，各部分以 CRLF（<code>\r\n</code>）分隔。响应报文结构相同，只是起始行换成状态行。</p><p>文本协议没有位级布局，下图方块采用<strong>视觉跨度</strong>表示各部分的相对位置，宽度不代表字节数。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HTTP/1.1 REQUEST · TEXT MESSAGE</div>
+          <div class="diagram-sub">文本协议 · 方块为视觉跨度 · CRLF 分隔 · 正文可选</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="method" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Method">Method</span><span class="fbits">令牌</span></div><div class="bit" data-field="target" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Request Target">Request Target</span><span class="fbits">URI</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="HTTP-Version">HTTP-Version</span><span class="fbits">令牌</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="host" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Host">Host</span><span class="fbits">头部</span></div><div class="bit" data-field="accept" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Accept">Accept</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="content-type" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits">头部</span></div><div class="bit" data-field="cookie" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Cookie">Cookie</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="blank" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="空行 CRLF">空行 CRLF</span><span class="fbits">2 字节</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Message Body">Message Body</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>请求起始行</span><span style="--c:#25808e"><i></i>通用头部</span><span style="--c:#74569c"><i></i>实体与状态头部</span><span style="--c:#8396a9"><i></i>分隔符</span><span style="--c:#a84270"><i></i>消息正文</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "method",
+      "name": "Method",
+      "zh": "请求方法",
+      "bits": "令牌",
+      "group": "请求起始行",
+      "color": "#1f639e",
+      "desc": "大小写敏感的令牌，声明要对资源执行什么操作。常见值：<em>GET</em> 读取、<em>POST</em> 提交、<em>PUT</em> 整体更新、<em>PATCH</em> 部分更新、<em>DELETE</em> 删除、<em>HEAD</em> 只要头部。",
+      "points": [
+        "GET / POST / PUT / DELETE / PATCH",
+        "HEAD 只返回头部，常用于探测"
+      ]
+    },
+    {
+      "key": "target",
+      "name": "Request Target",
+      "zh": "请求目标",
+      "bits": "URI",
+      "group": "请求起始行",
+      "color": "#1f639e",
+      "desc": "通常是路径加查询串，如 <code>/api/users?id=42</code>。代理场景中会发送完整绝对 URI，CONNECT 方法则只发送 <code>host:port</code>。",
+      "points": [
+        "常见为路径 + 查询参数",
+        "代理场景下为绝对 URI"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "HTTP-Version",
+      "zh": "协议版本",
+      "bits": "令牌",
+      "group": "请求起始行",
+      "color": "#1f639e",
+      "desc": "如 <code>HTTP/1.1</code>。版本决定报文语法与连接行为。HTTP/2 与 HTTP/3 不再使用这行文本，而是用二进制帧承载等价的语义。",
+      "points": [
+        "HTTP/1.1 为最常见的文本版本",
+        "HTTP/2+ 改用二进制帧"
+      ]
+    },
+    {
+      "key": "host",
+      "name": "Host",
+      "zh": "主机",
+      "bits": "头部字段",
+      "group": "通用头部",
+      "color": "#25808e",
+      "desc": "HTTP/1.1 <strong>强制要求</strong>的头部，指明目标主机名与端口。它让一台服务器能按域名托管多个站点（虚拟主机），是共享 IP 时代的关键设计。",
+      "points": [
+        "HTTP/1.1 必填",
+        "实现基于域名的虚拟主机"
+      ]
+    },
+    {
+      "key": "accept",
+      "name": "Accept",
+      "zh": "可接受类型",
+      "bits": "头部字段",
+      "group": "通用头部",
+      "color": "#25808e",
+      "desc": "客户端声明能接受的响应媒体类型及优先级，如 <code>text/html, application/json;q=0.9</code>。服务器据此做<strong>内容协商</strong>，返回最合适的表示形式。",
+      "points": [
+        "用 q 值表示偏好权重",
+        "服务器据此做内容协商"
+      ]
+    },
+    {
+      "key": "content-type",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "头部字段",
+      "group": "实体与状态头部",
+      "color": "#74569c",
+      "desc": "说明正文的 MIME 类型与字符编码，如 <code>application/json; charset=utf-8</code>。有请求体的请求（POST/PUT）通常必须携带，否则服务器可能无法正确解析。",
+      "points": [
+        "MIME 类型 + 可选 charset",
+        "携带正文时通常必填"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Cookie",
+      "zh": "Cookie",
+      "bits": "头部字段",
+      "group": "实体与状态头部",
+      "color": "#74569c",
+      "desc": "携带服务器先前通过 <code>Set-Cookie</code> 下发的状态片段。它是 HTTP 保持会话、记住登录态的主要手段——服务器本身仍然是无状态的。",
+      "points": [
+        "由服务器 Set-Cookie 写入",
+        "用于在无状态协议上维持会话"
+      ]
+    },
+    {
+      "key": "blank",
+      "name": "Empty Line",
+      "zh": "空行分隔符",
+      "bits": "CRLF CRLF",
+      "group": "分隔符",
+      "color": "#8396a9",
+      "desc": "一个仅含 CRLF 的空行，标志<strong>头部结束、正文开始</strong>。解析器靠它判断哪里该停止读取头部——这个极简设计是 HTTP 报文可流式解析的基础。",
+      "points": [
+        "标志头部结束",
+        "正文长度由 Content-Length 或分块编码决定"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Message Body",
+      "zh": "消息正文",
+      "bits": "变长 / 可选",
+      "group": "消息正文",
+      "color": "#a84270",
+      "desc": "实际传输的数据，可以是 JSON、表单、文件二进制等。长度由 <code>Content-Length</code> 声明，或使用 <code>Transfer-Encoding: chunked</code> 分块流式发送。GET 请求通常没有正文。",
+      "points": [
+        "Content-Length 或 chunked 分块",
+        "GET / HEAD 通常无正文"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="methods">
+      <div class="section-head"><span class="section-num">03</span><h2>请求方法与语义</h2><span class="section-en">Request Methods</span></div><div class="prose"><p>方法定义了请求的<strong>意图</strong>。RESTful API 用它把「对资源做什么」表达清楚：安全方法不改变服务器状态，幂等方法多次执行效果相同。</p></div><table class="addr-table"><thead><tr><th>方法</th><th>语义</th><th>安全</th><th>幂等</th></tr></thead><tbody><tr><td>GET</td><td>获取资源表示</td><td>是</td><td>是</td></tr><tr><td>HEAD</td><td>只取头部，不取正文</td><td>是</td><td>是</td></tr><tr><td>POST</td><td>提交数据 / 触发处理</td><td>否</td><td>否</td></tr><tr><td>PUT</td><td>整体替换目标资源</td><td>否</td><td>是</td></tr><tr><td>PATCH</td><td>部分修改资源</td><td>否</td><td>否</td></tr><tr><td>DELETE</td><td>删除资源</td><td>否</td><td>是</td></tr><tr><td>OPTIONS</td><td>查询可用方法与能力</td><td>是</td><td>是</td></tr></tbody></table></section>
+  <section class="section" id="status">
+      <div class="section-head"><span class="section-num">04</span><h2>响应状态码</h2><span class="section-en">Status Codes</span></div><div class="prose"><p>响应状态行的第一位数字定义类别，后两位是具体原因。记住五个类别，就能读懂绝大多数请求结果：</p></div><table class="addr-table"><thead><tr><th>类别</th><th>含义</th><th>典型例子</th></tr></thead><tbody><tr><td>1xx</td><td>信息性：请求已收到，继续处理</td><td>100 Continue · 101 Switching Protocols</td></tr><tr><td>2xx</td><td>成功：请求已被正常处理</td><td>200 OK · 201 Created · 204 No Content</td></tr><tr><td>3xx</td><td>重定向：需要进一步操作</td><td>301 永久 · 302 临时 · 304 未修改</td></tr><tr><td>4xx</td><td>客户端错误：请求有问题</td><td>400 Bad Request · 401 未授权 · 404 未找到 · 429 限流</td></tr><tr><td>5xx</td><td>服务端错误：处理失败</td><td>500 内部错误 · 502 网关错误 · 503 不可用</td></tr></tbody></table></section>
+  <section class="section" id="evolution">
+      <div class="section-head"><span class="section-num">05</span><h2>版本演进</h2><span class="section-en">Protocol Evolution</span></div><div class="prose"><p>HTTP/1.1 用<strong>持久连接</strong>复用 TCP，但同一连接上的请求仍要串行等待，形成队头阻塞。HTTP/2 引入二进制分帧与多路复用，多条流在同一连接上并行交错，并用 HPACK 压缩重复头部。</p><p>HTTP/3 则把底座换成 <strong>QUIC</strong>：基于 UDP 内建 TLS 1.3，连接建立只需 0–1 RTT，某条流丢包不会阻塞其他流，网络切换时连接还能迁移。</p></div><table class="addr-table"><thead><tr><th>版本</th><th>承载</th><th>关键改进</th><th>主要问题</th></tr></thead><tbody><tr><td>HTTP/1.0</td><td>TCP</td><td>每请求新建连接</td><td>握手开销大</td></tr><tr><td>HTTP/1.1</td><td>TCP</td><td>持久连接、管道化、Host</td><td>队头阻塞</td></tr><tr><td>HTTP/2</td><td>TCP</td><td>多路复用、HPACK、服务器推送</td><td>TCP 层队头阻塞仍在</td></tr><tr><td>HTTP/3</td><td>QUIC/UDP</td><td>0-RTT、流级独立、连接迁移</td><td>部署与中间设备兼容</td></tr></tbody></table></section>
+  <section class="section" id="stateless">
+      <div class="section-head"><span class="section-num">06</span><h2>无状态、Cookie 与缓存</h2><span class="section-en">State and Caching</span></div><div class="prose"><p>无状态让 HTTP 易于横向扩展——任何服务器都能处理任何请求。但现实应用需要记住登录态，于是有了 <strong>Cookie / Session</strong>：服务器通过 <code>Set-Cookie</code> 写入标识，浏览器后续请求自动带回。</p><p>缓存则由 <code>Cache-Control</code>、<code>ETag</code>、<code>Last-Modified</code> 等头部控制。条件请求让客户端只在资源真的变化时才下载正文，极大节省带宽。</p></div><div class="callout"><b>JWT 不是 Cookie 的替代品：</b>JWT 把状态<strong>自包含地签在令牌里</strong>，服务器无需存 Session；Cookie 只是一个传输容器。二者解决的是不同层面的问题——JWT 通常仍然通过 Cookie 或 Authorization 头部传递。</div></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>HTTP 位于应用层，向下依赖可靠的传输：HTTP/1.1 与 HTTP/2 跑在 TCP 上，加密版本插入 TLS；HTTP/3 跑在 QUIC 上，TLS 1.3 被内建其中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP ← 当前协议 · gRPC · WebSocket · GraphQL</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">TLS（HTTPS）· 可选，HTTP/3 内建</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP（H1/H2）· QUIC/UDP（H3）</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>HTTP 的七个节点其实共享同一套请求—响应语义：版本升级改变的是<strong>承载与编码</strong>，不是方法、状态码与头部体系。本节把它们收在一处对照，避免把同一个协议读成七个陌生的名字。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>HTTP/2</td><td>超文本传输协议 2</td><td>多路复用与头部压缩，二进制分帧。</td><td>RFC 9113</td></tr><tr><td>HTTP/3</td><td>超文本传输协议 3</td><td>基于 QUIC，0-RTT 建连并避免队头阻塞。</td><td>RFC 9114</td></tr><tr><td>HTTPS</td><td>安全超文本传输</td><td>HTTP over TLS，提供加密与身份认证。</td><td>RFC 9110</td></tr><tr><td>WebSocket</td><td>全双工通信协议</td><td>单条 TCP 连接上的双向实时通信。</td><td>RFC 6455</td></tr><tr><td>gRPC</td><td>高性能 RPC 框架</td><td>HTTP/2 + Protocol Buffers，云原生常用。</td><td>gRPC</td></tr><tr><td>GraphQL</td><td>API 查询语言</td><td>客户端按需声明所需数据的查询运行时。</td><td>—</td></tr><tr><td>SOAP</td><td>简单对象访问协议</td><td>基于 XML 的 Web Service 消息交换。</td><td>W3C</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · HTTP/1 与 2 底座</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · HTTPS 加密层</a><a class="rel-chip" style="--c:#a57322" href="/#p=QUIC"><span class="rdot"></span>QUIC · HTTP/3 底座</a><a class="rel-chip" style="--c:#25808e" href="/#p=HTTP%2F2"><span class="rdot"></span>HTTP/2 · 多路复用</a><a class="rel-chip" style="--c:#25808e" href="/#p=HTTP%2F3"><span class="rdot"></span>HTTP/3 · 新版协议</a><a class="rel-chip" style="--c:#4a64ad" href="/#p=HTTPS"><span class="rdot"></span>HTTPS · 加密 Web</a><a class="rel-chip" style="--c:#74569c" href="/#p=DNS"><span class="rdot"></span>DNS · 解析目标主机</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 9110 · RFC 9112 · RFC 9113 · RFC 9114</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

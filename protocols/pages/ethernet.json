@@ -1,0 +1,452 @@
+{
+  "file": "ethernet.html",
+  "abbr": "Ethernet",
+  "titleCn": "以太网",
+  "eyebrow": "Ethernet / IEEE 802.3",
+  "crumb": "TCP/IP SUITE / LAYER 2 / ETHERNET",
+  "tagline": "最广泛使用的局域网技术。它定义了比特如何在导线上变成「帧」，以及多个设备如何共享同一条链路——是 IP 数据报真正跑起来的地基。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · IEEE 802"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层 · 数据链路层"
+    ],
+    [
+      "标准",
+      "IEEE 802.3"
+    ],
+    [
+      "发布",
+      "1973 年提出 · 1985 年标准化"
+    ],
+    [
+      "帧长度",
+      "64 – 1518 字节"
+    ],
+    [
+      "地址长度",
+      "48 bit（6 字节 MAC）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "以太网由 Bob Metcalfe 在 1973 年提出，最初是为了让同一栋楼里的多台计算机共享一根同轴电缆。它的核心思想极其朴素：<strong>大家都在听，谁想说话先看线路空不空</strong>。这套机制叫 CSMA/CD。",
+      "如今的以太网早已从共享总线变成交换式全双工点对点链路，但帧格式几乎没变。它承载了绝大多数 IP 流量——你发出的每一个网页请求，最终都被封装进一个个以太网帧。"
+    ],
+    "callout": {
+      "title": "设计取舍",
+      "text": "以太网只管「同一条链路内」的交付，用 MAC 地址寻址，不保证送达、不保证顺序。可靠性和跨网络路由交给上层。这种简单性正是它胜过令牌环等更复杂方案的原因。"
+    }
+  },
+  "format": {
+    "title": "以太网帧格式",
+    "en": "Ethernet II Frame",
+    "intro": [
+      "一个以太网 II 帧由<strong>帧头、数据和帧校验</strong>三部分构成。前导码与帧起始符属于物理层，用于时钟同步，不计入帧长；从目的 MAC 到 FCS 才是链路层帧，长度在 64–1518 字节之间。"
+    ],
+    "diagramTitle": "ETHERNET II FRAME · BYTE LAYOUT",
+    "diagramSub": "字段宽度经视觉放大以便阅读 · 方块内标注真实字节数 · 虚线块为物理层附加部分",
+    "hideRuler": true,
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "Preamble",
+          "bits": "7 B",
+          "span": 5,
+          "color": "#8396a9",
+          "optional": true
+        },
+        {
+          "key": "sfd",
+          "name": "SFD",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#8396a9",
+          "optional": true
+        },
+        {
+          "key": "dest-mac",
+          "name": "Dest MAC",
+          "bits": "6 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "src-mac",
+          "name": "Source MAC",
+          "bits": "6 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ethertype",
+          "name": "EtherType",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "46–1500 B",
+          "span": 5,
+          "color": "#4a64ad"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#4a64ad"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#8396a9",
+        "label": "物理层同步"
+      },
+      {
+        "color": "#1f639e",
+        "label": "寻址"
+      },
+      {
+        "color": "#25808e",
+        "label": "类型标识"
+      },
+      {
+        "color": "#4a64ad",
+        "label": "数据与校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "7 字节",
+      "group": "物理层同步",
+      "color": "#8396a9",
+      "desc": "连续 7 字节的 <em>10101010</em> 交替比特串。它的作用是让接收方的时钟与发送方同步——在真正的帧到来前先「对表」。",
+      "points": [
+        "由物理层添加，不计入以太网帧长",
+        "交替信号产生规律跳变，便于锁相环同步"
+      ]
+    },
+    {
+      "key": "sfd",
+      "name": "SFD",
+      "zh": "帧起始定界符",
+      "bits": "1 字节",
+      "group": "物理层同步",
+      "color": "#8396a9",
+      "desc": "固定为 <em>10101011</em>，最后两位连续为 1，标志「接下来的字节就是帧的真正起点」。接收方看到它就开始按帧格式解析。",
+      "points": [
+        "前导码 7 字节 + SFD 1 字节 = 8 字节同步头",
+        "仍属物理层，不计入 64 字节最小帧长"
+      ]
+    },
+    {
+      "key": "dest-mac",
+      "name": "Destination MAC",
+      "zh": "目的 MAC 地址",
+      "bits": "6 字节 · 48 bit",
+      "group": "寻址",
+      "color": "#1f639e",
+      "desc": "接收方的硬件地址。可以是<em>单播</em>（特定网卡）、<em>组播</em>（一组网卡）或<em>广播</em>（FF:FF:FF:FF:FF:FF，同一网段所有网卡）。交换机正是读这个字段来决定从哪个端口转发。",
+      "points": [
+        "第一字节最低位 I/G：0=单播，1=组播",
+        "全 FF 为广播地址，二层范围内 flooding"
+      ]
+    },
+    {
+      "key": "src-mac",
+      "name": "Source MAC",
+      "zh": "源 MAC 地址",
+      "bits": "6 字节 · 48 bit",
+      "group": "寻址",
+      "color": "#1f639e",
+      "desc": "发送方网卡的硬件地址。前 3 字节是厂商 OUI（组织唯一标识符），后 3 字节由厂商自行分配，理论上全球唯一。交换机据此学习「哪个 MAC 在哪个端口」。",
+      "points": [
+        "第一字节次低位 U/L：0=全局唯一，1=本地管理",
+        "网卡可改 MAC，因此地址并非身份凭证"
+      ]
+    },
+    {
+      "key": "ethertype",
+      "name": "EtherType",
+      "zh": "类型 / 长度",
+      "bits": "2 字节",
+      "group": "类型标识",
+      "color": "#25808e",
+      "desc": "指明数据字段里装的是什么协议。<em>0x0800 = IPv4、0x86DD = IPv6、0x0806 = ARP</em>。当值小于等于 1500 时，它表示数据字段的长度（IEEE 802.3 格式）。",
+      "points": [
+        "接收方靠它决定把载荷交给哪个上层模块",
+        "大于 0x0600 一般解释为类型，否则为长度"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "数据载荷",
+      "bits": "46 – 1500 字节",
+      "group": "数据与校验",
+      "color": "#4a64ad",
+      "desc": "承载的上层数据，通常是完整的 IP 数据报。下限 46 字节是为了满足<strong>最小帧长 64 字节</strong>的要求——不足时由设备填充。上限 1500 字节就是常说的 MTU。",
+      "points": [
+        "1500 字节是标准以太网 MTU",
+        " jumbo frame 可到 9000 字节，需全网设备支持"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "数据与校验",
+      "color": "#4a64ad",
+      "desc": "32 位 <em>CRC 循环冗余校验</em>，覆盖从目的 MAC 到数据字段的全部内容。接收方重新计算并比对，不一致就静默丢弃这帧——以太网不会通知发送方，重传交给上层（如 TCP）。",
+      "points": [
+        "只能检错，不能纠错",
+        "校验失败直接丢帧，属于「尽力而为」交付"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "mac",
+      "num": "03",
+      "title": "MAC 地址体系",
+      "en": "MAC Addressing",
+      "intro": [
+        "MAC 地址是 48 位二进制数，写成 6 组十六进制，如 <code>00:1A:2B:3C:4D:5E</code>。前 24 位是厂商 OUI，由 IEEE 统一分配；后 24 位由厂商自行编号。",
+        "两个特殊位决定了地址的性质：最低位的 <strong>I/G 位</strong>区分单播与组播，次低位的 <strong>U/L 位</strong>区分全局唯一与本地管理。"
+      ],
+      "table": {
+        "head": [
+          "地址类型",
+          "特征",
+          "用途"
+        ],
+        "rows": [
+          [
+            "单播",
+            "I/G=0，指向单一网卡",
+            "日常通信的目标地址"
+          ],
+          [
+            "组播",
+            "I/G=1，指向一组网卡",
+            "IPv4 组播映射、STP、LLDP"
+          ],
+          [
+            "广播",
+            "FF:FF:FF:FF:FF:FF",
+            "ARP 请求、DHCP 发现"
+          ],
+          [
+            "本地管理",
+            "U/L=1",
+            "虚拟机、容器、手工改写"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "csma",
+      "num": "04",
+      "title": "共享介质与 CSMA/CD",
+      "en": "CSMA/CD",
+      "intro": [
+        "早期以太网是<strong>共享总线</strong>：所有网卡连在同一根电缆上，同一时刻只能有一台发送。CSMA/CD 的规则可以概括为四句话：<em>先听后发、边听边发、冲突停发、随机重发</em>。",
+        "发送前先侦听载波，空闲才发；发送中持续检测，若发现电压异常（两个信号叠加）就判定冲突，立即停止并发送拥塞信号，然后按<strong>二进制指数退避</strong>算法随机等待再试。"
+      ],
+      "callout": {
+        "title": "为什么最小帧长是 64 字节",
+        "text": "信号在最远两端传播需要时间。若帧太短，发送方可能在冲突信号传回来之前就已发完，误以为发送成功。64 字节是以太网最大直径下保证「发送期间一定能检测到冲突」的下限——去掉 18 字节帧头尾，所以数据字段至少要 46 字节。"
+      }
+    },
+    {
+      "id": "switch",
+      "num": "05",
+      "title": "从集线器到交换机",
+      "en": "Switching",
+      "intro": [
+        "集线器（Hub）工作在物理层，收到信号就向所有端口广播，所有网卡共享带宽且冲突域相通。交换机（Switch）工作在数据链路层，它读取每帧的源 MAC 与目的 MAC，逐步建立<strong>MAC 地址表</strong>，只把帧转发到目标端口。",
+        "现代交换机是全双工的：每个端口是一个独立的冲突域，收发可以同时进行，CSMA/CD 实际上已不再使用。这也让千兆、万兆以太网成为可能。"
+      ],
+      "protoGrid": [
+        {
+          "num": "0x0800",
+          "nm": "IPv4 · 网际协议"
+        },
+        {
+          "num": "0x86DD",
+          "nm": "IPv6 · 下一代 IP"
+        },
+        {
+          "num": "0x0806",
+          "nm": "ARP · 地址解析"
+        },
+        {
+          "num": "0x8100",
+          "nm": "802.1Q · VLAN 标签"
+        },
+        {
+          "num": "0x8847",
+          "nm": "MPLS · 多协议标签交换"
+        },
+        {
+          "num": "0x88CC",
+          "nm": "LLDP · 链路层发现"
+        }
+      ]
+    },
+    {
+      "id": "encap",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "以太网处在水链路层：它把上层交来的 IP 数据报封装成帧，加上 MAC 地址与校验，再通过物理层变成电信号或光信号发送出去。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · SMTP · MQTT"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · UDP · SCTP"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6 · ICMP · ARP"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet  ← 当前协议 · 邻居：VLAN · PPP · Wi-Fi · STP"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "1000BASE-T · 10GBASE-T · 光纤",
+          "focus": true
+        }
+      ]
+    }
+  ],
+  "relatedNum": "8",
+  "related": [
+    {
+      "abbr": "ARP",
+      "label": "ARP · 地址解析",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPv4",
+      "label": "IPv4 · 网际协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 虚拟局域网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "STP",
+      "label": "STP · 生成树",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LACP",
+      "label": "LACP · 链路聚合",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LLDP",
+      "label": "LLDP · 链路发现",
+      "color": "#a84270"
+    },
+    {
+      "abbr": "1000BASE-T",
+      "label": "1000BASE-T · 千兆物理层",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "PPPoE",
+      "label": "PPPoE · 以太网承载 PPP",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.3 · RFC 894",
+  "variants": {
+    "num": "7",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "VLAN 做逻辑分段，STP 族消除二层环路，LACP 捆绑链路，LLDP/CDP 发现邻居，VXLAN 把二层扩展到 IP 之上——都是以以太网帧为基础的现代网络基石。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "VLAN",
+        "虚拟局域网",
+        "通过 802.1Q 标签在同一物理网络分段。",
+        "IEEE 802.1Q"
+      ],
+      [
+        "STP",
+        "生成树协议",
+        "阻塞冗余链路消除二层环路。",
+        "IEEE 802.1D"
+      ],
+      [
+        "RSTP",
+        "快速生成树协议",
+        "收敛速度更快的多实例生成树。",
+        "IEEE 802.1w"
+      ],
+      [
+        "MSTP",
+        "多生成树协议",
+        "按 VLAN 组计算多棵生成树。",
+        "IEEE 802.1s"
+      ],
+      [
+        "LACP",
+        "链路聚合控制协议",
+        "动态捆绑多条物理链路。",
+        "IEEE 802.3ad"
+      ],
+      [
+        "LLDP",
+        "链路层发现协议",
+        "邻居设备发现与拓扑展示。",
+        "IEEE 802.1AB"
+      ],
+      [
+        "CDP",
+        "思科发现协议",
+        "Cisco 设备的邻居发现协议。",
+        "Cisco"
+      ],
+      [
+        "VXLAN",
+        "虚拟可扩展局域网",
+        "二层帧封装在 UDP 中，支撑大二层网络。",
+        "RFC 7348"
+      ]
+    ]
+  }
+}

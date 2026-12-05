@@ -1,0 +1,216 @@
+{
+  "file": "can.html",
+  "abbr": "CAN",
+  "titleCn": "控制器局域网络",
+  "eyebrow": "CAN: Controller Area Network",
+  "crumb": "INDUSTRIAL / LAYER 1 / CAN",
+  "tagline": "两根线撑起整车通信。CAN 用非破坏性仲裁与强大的错误检测，成为汽车与工业现场最可靠的串行总线。",
+  "facts": [
+    ["协议族", "工业控制"],
+    ["OSI 层次", "第 1 / 2 层"],
+    ["标准", "ISO 11898"],
+    ["速率", "125 kbps – 1 Mbps"],
+    ["帧长度", "0 – 8 字节数据"],
+    ["后继", "CAN FD · CAN XL"]
+  ],
+  "overview": {
+    "paras": [
+      "CAN 是<strong>多主串行总线</strong>：任何节点都可以在总线空闲时发起通信，不需要中央控制器轮询。双绞线上的差分信号让它在强电磁干扰的发动机舱里依然可靠。",
+      "当多个节点同时发送时，CAN 用标识符逐位仲裁——ID 数值越小优先级越高。低优先级节点在发现自己「输」的那一刻立即转为接收，不破坏胜出者的帧，也不浪费重传时间。"
+    ],
+    "callout": {
+      "title": "错误检测非常彻底",
+      "text": "CAN 同时用 CRC、位填充、帧格式与 ACK 四种机制检错。任何节点发现错误就发出错误帧，让全网一起丢弃这一帧，保证所有节点状态一致。"
+    }
+  },
+  "format": {
+    "title": "CAN 2.0A 标准数据帧",
+    "en": "CAN 2.0A Data Frame",
+    "intro": [
+      "标准数据帧由帧起始、仲裁场、控制场、数据场、CRC 场、应答场与帧结束组成。下图中 1–4 位的小字段做了<strong>视觉放大</strong>，方便点击；不代表真实位宽比例。",
+      "标识符的 11 位被拆成两段展示，便于看清仲裁字段的排列。"
+    ],
+    "diagramTitle": "CAN 2.0A · DATA FRAME · ISO 11898",
+    "diagramSub": "11 位标识符 · 控制 · 数据 · CRC · 应答 · 帧结束",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        { "key": "sof", "name": "SOF", "bits": "1 bit", "span": 3, "color": "#8396a9" },
+        { "key": "idhi", "name": "ID 10–4", "bits": "7 bit", "span": 7, "color": "#1f639e" },
+        { "key": "idlo", "name": "ID 3–0", "bits": "4 bit", "span": 5, "color": "#1f639e" },
+        { "key": "rtr", "name": "RTR", "bits": "1 bit", "span": 3, "color": "#25808e" },
+        { "key": "ide", "name": "IDE", "bits": "1 bit", "span": 3, "color": "#25808e" },
+        { "key": "r0", "name": "r0", "bits": "1 bit", "span": 3, "color": "#25808e" },
+        { "key": "dlc", "name": "DLC", "bits": "4 bit", "span": 4, "color": "#74569c" },
+        { "key": "data", "name": "Data Field", "bits": "0–8 B", "span": 4, "color": "#a57322" }
+      ],
+      [
+        { "key": "crc", "name": "CRC Sequence", "bits": "15 bit", "span": 9, "color": "#74569c" },
+        { "key": "crcdel", "name": "CRC Delim", "bits": "1 bit", "span": 4, "color": "#8396a9" },
+        { "key": "ack", "name": "ACK Slot", "bits": "1 bit", "span": 4, "color": "#25808e" },
+        { "key": "ackdel", "name": "ACK Delim", "bits": "1 bit", "span": 4, "color": "#8396a9" },
+        { "key": "eof", "name": "EOF", "bits": "7 bit", "span": 7, "color": "#8396a9" },
+        { "key": "ifs", "name": "IFS", "bits": "3 bit", "span": 4, "color": "#8396a9" }
+      ]
+    ],
+    "legend": [
+      { "color": "#1f639e", "label": "仲裁标识符" },
+      { "color": "#25808e", "label": "控制与应答" },
+      { "color": "#74569c", "label": "长度与校验" },
+      { "color": "#a57322", "label": "数据场" },
+      { "color": "#8396a9", "label": "帧边界" }
+    ]
+  },
+  "fields": [
+    {
+      "key": "sof", "name": "Start of Frame", "zh": "帧起始", "bits": "1 位", "group": "帧边界", "color": "#8396a9",
+      "desc": "一个显性位，标志着数据帧或远程帧的开始。所有节点在总线空闲后才允许发送 SOF，以此同步各自的位定时。",
+      "points": ["单个显性位", "标志帧开始"]
+    },
+    {
+      "key": "idhi", "name": "Identifier High", "zh": "标识符高位", "bits": "7 位", "group": "仲裁标识符", "color": "#1f639e",
+      "desc": "11 位标识符的高 7 位，不能全为隐性。仲裁从最高位开始逐位比较，这段决定了大部分优先级顺序。",
+      "points": ["ID 10–4", "仲裁先比较高位"]
+    },
+    {
+      "key": "idlo", "name": "Identifier Low", "zh": "标识符低位", "bits": "4 位", "group": "仲裁标识符", "color": "#1f639e",
+      "desc": "11 位标识符的低 4 位。整个 11 位 ID 也用作报文过滤的依据——节点只接收自己关心的 ID，实现硬件级组播。",
+      "points": ["ID 3–0", "用于硬件过滤"]
+    },
+    {
+      "key": "rtr", "name": "Remote Transmission Request", "zh": "远程发送请求", "bits": "1 位", "group": "控制与应答", "color": "#25808e",
+      "desc": "数据帧中为显性，远程帧中为隐性。远程帧不带数据场，用来请求某个 ID 的数据，由拥有该 ID 的节点回应。",
+      "points": ["显性 = 数据帧", "隐性 = 远程帧"]
+    },
+    {
+      "key": "ide", "name": "Identifier Extension", "zh": "标识符扩展位", "bits": "1 位", "group": "控制与应答", "color": "#25808e",
+      "desc": "标准帧为显性，表示使用 11 位 ID；扩展帧为隐性，表示后面还有 18 位扩展 ID，总共 29 位。",
+      "points": ["显性 = 11 位标准 ID", "隐性 = 29 位扩展 ID"]
+    },
+    {
+      "key": "r0", "name": "Reserved Bit", "zh": "保留位", "bits": "1 位", "group": "控制与应答", "color": "#25808e",
+      "desc": "必须为显性。CAN FD 用这一位标识帧格式（FDF），因此经典 CAN 与 CAN FD 可以在同一总线上共存。",
+      "points": ["经典 CAN 中为显性", "CAN FD 复用为 FDF"]
+    },
+    {
+      "key": "dlc", "name": "Data Length Code", "zh": "数据长度码", "bits": "4 位", "group": "长度与校验", "color": "#74569c",
+      "desc": "指示数据场字节数，0–8 对应 0–8 字节，9–15 在经典 CAN 中一律按 8 字节处理。CAN FD 扩展了这一编码以支持更长帧。",
+      "points": ["经典 CAN 上限 8 字节", "9–15 按 8 处理"]
+    },
+    {
+      "key": "data", "name": "Data Field", "zh": "数据场", "bits": "0–8 字节", "group": "数据场", "color": "#a57322",
+      "desc": "实际载荷。CAN 只保证字节送达，不规定字节含义——上层协议如 CANopen 用对象字典定义每个字节的意义。",
+      "points": ["可变长度", "语义由上层定义"]
+    },
+    {
+      "key": "crc", "name": "CRC Sequence", "zh": "循环冗余校验", "bits": "15 位", "group": "长度与校验", "color": "#74569c",
+      "desc": "对帧起始到数据场计算 15 位 CRC。接收方算出不同结果就丢弃该帧并发出错误帧，触发全网重传。",
+      "points": ["15 位多项式", "不一致即报错"]
+    },
+    {
+      "key": "crcdel", "name": "CRC Delimiter", "zh": "CRC 定界符", "bits": "1 位", "group": "帧边界", "color": "#8396a9",
+      "desc": "一个隐性位，标志 CRC 序列结束。它不能被位填充规则影响，是CRC场与应答场之间的明确边界。",
+      "points": ["单个隐性位", "不参与位填充"]
+    },
+    {
+      "key": "ack", "name": "ACK Slot", "zh": "应答位", "bits": "1 位", "group": "控制与应答", "color": "#25808e",
+      "desc": "发送方发出隐性位，任何正确接收的节点都会在这一位写入显性电平。发送方检测到显性即确认至少有一个节点收到。",
+      "points": ["发送方发隐性", "接收方写显性确认"]
+    },
+    {
+      "key": "ackdel", "name": "ACK Delimiter", "zh": "应答定界符", "bits": "1 位", "group": "帧边界", "color": "#8396a9",
+      "desc": "一个隐性位，标志应答场结束。与 CRC 定界符一样，它不参与位填充，为帧结束提供稳定的边界。",
+      "points": ["单个隐性位", "帧结束前的边界"]
+    },
+    {
+      "key": "eof", "name": "End of Frame", "zh": "帧结束", "bits": "7 位", "group": "帧边界", "color": "#8396a9",
+      "desc": "连续 7 个隐性位标志帧结束。若期间出现显性位，说明有节点违反了填充规则，会被当作错误帧处理。",
+      "points": ["7 个连续隐性位", "违规即判错"]
+    },
+    {
+      "key": "ifs", "name": "Interframe Space", "zh": "帧间隔", "bits": "3 位", "group": "帧边界", "color": "#8396a9",
+      "desc": "连续 3 个隐性位，让节点在发送下一帧前复位内部状态。出错帧之后还需要额外的暂停时间才能重新竞争总线。",
+      "points": ["3 位隐性", "节点状态复位"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "arbitration", "num": "03", "title": "非破坏性仲裁", "en": "CSMA/CD + AMP",
+      "intro": [
+        "多个节点同时发送时，逐位比较总线电平：发隐性却读到显性的节点立刻退出，转为接收。因为显性位会覆盖隐性位，最高优先级的帧毫发无损地继续发送。",
+        "这意味着紧急的制动指令（小 ID）总能抢在车窗控制（大 ID）之前送达，且不需要重传——这是 CAN 在汽车上立足的根本原因。"
+      ],
+      "table": {
+        "head": ["场景", "传统以太网 CSMA/CD", "CAN 逐位仲裁"],
+        "rows": [
+          ["冲突检测", "发送后检测", "发送中逐位检测"],
+          ["冲突结果", "双方都丢弃并退避", "低优先级立即退出"],
+          ["高优先级帧", "也要重传", "无中断、无延迟"],
+          ["带宽利用", "冲突越多越低", "几乎不浪费"]
+        ]
+      }
+    },
+    {
+      "id": "errors", "num": "04", "title": "错误检测与故障隔离", "en": "Error Handling",
+      "intro": [
+        "CAN 节点内置错误计数器。发送或接收出错时计数增加，成功时减少。计数超过 127 进入错误被动状态，超过 255 则总线关闭，故障节点被自动隔离。",
+        "位填充规则要求连续 5 个相同位后插入一个反相位，既保证足够的电平跳变供时钟同步，也让异常比特流能被立刻发现。"
+      ],
+      "callout": {
+        "title": "总线关闭不是永久的",
+        "text": "进入总线关闭状态的节点在总线上观察到 128 次连续 11 个隐性位后可以自动恢复。但反复进入该状态通常意味着波特率不匹配或硬件故障，需要排查。"
+      }
+    },
+    {
+      "id": "fd", "num": "05", "title": "CAN FD 与车载网络", "en": "CAN FD & Automotive",
+      "intro": [
+        "CAN FD 保留经典帧格式，把数据场扩展到 64 字节，并允许数据段使用更高速率（可达 5–8 Mbps）。它用 FDF 位与经典帧区分，两者可在同一总线共存。",
+        "现代汽车通常分层部署：动力总成用高速 CAN FD，车身舒适系统用低速容错 CAN，诊断与网关用 Ethernet，CANopen 与 DeviceNet 则活跃在工业现场。"
+      ],
+      "table": {
+        "head": ["版本", "数据长度", "数据段速率", "典型应用"],
+        "rows": [
+          ["CAN 2.0A", "8 字节", "≤ 1 Mbps", "车身控制、工业 IO"],
+          ["CAN FD", "64 字节", "≤ 8 Mbps", "动力总成、ADAS"],
+          ["CAN XL", "2048 字节", "≤ 20 Mbps", "车载以太网补充"]
+        ]
+      }
+    },
+    {
+      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "intro": [
+        "CAN 定义了物理层与数据链路层，把字节可靠地从发送节点送到接收节点。报文 ID 与数据字节的含义由上层协议决定。",
+        "CANopen 用对象字典与 PDO/SDO 赋予数据语义；DeviceNet 在 CAN 上实现设备级控制；J1939 则是商用车的标准应用层。"
+      ],
+      "stack": [
+        { "label": "L7 · 应用", "names": "CANopen · DeviceNet · J1939" },
+        { "label": "L2 · CAN", "names": "帧格式 · 仲裁 · 错误检测 ← 当前协议" },
+        { "label": "L1 · 物理", "names": "差分双绞线 · ISO 11898" }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "CANopen 与 DeviceNet 都是在 CAN 之上定义的应用层协议，差别在于对象模型与设备行规，底层帧格式完全共用。"
+    ],
+    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "rows": [
+      ["CANopen", "CAN 开放协议", "基于对象字典的设备层协议，用 PDO 传过程数据、SDO 读写参数。", "CiA 301"],
+      ["DeviceNet", "设备网", "基于 CAN 的工业现场总线，罗克韦尔生态，支持设备级诊断与供电。", "ODVA"]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    { "abbr": "EtherCAT", "label": "EtherCAT · CoE 承载", "color": "#1f639e" },
+    { "abbr": "PROFINET", "label": "PROFINET · 工业以太网", "color": "#25808e" },
+    { "abbr": "IEC 61850", "label": "IEC 61850 · 电力自动化", "color": "#74569c" },
+    { "abbr": "RS-485", "label": "RS-485 · 差分串行", "color": "#a57322" },
+    { "abbr": "Modbus TCP", "label": "Modbus TCP · 工业读写", "color": "#8396a9" },
+    { "abbr": "OPC UA", "label": "OPC UA · 上层语义", "color": "#1f639e" }
+  ],
+  "reference": "ISO 11898-1 · CAN 2.0 Specification · CiA 301"
+}

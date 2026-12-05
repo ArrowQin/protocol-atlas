@@ -1,0 +1,551 @@
+{
+  "file": "ethercat.html",
+  "abbr": "EtherCAT",
+  "titleCn": "以太网控制自动化",
+  "eyebrow": "EtherCAT: Ethernet for Control Automation Technology",
+  "crumb": "INDUSTRIAL / LAYER 2 / ETHERCAT",
+  "tagline": "让以太网帧在设备间飞越传递。EtherCAT 用主从环形拓扑与分布式时钟，把刷新周期压到微秒级。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层 · 链路"
+    ],
+    [
+      "标准",
+      "ETG 1000 / IEC 61158"
+    ],
+    [
+      "以太类型",
+      "0x88A4"
+    ],
+    [
+      "拓扑",
+      "环形链式 · 主从"
+    ],
+    [
+      "同步精度",
+      "< 1 μs"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "EtherCAT 的核心思想是<strong>飞越处理</strong>（processing on the fly）：主站发出一个以太网帧，帧沿链依次经过每个从站；从站从帧中读取发给自己的数据、写入自己的响应，然后立刻转发给下一个，不产生新的帧。",
+      "一个 1000 字节的帧就能承载上百个设备的输入输出。配合分布式时钟，所有从站共享同一个时间基准，运动控制的多轴同步不再依赖主站逐一轮询。"
+    ],
+    "callout": {
+      "title": "为什么这么快",
+      "text": "传统以太网每个设备都要收到完整帧、处理、再发出新帧；EtherCAT 从站用专用芯片在帧<strong>经过的同时</strong>完成读写，带宽利用率接近 100%，循环周期可低至 100 μs。"
+    }
+  },
+  "format": {
+    "title": "EtherCAT 数据报结构",
+    "en": "EtherCAT Datagram",
+    "intro": [
+      "EtherCAT 帧在标准以太网头之后加入 2 字节 EtherCAT 头，随后串联若干数据报。每个数据报包含命令、地址、长度、中断标志、数据和工作计数器。",
+      "方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。"
+    ],
+    "diagramTitle": "ETHERCAT · DATAGRAM · ETG 1000",
+    "diagramSub": "以太网头 · ECAT 头 · 命令地址 · 数据 · 工作计数器",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "dst",
+          "name": "Dest MAC",
+          "bits": "6 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "src",
+          "name": "Src MAC",
+          "bits": "6 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "etype",
+          "name": "EtherType",
+          "bits": "0x88A4",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ecatlen",
+          "name": "ECAT Len",
+          "bits": "11 bit",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "ecattype",
+          "name": "Type",
+          "bits": "4 bit",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "idx",
+          "name": "Index",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "adp",
+          "name": "ADP",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "ado",
+          "name": "ADO",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "len",
+          "name": "Length / Flags",
+          "bits": "11 bit + 5 bit",
+          "span": 5,
+          "color": "#a57322",
+          "short": "Len / Flags"
+        },
+        {
+          "key": "irq",
+          "name": "IRQ",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 15,
+          "color": "#74569c"
+        },
+        {
+          "key": "wkc",
+          "name": "WKC",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "以太网头"
+      },
+      {
+        "color": "#25808e",
+        "label": "ECAT 头与校验"
+      },
+      {
+        "color": "#74569c",
+        "label": "命令与数据"
+      },
+      {
+        "color": "#a57322",
+        "label": "寻址与长度"
+      },
+      {
+        "color": "#8396a9",
+        "label": "以太网尾"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "dst",
+      "name": "Destination MAC",
+      "zh": "目的地址",
+      "bits": "6 字节",
+      "group": "以太网头",
+      "color": "#1f639e",
+      "desc": "主站发出的 EtherCAT 帧使用目的 MAC 0x0101:0500:0000。从站识别这个地址后按 EtherCAT 方式处理，而不是交给普通网络栈。",
+      "points": [
+        "固定组播 MAC",
+        "从站据此识别 ECAT 帧"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source MAC",
+      "zh": "源地址",
+      "bits": "6 字节",
+      "group": "以太网头",
+      "color": "#1f639e",
+      "desc": "主站网卡的 MAC 地址。从站不修改它，帧返回主站时仍保持原值，便于主站确认这是自己发出的帧。",
+      "points": [
+        "标识主站",
+        "环回时保持不变"
+      ]
+    },
+    {
+      "key": "etype",
+      "name": "EtherType",
+      "zh": "以太类型",
+      "bits": "2 字节 · 0x88A4",
+      "group": "以太网头",
+      "color": "#1f639e",
+      "desc": "固定为 0x88A4，区别于 PROFINET 的 0x8892 和普通 IPv4。网卡收到后直接把帧交给 EtherCAT 从站控制器处理。",
+      "points": [
+        "固定 0x88A4",
+        "由专用芯片处理"
+      ]
+    },
+    {
+      "key": "ecatlen",
+      "name": "EtherCAT Length",
+      "zh": "ECAT 长度",
+      "bits": "11 位",
+      "group": "ECAT 头",
+      "color": "#25808e",
+      "desc": "EtherCAT 头之后所有数据报的总字节数。主站按这个长度构造帧，从站据此判断帧在哪里结束。",
+      "points": [
+        "数据报总长度",
+        "11 位表示"
+      ]
+    },
+    {
+      "key": "ecattype",
+      "name": "EtherCAT Type",
+      "zh": "ECAT 类型",
+      "bits": "4 位",
+      "group": "ECAT 头",
+      "color": "#25808e",
+      "desc": "指示数据报的传送模式：1 表示从站到从站的环形处理，其余保留。当前实现几乎都使用类型 1。",
+      "points": [
+        "1 = 环形数据报",
+        "其余保留"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "数据报命令",
+      "bits": "1 字节",
+      "group": "命令与数据",
+      "color": "#74569c",
+      "desc": "指定读写方式：APRD 读物理内存、APWR 写物理内存、APRW 先读后写，以及对应的逻辑寻址版本 FPRD/FPWR/FPRW。",
+      "points": [
+        "APxxx 物理寻址",
+        "FPxxx 逻辑寻址"
+      ]
+    },
+    {
+      "key": "idx",
+      "name": "Datagram Index",
+      "zh": "数据报序号",
+      "bits": "1 字节",
+      "group": "命令与数据",
+      "color": "#74569c",
+      "desc": "主站为每个数据报分配的序号，从站处理后把它递增。主站收回帧时检查序号，就能知道帧确实经过了所有从站。",
+      "points": [
+        "主站分配",
+        "每站递增"
+      ]
+    },
+    {
+      "key": "adp",
+      "name": "Auto Increment Address",
+      "zh": "自动递增地址",
+      "bits": "2 字节",
+      "group": "寻址与长度",
+      "color": "#a57322",
+      "desc": "物理寻址方式：主站写入初始值 0x0000 - 位置号，每个从站经过时把 ADP 加一，命中 0 的从站就是目标。配置阶段用它分配站地址。",
+      "points": [
+        "每站加一",
+        "配置阶段分配地址"
+      ]
+    },
+    {
+      "key": "ado",
+      "name": "Address Offset",
+      "zh": "地址偏移",
+      "bits": "2 字节",
+      "group": "寻址与长度",
+      "color": "#a57322",
+      "desc": "从站点内寄存器或内存空间的偏移量。ESC（EtherCAT 从站控制器）把 CoE、FMMU、同步管理器等都映射到这段地址空间。",
+      "points": [
+        "指向从站寄存器",
+        "映射 FMMU 与 SM"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length & Flags",
+      "zh": "长度与标志",
+      "bits": "11 位 + 5 位",
+      "group": "寻址与长度",
+      "color": "#a57322",
+      "desc": "低 11 位是本数据报的数据长度，高位包含保留位、循环标志 C 与多交换标志 M。主站用这些标志控制帧在从站间的传递行为。",
+      "points": [
+        "11 位数据长度",
+        "C / M 控制传递"
+      ]
+    },
+    {
+      "key": "irq",
+      "name": "Interrupt Request",
+      "zh": "中断请求",
+      "bits": "2 字节",
+      "group": "寻址与长度",
+      "color": "#a57322",
+      "desc": "从站向主站报告事件的位图，如 AL 状态变化、同步管理器错误、分布式时钟同步错误。主站在下一周期读取并处理。",
+      "points": [
+        "事件位图",
+        "报告从站异常"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Datagram Data",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "命令与数据",
+      "color": "#74569c",
+      "desc": "读写操作的实际内容。每个从站只在属于自己的位置写入响应，因此一个数据报就能收集多个从站的输入数据。",
+      "points": [
+        "各站写各自的位置",
+        "一帧收集多站数据"
+      ]
+    },
+    {
+      "key": "wkc",
+      "name": "Working Counter",
+      "zh": "工作计数器",
+      "bits": "2 字节",
+      "group": "ECAT 头与校验",
+      "color": "#25808e",
+      "desc": "从站成功处理数据报后把 WKC 加一或加二。主站比较期望值与实际值，就能立刻发现哪个从站没有响应或处理失败。",
+      "points": [
+        "成功处理即累加",
+        "不符即判故障"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "Frame Check Sequence",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "以太网尾",
+      "color": "#8396a9",
+      "desc": "标准以太网 CRC32。帧绕完整圈回到主站后重新校验，确保沿途没有比特错误。",
+      "points": [
+        "CRC32 校验",
+        "回环后再验一次"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "fly",
+      "num": "03",
+      "title": "飞越转发与刷新效率",
+      "en": "Processing on the Fly",
+      "intro": [
+        "主站发出的帧带着空的数据区经过每个从站。从站用专用 ASIC 在比特流经过时完成读写，延迟只有几个纳秒，不需要先缓存整帧再转发。",
+        "帧走完环形拓扑后回到主站，一帧就完成了全部设备的输出下发与输入采集。设备越多，EtherCAT 的效率优势越明显。"
+      ],
+      "table": {
+        "head": [
+          "设备数",
+          "传统轮询帧数",
+          "EtherCAT 帧数"
+        ],
+        "rows": [
+          [
+            "10 个 IO",
+            "10–20 帧",
+            "1 帧"
+          ],
+          [
+            "100 个 IO",
+            "100–200 帧",
+            "1 帧"
+          ],
+          [
+            "1000 个 IO",
+            "1000+ 帧",
+            "1–2 帧"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clock",
+      "num": "04",
+      "title": "分布式时钟",
+      "en": "Distributed Clocks",
+      "intro": [
+        "每个 EtherCAT 从站都有本地时钟。主站周期性测量传输延迟并计算偏移，把所有从站时钟校准到同一基准，偏差可控制在微秒以内。",
+        "有了统一时间基准，多轴伺服可以在同一个时刻采样与输出，电子齿轮、凸轮同步等应用才成为可能。"
+      ],
+      "callout": {
+        "title": "时钟不是主站说了算",
+        "text": "参考时钟通常选第一个支持 DC 的从站。主站只是协调者，实际的时间基准在从站侧，这样即使主站负载波动也不影响同步精度。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 PROFINET / EtherNet/IP 对照",
+      "en": "Comparison",
+      "intro": [
+        "EtherCAT 用专用从站芯片换取极致实时性；PROFINET 复用标准以太网交换机，迁移成本低；EtherNet/IP 把 CIP 应用层搬到以太网上，与罗克韦尔生态绑定更深。",
+        "三者都基于以太网物理层，差别在于如何保证确定性：EtherCAT 靠飞越转发，PROFINET 靠优先级与 IRT，EtherNet/IP 靠 CIP Sync 与 QoS。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "EtherCAT",
+          "PROFINET",
+          "EtherNet/IP"
+        ],
+        "rows": [
+          [
+            "从站硬件",
+            "专用 ESC 芯片",
+            "标准以太网控制器",
+            "标准以太网控制器"
+          ],
+          [
+            "拓扑",
+            "环形链式",
+            "星型 / 树型",
+            "星型 / 线型"
+          ],
+          [
+            "确定性",
+            "飞越 + DC",
+            "VLAN / IRT",
+            "QoS + CIP Sync"
+          ],
+          [
+            "典型周期",
+            "100 μs – 1 ms",
+            "1–10 ms",
+            "1–10 ms"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "EtherCAT 直接工作在以太网数据链路层，帧里可以直接映射过程数据，也可以承载 CoE（CANopen over EtherCAT）、SoE（SERCOS over EtherCAT）、FoE（文件传输）等应用层协议。",
+        "对上层控制系统来说，EtherCAT 更像一根超高速、确定性的现场总线，而不是一张普通 IP 网络。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "CoE · SoE · FoE · 运动控制"
+        },
+        {
+          "label": "L2 · EtherCAT",
+          "names": "数据报 · FMMU · 同步管理器 ← 当前协议"
+        },
+        {
+          "label": "L2 · 以太网",
+          "names": "0x88A4 · 标准 MAC/PHY"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "100BASE-TX · 光纤 · LVDS"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "num": "07",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "EtherNet/IP 与 ControlNet 都基于 ODVA 的 CIP 应用层，只是承载方式不同——前者跑在以太网上，后者用同轴电缆的确定性令牌总线。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "EtherNet/IP",
+        "工业以太网协议",
+        "把 CIP 应用层封装在 TCP/UDP 之上，罗克韦尔生态的主流工业以太网。",
+        "ODVA"
+      ],
+      [
+        "ControlNet",
+        "控制网",
+        "基于同轴电缆的确定性令牌总线，用于控制器与远程 IO 的高速通信。",
+        "ODVA"
+      ]
+    ]
+  },
+  "relatedNum": "08",
+  "related": [
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CANopen",
+      "label": "CANopen · CoE 的来源",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "OPC UA",
+      "label": "OPC UA · 上层语义",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 物理承载",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Modbus TCP",
+      "label": "Modbus TCP · 轻量对照",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "IEC 61850",
+      "label": "IEC 61850 · 电力自动化",
+      "color": "#1f639e"
+    }
+  ],
+  "reference": "ETG 1000 · IEC 61158-3/4/5/6 · EtherCAT Specification"
+}

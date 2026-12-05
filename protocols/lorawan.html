@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoRaWAN · 远距离广域网 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT / LAYER 3 / LORAWAN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Long Range Wide Area Network</div>
+      <h1>LoRaWAN <span>远距离广域网</span></h1>
+      <p class="hero-tagline">一节电池工作十年，信号传十几公里。LoRaWAN 用扩频调制与星型网关，为偏远地区的传感器提供超低功耗连接。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层 · MAC</dd></div><div class="fact-row"><dt>标准</dt><dd>LoRaWAN 1.0.4 / 1.1</dd></div><div class="fact-row"><dt>速率</dt><dd>0.3–50 kbps</dd></div><div class="fact-row"><dt>距离</dt><dd>城镇 2–5 km · 郊区 15 km+</dd></div><div class="fact-row"><dt>拓扑</dt><dd>星型 + 网关</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LoRaWAN 是<strong>低功耗广域网（LPWAN）的 MAC 层协议</strong>，底层使用 Semtech 的 LoRa 扩频调制。它以极低速换取极远通信距离与超低功耗，典型应用是水表、气表、农业传感器与资产追踪。</p><p>网络采用星型拓扑：终端把数据广播给所有网关，网关只负责转发到网络服务器，由服务器去重与调度。终端不关心哪个网关收到，也不需要建立连接。</p></div><div class="callout"><b>LoRa 与 LoRaWAN 不是一回事：</b>LoRa 是<strong>物理层调制技术</strong>（Chirp Spread Spectrum），LoRaWAN 是跑在它上面的 MAC 层协议。前者管「怎么调制信号」，后者管「谁什么时候发、密钥怎么管」。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LoRaWAN 上行帧结构</h2><span class="section-en">LoRaWAN Uplink Frame</span></div>
+    <div class="prose"><p>LoRaWAN 帧由 MAC 头（MHDR）、MAC 载荷（含设备地址、帧控制、计数器与端口）和 MIC 组成。设备地址与密钥由网络服务器分配，MIC 保证消息完整性。</p><p>下图按帧字段排列，方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LORAWAN UPLINK FRAME · LORAWAN 1.0.4</div>
+          <div class="diagram-sub">MHDR · MACPayload · MIC · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="mhdr" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="MHDR">MHDR</span><span class="fbits">1 B</span></div><div class="bit" data-field="devaddr" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="DevAddr">DevAddr</span><span class="fbits">4 B</span></div><div class="bit" data-field="fctrl" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="FCtrl">FCtrl</span><span class="fbits">1 B</span></div><div class="bit" data-field="fcnt" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="FCnt">FCnt</span><span class="fbits">2–4 B</span></div><div class="bit" data-field="fopts" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="FOpts">FOpts</span><span class="fbits">0–15 B</span></div><div class="bit" data-field="fport" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="FPort">FPort</span><span class="fbits">1 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="frm" role="button" tabindex="0" aria-pressed="false" style="--span:18;--c:#8396a9"><span class="fname" title="FRMPayload">FRMPayload</span><span class="fbits">0–242 B</span></div><div class="bit" data-field="mic" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="MIC">MIC</span><span class="fbits">4 B</span></div><div class="bit" data-field="sf" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="SF / BW">SF / BW</span><span class="fbits">扩频参数</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧头与调制</span><span style="--c:#25808e"><i></i>设备寻址</span><span style="--c:#74569c"><i></i>帧计数</span><span style="--c:#a57322"><i></i>选项与端口</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "mhdr",
+      "name": "MAC Header",
+      "zh": "MAC 头",
+      "bits": "1 字节",
+      "group": "帧头与调制",
+      "color": "#1f639e",
+      "desc": "包含消息类型（上行/下行/Join 等）、协议主版本与次版本。接收方据此决定如何解析后续字段。",
+      "points": [
+        "含 MType 与版本",
+        "区分 Join 与数据帧"
+      ]
+    },
+    {
+      "key": "devaddr",
+      "name": "DevAddr",
+      "zh": "设备地址",
+      "bits": "4 字节",
+      "group": "设备寻址",
+      "color": "#25808e",
+      "desc": "网络服务器分配给终端的 32 位地址，只在当前网络内有效。与全球唯一的 DevEUI（64 位）不同，DevAddr 用于空中报文以节省字节。",
+      "points": [
+        "网络内局部地址",
+        "入网后由服务器分配"
+      ]
+    },
+    {
+      "key": "fctrl",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "1 字节",
+      "group": "设备寻址",
+      "color": "#25808e",
+      "desc": "上行中包含 ADR（自适应数据速率）、ADRACKReq、ACK 与 FOptsLen；下行中还有 FPending 与 RFU 位。",
+      "points": [
+        "ADR 控制速率调整",
+        "FOptsLen 指示选项长度"
+      ]
+    },
+    {
+      "key": "fcnt",
+      "name": "Frame Counter",
+      "zh": "帧计数器",
+      "bits": "2 或 4 字节",
+      "group": "帧计数",
+      "color": "#74569c",
+      "desc": "终端每发一帧加一，服务器用它检测重放攻击。1.0.4 版本用 2 字节（16 位）计数器，1.1 起支持 4 字节。",
+      "points": [
+        "单调递增",
+        "防重放攻击"
+      ]
+    },
+    {
+      "key": "fopts",
+      "name": "Frame Options",
+      "zh": "帧选项",
+      "bits": "0–15 字节",
+      "group": "选项与端口",
+      "color": "#a57322",
+      "desc": "携带 MAC 命令，如 LinkCheckReq、DeviceTimeReq、ADR 请求等。这些命令不经过应用层，直接由 MAC 层处理。",
+      "points": [
+        "传输 MAC 命令",
+        "不加密"
+      ]
+    },
+    {
+      "key": "fport",
+      "name": "Frame Port",
+      "zh": "帧端口",
+      "bits": "1 字节",
+      "group": "选项与端口",
+      "color": "#a57322",
+      "desc": "0 表示 FRMPayload 是 MAC 命令，1–223 是应用端口，224 保留给厂商特定应用。类似 UDP 端口的多路复用作用。",
+      "points": [
+        "0 = MAC 命令",
+        "1–223 为应用数据"
+      ]
+    },
+    {
+      "key": "frm",
+      "name": "Frame Payload",
+      "zh": "帧载荷",
+      "bits": "0–242 字节",
+      "group": "应用数据",
+      "color": "#8396a9",
+      "desc": "实际应用数据，如温度读数或电表数值。用 NwkSKey（MAC 命令）或 AppSKey（应用数据）加密，密钥在入网时生成。",
+      "points": [
+        "应用数据单独加密",
+        "最大长度受数据速率限制"
+      ]
+    },
+    {
+      "key": "mic",
+      "name": "Message Integrity Code",
+      "zh": "消息完整性码",
+      "bits": "4 字节",
+      "group": "完整性",
+      "color": "#8396a9",
+      "desc": "用 AES-CMAC 计算的认证码，覆盖整个帧与方向、计数器等上下文。服务器校验失败即丢弃，防止伪造与篡改。",
+      "points": [
+        "AES-CMAC 生成",
+        "校验失败直接丢弃"
+      ]
+    },
+    {
+      "key": "sf",
+      "name": "Spreading Factor",
+      "zh": "扩频因子",
+      "bits": "SF7–SF12",
+      "group": "帧头与调制",
+      "color": "#1f639e",
+      "desc": "LoRa 调制参数：SF 越大传输越远越慢。SF7 约 5.5 kbps，SF12 约 0.3 kbps。ADR 机制会根据链路质量动态调整。",
+      "points": [
+        "SF7 快而近",
+        "SF12 慢而远"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="classes">
+      <div class="section-head"><span class="section-num">03</span><h2>三种设备类别</h2><span class="section-en">Device Classes</span></div><div class="prose"><p>LoRaWAN 定义了 A/B/C 三类设备，在功耗与下行延迟之间取舍。Class A 最省电，Class C 下行延迟最低但耗电。</p><p>绝大多数传感器用 Class A：发完上行后短暂打开两个接收窗口，其余时间深度睡眠。</p></div><table class="addr-table"><thead><tr><th>类别</th><th>接收窗口</th><th>下行延迟</th><th>功耗</th></tr></thead><tbody><tr><td>Class A</td><td>上行后开两个短窗口</td><td>高（需等下次上行）</td><td>最低，电池多年</td></tr><tr><td>Class B</td><td>额外的定时窗口（信标同步）</td><td>中等，可预测</td><td>中等</td></tr><tr><td>Class C</td><td>除发送外持续监听</td><td>最低，随时可达</td><td>最高，通常市电</td></tr></tbody></table></section>
+  <section class="section" id="join">
+      <div class="section-head"><span class="section-num">04</span><h2>入网与密钥</h2><span class="section-en">Join Procedure</span></div><div class="prose"><p>设备出厂时烧录全球唯一的 DevEUI 与 JoinEUI。入网时发送 Join-Request，网络服务器验证后回 Join-Accept，其中包含 DevAddr 与用于派生会话密钥的随机数。</p><p>派生出 NwkSKey（网络会话密钥）与 AppSKey（应用会话密钥）后，数据帧才能加密通信。OTAA（空中激活）比 ABP（预激活）更安全，因为密钥每次入网都重新生成。</p></div><div class="callout"><b>为什么 OTAA 优于 ABP：</b>ABP 把密钥写死在设备里，无法轮换，且服务器要预先登记每个设备。OTAA 通过握手动态派生会话密钥，支持密钥轮换与大规模部署。</div></section>
+  <section class="section" id="adr">
+      <div class="section-head"><span class="section-num">05</span><h2>自适应数据速率</h2><span class="section-en">Adaptive Data Rate</span></div><div class="prose"><p>ADR 让网络服务器根据每个设备的信号质量动态调整扩频因子与发射功率：信号好的设备用高速率短报文，减少占用空中时间；信号弱的用低速率换取覆盖。</p><p>这既降低了功耗，又提高了整个网络的容量——低速长报文会占用更多空中时间，是 LPWAN 的主要瓶颈。</p></div><table class="addr-table"><thead><tr><th>参数</th><th>范围</th><th>影响</th></tr></thead><tbody><tr><td>扩频因子 SF</td><td>7–12</td><td>越大越远越慢</td></tr><tr><td>带宽 BW</td><td>125/250/500 kHz</td><td>越宽速率越高</td></tr><tr><td>发射功率</td><td>通常 2–14 dBm</td><td>受法规限制</td></tr><tr><td>编码率 CR</td><td>4/5–4/8</td><td>冗余越多越抗干扰</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>LoRaWAN 是 MAC 层协议，跑在 LoRa 物理层之上。网关收到射频信号后，通过标准 IP 网络把帧转发给网络服务器，服务器负责去重、解密与路由。</p><p>应用层通常使用 CoAP 或 MQTT 把数据送到业务系统。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">CoAP · MQTT · 业务平台</span></div><div class="stack-layer"><span class="slabel">LoRaWAN</span><span class="snames">MAC 帧 · Class A/B/C · ADR ← 当前协议</span></div><div class="stack-layer"><span class="slabel">LoRa PHY</span><span class="snames">Chirp Spread Spectrum · SF7–SF12</span></div><div class="stack-layer"><span class="slabel">回传</span><span class="snames">网关 → 网络服务器（IP/UDP）</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>LoRa 是底层的扩频调制技术，决定了远距离与低功耗的物理特性。LoRaWAN 在其上定义网络协议，两者由不同组织维护。</p><p>Sigfox 是另一种 LPWAN 技术，采用超窄带调制，更适合极少量数据的单向上传。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>LoRa</td><td>远距离调制</td><td>Semtech 的 Chirp 扩频物理层，提供远距离与抗干扰能力。</td><td>LoRa PHY</td></tr><tr><td>Sigfox</td><td>超窄带物联网</td><td>UNB 调制的 LPWAN，适合极低速率的单向上报。</td><td>Sigfox</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=LoRa"><span class="rdot"></span>LoRa · 物理层调制</a><a class="rel-chip" style="--c:#25808e" href="/#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · 短距离对比</a><a class="rel-chip" style="--c:#74569c" href="/#p=Zigbee"><span class="rdot"></span>Zigbee · Mesh 对比</a><a class="rel-chip" style="--c:#a57322" href="/#p=CoAP"><span class="rdot"></span>CoAP · 上层应用</a><a class="rel-chip" style="--c:#1f639e" href="/#p=MQTT"><span class="rdot"></span>MQTT · 数据上云</a><a class="rel-chip" style="--c:#25808e" href="/#p=AES"><span class="rdot"></span>AES · 加密基础</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：LoRaWAN 1.0.4 · LoRaWAN 1.1 · RFC 8376</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

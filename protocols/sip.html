@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIP · 会话发起协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP &amp; RTC / LAYER 7 / SIP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Session Initiation Protocol</div>
+      <h1>SIP <span>会话发起协议</span></h1>
+      <p class="hero-tagline">电话、视频会议与即时通信的「信令大脑」。SIP 不传一个字节的音视频，却决定了谁和谁通话、用什么编码、何时结束。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>语音视频 / RTC</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3261</dd></div><div class="fact-row"><dt>发布</dt><dd>1999 年 3 月</dd></div><div class="fact-row"><dt>默认端口</dt><dd>5060 / 5061</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP / TCP / TLS</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SIP 是<strong>应用层信令协议</strong>，用于创建、修改和终止实时多媒体会话。它负责寻址、呼叫路由、能力协商与状态管理，而真正的音视频数据由 <strong>RTP</strong> 在另一条通道上传输。</p><p>它的语法借鉴了 HTTP：文本报文、请求/响应、三位状态码。但 SIP 是<strong>对等体（User Agent）之间</strong>的协议，客户端和服务器角色随每次事务而变——一部 IP 电话既能发 INVITE，也能收 INVITE。</p></div><div class="callout"><b>信令与媒体分离：</b>SIP 只负责「打电话」这件事：<strong>INVITE</strong> 里用 SDP 描述媒体参数，真正的话音走 RTP。这样的分离让信令可以经代理服务器路由，而媒体流尽量走最短路径。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SIP 请求报文结构</h2><span class="section-en">SIP Request Message</span></div>
+    <div class="prose"><p>SIP 报文是 UTF-8 文本：起始行（请求行或状态行）、若干头部字段、空行、可选消息体（通常是 SDP）。请求行包含方法、Request-URI 与协议版本。</p><p>文本协议没有位级布局，下图方块采用<strong>视觉跨度</strong>表示典型 INVITE 报文的组成部分。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SIP INVITE · START LINE + HEADERS + SDP BODY</div>
+          <div class="diagram-sub">文本协议 · 方块为视觉跨度 · 头部与消息体以空行分隔</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="method" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Method">Method</span><span class="fbits">令牌</span></div><div class="bit" data-field="request-uri" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Request-URI">Request-URI</span><span class="fbits">SIP URI</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="SIP-Version">SIP-Version</span><span class="fbits">令牌</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="via" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Via">Via</span><span class="fbits">头部</span></div><div class="bit" data-field="from" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="From">From</span><span class="fbits">头部</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="To">To</span><span class="fbits">头部</span></div><div class="bit" data-field="call-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Call-ID">Call-ID</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="cseq" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="CSeq">CSeq</span><span class="fbits">头部</span></div><div class="bit" data-field="contact" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Contact">Contact</span><span class="fbits">头部</span></div><div class="bit" data-field="content-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="blank" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="空行 CRLF">空行 CRLF</span><span class="fbits">2 字节</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="sdp-body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="SDP Body">SDP Body</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>请求行</span><span style="--c:#25808e"><i></i>路由与身份</span><span style="--c:#74569c"><i></i>事务与能力</span><span style="--c:#8396a9"><i></i>分隔符</span><span style="--c:#a84270"><i></i>消息体</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "method",
+      "name": "Method",
+      "zh": "方法",
+      "bits": "令牌",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "请求类型：<em>INVITE</em> 发起会话、<em>ACK</em> 确认最终响应、<em>BYE</em> 结束会话、<em>CANCEL</em> 取消待处理请求、<em>REGISTER</em> 注册位置、<em>OPTIONS</em> 查询能力。响应报文的起始行换成状态码。",
+      "points": [
+        "INVITE / ACK / BYE 构成基本通话",
+        "REGISTER 用于向注册服务器报到"
+      ]
+    },
+    {
+      "key": "request-uri",
+      "name": "Request-URI",
+      "zh": "请求地址",
+      "bits": "SIP / SIPS URI",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "被叫方的地址，如 <code>sip:bob@example.com</code>。它可以与 To 头部不同——代理服务器根据 Request-URI 决定把请求路由到哪里，而 To 保持不变表示逻辑上的接收者。",
+      "points": [
+        "格式类似 email 地址",
+        "路由依据是 Request-URI，不是 To"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "SIP-Version",
+      "zh": "协议版本",
+      "bits": "令牌",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "固定为 <code>SIP/2.0</code>。SIP 2.0 是 1999 年确立的版本，此后通过扩展（RFC 3262、3265 等）增加能力，而非升级版本号。",
+      "points": [
+        "始终为 SIP/2.0",
+        "新能力靠扩展而非版本升级"
+      ]
+    },
+    {
+      "key": "via",
+      "name": "Via",
+      "zh": "经由",
+      "bits": "头部字段",
+      "group": "路由与身份",
+      "color": "#25808e",
+      "desc": "记录请求经过的每一跳，含发送方地址、端口与事务标识（branch）。每经过一个代理服务器就在最前面<strong>追加一条 Via</strong>，响应则沿 Via 栈原路返回。",
+      "points": [
+        "每跳追加一条",
+        "响应沿 Via 栈反向回送"
+      ]
+    },
+    {
+      "key": "from",
+      "name": "From",
+      "zh": "主叫方",
+      "bits": "头部字段",
+      "group": "路由与身份",
+      "color": "#25808e",
+      "desc": "请求的逻辑发起者地址，带一个 <code>tag</code> 参数。From 与 To 的 tag 一起构成<strong>对话（Dialog）标识</strong>，同一通电话的所有请求都共享它。",
+      "points": [
+        "携带 from-tag",
+        "与 To tag 共同标识对话"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "To",
+      "zh": "被叫方",
+      "bits": "头部字段",
+      "group": "路由与身份",
+      "color": "#25808e",
+      "desc": "请求的逻辑接收者。初始 INVITE 中没有 tag，被叫方的响应会<strong>补上 to-tag</strong>——这个动作标志着一个对话正式建立。",
+      "points": [
+        "首次请求无 tag",
+        "响应补上 to-tag 表示对话建立"
+      ]
+    },
+    {
+      "key": "call-id",
+      "name": "Call-ID",
+      "zh": "呼叫标识",
+      "bits": "头部字段",
+      "group": "路由与身份",
+      "color": "#25808e",
+      "desc": "全局唯一的呼叫标识符，由主叫方生成。一次通话中的所有事务与重传都共用同一个 Call-ID，日志排查时靠它把整通电话串起来。",
+      "points": [
+        "主叫生成，全局唯一",
+        "同一通话所有请求共享"
+      ]
+    },
+    {
+      "key": "cseq",
+      "name": "CSeq",
+      "zh": "命令序列",
+      "bits": "头部字段",
+      "group": "事务与能力",
+      "color": "#74569c",
+      "desc": "由<strong>方法名 + 递增序号</strong>组成，如 <code>1 INVITE</code>。接收方用它区分新请求与重传，并保证事务按序处理。ACK 与 CANCEL 的序号要匹配它们所对应的请求。",
+      "points": [
+        "方法 + 递增数字",
+        "用于重传检测与排序"
+      ]
+    },
+    {
+      "key": "contact",
+      "name": "Contact",
+      "zh": "联系方式",
+      "bits": "头部字段",
+      "group": "事务与能力",
+      "color": "#74569c",
+      "desc": "发话方<strong>当前可直接到达的地址</strong>。后续请求（如 ACK、BYE）绕过代理服务器直接发给 Contact，减少延迟。NAT 环境中这里常需经过地址修正。",
+      "points": [
+        "后续请求直接发往此地址",
+        "NAT 环境下需特殊处理"
+      ]
+    },
+    {
+      "key": "content-type",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "头部字段",
+      "group": "事务与能力",
+      "color": "#74569c",
+      "desc": "消息体的媒体类型，通常是 <code>application/sdp</code>。也可是 <code>text/plain</code>（即时消息）或 <code>multipart/mixed</code>（多种描述组合）。",
+      "points": [
+        "通常为 application/sdp",
+        "决定消息体如何解析"
+      ]
+    },
+    {
+      "key": "blank",
+      "name": "Empty Line",
+      "zh": "空行分隔符",
+      "bits": "CRLF CRLF",
+      "group": "分隔符",
+      "color": "#8396a9",
+      "desc": "一个仅含 CRLF 的空行，标志头部结束。有消息体时，后面还会有 Content-Length 头部指出体长。",
+      "points": [
+        "标志头部结束",
+        "Content-Length 指出体长"
+      ]
+    },
+    {
+      "key": "sdp-body",
+      "name": "SDP Body",
+      "zh": "SDP 消息体",
+      "bits": "变长",
+      "group": "消息体",
+      "color": "#a84270",
+      "desc": "会话描述协议内容，声明媒体类型、编解码器、端口与 IP：<code>v=0</code>、<code>m=audio 49170 RTP/AVP 0 8 96</code> 等。它是 offer/answer 协商的载体。",
+      "points": [
+        "描述媒体、编码与传输地址",
+        "承载 offer/answer 协商"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>一次典型通话</h2><span class="section-en">Call Flow</span></div><div class="prose"><p>主叫发 <strong>INVITE</strong>（携带 SDP offer）→ 服务器回 <code>100 Trying</code> 与 <code>180 Ringing</code> → 被叫摘机回 <code>200 OK</code>（携带 SDP answer）→ 主叫回 <strong>ACK</strong>，通话建立，RTP 开始流动。</p><p>任一方挂机时发 <strong>BYE</strong>，对方回 200 OK。若在 200 OK 之前想取消，用 <strong>CANCEL</strong>。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>消息</th><th>含义</th></tr></thead><tbody><tr><td>发起</td><td>INVITE</td><td>携带 SDP offer，请求建立会话</td></tr><tr><td>临时响应</td><td>100 Trying / 180 Ringing</td><td>已收到 / 正在振铃</td></tr><tr><td>接通</td><td>200 OK</td><td>携带 SDP answer，接受邀请</td></tr><tr><td>确认</td><td>ACK</td><td>确认收到最终响应</td></tr><tr><td>挂断</td><td>BYE → 200 OK</td><td>结束会话</td></tr></tbody></table></section>
+  <section class="section" id="headers">
+      <div class="section-head"><span class="section-num">04</span><h2>事务与对话</h2><span class="section-en">Transactions and Dialogs</span></div><div class="prose"><p>SIP 区分<strong>事务</strong>与<strong>对话</strong>：事务是一次请求及其全部响应，由 Via 的 branch 与 CSeq 标识；对话是两用户代理之间持续的关系，由 Call-ID + 两个 tag 标识。</p><p>一个对话内可包含多个事务——比如 INVITE 事务、ACK 事务与最后的 BYE 事务。</p></div><div class="callout"><b>为什么 ACK 不算独立事务：</b>严格来说 ACK 是<strong>独立事务</strong>，但它不产生响应。而 BYE 是对话内的新事务，会收到 200 OK。事务层的这种划分是 SIP 状态机正确工作的前提。</div></section>
+  <section class="section" id="sdp">
+      <div class="section-head"><span class="section-num">05</span><h2>SDP 媒体协商</h2><span class="section-en">Media Negotiation</span></div><div class="prose"><p>SIP 用 <strong>offer/answer</strong> 模型协商媒体：发起方在 INVITE 的 SDP 中列出自己支持的编解码与端口（offer），接收方在 200 OK 中选出一组参数（answer）。双方据此建立 RTP 流。</p><p>若双方支持的编码集合没有交集，协商失败，呼叫无法建立。</p></div><table class="addr-table"><thead><tr><th>SDP 行</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>v=</td><td>协议版本</td><td>v=0</td></tr><tr><td>o=</td><td>发起者与会话标识</td><td>o=- 2890844526 2890844526 IN IP4 192.0.2.1</td></tr><tr><td>s=</td><td>会话名称</td><td>s=-</td></tr><tr><td>c=</td><td>连接地址</td><td>c=IN IP4 192.0.2.1</td></tr><tr><td>t=</td><td>时间</td><td>t=0 0（持久会话）</td></tr><tr><td>m=</td><td>媒体描述</td><td>m=audio 49170 RTP/AVP 0 8 96</td></tr></tbody></table></section>
+  <section class="section" id="register">
+      <div class="section-head"><span class="section-num">06</span><h2>注册、代理与 NAT</h2><span class="section-en">Registration and NAT</span></div><div class="prose"><p>用户代理通过 <strong>REGISTER</strong> 把自己的当前地址登记到注册服务器，这样别人用 <code>sip:alice@example.com</code> 就能找到她。代理服务器负责路由请求、强制策略与计费。</p><p>NAT 会让 SDP 里写的私网地址对远端不可达。常见解法有 <strong>STUN/TURN</strong>、应用层网关（ALG）与对称 RTP 中继。</p></div><table class="addr-table"><thead><tr><th>组件</th><th>职责</th><th>典型问题</th></tr></thead><tbody><tr><td>注册服务器</td><td>维护用户在哪里</td><td>注册过期需周期性刷新</td></tr><tr><td>代理服务器</td><td>路由与策略控制</td><td>需处理循环与分叉</td></tr><tr><td>重定向服务器</td><td>返回新地址让主叫重试</td><td>客户端需支持 3xx</td></tr><tr><td>NAT 穿透</td><td>修正私网地址</td><td>需 STUN / TURN / ICE 配合</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>SIP 是应用层信令协议，可跑在 UDP、TCP 或 TLS 上；媒体面则由 RTP/RTCP 承载。WebRTC 场景里，SIP 常通过 WebSocket 与网关对接。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">SIP ← 当前协议 · SDP · HTTP（WebRTC 信令）</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">SDP 媒体描述 · TLS（SIPS）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP/TCP 5060 · TLS 5061</span></div><div class="stack-layer"><span class="slabel">媒体面</span><span class="snames">RTP / RTCP / SRTP ← 真正的话音视频</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>SDP 描述媒体，H.323 是 ITU-T 的竞争性体系，MGCP/H.248 控制媒体网关，T.38 承载传真。理解 SIP 的信令模型后，这些协议的分工就清晰了。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>H.323</td><td>多媒体通信框架</td><td>ITU-T 的视频会议与 VoIP 体系。</td><td>ITU-T H.323</td></tr><tr><td>MGCP</td><td>媒体网关控制协议</td><td>控制媒体网关的瘦客户端协议。</td><td>RFC 2705</td></tr><tr><td>H.248</td><td>Megaco 媒体网关控制</td><td>更通用的媒体网关控制协议。</td><td>RFC 3525</td></tr><tr><td>T.38</td><td>IP 传真协议</td><td>在 IP 网络上实时传输传真。</td><td>ITU-T T.38</td></tr><tr><td>SDP</td><td>会话描述协议</td><td>描述媒体类型、编解码与传输地址。</td><td>RFC 4566</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#25808e" href="/#p=RTP"><span class="rdot"></span>RTP · 媒体承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=SDP"><span class="rdot"></span>SDP · 媒体描述</a><a class="rel-chip" style="--c:#a84270" href="/#p=RTCP"><span class="rdot"></span>RTCP · 质量反馈</a><a class="rel-chip" style="--c:#a57322" href="/#p=SRTP"><span class="rdot"></span>SRTP · 加密媒体</a><a class="rel-chip" style="--c:#1f639e" href="/#p=UDP"><span class="rdot"></span>UDP · 常见承载</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · SIPS 加密</a><a class="rel-chip" style="--c:#8396a9" href="/#p=DNS%20SRV"><span class="rdot"></span>DNS SRV · 服务发现</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3261 · RFC 4566 · RFC 3665</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

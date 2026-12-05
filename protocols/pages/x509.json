@@ -1,0 +1,441 @@
+{
+  "file": "x509.html",
+  "abbr": "X.509",
+  "titleCn": "数字证书标准",
+  "eyebrow": "X.509: Public Key Certificate",
+  "crumb": "ISO / OSI / LAYER 6–7 / X.509",
+  "tagline": "互联网的「身份证」标准。X.509 定义公钥证书的格式与验证规则，让 TLS、代码签名、电子邮件加密得以建立信任链。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI · ITU-T"
+    ],
+    [
+      "OSI 层次",
+      "第 6–7 层 · 表示/应用"
+    ],
+    [
+      "标准",
+      "ITU-T X.509 · RFC 5280"
+    ],
+    [
+      "编码",
+      "DER（ASN.1）"
+    ],
+    [
+      "当前版本",
+      "v3"
+    ],
+    [
+      "典型应用",
+      "TLS · mTLS · VPN"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "X.509 是 ITU-T 制定的<strong>公钥证书格式标准</strong>。证书把一个公钥与一个实体（人、服务器、组织）的身份绑定，由证书颁发机构（CA）用私钥签名，形成可验证的信任凭证。",
+      "一个 X.509 v3 证书包含版本号、序列号、签名算法、颁发者、有效期、主体、公钥信息与扩展字段，最后由 CA 的签名覆盖。扩展字段（如 SAN、Key Usage、Basic Constraints）极大增强了证书的灵活性。",
+      "X.509 采用 ASN.1 描述并用 <strong>DER 编码</strong>。验证时，客户端沿证书链逐级验证签名，直到一个受信任的根 CA，从而确认服务器身份——这正是 HTTPS 信任的基础。"
+    ],
+    "callout": {
+      "title": "SAN 已取代 CN",
+      "text": "早期用证书的 Common Name（CN）匹配域名，现代 TLS 已废弃这种做法，改Subject Alternative Name（SAN）扩展。没有 SAN 的证书会被现代浏览器拒绝。"
+    }
+  },
+  "format": {
+    "title": "X.509 v3 证书结构",
+    "en": "X.509 Certificate Structure",
+    "intro": [
+      "X.509 v3 证书用 ASN.1 定义并 DER 编码，整体是一个 SEQUENCE，包含<strong>证书主体（TBSCertificate）、签名算法与签名值</strong>三部分。下图展示核心字段。"
+    ],
+    "diagramTitle": "X.509 v3 CERTIFICATE · RFC 5280",
+    "diagramSub": "TBSCertificate + 签名算法 + 签名值 · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": false,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "serial",
+          "name": "Serial Number",
+          "bits": "变长",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "sigalg",
+          "name": "Signature Alg",
+          "bits": "变长",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "issuer",
+          "name": "Issuer",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "validity",
+          "name": "Validity",
+          "bits": "变长",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "subject",
+          "name": "Subject",
+          "bits": "变长",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "spki",
+          "name": "Subject Public Key",
+          "bits": "变长",
+          "span": 4,
+          "color": "#a57322"
+        },
+        {
+          "key": "ext",
+          "name": "Extensions",
+          "bits": "变长",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "sigval",
+          "name": "Signature Value",
+          "bits": "变长",
+          "span": 6,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "证书元信息"
+      },
+      {
+        "color": "#25808e",
+        "label": "签名算法"
+      },
+      {
+        "color": "#74569c",
+        "label": "身份与有效期"
+      },
+      {
+        "color": "#a57322",
+        "label": "公钥"
+      },
+      {
+        "color": "#8396a9",
+        "label": "扩展"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "CA 签名"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 字节",
+      "group": "证书元信息",
+      "color": "#1f639e",
+      "desc": "证书版本，v3 的值为 2（从 0 开始计数）。v3 引入扩展字段，是现代证书的标准版本。",
+      "points": [
+        "v3 值为 2",
+        "决定可用扩展"
+      ]
+    },
+    {
+      "key": "serial",
+      "name": "Serial Number",
+      "zh": "序列号",
+      "bits": "变长",
+      "group": "证书元信息",
+      "color": "#1f639e",
+      "desc": "CA 为每个证书分配的唯一正整数，用于吊销列表（CRL）与 OCSP 查询时定位证书。",
+      "points": [
+        "CA 内唯一",
+        "用于吊销查询"
+      ]
+    },
+    {
+      "key": "sigalg",
+      "name": "Signature Algorithm",
+      "zh": "签名算法",
+      "bits": "变长",
+      "group": "签名算法",
+      "color": "#25808e",
+      "desc": "CA 用来签名的算法标识，如 sha256WithRSAEncryption、ecdsa-with-SHA256。与内层 TBSCertificate 中的算法必须一致。",
+      "points": [
+        "如 SHA256-RSA",
+        "须与签名值算法一致"
+      ]
+    },
+    {
+      "key": "issuer",
+      "name": "Issuer",
+      "zh": "颁发者",
+      "bits": "变长",
+      "group": "身份与有效期",
+      "color": "#74569c",
+      "desc": "签发该证书的 CA 的可识别名（DN），如 C=US, O=Let us Encrypt, CN=R3。用于构建证书链时找到上级 CA。",
+      "points": [
+        "CA 的 DN",
+        "用于证书链构建"
+      ]
+    },
+    {
+      "key": "validity",
+      "name": "Validity",
+      "zh": "有效期",
+      "bits": "变长",
+      "group": "身份与有效期",
+      "color": "#74569c",
+      "desc": "包含 Not Before 与 Not After 两个时间点。验证时当前时间必须落在区间内，否则证书被视为过期或未生效。",
+      "points": [
+        "起止时间",
+        "过期证书被拒绝"
+      ]
+    },
+    {
+      "key": "subject",
+      "name": "Subject",
+      "zh": "主体",
+      "bits": "变长",
+      "group": "身份与有效期",
+      "color": "#74569c",
+      "desc": "证书持有者的可识别名（DN）。现代 TLS 验证主要看 SAN 扩展中的 DNS 名称，CN 已被废弃。",
+      "points": [
+        "持有者 DN",
+        "域名验证看 SAN"
+      ]
+    },
+    {
+      "key": "spki",
+      "name": "Subject Public Key Info",
+      "zh": "主体公钥信息",
+      "bits": "变长",
+      "group": "公钥",
+      "color": "#a57322",
+      "desc": "包含公钥算法（如 RSA、ECDSA）与公钥比特串。这是证书真正要传递的核心内容——让对方获得可信的公钥。",
+      "points": [
+        "算法 + 公钥位串",
+        "证书的核心载荷"
+      ]
+    },
+    {
+      "key": "ext",
+      "name": "Extensions",
+      "zh": "扩展",
+      "bits": "变长",
+      "group": "扩展",
+      "color": "#8396a9",
+      "desc": "v3 引入，包含 SAN、Key Usage、Extended Key Usage、Basic Constraints、Subject Key Identifier 等，定义证书用途与约束。",
+      "points": [
+        "SAN · Key Usage · Basic Constraints",
+        "critical 扩展必须被理解"
+      ]
+    },
+    {
+      "key": "sigval",
+      "name": "Signature Value",
+      "zh": "签名值",
+      "bits": "变长",
+      "group": "签名",
+      "color": "#2f7d5b",
+      "desc": "CA 对 TBSCertificate 的 DER 编码做哈希并用 CA 私钥签名的结果。验证方用 CA 公钥验证此签名，确认证书未被篡改。",
+      "points": [
+        "CA 私钥签名",
+        "验证证书完整性"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "chain",
+      "num": "03",
+      "title": "证书链与信任模型",
+      "en": "Certificate Chain",
+      "intro": [
+        "客户端不信任服务器证书本身，而是验证一条从服务器证书到受信任根 CA 的<strong>证书链</strong>。"
+      ],
+      "callout": {
+        "title": "为什么需要中间 CA",
+        "text": "根 CA 私钥极其敏感，通常离线保存。中间 CA 承担日常签发，一旦泄露只需吊销中间证书，无需动摇整个信任体系。"
+      },
+      "table": {
+        "head": [
+          "层级",
+          "角色",
+          "说明"
+        ],
+        "rows": [
+          [
+            "叶证书",
+            "服务器证书",
+            "绑定域名与服务器公钥，由中间 CA 签发"
+          ],
+          [
+            "中间 CA",
+            "中间证书",
+            "由根 CA 签发，可再签发叶证书；隔离根私钥，便于吊销"
+          ],
+          [
+            "根 CA",
+            "根证书",
+            "自签名，预置在操作系统/浏览器的信任存储中"
+          ],
+          [
+            "验证",
+            "链式验证",
+            "逐级验证签名与约束，直到命中受信任根"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ext",
+      "num": "04",
+      "title": "关键扩展字段",
+      "en": "Key Extensions",
+      "intro": [
+        "v3 扩展决定了证书的用途与约束，是 PKI 安全策略的载体。"
+      ],
+      "table": {
+        "head": [
+          "扩展",
+          "作用",
+          "典型值"
+        ],
+        "rows": [
+          [
+            "Subject Alternative Name",
+            "证书有效的域名/IP",
+            "DNS:example.com, DNS:www.example.com"
+          ],
+          [
+            "Key Usage",
+            "公钥允许的操作",
+            "digitalSignature, keyEncipherment"
+          ],
+          [
+            "Extended Key Usage",
+            "证书用途",
+            "serverAuth / clientAuth"
+          ],
+          [
+            "Basic Constraints",
+            "是否 CA 证书及路径长度",
+            "CA:FALSE（叶证书）"
+          ],
+          [
+            "Authority Key Identifier",
+            "定位签发者公钥",
+            "CA 的 Subject Key Identifier"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "revoke",
+      "num": "05",
+      "title": "吊销与状态检查",
+      "en": "Revocation",
+      "intro": [
+        "证书在到期前可能因私钥泄露而需要吊销。X.509 定义了两种主流的状态检查机制：",
+        "<strong>CRL</strong>（证书吊销列表）由 CA 定期发布已吊销证书序列号；<strong>OCSP</strong>（在线证书状态协议）允许实时查询单个证书状态，OCSP Stapling 则由服务器附带缓存的响应以提升隐私与性能。"
+      ],
+      "callout": {
+        "title": "证书透明度（CT）",
+        "text": "CT 日志公开记录所有签发证书，域名所有者可监控是否有误签。现代浏览器要求证书必须携带有效的 SCT（签名证书时间戳）才信任。"
+      }
+    }
+  ],
+  "related": [
+    {
+      "abbr": "TLS",
+      "label": "TLS · 主要应用",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 描述语言",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 目录访问",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 证书认证",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "HTTPS",
+      "label": "HTTPS · 网站证书",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 另一种认证",
+      "color": "#2f7d5b"
+    }
+  ],
+  "variants": {
+    "num": "06",
+    "title": "同族协议与变体",
+    "en": "Family & Variants",
+    "intro": [
+      "以下协议与 X.509 证书体系紧密相关，点击全景图节点会跳转到本页。"
+    ],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
+    "rows": [
+      [
+        "X.500",
+        "目录服务标准",
+        "分布式目录服务框架，X.509 最初作为其认证框架，现独立发展。",
+        "ITU-T X.500"
+      ],
+      [
+        "X.400",
+        "消息处理系统",
+        "ISO 的电子邮件标准，曾与 X.500 共同构成 OSI 应用套件。",
+        "ITU-T X.400"
+      ],
+      [
+        "FTAM",
+        "文件传输访问与管理",
+        "ISO 的应用层文件传输协议，用于在不同系统间可靠地传输与管理文件。",
+        "ISO 8571"
+      ]
+    ]
+  },
+  "relatedNum": "07",
+  "reference": "ITU-T X.509 · RFC 5280 · RFC 6960 (OCSP)"
+}

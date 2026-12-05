@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WireGuard · WireGuard VPN — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / SECURITY / LAYER 4 / WIREGUARD</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">WireGuard: High Performance VPN</div>
+      <h1>WireGuard <span>WireGuard VPN</span></h1>
+      <p class="hero-tagline">用几千行代码重写 VPN。WireGuard 基于 Noise 框架与现代化密码学，把密钥交换做得极简、快速、可审计。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层 · 传输</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 9579</dd></div><div class="fact-row"><dt>默认端口</dt><dd>51820 / UDP</dd></div><div class="fact-row"><dt>密码学</dt><dd>Noise_IK · Curve25519</dd></div><div class="fact-row"><dt>代码量</dt><dd>约 4000 行</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>WireGuard 是<strong>现代 VPN 协议</strong>，在内核态运行，用 UDP 封装加密流量。它基于 Noise 协议框架的 IK 模式，使用 Curve25519、ChaCha20、Poly1305、BLAKE2s 等现代算法，代码量只有传统 VPN 的零头。</p><p>配置模型极其简单：每个对等体只有一对公私钥与一个允许的 IP 段。没有复杂的连接状态机、证书体系或协商选项——能跑通的组合只有一种，因此几乎不会配错。</p></div><div class="callout"><b>「静默」是设计特性：</b>WireGuard 对无效或未知来源的包<strong>直接静默丢弃</strong>，不回应任何错误。这让端口扫描无法探知服务存在，但也意味着排错时要先看握手计数与最后握手时间。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>WireGuard 报文类型</h2><span class="section-en">WireGuard Message Format</span></div>
+    <div class="prose"><p>WireGuard 只有四种报文：握手发起（type 1）、握手响应（type 2）、传输数据（type 3）与 Cookie 回复（type 4）。下图用统一结构展示它们的字段布局。</p><p>方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">WIREGUARD MESSAGES · RFC 9579</div>
+          <div class="diagram-sub">四种报文类型 · 统一消息结构 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="reserved" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Reserved">Reserved</span><span class="fbits">3 B</span></div><div class="bit" data-field="receiver" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Receiver">Receiver</span><span class="fbits">4 B</span></div><div class="bit" data-field="sender" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Sender">Sender</span><span class="fbits">4 B</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ephemeral" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Ephemeral Key">Ephemeral Key</span><span class="fbits">32 B</span></div><div class="bit" data-field="static" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Static Key">Static Key</span><span class="fbits">32 B 加密</span></div><div class="bit" data-field="timestamp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Timestamp">Timestamp</span><span class="fbits">12 B 加密</span></div><div class="bit" data-field="mac" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="MAC">MAC</span><span class="fbits">16 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息头</span><span style="--c:#25808e"><i></i>索引标识</span><span style="--c:#74569c"><i></i>消息体</span><span style="--c:#a57322"><i></i>握手密钥材料</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "1=握手发起，2=握手响应，3=传输数据，4=Cookie 回复。接收方按类型分派处理，类型不匹配直接丢弃。",
+      "points": [
+        "1 发起 · 2 响应",
+        "3 数据 · 4 Cookie"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "3 字节",
+      "group": "消息头",
+      "color": "#1f639e",
+      "desc": "保留供未来扩展，当前必须为零。接收方可以忽略其中的非零值，以保证向前兼容。",
+      "points": [
+        "当前必须为零",
+        "用于未来扩展"
+      ]
+    },
+    {
+      "key": "receiver",
+      "name": "Receiver Index",
+      "zh": "接收方索引",
+      "bits": "4 字节",
+      "group": "索引标识",
+      "color": "#25808e",
+      "desc": "握手响应与数据包中指向对端的索引。接收方用它定位对应的对等体、会话密钥与 anti-replay 窗口。",
+      "points": [
+        "定位对等体会话",
+        "关联接收密钥"
+      ]
+    },
+    {
+      "key": "sender",
+      "name": "Sender Index",
+      "zh": "发送方索引",
+      "bits": "4 字节",
+      "group": "索引标识",
+      "color": "#25808e",
+      "desc": "发送方分配的会话索引，用来标识自己当前使用的密钥对。握手发起时随机生成，响应方记录后用它回包。",
+      "points": [
+        "随机生成的会话 ID",
+        "握手后保持稳定"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "消息载荷",
+      "bits": "变长",
+      "group": "消息体",
+      "color": "#74569c",
+      "desc": "不同报文类型的内容不同：握手消息携带密钥材料，数据消息携带加密的 IP 包。载荷使用 ChaCha20-Poly1305 认证加密。",
+      "points": [
+        "依类型而变化",
+        "AEAD 认证加密"
+      ]
+    },
+    {
+      "key": "ephemeral",
+      "name": "Ephemeral Key",
+      "zh": "临时公钥",
+      "bits": "32 字节",
+      "group": "握手密钥",
+      "color": "#a57322",
+      "desc": "每次握手新生成的 Curve25519 公钥，与长期私钥做 ECDH 得到会话密钥。临时密钥保证前向保密。",
+      "points": [
+        "每次握手重新生成",
+        "提供前向保密"
+      ]
+    },
+    {
+      "key": "static",
+      "name": "Static Key",
+      "zh": "静态公钥",
+      "bits": "32 字节（加密）",
+      "group": "握手密钥",
+      "color": "#a57322",
+      "desc": "对端的长期公钥，在握手消息中用对称密钥加密传输。只有持有正确私钥的一方才能解密并验证身份。",
+      "points": [
+        "长期身份密钥",
+        "握手时加密传输"
+      ]
+    },
+    {
+      "key": "timestamp",
+      "name": "Timestamp",
+      "zh": "时间戳",
+      "bits": "12 字节（加密）",
+      "group": "握手密钥",
+      "color": "#8396a9",
+      "desc": "发起方当前时间的 TAI64N 编码，加密传输。响应方只有解密后时间戳大于上次记录的值才接受握手，防止重放。",
+      "points": [
+        "TAI64N 格式",
+        "防止握手重放"
+      ]
+    },
+    {
+      "key": "mac",
+      "name": "Message Authentication Code",
+      "zh": "消息认证码",
+      "bits": "16 字节",
+      "group": "完整性",
+      "color": "#8396a9",
+      "desc": "用 BLAKE2s 构造的 MAC，覆盖整个报文。在 DoS 防护场景中，未完成握手时可用 Cookie 机制验证来源 IP。",
+      "points": [
+        "BLAKE2s 生成",
+        "Cookie 机制抗 DoS"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="noise">
+      <div class="section-head"><span class="section-num">03</span><h2>Noise_IK 握手</h2><span class="section-en">Noise Protocol Framework</span></div><div class="prose"><p>WireGuard 使用 Noise IK 模式：发起方事先知道响应方的静态公钥（配置中写死），因此一次往返即可完成握手并同时认证双方。</p><p>每次握手都会生成新的临时密钥，会话密钥定时轮换（默认 2 分钟）。即使长期私钥泄露，历史流量也无法解密。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>WireGuard</th><th>传统 IPsec/IKEv2</th></tr></thead><tbody><tr><td>握手往返</td><td>1-RTT</td><td>2–4 RTT</td></tr><tr><td>算法协商</td><td>无（固定组合）</td><td>多套 SA 协商</td></tr><tr><td>代码实现</td><td>约 4000 行</td><td>数十万行</td></tr><tr><td>前向保密</td><td>默认具备</td><td>需配置 DH 组</td></tr></tbody></table></section>
+  <section class="section" id="roaming">
+      <div class="section-head"><span class="section-num">04</span><h2>无缝漫游</h2><span class="section-en">Roaming</span></div><div class="prose"><p>WireGuard 没有显式的连接状态。收到一个认证通过的数据包时，它会自动把该包的源地址更新为该对等体的新端点——这就是无缝漫游。</p><p>手机从 Wi-Fi 切到 4G，IP 变了也无需重连：新地址发出的第一个包就完成了端点更新，会话密钥保持不变。</p></div><div class="callout"><b>NAT 与保活：</b>NAT 映射超时后，外部无法主动找进来。配置 <code>Persistent Keepalive</code> 定期发送小包维持映射，通常设为 20–25 秒。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 OpenVPN / IPsec 对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>OpenVPN 基于 TLS，配置灵活但代码庞大、用户态与内核态切换带来开销；IPsec 是成熟的企业标准，生态完善但配置复杂。WireGuard 在简洁性、性能与安全性之间找到了新的平衡点。</p><p>它也有局限：不内置证书体系、不提供动态 IP 分配（需外部工具）、不支持 TCP 模式（在严格防火墙环境中需要额外方案）。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>WireGuard</th><th>OpenVPN</th><th>IPsec</th></tr></thead><tbody><tr><td>传输</td><td>UDP 51820</td><td>UDP/TCP 1194</td><td>UDP 500/4500</td></tr><tr><td>密码学</td><td>固定现代算法</td><td>可协商，依赖 TLS</td><td>可协商，套件众多</td></tr><tr><td>代码规模</td><td>极小</td><td>较大</td><td>很大</td></tr><tr><td>企业特性</td><td> minimalist</td><td>丰富</td><td>最完整</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>WireGuard 在 UDP 之上建立一个加密隧道，把完整的 IP 包封装其中。对上层应用来说，隧道另一端就像在同一局域网。</p><p>它通常在操作系统内核中实现，因此加密解密开销低、吞吐高。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">任意 TCP/UDP 应用（无感知）</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">内层 IP 包（被封装）</span></div><div class="stack-layer"><span class="slabel">WireGuard</span><span class="snames">Noise 握手 · 加密隧道 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 51820</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>OpenVPN 是广泛部署的开源 SSL VPN，成熟但配置复杂；IPsec 是企业网络层的老牌安全套件。WireGuard 与它们目标相同，路线更现代。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>OpenVPN</td><td>开放 VPN</td><td>基于 TLS 的开源 SSL VPN，支持 TCP/UDP，配置灵活。</td><td>OpenVPN</td></tr><tr><td>IPsec</td><td>IP 安全协议套件</td><td>网络层加密与认证，企业网关与站点互联的主流方案。</td><td>RFC 4301</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=OpenVPN"><span class="rdot"></span>OpenVPN · 传统 SSL VPN</a><a class="rel-chip" style="--c:#25808e" href="/#p=IPsec"><span class="rdot"></span>IPsec · 网络层安全</a><a class="rel-chip" style="--c:#74569c" href="/#p=TLS"><span class="rdot"></span>TLS · OpenVPN 基础</a><a class="rel-chip" style="--c:#a57322" href="/#p=UDP"><span class="rdot"></span>UDP · 承载传输</a><a class="rel-chip" style="--c:#1f639e" href="/#p=NAT"><span class="rdot"></span>NAT · 漫游与保活</a><a class="rel-chip" style="--c:#25808e" href="/#p=DNS"><span class="rdot"></span>DNS · 端点解析</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 9579 · Noise Protocol Framework · WireGuard Whitepaper</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

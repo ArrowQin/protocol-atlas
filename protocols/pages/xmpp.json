@@ -1,0 +1,431 @@
+{
+  "file": "xmpp.html",
+  "abbr": "XMPP",
+  "titleCn": "可扩展消息与存在协议",
+  "eyebrow": "Extensible Messaging and Presence Protocol",
+  "crumb": "TCP/IP SUITE / LAYER 7 / XMPP",
+  "tagline": "用 XML 写成的实时通信语言。XMPP 把消息、在线状态与请求—应答都装进同一种 stanza，让不同厂商的 IM 系统能够互通。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 6120 / 6121"
+    ],
+    [
+      "默认端口",
+      "5222（客户端）· 5269（服务器）"
+    ],
+    [
+      "报文形式",
+      "XML stanza"
+    ],
+    [
+      "扩展机制",
+      "XEP 系列"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "XMPP 是一种<strong>基于 XML 流</strong>的开放式实时通信协议。客户端与服务器之间建立长连接，双方持续交换短小的 XML 片段（stanza），因此消息延迟极低，也天然支持在线状态与离线消息。",
+      "它的核心只定义三种 stanza：message 传内容、presence 报告在线状态、iq 做请求—应答。其余能力——群聊、文件传输、多端同步——都通过 XEP 扩展逐层叠加，协议主干保持稳定。"
+    ],
+    "callout": {
+      "title": "XMPP 是协议，不是某个 App",
+      "text": "很多人以为 XMPP 是一款聊天软件。其实它是<strong>开放的通信协议</strong>，可以自由选择服务器与客户端；不同实现只要遵守同样的 stanza 定义，就能互相发消息。"
+    }
+  },
+  "format": {
+    "title": "XMPP Stanza 结构",
+    "en": "XMPP Stanza",
+    "intro": [
+      "一条 stanza 是一个 XML 元素：元素名决定类型，from / to 指明收发双方的 JID，type 描述语义，id 用于配对应答，子元素携带正文或扩展数据。",
+      "三类 stanza 共享同一套属性骨架，区别主要在子元素。下图把骨架与三类典型内容放在一张对照图里，方块宽度是<strong>视觉跨度</strong>。"
+    ],
+    "diagramTitle": "XMPP STANZA · RFC 6120",
+    "diagramSub": "XML 流 · from / to / type / id · 视觉跨度",
+    "maxBits": 32,
+    "hideRuler": true,
+    "rows": [
+      [
+        {
+          "key": "stanza",
+          "name": "message",
+          "bits": "元素名",
+          "span": 7,
+          "color": "#1f639e"
+        },
+        {
+          "key": "from",
+          "name": "from",
+          "bits": "JID",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "to",
+          "name": "to",
+          "bits": "JID",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "type",
+          "bits": "枚举",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "id",
+          "name": "id",
+          "bits": "字符串",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "body",
+          "name": "body",
+          "bits": "正文",
+          "span": 4,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "presence",
+          "name": "presence",
+          "bits": "状态",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "iq",
+          "name": "iq",
+          "bits": "请求应答",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "roster",
+          "name": "query",
+          "bits": "花名册",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "xep",
+          "name": "扩展元素",
+          "bits": "XEP",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "寻址属性"
+      },
+      {
+        "color": "#25808e",
+        "label": "语义控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "另外两类 stanza"
+      },
+      {
+        "color": "#a57322",
+        "label": "内容与扩展"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "stanza",
+      "name": "Stanza Name",
+      "zh": "stanza 类型",
+      "bits": "元素名",
+      "group": "消息类型",
+      "color": "#1f639e",
+      "desc": "顶层元素只能是 message、presence 或 iq 三者之一。服务器根据元素名决定路由与投递策略，扩展内容必须放在子元素里，不能另起顶层元素。",
+      "points": [
+        "只有三种顶层元素",
+        "服务器据此决定路由"
+      ]
+    },
+    {
+      "key": "from",
+      "name": "from",
+      "zh": "发送方 JID",
+      "bits": "JID",
+      "group": "寻址属性",
+      "color": "#1f639e",
+      "desc": "发件人的 JID，如 <code>alice@example.com/mobile</code>。客户端发出的 stanza 通常省略 from，由服务器补上经过认证的真实地址，防止伪造。",
+      "points": [
+        "客户端可省略，服务器补全",
+        "防止身份伪造"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "to",
+      "zh": "接收方 JID",
+      "bits": "JID",
+      "group": "寻址属性",
+      "color": "#1f639e",
+      "desc": "目标 JID。省略时由服务器按语义处理：presence 广播给所有联系人，iq 视为发给服务器自身。JID 可带 resource 段，用来区分同一账号的多个设备。",
+      "points": [
+        "省略时行为依类型而定",
+        "resource 区分多端设备"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "type",
+      "zh": "语义类型",
+      "bits": "枚举值",
+      "group": "语义控制",
+      "color": "#25808e",
+      "desc": "message 的 type 有 normal / chat / groupchat / headline / error；presence 有 available / unavailable / subscribe 等；iq 有 get / set / result / error。",
+      "points": [
+        "message 区分私聊与群聊",
+        "iq 区分请求与响应"
+      ]
+    },
+    {
+      "key": "id",
+      "name": "id",
+      "zh": "消息标识",
+      "bits": "字符串",
+      "group": "语义控制",
+      "color": "#25808e",
+      "desc": "客户端生成的唯一标识，iq 请求与其响应必须使用同一个 id。message 与 presence 中它是可选的，常用于消息回执与去重。",
+      "points": [
+        "iq 请求与响应必须匹配",
+        "可用于回执与去重"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "body",
+      "zh": "消息正文",
+      "bits": "子元素",
+      "group": "消息内容",
+      "color": "#a57322",
+      "desc": "message 的文本内容，可以有多个 body 并用 xml:lang 区分语言。除正文外，message 还可携带 subject、thread 与任意扩展元素。",
+      "points": [
+        "可多语言并存",
+        "thread 标记会话线索"
+      ]
+    },
+    {
+      "key": "presence",
+      "name": "presence",
+      "zh": "在线状态",
+      "bits": "stanza",
+      "group": "另外两类",
+      "color": "#74569c",
+      "desc": "报告可用性：缺省 type 表示在线，unavailable 表示离线，subscribe / subscribed / unsubscribe 系列用于管理联系人订阅关系。可带 show 与 status 描述状态细节。",
+      "points": [
+        "在线 / 离线 / 订阅管理",
+        "show 与 status 描述状态"
+      ]
+    },
+    {
+      "key": "iq",
+      "name": "iq / Query",
+      "zh": "请求应答",
+      "bits": "stanza",
+      "group": "另外两类",
+      "color": "#74569c",
+      "desc": "Info/Query 提供请求—应答语义：get 查询信息，set 修改状态，对方以 result 或 error 回应。获取花名册、绑定资源、发起服务发现都走 iq。",
+      "points": [
+        "get / set → result / error",
+        "花名册与资源绑定都靠它"
+      ]
+    },
+    {
+      "key": "roster",
+      "name": "Roster Query",
+      "zh": "花名册查询",
+      "bits": "扩展子元素",
+      "group": "内容与扩展",
+      "color": "#a57322",
+      "desc": "联系人列表存放在服务器端，客户端用 <code>&lt;query xmlns='jabber:iq:roster'/&gt;</code> 读取。订阅状态决定谁能看到谁的在线状态。",
+      "points": [
+        "名单存在服务器",
+        "订阅与可见性分离"
+      ]
+    },
+    {
+      "key": "xep",
+      "name": "XEP Extensions",
+      "zh": "协议扩展",
+      "bits": "命名空间",
+      "group": "内容与扩展",
+      "color": "#8396a9",
+      "desc": "XMPP 扩展提案（XEP）用独立的 XML 命名空间定义新能力，如 XEP-0045 多用户聊天、XEP-0166 Jingle 音视频。核心服务器不必理解所有扩展即可转发。",
+      "points": [
+        "靠命名空间隔离",
+        "核心协议保持稳定"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "jid",
+      "num": "03",
+      "title": "JID 寻址",
+      "en": "Jabber Identifier",
+      "intro": [
+        "JID 形如 <code>本地部分@域名/资源</code>。本地部分是用户名，域名决定由哪台服务器负责，资源标识同一账号的具体连接（手机、网页、桌面客户端）。",
+        "服务器只解析到域名部分并负责投递，资源则由目标客户端所在服务器决定如何分发——这让一个账号多端在线成为可能。"
+      ],
+      "table": {
+        "head": [
+          "形式",
+          "例子",
+          "含义"
+        ],
+        "rows": [
+          [
+            "裸 JID",
+            "alice@example.com",
+            "账号本身，不含具体设备"
+          ],
+          [
+            "完整 JID",
+            "alice@example.com/mobile",
+            "账号的某一个在线连接"
+          ],
+          [
+            "域 JID",
+            "conference.example.com",
+            "服务或组件，如聊天室服务器"
+          ],
+          [
+            "群聊 JID",
+            "room@conference.example.com/nick",
+            "多用户聊天中的某个昵称"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stanzas",
+      "num": "04",
+      "title": "三类 stanza 的分工",
+      "en": "Three Stanza Types",
+      "intro": [
+        "XMPP 把实时通信中几乎所有交互都归到三种 stanza。这种精简设计让服务器实现简单，也让扩展可以在不改动主干的前提下叠加。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "语义",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "message",
+            "推送，无需响应",
+            "聊天消息、群聊、系统公告"
+          ],
+          [
+            "presence",
+            "广播状态",
+            "上线、离开、离线、订阅请求"
+          ],
+          [
+            "iq",
+            "请求—应答",
+            "登录绑定、花名册、服务发现、文件传输协商"
+          ]
+        ]
+      },
+      "callout": {
+        "title": "为什么说 XMPP 是「流」协议",
+        "text": "客户端登录后与服务器保持一条长连接，stanza 在这条流上双向持续流动。服务器可以主动推送消息，不必像 HTTP 那样反复轮询。"
+      }
+    },
+    {
+      "id": "routing",
+      "num": "05",
+      "title": "服务器间路由",
+      "en": "Federation",
+      "intro": [
+        "当收件人在别的域名时，本地服务器通过 DNS SRV 记录找到对方服务器（端口 5269），用 TLS 建立服务器到服务器的连接，再转发 stanza。这就是 XMPP 联邦——不同运营方之间无需中心机构即可互通。",
+        "服务器证书同时用于域名校验，防止 stanza 被投递到冒名的服务器。"
+      ]
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "XMPP 基于 TCP 长连接，通常在外层加 TLS 加密。现代实现还支持通过 WebSocket 承载，以便在浏览器里使用。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 应用",
+          "names": "客户端 · 多端同步 · XEP 扩展"
+        },
+        {
+          "label": "XMPP",
+          "names": "XML 流 · message / presence / iq ← 当前协议"
+        },
+        {
+          "label": "安全层",
+          "names": "TLS（STARTTLS 或直连 5223）"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 5222 / 5269 · WebSocket"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "DNS",
+      "label": "DNS SRV · 服务器发现",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 流加密",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 另一种会话信令",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 发布订阅消息",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · WebSocket 承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 长连接底座",
+      "color": "#25808e"
+    }
+  ],
+  "reference": "RFC 6120 · RFC 6121 · RFC 7622 · XEP-0001"
+}

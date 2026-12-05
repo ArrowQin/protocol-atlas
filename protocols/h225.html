@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H.225 · H.225 呼叫信令 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOICE &amp; VIDEO / LAYER 5 / H.225</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">H.225: Call Signalling for H.323</div>
+      <h1>H.225 <span>H.225 呼叫信令</span></h1>
+      <p class="hero-tagline">H.323 体系的呼叫控制核心。H.225 借用 ISDN 的 Q.931 消息建立连接，再交给 H.245 协商媒体能力。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>语音视频</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5 层 · 会话</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T H.225 / Q.931</dd></div><div class="fact-row"><dt>信令端口</dt><dd>TCP 1720</dd></div><div class="fact-row"><dt>RAS 端口</dt><dd>UDP 1718 / 1719</dd></div><div class="fact-row"><dt>体系</dt><dd>H.323 四组件</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>H.225 在 H.323 体系中承担两部分职责：网关与网守之间的 <strong>RAS</strong> 注册/准入/状态信令，以及终端之间基于 Q.931 的呼叫建立消息。后者与 ISDN 同源，因此保留了协议鉴别符、呼叫参考与信息元素这套结构。</p><p>呼叫建立成功后，H.225 的任务就结束了。媒体能力交换、逻辑通道打开与主从决定由 H.245 另起一条连接完成，实际的音视频则由 RTP 承载。</p></div><div class="callout"><b>两段式信令：</b>H.323 把「建立呼叫」与「协商媒体」拆成两条连接：H.225 负责前者，H.245 负责后者。这与 SIP 把两者塞进同一个 SDP 报价—应答的做法截然不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Q.931 SETUP 与 H.245 能力集</h2><span class="section-en">Q.931 SETUP &amp; H.245 Capability</span></div>
+    <div class="prose"><p>第一行是 H.225 呼叫建立消息的核心字段——协议鉴别符、呼叫参考、消息类型与几个关键信息元素；第二行是 H.245 终端能力集中的典型条目。</p><p>方块宽度是<strong>视觉跨度</strong>，不代表真实字节比例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">H.225 / Q.931 + H.245 · ITU-T</div>
+          <div class="diagram-sub">呼叫参考 · 消息类型 · 信息元素 · 媒体能力</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="disc" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Prot Disc">Prot Disc</span><span class="fbits">1 B</span></div><div class="bit" data-field="ref" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Call Ref">Call Ref</span><span class="fbits">2–4 B</span></div><div class="bit" data-field="mtype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Msg Type">Msg Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="bearer" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Bearer Cap">Bearer Cap</span><span class="fbits">TLV</span></div><div class="bit" data-field="calling" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Calling Party">Calling Party</span><span class="fbits">TLV</span></div><div class="bit" data-field="called" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Called Party">Called Party</span><span class="fbits">TLV</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="capset" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#a57322"><span class="fname" title="Term Cap Set">Term Cap Set</span><span class="fbits">SEQUENCE</span></div><div class="bit" data-field="audio" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Audio Cap">Audio Cap</span><span class="fbits">TLV</span></div><div class="bit" data-field="video" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="Video Cap">Video Cap</span><span class="fbits">TLV</span></div><div class="bit" data-field="h245addr" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="H.245 Address">H.245 Address</span><span class="fbits">TLV</span></div><div class="bit" data-field="faststart" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Fast Start">Fast Start</span><span class="fbits">可选</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>呼叫标识</span><span style="--c:#25808e"><i></i>消息与地址</span><span style="--c:#74569c"><i></i>Q.931 信息元素</span><span style="--c:#a57322"><i></i>H.245 能力</span><span style="--c:#8396a9"><i></i>可选扩展</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "disc",
+      "name": "Protocol Discriminator",
+      "zh": "协议鉴别符",
+      "bits": "1 字节",
+      "group": "呼叫标识",
+      "color": "#1f639e",
+      "desc": "固定为 0x08，表示这是 Q.931 用户—网络呼叫控制消息。ISDN 与 H.225 共用同一套编码，让传统电话网络设备可以复用。",
+      "points": [
+        "固定 0x08",
+        "源自 ISDN"
+      ]
+    },
+    {
+      "key": "ref",
+      "name": "Call Reference",
+      "zh": "呼叫参考",
+      "bits": "2–4 字节",
+      "group": "呼叫标识",
+      "color": "#1f639e",
+      "desc": "在同一条 TCP 连接上区分多个呼叫。包含标志位与一个本地分配的数值，双方各自维护自己的呼叫参考空间。",
+      "points": [
+        "区分多路呼叫",
+        "双方各自分配"
+      ]
+    },
+    {
+      "key": "mtype",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "1 字节",
+      "group": "消息与地址",
+      "color": "#25808e",
+      "desc": "SETUP 为 0x05，CONNECT 为 0x07，RELEASE 为 0x4D。呼叫状态机根据消息类型推进，从空闲、建立、连通到释放。",
+      "points": [
+        "SETUP 0x05",
+        "CONNECT 0x07"
+      ]
+    },
+    {
+      "key": "bearer",
+      "name": "Bearer Capability",
+      "zh": "承载业务能力",
+      "bits": "TLV 信息元素",
+      "group": "Q.931 信息元素",
+      "color": "#74569c",
+      "desc": "声明需要的承载类型：语音 64 kbps、数据或视频。对端据此判断是否能够提供相应资源。",
+      "points": [
+        "语音 / 数据 / 视频",
+        "用于资源判断"
+      ]
+    },
+    {
+      "key": "calling",
+      "name": "Calling Party Number",
+      "zh": "主叫号码",
+      "bits": "TLV 信息元素",
+      "group": "Q.931 信息元素",
+      "color": "#74569c",
+      "desc": "主叫方号码与号码类型、编址计划。H.323 中也常承载 E.164 号码或别名，用于路由与计费。",
+      "points": [
+        "含号码类型",
+        "支持 E.164"
+      ]
+    },
+    {
+      "key": "called",
+      "name": "Called Party Number",
+      "zh": "被叫号码",
+      "bits": "TLV 信息元素",
+      "group": "Q.931 信息元素",
+      "color": "#74569c",
+      "desc": "被叫方地址，网守或网关据此做地址解析与路由选择。号码可以带国家码与内部前缀。",
+      "points": [
+        "用于路由选择",
+        "支持前缀解析"
+      ]
+    },
+    {
+      "key": "capset",
+      "name": "Terminal Capability Set",
+      "zh": "终端能力集",
+      "bits": "ASN.1 SEQUENCE",
+      "group": "H.245 能力",
+      "color": "#a57322",
+      "desc": "H.245 的核心消息，列出本端支持的音频、视频与数据编解码能力及其参数。双方交换后取交集确定可用媒体格式。",
+      "points": [
+        "ASN.1 PER 编码",
+        "双方取交集"
+      ]
+    },
+    {
+      "key": "audio",
+      "name": "Audio Capability",
+      "zh": "音频能力",
+      "bits": "TLV",
+      "group": "H.245 能力",
+      "color": "#a57322",
+      "desc": "声明支持的语音编码，如 G.711、G.729、G.722，以及每帧样本数、是否支持静音抑制等参数。",
+      "points": [
+        "G.711 / G.729 / G.722",
+        "含帧长与可选特性"
+      ]
+    },
+    {
+      "key": "video",
+      "name": "Video Capability",
+      "zh": "视频能力",
+      "bits": "TLV",
+      "group": "H.245 能力",
+      "color": "#a57322",
+      "desc": "声明支持的视频编码，如 H.261、H.263、H.264，以及分辨率、帧率与码率范围。",
+      "points": [
+        "H.261 / H.263 / H.264",
+        "含分辨率与帧率"
+      ]
+    },
+    {
+      "key": "h245addr",
+      "name": "H.245 Address",
+      "zh": "H.245 地址",
+      "bits": "TLV",
+      "group": "消息与地址",
+      "color": "#25808e",
+      "desc": "在 SETUP 或 CONNECT 中携带的 H.245 连接地址与端口。收到后双方另开一条 TCP 连接跑 H.245。",
+      "points": [
+        "指示 H.245 连接端点",
+        "通常另开 TCP 连接"
+      ]
+    },
+    {
+      "key": "faststart",
+      "name": "Fast Start",
+      "zh": "快速启动",
+      "bits": "可选信息元素",
+      "group": "可选扩展",
+      "color": "#8396a9",
+      "desc": "把 H.245 能力集预置在 H.225 消息中，让被叫可以直接选择媒体格式并尽早打开逻辑通道，把呼叫建立从多次往返压缩到更少步骤。",
+      "points": [
+        "能力集前置",
+        "减少往返次数"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="h323">
+      <div class="section-head"><span class="section-num">03</span><h2>H.323 四大组件</h2><span class="section-en">H.323 Components</span></div><div class="prose"><p>H.323 体系由终端、网关、网守与多点控制单元组成：终端发起与接收呼叫，网关连接 PSTN 等其他网络，网守负责地址解析与带宽管理，MCU 混合多方会议。</p><p>H.225 贯穿其中——终端与网守之间走 RAS，终端之间走 Q.931，网关之间也用它传递呼叫控制。</p></div><table class="addr-table"><thead><tr><th>组件</th><th>作用</th><th>典型设备</th></tr></thead><tbody><tr><td>Terminal</td><td>发起和接收多媒体呼叫</td><td>IP 话机、视频会议终端</td></tr><tr><td>Gateway</td><td>连接其他网络</td><td>VoIP 网关、PSTN 接口</td></tr><tr><td>Gatekeeper</td><td>注册、准入与地址解析</td><td>网守服务器</td></tr><tr><td>MCU</td><td>多方会议混合与转发</td><td>视频会议桥</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>呼叫建立流程</h2><span class="section-en">Call Flow</span></div><div class="prose"><p>典型流程是：终端先向网守做 RAS 注册与准入，然后通过 TCP 1720 发送 SETUP；被叫回 CONNECT 并给出 H.245 地址；双方建立 H.245 连接交换能力集、打开逻辑通道；最后 RTP 媒体开始流动。</p><p>快速启动模式把部分 H.245 信息塞进 SETUP/CONNECT，减少往返，代价是能力协商的灵活性下降。</p></div><div class="callout"><b>为什么是两条连接：</b>Q.931 来自 ISDN，负责「要不要通话」；H.245 负责「用什么格式通话」。ITU-T 沿用电话网络的职能划分，因此没有像 SIP 那样合并成一条信令流。</div></section>
+  <section class="section" id="sip">
+      <div class="section-head"><span class="section-num">05</span><h2>与 SIP 对照</h2><span class="section-en">Comparison with SIP</span></div><div class="prose"><p>SIP 用文本消息与 SDP 一次性完成能力协商，可读性好、扩展灵活，成为互联网主流；H.225/H.323 用 ASN.1 二进制编码，结构严谨、与电信网络融合更紧，仍在视频会议专网中广泛部署。</p><p>两者可以互通：网关把 H.323 的呼叫映射到 SIP，把 H.245 能力集转换成 SDP。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>H.323 / H.225</th><th>SIP</th></tr></thead><tbody><tr><td>编码</td><td>ASN.1 PER 二进制</td><td>文本 UTF-8</td></tr><tr><td>信令连接</td><td>H.225 + H.245 两条</td><td>一条</td></tr><tr><td>媒体描述</td><td>H.245 能力集</td><td>SDP offer/answer</td></tr><tr><td>主要阵地</td><td>视频会议专网</td><td>互联网 VoIP</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>H.225 是 H.323 的信令层，跑在 TCP 1720 之上（RAS 走 UDP 1718/1719）。H.245 另开 TCP 连接，RTP/RTCP 则走 UDP 传送媒体与反馈。</p><p>三层职责分明：呼叫控制、能力协商、媒体传输，各自独立演进。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">H.323 终端 · 网守 · MCU</span></div><div class="stack-layer"><span class="slabel">L5 · 会话</span><span class="snames">H.225 Q.931 / RAS ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L5 · 会话</span><span class="snames">H.245 能力协商 · 逻辑通道</span></div><div class="stack-layer"><span class="slabel">L4 / L6</span><span class="snames">TCP 1720 · UDP RTP / RTCP</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>H.245 负责能力交换与逻辑通道控制，Q.931 提供 H.225 借用的呼叫建立消息格式。两者与 H.225 共同构成 H.323 的控制平面。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>H.245</td><td>H.245 控制协议</td><td>能力交换、主从决定与逻辑通道信令，承载媒体协商。</td><td>ITU-T H.245</td></tr><tr><td>Q.931</td><td>Q.931 呼叫控制</td><td>ISDN 用户—网络呼叫控制消息，被 H.225 直接借用。</td><td>ITU-T Q.931</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">08</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SIP"><span class="rdot"></span>SIP · 互联网信令</a><a class="rel-chip" style="--c:#25808e" href="/#p=RTP"><span class="rdot"></span>RTP · 媒体承载</a><a class="rel-chip" style="--c:#74569c" href="/#p=H.323"><span class="rdot"></span>H.323 · 总体框架</a><a class="rel-chip" style="--c:#a57322" href="/#p=Q.931"><span class="rdot"></span>Q.931 · 呼叫控制</a><a class="rel-chip" style="--c:#8396a9" href="/#p=RTCP"><span class="rdot"></span>RTCP · 质量反馈</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 信令承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T H.225.0 · ITU-T H.245 · ITU-T Q.931</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

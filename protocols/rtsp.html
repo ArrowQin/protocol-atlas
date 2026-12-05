@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTSP · 实时流协议 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / RTSP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Real Time Streaming Protocol</div>
+      <h1>RTSP <span>实时流协议</span></h1>
+      <p class="hero-tagline">流媒体的遥控器。RTSP 只负责播放、暂停和定位，真正的数据走 RTP——控制与承载分离，是音视频系统最经典的分工。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2326 / 7826</dd></div><div class="fact-row"><dt>默认端口</dt><dd>554 / TCP</dd></div><div class="fact-row"><dt>报文形式</dt><dd>类 HTTP 文本</dd></div><div class="fact-row"><dt>承载协议</dt><dd>RTP / RTCP</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RTSP 是<strong>应用层控制协议</strong>，用于在媒体服务器与客户端之间建立和控制流媒体会话。它长得像 HTTP——同样用请求行、头部与状态码，同样基于文本——但语义完全不同：HTTP 传输数据本身，RTSP 只对远端的媒体发出播放指令。</p><p>RTSP 自己不传音视频。它用 SDP 描述媒体参数，用 SETUP 建立传输通道，随后媒体数据以 RTP 包的形式走 UDP 或 TCP 送达。这种「控制归 RTSP、数据归 RTP」的分工让两者可以独立演进。</p></div><div class="callout"><b>RTSP 是有状态的：</b>与 HTTP 的无状态请求不同，RTSP 的 SETUP 会创建一个会话，后续 PLAY / PAUSE / TEARDOWN 都携带同一个 <code>Session</code> 头。服务器必须记住每个会话的传输通道和播放位置。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RTSP 请求报文结构</h2><span class="section-en">RTSP Request Message</span></div>
+    <div class="prose"><p>RTSP 请求行由方法、媒体 URL 与版本组成，后面跟若干头部字段。响应行把版本与方法换成状态码与原因短语。关键信息几乎都在头部：Session、Transport 与 Range 决定了会话、通道和播放位置。</p><p>下图方块按结构排列，宽度是<strong>视觉跨度</strong>，不代表字节数。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RTSP REQUEST · RFC 2326</div>
+          <div class="diagram-sub">类 HTTP 文本 · 有状态会话 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="method" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Method">Method</span><span class="fbits">PLAY 等</span></div><div class="bit" data-field="uri" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Media URL">Media URL</span><span class="fbits">rtsp://…</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">RTSP/1.0</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Status">Status</span><span class="fbits">3 位数字</span></div><div class="bit" data-field="crlf" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="CRLF">CRLF</span><span class="fbits">2 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="session" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Session">Session</span><span class="fbits">会话 ID</span></div><div class="bit" data-field="transport" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Transport">Transport</span><span class="fbits">通道参数</span></div><div class="bit" data-field="range" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Range">Range</span><span class="fbits">时间范围</span></div><div class="bit" data-field="rtpinfo" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="RTP-Info">RTP-Info</span><span class="fbits">同步信息</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>请求行</span><span style="--c:#25808e"><i></i>状态行</span><span style="--c:#74569c"><i></i>会话与通道</span><span style="--c:#a57322"><i></i>播放控制</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "method",
+      "name": "Method",
+      "zh": "方法",
+      "bits": "令牌",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "常用方法：OPTIONS 查询能力、DESCRIBE 取 SDP、SETUP 建立通道、PLAY 开始播放、PAUSE 暂停、TEARDOWN 结束会话、RECORD 录制。",
+      "points": [
+        "SETUP 建立会话",
+        "PLAY / PAUSE 控制播放"
+      ]
+    },
+    {
+      "key": "uri",
+      "name": "Presentation URL",
+      "zh": "媒体地址",
+      "bits": "URI",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "通常是 <code>rtsp://server/path/media</code>，指向一个展示（presentation）或其中的某个媒体流。聚合 URL 下可能包含音频与视频两条轨道。",
+      "points": [
+        "rtsp:// 开头",
+        "可指向单条轨道"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "令牌",
+      "group": "请求行",
+      "color": "#1f639e",
+      "desc": "经典版本写作 <code>RTSP/1.0</code>，格式模仿 HTTP/1.1。RFC 7826 定义了 RTSP 2.0，修正了早期版本在会话与头部语义上的模糊之处。",
+      "points": [
+        "RTSP/1.0 最常见",
+        "2.0 由 RFC 7826 定义"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status Code",
+      "zh": "状态码",
+      "bits": "3 位数字",
+      "group": "状态行",
+      "color": "#25808e",
+      "desc": "语义与 HTTP 接近：200 成功、401 需要认证、404 媒体不存在、454 会话超时、455 方法在此状态不可用、500 服务器错误。",
+      "points": [
+        "200 成功 · 404 不存在",
+        "454 表示会话已失效"
+      ]
+    },
+    {
+      "key": "crlf",
+      "name": "CRLF",
+      "zh": "行结束符",
+      "bits": "回车换行",
+      "group": "分帧",
+      "color": "#8396a9",
+      "desc": "RTSP 用 CRLF 分隔请求行、每个头部字段与空行。文本可按行解析，这也是它与 HTTP 共享工具链的原因。",
+      "points": [
+        "与 HTTP 相同的分帧方式",
+        "头部以空行结束"
+      ]
+    },
+    {
+      "key": "session",
+      "name": "Session",
+      "zh": "会话标识",
+      "bits": "字符串",
+      "group": "会话与通道",
+      "color": "#74569c",
+      "desc": "SETUP 成功后由服务器分配，后续请求必须带上。它把多条媒体轨道的传输通道绑定到一个逻辑会话，也用于保活（OPTIONS 或 GET_PARAMETER）。",
+      "points": [
+        "SETUP 后由服务器分配",
+        "可用于会话保活"
+      ]
+    },
+    {
+      "key": "transport",
+      "name": "Transport",
+      "zh": "传输参数",
+      "bits": "头部字段",
+      "group": "会话与通道",
+      "color": "#74569c",
+      "desc": "SETUP 时协商：指定用 RTP/AVP over UDP 还是 TCP 交织，以及客户端端口对。服务器回应时选定实际参数，可能附带 SSRC 与模式。",
+      "points": [
+        "协商 UDP 或 TCP 交织",
+        "包含客户端端口对"
+      ]
+    },
+    {
+      "key": "range",
+      "name": "Range",
+      "zh": "播放范围",
+      "bits": "时间范围",
+      "group": "播放控制",
+      "color": "#a57322",
+      "desc": "PLAY 请求中指定从哪个时间点开始，如 <code>npt=10.0-</code> 或从某个绝对时间开始。省略时从会话当前位置继续，这就是拖动进度条背后的机制。",
+      "points": [
+        "npt 为正常播放时间",
+        "省略则从当前位置继续"
+      ]
+    },
+    {
+      "key": "rtpinfo",
+      "name": "RTP-Info",
+      "zh": "RTP 同步信息",
+      "bits": "响应头",
+      "group": "播放控制",
+      "color": "#a57322",
+      "desc": "PLAY 的响应携带每条轨道的 RTP 序列号与时间戳起点，客户端据此对齐音视频、初始化抖动缓冲，并正确显示首帧。",
+      "points": [
+        "含 seq 与 rtptime 起点",
+        "用于音画同步"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="http">
+      <div class="section-head"><span class="section-num">03</span><h2>与 HTTP 的异同</h2><span class="section-en">RTSP vs HTTP</span></div><div class="prose"><p>两者都使用文本报文、CRLF 分帧和三位状态码，但设计目标不同：HTTP 是<strong>无状态</strong>的资源传输，RTSP 是<strong>有状态</strong>的媒体控制。HTTP 把内容放在响应体里，RTSP 的响应体通常只是 SDP 描述，媒体数据另走 RTP。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>HTTP</th><th>RTSP</th></tr></thead><tbody><tr><td>状态</td><td>每个请求独立</td><td>SETUP 后维持会话，携带 Session</td></tr><tr><td>数据通道</td><td>响应体直接是内容</td><td>媒体走独立 RTP 通道</td></tr><tr><td>方向</td><td>客户端拉取为主</td><td>服务器推送媒体流</td></tr><tr><td>典型端口</td><td>80 / 443</td><td>554</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>一次播放的完整流程</h2><span class="section-en">Session Flow</span></div><div class="prose"><p>标准流程是 OPTIONS → DESCRIBE → SETUP → PLAY → TEARDOWN。音频和视频各有自己的 SETUP，但它们共享一个 Session；PLAY 时两条流一起启动。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>方法</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>OPTIONS</td><td>询问服务器支持哪些方法</td></tr><tr><td>2</td><td>DESCRIBE</td><td>获取 SDP：编码格式、轨道、端口</td></tr><tr><td>3</td><td>SETUP</td><td>为每条轨道协商传输通道，得到 Session</td></tr><tr><td>4</td><td>PLAY</td><td>开始推送 RTP，响应带 RTP-Info</td></tr><tr><td>5</td><td>PAUSE / PLAY</td><td>暂停与续播，Range 可跳转位置</td></tr><tr><td>6</td><td>TEARDOWN</td><td>释放会话与传输资源</td></tr></tbody></table></section>
+  <section class="section" id="rtp">
+      <div class="section-head"><span class="section-num">05</span><h2>SDP 与 RTP 的分工</h2><span class="section-en">Control vs Bearer</span></div><div class="prose"><p>DESCRIBE 返回的 SDP 告诉你「有什么」：编码类型（H.264、AAC）、采样率、每条轨道的 SSRC。SETUP 决定「怎么传」：UDP 端口对还是 TCP 交织。PLAY 之后，RTP 才真正开始送数据，RTCP 同时反馈丢包与抖动。</p><p>这种分离带来一个实际好处：播放器可以在不重新建立控制会话的情况下切换码率或调整缓冲。</p></div><div class="callout"><b>为什么监控摄像头常用 RTSP：</b>IP 摄像头大多内置 RTSP 服务器，NVR 与播放器只要发 SETUP / PLAY 就能拿到标准 RTP 流。它是<strong>厂商互操作的公共语言</strong>，比各家私有 SDK 更容易集成。</div></section>
+  <section class="section" id="firewall">
+      <div class="section-head"><span class="section-num">06</span><h2>NAT 与穿透</h2><span class="section-en">NAT Traversal</span></div><div class="prose"><p>RTSP 的控制连接走 TCP 554 比较容易放行，但 Transport 头里协商的 UDP 端口对会被 NAT 改写，导致服务器把媒体发到错误地址。常见解法有 RTSP over HTTP 隧道、HTTP 隧道封装，以及配合 STUN/TURN 做地址发现。</p><p>另一种简化路径是让 RTP 也走 TCP 交织（interleaved），代价是丢包重传的延迟更高。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">播放器 · NVR · 摄像头固件</span></div><div class="stack-layer"><span class="slabel">控制面</span><span class="snames">RTSP 会话 · SDP 描述 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">数据面</span><span class="snames">RTP 媒体 · RTCP 反馈（SRTP 加密）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 554（控制）· UDP / TCP（媒体）</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=RTP"><span class="rdot"></span>RTP · 媒体承载</a><a class="rel-chip" style="--c:#25808e" href="/#p=SIP"><span class="rdot"></span>SIP · 会话信令</a><a class="rel-chip" style="--c:#74569c" href="/#p=HTTP"><span class="rdot"></span>HTTP · 文本语法参照</a><a class="rel-chip" style="--c:#a57322" href="/#p=SDP"><span class="rdot"></span>SDP · 媒体描述</a><a class="rel-chip" style="--c:#1f639e" href="/#p=TLS"><span class="rdot"></span>TLS · RTSPS 加密</a><a class="rel-chip" style="--c:#25808e" href="/#p=UDP"><span class="rdot"></span>UDP · RTP 承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2326 · RFC 7826 · RFC 4566 · RFC 3550</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

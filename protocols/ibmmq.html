@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBM MQ · IBM 消息队列中间件 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / MAINFRAME / LAYER 7 / IBM MQ</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">IBM MQ: Message Queue Middleware</div>
+      <h1>IBM MQ <span>IBM 消息队列中间件</span></h1>
+      <p class="hero-tagline">企业级消息中间件的标杆。IBM MQ 用队列实现异步、可靠的消息传递，是金融与大型机系统间集成的关键基础设施。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用</dd></div><div class="fact-row"><dt>标准</dt><dd>IBM MQ（原 MQSeries）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>1414 / TCP</dd></div><div class="fact-row"><dt>核心抽象</dt><dd>队列 · 通道 · 队列管理器</dd></div><div class="fact-row"><dt>投递语义</dt><dd>恰好一次（持久化）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IBM MQ（原 MQSeries）是 IBM 的<strong>企业级消息中间件</strong>。它让应用通过队列异步通信：发送方把消息放入队列即可返回，接收方按自己的节奏取走消息，双方无需同时在线，也无需知道对方的位置。</p><p>IBM MQ 的核心抽象是<strong>队列管理器、队列与通道</strong>。队列管理器是消息服务实例；队列是消息的存储容器（本地队列、远程队列、别名队列）；通道（Channel）定义队列管理器之间的消息传输路径，使用 TCP  Socket 通信。</p><p>IBM MQ 以<strong>可靠性</strong>著称：持久化消息写入磁盘日志，配合消息确认与死信队列，保证「恰好一次」投递。它被广泛用于银行、保险等要求高可靠集成的场景，是大型机与开放系统之间的桥梁。</p></div><div class="callout"><b>MQ 与 JMS 的关系：</b>JMS 是 Java 的消息 API 规范，IBM MQ 提供 JMS 实现。MQ 本身是具体的消息中间件产品，而 JMS 是应用编程接口——就像 JDBC 与数据库的关系。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MQ 消息描述符（MQMD）</h2><span class="section-en">MQ Message Descriptor</span></div>
+    <div class="prose"><p>IBM MQ 的每条消息都有一个 <strong>MQMD（Message Descriptor）</strong>，携带消息类型、优先级、持久化、消息 ID、关联 ID 等控制信息。下图展示核心字段的逻辑结构。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MQMD · IBM MQ MESSAGE DESCRIPTOR</div>
+          <div class="diagram-sub">消息属性 · 投递控制 · 关联标识 · 视觉跨度</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="strucid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="StrucId">StrucId</span><span class="fbits">4 B</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">4 B</span></div><div class="bit" data-field="msgtype" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="MsgType">MsgType</span><span class="fbits">4 B</span></div><div class="bit" data-field="expiry" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Expiry">Expiry</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="encoding" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Encoding">Encoding</span><span class="fbits">4 B</span></div><div class="bit" data-field="format" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Format">Format</span><span class="fbits">8 B</span></div><div class="bit" data-field="priority" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Priority">Priority</span><span class="fbits">4 B</span></div><div class="bit" data-field="persist" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="Persistence">Persistence</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(10,1fr)"><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#8396a9"><span class="fname" title="MsgId">MsgId</span><span class="fbits">24 B</span></div><div class="bit" data-field="correlid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#8396a9"><span class="fname" title="CorrelId">CorrelId</span><span class="fbits">24 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>结构标识</span><span style="--c:#25808e"><i></i>消息类型</span><span style="--c:#74569c"><i></i>数据格式</span><span style="--c:#a57322"><i></i>投递控制</span><span style="--c:#8396a9"><i></i>关联标识</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "strucid",
+      "name": "StrucId",
+      "zh": "结构标识",
+      "bits": "4 字节",
+      "group": "结构标识",
+      "color": "#1f639e",
+      "desc": "固定为 \"MQMD\"，用于识别这是一个消息描述符结构。MQ 的各类结构（MQMD、MQOD、MQGMO 等）都有类似的四字符 StrucId。",
+      "points": [
+        "固定值 MQMD",
+        "标识结构类型"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "4 字节",
+      "group": "结构标识",
+      "color": "#1f639e",
+      "desc": "MQMD 结构的版本号，决定包含哪些字段。新版本增加字段但保持向后兼容。",
+      "points": [
+        "决定字段集合",
+        "向后兼容"
+      ]
+    },
+    {
+      "key": "msgtype",
+      "name": "MsgType",
+      "zh": "消息类型",
+      "bits": "4 字节",
+      "group": "消息类型",
+      "color": "#25808e",
+      "desc": "区分普通消息（MQMT_REQUEST / MQMT_DATAGRAM）与报告消息（如 MQMT_REPLY、过期报告、异常报告）。",
+      "points": [
+        "请求/数据报/报告",
+        "影响投递行为"
+      ]
+    },
+    {
+      "key": "expiry",
+      "name": "Expiry",
+      "zh": "有效期",
+      "bits": "4 字节",
+      "group": "消息类型",
+      "color": "#25808e",
+      "desc": "消息的生存时间（十分之一秒），-1 表示永不过期。超时的消息被丢弃或生成报告消息。",
+      "points": [
+        "-1 = 永不过期",
+        "防止陈旧消息"
+      ]
+    },
+    {
+      "key": "encoding",
+      "name": "Encoding",
+      "zh": "数据编码",
+      "bits": "4 字节",
+      "group": "数据格式",
+      "color": "#74569c",
+      "desc": "消息体中数值数据的编码方式（字节序与格式），如 MQENC_NATIVE。接收方据此正确解析二进制数据。",
+      "points": [
+        "字节序与表示",
+        "用于跨平台解析"
+      ]
+    },
+    {
+      "key": "format",
+      "name": "Format",
+      "zh": "消息格式名",
+      "bits": "8 字节",
+      "group": "数据格式",
+      "color": "#74569c",
+      "desc": "消息体的格式标识，如 MQFMT_STRING（字符串）、MQFMT_SMF（系统管理）或用户自定义格式。接收方据此选择解析器。",
+      "points": [
+        "如 MQFMT_STRING",
+        "决定载荷解析"
+      ]
+    },
+    {
+      "key": "priority",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "4 字节",
+      "group": "投递控制",
+      "color": "#a57322",
+      "desc": "0–9 的优先级，队列按优先级投递消息（高优先级先出队）。默认优先级继承自队列定义。",
+      "points": [
+        "0–9",
+        "影响出队顺序"
+      ]
+    },
+    {
+      "key": "persist",
+      "name": "Persistence",
+      "zh": "持久化",
+      "bits": "4 字节",
+      "group": "投递控制",
+      "color": "#a57322",
+      "desc": "MQPER_PERSISTENT 表示消息写入磁盘日志，队列管理器重启后不丢失；MQPER_NOT_PERSISTENT 则仅存内存，性能高但可能丢失。",
+      "points": [
+        "持久化 = 可靠",
+        "可靠性 vs 性能"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "MsgId",
+      "zh": "消息标识",
+      "bits": "24 字节",
+      "group": "关联标识",
+      "color": "#8396a9",
+      "desc": "MQ 自动生成的全局唯一消息 ID。应用可用它查询或追踪特定消息，是消息生命周期的唯一凭据。",
+      "points": [
+        "24 字节唯一标识",
+        "用于追踪消息"
+      ]
+    },
+    {
+      "key": "correlid",
+      "name": "CorrelId",
+      "zh": "关联标识",
+      "bits": "24 字节",
+      "group": "关联标识",
+      "color": "#8396a9",
+      "desc": "用于把请求与响应消息关联起来。响应方通常把请求的 MsgId 填入响应的 CorrelId，实现异步请求—响应的配对。",
+      "points": [
+        "配对请求与响应",
+        "异步关联机制"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>队列与通道模型</h2><span class="section-en">Queues &amp; Channels</span></div><div class="prose"><p>IBM MQ 用队列存储消息、用通道传输消息，两者配合构成完整的异步通信基础设施。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>说明</th><th>用途</th></tr></thead><tbody><tr><td>本地队列</td><td>实际存储消息的队列</td><td>应用放入/取出消息</td></tr><tr><td>远程队列</td><td>指向其它队列管理器的队列定义</td><td>应用无需知道目标位置</td></tr><tr><td>别名队列</td><td>指向另一个队列的逻辑名称</td><td>解耦应用与物理队列</td></tr><tr><td>传输队列</td><td>暂存待发送到远端的消息</td><td>通道发送前的缓冲</td></tr><tr><td>消息通道</td><td>队列管理器间的单向 TCP 连接</td><td>实际传输消息</td></tr><tr><td>死信队列</td><td>存放无法投递的消息</td><td>异常诊断与恢复</td></tr></tbody></table></section>
+  <section class="section" id="reliability">
+      <div class="section-head"><span class="section-num">04</span><h2>可靠性机制</h2><span class="section-en">Reliability</span></div><div class="prose"><p>IBM MQ 的可靠性建立在<strong>持久化、日志与确认</strong>之上：持久化消息写入恢复日志，通道使用消息序号与确认保证不丢不重，配合死信队列处理异常。</p><p>在事务中，消息的放入与取出可纳入 <strong>XA 分布式事务</strong>，与数据库操作一起提交或回滚，实现跨资源的强一致性。</p></div><div class="callout"><b>恰好一次投递：</b>MQ 通过消息序号、确认与去重机制，在通道层面保证消息不丢失、不重复。这是它在金融核心系统中被广泛信任的关键原因。</div></section>
+  <section class="section" id="client">
+      <div class="section-head"><span class="section-num">05</span><h2>客户端与通道</h2><span class="section-en">Client &amp; Channels</span></div><div class="prose"><p>MQ 客户端通过 <strong>MQCONN</strong> 通道连接到队列管理器，服务端监听 TCP 1414。通道定义（CHL）指定连接认证、SSL/TLS 配置与消息压缩等参数。</p><p>MQ 支持多种认证机制（CHLAUTH、TLS 证书、LDAP），并提供 MQI（Message Queue Interface）API 供 C、Java、.NET 等语言调用。</p></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>IBM MQ 是 IBM 中间件生态的核心，与下列协议在集成场景中协同工作。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>AMQP</td><td>高级消息队列协议</td><td>开放的消息中间件标准协议，IBM MQ 也支持 AMQP 接口，实现与现代应用的互通。</td><td>OASIS AMQP</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=SNA"><span class="rdot"></span>SNA · 大型机网络</a><a class="rel-chip" style="--c:#25808e" href="/#p=DRDA"><span class="rdot"></span>DRDA · 数据库访问</a><a class="rel-chip" style="--c:#74569c" href="/#p=CICS"><span class="rdot"></span>CICS · 事务处理</a><a class="rel-chip" style="--c:#a57322" href="/#p=AMQP"><span class="rdot"></span>AMQP · 开放消息协议</a><a class="rel-chip" style="--c:#8396a9" href="/#p=TCP"><span class="rdot"></span>TCP · 通道承载</a><a class="rel-chip" style="--c:#2f7d5b" href="/#p=TLS"><span class="rdot"></span>TLS · 通道加密</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IBM MQ Documentation · MQI · MQSC</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>

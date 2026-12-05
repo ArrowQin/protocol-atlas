@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MQTT · 消息队列遥测传输 — 协议全景图</title>
+  <link rel="stylesheet" href="/protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IOT &amp; M2M / LAYER 7 / MQTT</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Message Queuing Telemetry Transport</div>
+      <h1>MQTT <span>消息队列遥测传输</span></h1>
+      <p class="hero-tagline">为受限设备而生的一条轻量消息通道。MQTT 用发布/订阅把传感器与云端解耦，几个字节的头部就能把一条遥测送出去。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>物联网 / M2M</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层 · 应用层</dd></div><div class="fact-row"><dt>标准</dt><dd>OASIS MQTT 5.0</dd></div><div class="fact-row"><dt>发布</dt><dd>1999 年（IBM）</dd></div><div class="fact-row"><dt>默认端口</dt><dd>1883 / 8883</dd></div><div class="fact-row"><dt>头部开销</dt><dd>固定头 2 字节起</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>MQTT 是<strong>基于发布/订阅的轻量消息协议</strong>。设备作为客户端连接到代理（Broker），发布者把消息发到某个主题，订阅者按主题过滤接收——双方不需要知道对方的存在。</p><p>它专为低带宽、高延迟、资源受限的场景设计：固定头部只有 2 字节，支持三种服务质量等级，断线后可恢复会话并补发消息。从智能家居到工业遥测，MQTT 是 IoT 领域的事实标准。</p></div><div class="callout"><b>为什么不用 HTTP 轮询：</b>HTTP 每次请求都要带完整头部、建立连接；MQTT 保持一条长连接，头部最小 2 字节，且由 Broker <strong>主动推送</strong>消息。对电池供电、按流量计费的设备，这个差别决定了能否实用。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MQTT 报文结构</h2><span class="section-en">MQTT Packet Format</span></div>
+    <div class="prose"><p>所有 MQTT 报文都由三部分组成：<strong>固定头部</strong>（2 字节起，含类型与剩余长度）、<strong>可变头部</strong>（依报文类型而定，如主题名、报文标识符、属性）、<strong>载荷</strong>（PUBLISH 的实际消息内容）。</p><p>下图以 PUBLISH 报文为例。可变头部的长度是可变的，方块采用<strong>视觉跨度</strong>表示。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MQTT PUBLISH PACKET · FIXED + VARIABLE HEADER + PAYLOAD</div>
+          <div class="diagram-sub">固定头按真实长度标注 · 可变部分为视觉跨度 · 属性为 MQTT 5.0 新增</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="packet-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits">4 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits">4 bit</span></div><div class="bit" data-field="remaining-length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Remaining Length">Remaining Length</span><span class="fbits">1–4 字节</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="topic-name" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Topic Name">Topic Name</span><span class="fbits">变长</span></div><div class="bit" data-field="packet-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Packet Identifier">Packet Identifier</span><span class="fbits">16 bit</span></div><div class="bit opt" data-field="properties" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Properties（MQTT 5）">Properties（MQTT 5）</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>固定头部</span><span style="--c:#25808e"><i></i>可变头部</span><span style="--c:#a84270"><i></i>消息载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "packet-type",
+      "name": "Packet Type",
+      "zh": "报文类型",
+      "bits": "4 bit",
+      "group": "固定头部",
+      "color": "#1f639e",
+      "desc": "固定头第一个字节的高 4 位，共 16 种类型：<em>1</em>=CONNECT、<em>3</em>=PUBLISH、<em>8</em>=SUBSCRIBE、<em>14</em>=DISCONNECT、<em>15</em>=AUTH。仅用半个字节就表达了全部控制报文。",
+      "points": [
+        "3 = PUBLISH · 8 = SUBSCRIBE",
+        "15 = AUTH（MQTT 5 认证交换）"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "4 bit",
+      "group": "固定头部",
+      "color": "#1f639e",
+      "desc": "低 4 位的含义随报文类型而变。PUBLISH 中：<em>DUP</em> 表示重发、<em>QoS</em> 占 2 位表示服务质量、<em>RETAIN</em> 表示保留消息。其他类型有固定取值。",
+      "points": [
+        "PUBLISH：DUP / QoS / RETAIN",
+        "DUP=1 表示这是重投的消息"
+      ]
+    },
+    {
+      "key": "remaining-length",
+      "name": "Remaining Length",
+      "zh": "剩余长度",
+      "bits": "1–4 字节",
+      "group": "固定头部",
+      "color": "#1f639e",
+      "desc": "可变头部加载荷的总字节数，采用<strong>变长字节整数</strong>编码：每字节低 7 位存数据，最高位表示后面是否还有字节。最多 4 字节，可表示约 256 MB。",
+      "points": [
+        "每字节 7 位数据 + 1 位续位标志",
+        "最多 4 字节"
+      ]
+    },
+    {
+      "key": "topic-name",
+      "name": "Topic Name",
+      "zh": "主题名",
+      "bits": "变长",
+      "group": "可变头部",
+      "color": "#25808e",
+      "desc": "UTF-8 编码的主题路径，用斜杠分层，如 <code>home/livingroom/temp</code>。前面有 2 字节长度字段。Broker 按主题做<strong>层级过滤</strong>，无需解析消息内容。",
+      "points": [
+        "斜杠分隔的层级结构",
+        "PUBLISH 中必填"
+      ]
+    },
+    {
+      "key": "packet-id",
+      "name": "Packet Identifier",
+      "zh": "报文标识符",
+      "bits": "16 bit",
+      "group": "可变头部",
+      "color": "#25808e",
+      "desc": "16 位消息编号，<strong>仅 QoS &gt; 0 时必填</strong>。发布端与订阅端用它把 PUBACK/PUBREC 等确认报文与原始消息配对，实现重传与去重。",
+      "points": [
+        "QoS 0 时不存在",
+        "用于确认报文的配对"
+      ]
+    },
+    {
+      "key": "properties",
+      "name": "Properties",
+      "zh": "属性",
+      "bits": "变长",
+      "group": "可变头部",
+      "color": "#25808e",
+      "desc": "MQTT 5.0 新增的扩展区，位于剩余长度之后、载荷之前。可携带消息过期时间、内容类型、响应主题、用户自定义属性等，每个属性有 1 字节标识符。",
+      "points": [
+        "MQTT 5.0 引入",
+        "消息过期 / 内容类型 / 自定义属性"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "消息载荷",
+      "color": "#a84270",
+      "desc": "消息的实际内容，MQTT <strong>不解释其格式</strong>——可以是 JSON、二进制、Protobuf 或任意字节。不同类型报文中载荷含义不同：SUBSCRIBE 的载荷是主题过滤器列表。",
+      "points": [
+        "对载荷内容完全透明",
+        "SUBSCRIBE 载荷为主题列表"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="pubsub">
+      <div class="section-head"><span class="section-num">03</span><h2>发布 / 订阅模型</h2><span class="section-en">Publish and Subscribe</span></div><div class="prose"><p>传统消息模型中生产者直接寻址消费者；MQTT 引入中间的 <strong>Broker</strong>，生产者只管往主题发布，消费者只管订阅感兴趣的主题。两者完全解耦，可独立上线、扩展和重启。</p><p>主题过滤器支持两层通配符：<code>+</code> 匹配单层，<code>#</code> 匹配多层且必须位于末尾。例如 <code>home/+/temp</code> 可匹配 <code>home/kitchen/temp</code>。</p></div><div class="callout"><b>主题是消息路由的唯一依据：</b>Broker 不看消息内容，只按<strong>主题字符串</strong>匹配订阅。因此主题设计直接决定了系统的可扩展性——把设备 ID、区域、指标类型分层组织，远比扁平主题灵活。</div></section>
+  <section class="section" id="qos">
+      <div class="section-head"><span class="section-num">04</span><h2>三种服务质量</h2><span class="section-en">Quality of Service</span></div><div class="prose"><p>QoS 是 MQTT 最核心的权衡：<strong>更高等级意味着更可靠的投递，也意味着更多往返和带宽</strong>。发布端与订阅端各自声明 QoS，实际生效的是两者中较低的一个。</p></div><table class="addr-table"><thead><tr><th>等级</th><th>名称</th><th>保证</th><th>往返</th></tr></thead><tbody><tr><td>QoS 0</td><td>最多一次</td><td>尽力投递，可能丢失</td><td>0 次确认</td></tr><tr><td>QoS 1</td><td>至少一次</td><td>必达，但可能重复</td><td>PUBACK，1 次往返</td></tr><tr><td>QoS 2</td><td>恰好一次</td><td>不丢不重</td><td>PUBREC/PUBREL/PUBCOMP，2 次往返</td></tr></tbody></table></section>
+  <section class="section" id="features">
+      <div class="section-head"><span class="section-num">05</span><h2>会话、保留与遗嘱</h2><span class="section-en">Session and Last Will</span></div><div class="prose"><p>MQTT 的<strong>持久会话</strong>让客户端断线后重新连接时，Broker 仍能补发错过的 QoS 1/2 消息——只需连接时用同一个 Client ID 并设置 Clean Session = false。</p><p><strong>保留消息（Retain）</strong>让 Broker 为每个主题保存最后一条消息，新订阅者立刻收到当前状态，不必等设备下次上报。<strong>遗嘱消息（LWT）</strong>则在客户端异常断开时由 Broker 代为发布，用于告警设备离线。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>触发时机</th><th>典型用途</th></tr></thead><tbody><tr><td>持久会话</td><td>客户端重连</td><td>补发离线期间的消息</td></tr><tr><td>保留消息</td><td>新订阅者加入</td><td>立即获取设备最新状态</td></tr><tr><td>遗嘱消息</td><td>客户端异常断开</td><td>设备掉线告警</td></tr><tr><td>Keep Alive</td><td>心跳超时</td><td>检测连接是否存活</td></tr></tbody></table></section>
+  <section class="section" id="v5">
+      <div class="section-head"><span class="section-num">06</span><h2>MQTT 5.0 的改进</h2><span class="section-en">What's New in v5</span></div><div class="prose"><p>MQTT 5.0 在保持 3.1.1 兼容性的同时，增加了<strong>可协商的属性系统</strong>、明确的错误原因码、共享订阅、消息过期与流量控制，让协议更适合大规模生产部署。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>解决的问题</th></tr></thead><tbody><tr><td>Reason Code / Reason String</td><td>失败时给出明确原因，便于排障</td></tr><tr><td>共享订阅</td><td>多个消费者分担同一主题的负载</td></tr><tr><td>Session Expiry</td><td>会话过期时间由服务端明确控制</td></tr><tr><td>Message Expiry</td><td>消息带 TTL，避免陈旧数据被消费</td></tr><tr><td>Receive Maximum</td><td>流量控制，防止慢消费者被压垮</td></tr><tr><td>Topic Alias</td><td>用短数字代替重复长主题，省带宽</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>MQTT 是应用层协议，通常跑在 TCP 之上，加密版本用 TLS（8883）。它也能通过 WebSocket 承载，让浏览器直接接入；MQTT-SN 则是为无线传感器网络设计的精简变体。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">MQTT ← 当前协议 · CoAP · AMQP · LwM2M</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">TLS（MQTTS）· WebSocket（浏览器接入）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 1883 / 8883 · MQTT-SN 走 UDP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · 6LoWPAN</span></div></div></section>
+  <section class="section" id="variants">
+      <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
+      <div class="prose"><p>MQTT-SN 面向 UDP 与休眠传感器，AMQP 是更通用的消息中间件标准，oneM2M 则是跨平台服务层。它们与 MQTT 同属<strong>发布/订阅或消息交换</strong>家族。</p></div>
+      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>MQTT-SN</td><td>传感器网络版 MQTT</td><td>面向 UDP 与休眠设备的传感器版本。</td><td>MQTT-SN</td></tr><tr><td>AMQP</td><td>高级消息队列协议</td><td>面向消息中间件的开放标准。</td><td>OASIS</td></tr><tr><td>oneM2M</td><td>跨行业 IoT 平台框架</td><td>统一的 M2M 服务层规范。</td><td>oneM2M</td></tr></tbody></table>
+    </section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">9</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="/#p=TCP"><span class="rdot"></span>TCP · 可靠承载</a><a class="rel-chip" style="--c:#a84270" href="/#p=TLS"><span class="rdot"></span>TLS · MQTTS 加密</a><a class="rel-chip" style="--c:#25808e" href="/#p=CoAP"><span class="rdot"></span>CoAP · 受限设备 REST</a><a class="rel-chip" style="--c:#74569c" href="/#p=AMQP"><span class="rdot"></span>AMQP · 企业级消息</a><a class="rel-chip" style="--c:#a57322" href="/#p=LwM2M"><span class="rdot"></span>LwM2M · 设备管理</a><a class="rel-chip" style="--c:#8396a9" href="/#p=MQTT-SN"><span class="rdot"></span>MQTT-SN · 传感器变体</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：OASIS MQTT v5.0 · MQTT 3.1.1</span>
+  </footer>
+</main>
+
+<script src="/protocol.js"></script>
+</body>
+</html>
