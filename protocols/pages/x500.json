@@ -1,0 +1,366 @@
+{
+  "file": "x500.html",
+  "abbr": "X.500",
+  "titleCn": "目录服务",
+  "eyebrow": "X.500 Directory Services · ITU-T / ISO 9594",
+  "crumb": "ISO / LAYER 7 / X.500",
+  "tagline": "面向全球电话网的分布式目录服务，定义了信息模型与访问协议，是 LDAP 的前身与理论基础。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI 应用"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ITU-T X.500 / ISO 9594"
+    ],
+    [
+      "访问协议",
+      "DAP（目录访问协议）"
+    ],
+    [
+      "信息模型",
+      "条目 + 属性 + DN"
+    ],
+    [
+      "后继",
+      "LDAP（轻量版）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "X.500 是 ITU-T 与 ISO 联合定义的分布式目录服务标准，目标是构建一个全球范围的“电话簿”，让网络中的用户、资源和设备的信息可以被统一组织与查询。",
+      "它采用树状的信息模型：每个目录条目由区别名（DN）唯一标识，包含若干属性；目录系统代理（DSA）分层互联，形成分布式目录信息树（DIT）。用户通过目录用户代理（DUA）用 DAP 协议访问。"
+    ],
+    "callout": {
+      "title": "为什么从 X.509 页拆出",
+      "text": "X.509 只是 X.500 目录体系中“认证框架”的那一部分，后来独立演变为公钥证书标准。X.500 本身是完整的目录服务架构（信息模型 + DAP + DSA 互联），与证书格式不是一回事，仅因编号相邻曾被合并。"
+    }
+  },
+  "format": {
+    "title": "目录条目与 DAP 请求",
+    "en": "Directory Entry & DAP Request",
+    "intro": [
+      "X.500 的信息以条目为单位组织；对目录的访问通过 DAP 的 Read / Search 等操作完成，抽象语法用 ASN.1 描述。"
+    ],
+    "diagramTitle": "X.500 ENTRY · DN / RDN / ATTRIBUTES / OBJECTCLASS",
+    "diagramSub": "区别名 · 相对名 · 属性集 · 对象类",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "区别名"
+      },
+      {
+        "color": "#25808e",
+        "label": "相对名"
+      },
+      {
+        "color": "#74569c",
+        "label": "属性"
+      },
+      {
+        "color": "#a57322",
+        "label": "对象类"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "dn",
+          "name": "DN",
+          "bits": "变长",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rdn",
+          "name": "RDN",
+          "bits": "变长",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "oc",
+          "name": "ObjectClass",
+          "bits": "OID",
+          "span": 10,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "attr1",
+          "name": "Attribute Type",
+          "bits": "OID",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "attr2",
+          "name": "Attribute Value",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "dn",
+      "name": "DN",
+      "zh": "区别名",
+      "bits": "变长",
+      "group": "条目标识",
+      "color": "#1f639e",
+      "desc": "区别名（Distinguished Name）在目录树中唯一标识一个条目，由根到叶的 RDN 序列组成，如 cn=alice,ou=eng,o=example。",
+      "points": [
+        "唯一路径名",
+        "全局唯一"
+      ]
+    },
+    {
+      "key": "rdn",
+      "name": "RDN",
+      "zh": "相对区别名",
+      "bits": "变长",
+      "group": "条目标识",
+      "color": "#25808e",
+      "desc": "RDN 是 DN 中的一级，由一个或多个“属性=值”对构成，如 cn=alice。",
+      "points": [
+        "属性=值",
+        "DN 的一级"
+      ]
+    },
+    {
+      "key": "oc",
+      "name": "ObjectClass",
+      "zh": "对象类",
+      "bits": "OID",
+      "group": "条目内容",
+      "color": "#a57322",
+      "desc": "对象类决定条目必须包含与可以包含哪些属性，定义了条目的类型语义。",
+      "points": [
+        "OID 标识",
+        "约束属性集"
+      ]
+    },
+    {
+      "key": "attr1",
+      "name": "Attribute Type",
+      "zh": "属性类型",
+      "bits": "OID",
+      "group": "条目内容",
+      "color": "#74569c",
+      "desc": "属性的类型用对象标识符（OID）表示，如 2.5.4.3 代表 commonName。",
+      "points": [
+        "OID",
+        "语义类型"
+      ]
+    },
+    {
+      "key": "attr2",
+      "name": "Attribute Value",
+      "zh": "属性值",
+      "bits": "变长",
+      "group": "条目内容",
+      "color": "#74569c",
+      "desc": "属性的具体值，类型由 Attribute Type 决定，可有多个值。",
+      "points": [
+        "变长",
+        "可多值"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "信息模型与 DIT",
+      "en": "Information Model",
+      "intro": [
+        "X.500 把目录信息抽象为条目树，所有操作都围绕条目与属性展开。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "含义",
+          "类比"
+        ],
+        "rows": [
+          [
+            "DIT",
+            "目录信息树，条目的树状集合",
+            "文件系统目录树"
+          ],
+          [
+            "Entry",
+            "条目，一个被命名的信息集合",
+            "文件 / 目录项"
+          ],
+          [
+            "DN / RDN",
+            "全局名 / 相对名",
+            "绝对路径 / 文件名"
+          ],
+          [
+            "Attribute",
+            "属性，类型 + 一个或多个值",
+            "键值对"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "arch",
+      "num": "04",
+      "title": "分布式架构",
+      "en": "Distributed Architecture",
+      "intro": [
+        "目录信息分散在多个 DSA 上，通过目录操作与知识引用串成一体。"
+      ],
+      "table": {
+        "head": [
+          "角色",
+          "名称",
+          "职责"
+        ],
+        "rows": [
+          [
+            "DUA",
+            "目录用户代理",
+            "代表用户向 DSA 发出请求"
+          ],
+          [
+            "DSA",
+            "目录系统代理",
+            "持有目录信息，处理查询与更新"
+          ],
+          [
+            "DSP",
+            "目录系统协议",
+            "DSA 之间的协作与转发"
+          ],
+          [
+            "DOP",
+            "目录操作协议",
+            "管理工具对 DSA 的操作"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dap",
+      "num": "05",
+      "title": "DAP 与 LDAP 的关系",
+      "en": "DAP vs LDAP",
+      "intro": [
+        "LDAP 是 X.500 的轻量化改造，去掉了复杂的 OSI 协议栈，改用 TCP/IP。"
+      ],
+      "callout": {
+        "title": "X.500 没有流行起来的原因",
+        "text": "DAP 建立在完整的 OSI 协议栈（OSI 会话层、表示层、ASN.1 BER 编码）之上，实现复杂、开销大。LDAP 保留了 X.500 的信息模型与 DN 命名，但改用简单的 TCP 连接与轻量编码，才让目录服务真正普及。"
+      },
+      "table": {
+        "head": [
+          "方面",
+          "X.500 / DAP",
+          "LDAP"
+        ],
+        "rows": [
+          [
+            "传输",
+            "OSI 协议栈",
+            "TCP/IP（389 / 636）"
+          ],
+          [
+            "编码",
+            "ASN.1 BER",
+            "BER（早期）/ 文本 LDIF"
+          ],
+          [
+            "部署",
+            "分布式 DSA 互联",
+            "通常单一目录服务器"
+          ],
+          [
+            "复杂度",
+            "高",
+            "低"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "legacy",
+      "num": "06",
+      "title": "影响与遗产",
+      "en": "Legacy",
+      "intro": [
+        "X.500 虽未广泛部署，但其概念深刻影响了现代目录与身份体系。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "去向"
+        ],
+        "rows": [
+          [
+            "条目 / DN / 属性模型",
+            "被 LDAP 完整继承"
+          ],
+          [
+            "对象类与模式（Schema）",
+            "LDAP Schema、AD 架构的基础"
+          ],
+          [
+            "X.509 认证框架",
+            "独立成为公钥证书标准"
+          ],
+          [
+            "命名空间思想",
+            "DNS 与目录服务共用的树状模型"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 源自本体系认证框架",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 轻量化后继",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · DAP 的抽象语法",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · 另一种树状命名",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T X.500 · ISO/IEC 9594 · RFC 4511"
+}

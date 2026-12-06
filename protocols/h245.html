@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H.245 · H.245 控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VoIP / LAYER 5 / H.245</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">ITU-T H.245 · Media Control</div>
+      <h1>H.245 <span>H.245 控制协议</span></h1>
+      <p class="hero-tagline">在 H.323 体系中负责能力交换与媒体信道控制，用消息协商双方编解码与逻辑通道。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP · H.323 体系</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T H.245</dd></div><div class="fact-row"><dt>承载</dt><dd>TCP 逻辑通道</dd></div><div class="fact-row"><dt>编码</dt><dd>ASN.1 PER</dd></div><div class="fact-row"><dt>职能</dt><dd>能力交换 / 信道控制</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>H.245 是 H.323 多媒体通信体系中的控制协议，运行在与 H.225 呼叫信令不同的 TCP 逻辑通道上。它通过一系列请求/响应消息完成能力交换（TerminalCapabilitySet）、主从决定、逻辑通道（LogicalChannel）的建立与关闭，以及流量控制与模式选择。</p><p>能力交换让双方了解各自支持的音视频编解码；逻辑通道用 openLogicalChannel/closeLogicalChannel 管理 RTP 媒体流。消息用 ASN.1 PER 编码，保证紧凑。H.245 与 H.225（呼叫建立）配合，共同构成 H.323 的控制面。</p></div><div class="callout"><b>为什么从 H.225 页拆出：</b>H.225 负责呼叫建立（Q.931 信令）与 RAS 注册，走的是呼叫信令通道；H.245 负责能力交换与逻辑通道控制，走独立的控制通道，消息体系完全不同。两者是 H.323 体系内并列的两个协议，不是版本关系。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>H.245 消息结构</h2><span class="section-en">H.245 Message</span></div>
+    <div class="prose"><p>H.245 消息用 ASN.1 PER 编码，以选择子（choice）标识消息类型，后接该类型的参数体。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">H.245 MESSAGE · MESSAGE-TYPE / SEQUENCE-NUMBER / PARAMETERS (CAPABILITY / CHANNEL)</div>
+          <div class="diagram-sub">消息类型 · 序号 · 参数体</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="msgType" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Message Type">Message Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="seqNum" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="request" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Request">Request</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="response" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Response">Response</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="params" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Parameters">Parameters</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息类型</span><span style="--c:#25808e"><i></i>序号</span><span style="--c:#74569c"><i></i>能力</span><span style="--c:#a57322"><i></i>逻辑通道</span><span style="--c:#2f7d5b"><i></i>响应</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "msgType",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "选择子，标识消息种类，如 terminalCapabilitySet、openLogicalChannel、masterSlaveDetermination。",
+      "points": [
+        "ASN.1 choice",
+        "消息标识"
+      ]
+    },
+    {
+      "key": "seqNum",
+      "name": "Sequence Number",
+      "zh": "序号",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "消息序号，用于匹配请求与响应，并检测重复或乱序。",
+      "points": [
+        "递增",
+        "请求配对"
+      ]
+    },
+    {
+      "key": "request",
+      "name": "Request",
+      "zh": "请求",
+      "bits": "8 bit",
+      "group": "控制",
+      "color": "#74569c",
+      "desc": "请求类消息体，如能力集通告、打开/关闭逻辑通道、模式选择等。",
+      "points": [
+        "能力/通道请求",
+        "控制指令"
+      ]
+    },
+    {
+      "key": "response",
+      "name": "Response",
+      "zh": "响应",
+      "bits": "变长",
+      "group": "控制",
+      "color": "#2f7d5b",
+      "desc": "对请求的回应，携带 accept/reject 及所需参数。",
+      "points": [
+        "accept/reject",
+        "请求应答"
+      ]
+    },
+    {
+      "key": "params",
+      "name": "Parameters",
+      "zh": "参数",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "消息携带的具体参数，如编解码能力集、RTP 会话地址与端口等。",
+      "points": [
+        "ASN.1 参数",
+        "协商内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="capability">
+      <div class="section-head"><span class="section-num">03</span><h2>能力交换</h2><span class="section-en">Capability Exchange</span></div><div class="prose"><p>双方先交换能力集，确定共同支持的编解码组合。</p></div><table class="addr-table"><thead><tr><th>消息</th><th>作用</th><th>结果</th></tr></thead><tbody><tr><td>TerminalCapabilitySet</td><td>通告本地收发能力</td><td>对方了解可用编解码</td></tr><tr><td>TerminalCapabilitySetAck</td><td>确认收到能力集</td><td>完成一轮交换</td></tr><tr><td>TerminalCapabilitySetReject</td><td>拒绝能力集</td><td>需重新协商</td></tr></tbody></table></section>
+  <section class="section" id="channel">
+      <div class="section-head"><span class="section-num">04</span><h2>逻辑通道管理</h2><span class="section-en">Logical Channels</span></div><div class="prose"><p>每条媒体流对应一个逻辑通道，用 H.245 打开与关闭。</p></div><table class="addr-table"><thead><tr><th>消息</th><th>作用</th><th>携带信息</th></tr></thead><tbody><tr><td>openLogicalChannel</td><td>请求打开通道</td><td>媒体类型、RTP 地址端口</td></tr><tr><td>openLogicalChannelAck</td><td>确认打开</td><td>分配的通道号</td></tr><tr><td>closeLogicalChannel</td><td>关闭通道</td><td>通道号</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>H.323 控制面分工</h2><span class="section-en">H.323 Control Plane</span></div><div class="prose"><p>H.225 与 H.245 在 H.323 中各司其职。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">呼叫</span><span class="snames">H.225 / Q.931 · 建立与拆除</span></div><div class="stack-layer"><span class="slabel">注册</span><span class="snames">H.225 RAS · 网守交互</span></div><div class="stack-layer is-focus"><span class="slabel">控制</span><span class="snames">H.245 · 能力与通道（本页）</span></div><div class="stack-layer"><span class="slabel">媒体</span><span class="snames">RTP / RTCP · 音视频流</span></div><div class="stack-layer"><span class="slabel">编码</span><span class="snames">G.711 / G.729 / H.26x</span></div></div></section>
+  <section class="section" id="master">
+      <div class="section-head"><span class="section-num">06</span><h2>主从决定</h2><span class="section-en">Master-Slave</span></div><div class="prose"><p>H.245 通过主从确定避免双方同时发起冲突操作。</p></div><div class="callout"><b>为什么需要主从：</b>在点到点通信中双方地位对等，当同时发起同一操作时可能冲突。H.245 用 masterSlaveDetermination 交换随机数与终端类型，确定一方为主、一方为从，由主方主导后续决策，保证控制流程有序。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=H.323"><span class="rdot"></span>H.323 · 所属框架</a><a class="rel-chip" style="--c:#25808e" href="../#p=H.225"><span class="rdot"></span>H.225 · 呼叫信令</a><a class="rel-chip" style="--c:#74569c" href="../#p=RTP"><span class="rdot"></span>RTP · 被控制的媒体流</a><a class="rel-chip" style="--c:#a57322" href="../#p=ASN.1"><span class="rdot"></span>ASN.1 · 消息编码</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T H.245 · ITU-T H.323 · ASN.1 PER</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

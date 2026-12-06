@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">程序名 · 数据区 · 事务控制 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row" style="grid-template-columns:repeat(11,1fr)"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="EciVersion">EciVersion</span><span class="fbits">1 B</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="EciCommand">EciCommand</span><span class="fbits">1 B</span></div><div class="bit" data-field="timeout" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Timeout">Timeout</span><span class="fbits">4 B</span></div><div class="bit" data-field="prog" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Program Name">Program Name</span><span class="fbits">8 B</span></div></div>
-            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="comm" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="COMMAREA">COMMAREA</span><span class="fbits">变长</span></div><div class="bit" data-field="tid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits">4 B</span></div><div class="bit" data-field="reply" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Reply Data">Reply Data</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(11,1fr)"><div class="bit bit-tiny" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="EciVersion">EciVersion</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="EciCommand">EciCommand</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="timeout" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="Timeout">Timeout</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="prog" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Program Name">Program Name</span><span class="fbits" title="8 B">8 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="comm" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="COMMAREA">COMMAREA</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="tid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="reply" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Reply Data">Reply Data</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>接口标识</span><span style="--c:#25808e"><i></i>超时控制</span><span style="--c:#74569c"><i></i>目标程序</span><span style="--c:#a57322"><i></i>数据区</span><span style="--c:#8396a9"><i></i>事务标识</span></div>
         </div>
@@ -174,8 +174,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">06</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>以下系统与 CICS 同属 IBM 大型机生态，在事务处理中扮演不同角色。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>IMS</td><td>信息管理系统</td><td>IBM 的层次数据库与事务管理系统，与 CICS 并列为大型机两大 OLTP 平台。</td><td>IBM IMS</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>IMS</td><td>信息管理系统</td><td>IBM 的层次数据库与事务管理系统，与 CICS 并列为大型机两大 OLTP 平台。 → <a href="ims.html">查看帧格式</a></td><td>IBM IMS</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

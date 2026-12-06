@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,10 +47,10 @@
           <div class="diagram-sub">加密区包含载荷与填充 · ICV 为完整性校验值 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="SPI">SPI</span><span class="fbits">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits">32 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="Payload Data（已加密）">Payload Data（已加密）</span><span class="fbits">变长</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Padding">Padding</span><span class="fbits">0–255 字节</span></div><div class="bit" data-field="pad-length" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Pad Length">Pad Length</span><span class="fbits">8 bit</span></div><div class="bit" data-field="next-header" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#74569c"><span class="fname" title="Next Header">Next Header</span><span class="fbits">8 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="icv" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Integrity Check Value">Integrity Check Value</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="SPI">SPI</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="Payload Data（已加密）">Payload Data（已加密）</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Padding">Padding</span><span class="fbits" title="0–255 字节">0–255 字节</span></div><div class="bit" data-field="pad-length" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Pad Length">Pad Length</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="next-header" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#74569c"><span class="fname" title="Next Header">Next Header</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="icv" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Integrity Check Value">Integrity Check Value</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>SA 标识与防重放</span><span style="--c:#25808e"><i></i>加密载荷</span><span style="--c:#74569c"><i></i>填充与 trailer</span><span style="--c:#a84270"><i></i>完整性校验</span></div>
         </div>
@@ -179,9 +179,9 @@
       <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>IPsec 工作在网络层，位于 IP 之上、传输层之下。应用与 TCP/UDP 完全感知不到它的存在——这正是它区别于 TLS 的关键。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">HTTP · SMTP · DNS（无感知）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP（被加密封装）</span></div><div class="stack-layer is-focus"><span class="slabel">L3 · 网络</span><span class="snames">IPsec ← 当前协议 · ESP / AH · IKEv2</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · Wi-Fi</span></div></div></section>
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
-      <div class="prose"><p>IPsec 是一套协议族而非单个协议：ESP 负责加密认证，AH 只做认证，IKEv2 协商密钥，NAT-T 解决穿越问题。本节把四个组件放在同一张图里对照。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>ESP</td><td>封装安全载荷</td><td>IPsec 的加密与认证载荷。</td><td>RFC 4303</td></tr><tr><td>AH</td><td>认证头</td><td>IPsec 的认证载荷，不提供加密。</td><td>RFC 4302</td></tr><tr><td>IKEv2</td><td>互联网密钥交换 v2</td><td>IPsec 的密钥协商协议。</td><td>RFC 7296</td></tr><tr><td>ISAKMP</td><td>安全关联密钥管理</td><td>协商安全关联与密钥管理。</td><td>RFC 2408</td></tr><tr><td>NAT-T</td><td>NAT 穿越</td><td>IPsec 在 NAT 环境下的封装机制。</td><td>RFC 3947</td></tr><tr><td>IPsec NAT-T</td><td>IPsec + NAT-T</td><td>IPsec 与 NAT-T 的典型组合。</td><td>RFC 3947</td></tr></tbody></table>
+      <div class="prose"><p>IPsec 是一套协议族：ESP 负责加密认证，AH 只做认证，IKEv2 协商密钥。三者各有独立报文格式，已拆分为详情页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>ESP</td><td>封装安全载荷</td><td>加密 · 认证 · 防重放 → <a href="esp.html">查看报文</a></td><td>RFC 4303</td></tr><tr><td>AH</td><td>认证头</td><td>仅认证 · 覆盖整个 IP 包 → <a href="ah.html">查看报文</a></td><td>RFC 4302</td></tr><tr><td>IKEv2</td><td>互联网密钥交换 v2</td><td>SA 协商 · 密钥交换 → <a href="ikev2.html">查看报文</a></td><td>RFC 7296</td></tr><tr><td>ISAKMP</td><td>安全关联密钥管理</td><td>IKE 的框架（归入 IKEv2 页）</td><td>RFC 2408</td></tr><tr><td>NAT-T</td><td>NAT 穿越</td><td>UDP 4500 封装（归入 ESP 页） → <a href="nat-t.html">查看帧格式</a></td><td>RFC 3947</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

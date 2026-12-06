@@ -407,7 +407,7 @@
       [
         "OIDC",
         "OpenID Connect",
-        "OAuth 2.0 之上的身份层，用 ID Token 提供用户身份。",
+        "OAuth 2.0 之上的身份层，用 ID Token 提供用户身份。 → <a href=\"oidc.html\">查看帧格式</a>",
         "OIDC Core"
       ],
       [
@@ -452,8 +452,8 @@
       "color": "#1f639e"
     },
     {
-      "abbr": "JWT",
-      "label": "JWT · 令牌格式",
+      "abbr": "JSON",
+      "label": "JSON · 令牌编码格式",
       "color": "#25808e"
     }
   ],

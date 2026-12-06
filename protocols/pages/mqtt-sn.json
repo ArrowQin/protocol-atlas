@@ -1,0 +1,328 @@
+{
+  "file": "mqtt-sn.html",
+  "abbr": "MQTT-SN",
+  "titleCn": "传感器网络版 MQTT",
+  "eyebrow": "MQTT for Sensor Networks · MQTT-SN",
+  "crumb": "IoT / LAYER 5 / MQTT-SN",
+  "tagline": "为无线传感器与休眠设备优化的 MQTT 变体，用 UDP、短主题 ID 与睡眠机制降低开销。",
+  "facts": [
+    [
+      "协议族",
+      "IoT / 消息"
+    ],
+    [
+      "OSI 层次",
+      "第 5 层"
+    ],
+    [
+      "标准",
+      "MQTT-SN 1.2"
+    ],
+    [
+      "传输",
+      "UDP /  Zigbee / 串口"
+    ],
+    [
+      "优化",
+      "主题 ID + 睡眠 + 网关"
+    ],
+    [
+      "目标",
+      "受限传感器节点"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "MQTT-SN 是 MQTT 针对无线传感器网络（WSN）的适配版本。传感器节点通常带宽低、电量有限、需要长时间休眠，标准 MQTT 的 TCP 长连接与长主题名开销过大。",
+      "MQTT-SN 改用 UDP，用 2 字节的主题 ID 取代长主题字符串，引入网关做协议转换，并支持睡眠模式：客户端休眠时网关缓存消息，唤醒后再投递。它还增加了自动网关发现与主题名预注册机制。"
+    ],
+    "callout": {
+      "title": "为什么从 MQTT 页拆出",
+      "text": "MQTT-SN 有独立报文格式（新增 ADVERTISE、SEARCHGW、REGACK、SLEEP 等报文类型）、独立传输层（UDP）与睡眠/网关机制，只与 MQTT 共享发布订阅思想。它是为不同网络环境设计的独立协议，不是 MQTT 的一个模式。"
+    }
+  },
+  "format": {
+    "title": "MQTT-SN 报文",
+    "en": "MQTT-SN Packet",
+    "intro": [
+      "MQTT-SN 报文以长度与消息类型开头，后跟类型相关字段；PUBLISH 携带主题 ID 与数据。"
+    ],
+    "diagramTitle": "MQTT-SN PACKET · LENGTH / TYPE / TOPIC-ID / MSG-ID / DATA",
+    "diagramSub": "长度 · 类型 · 主题号 · 消息号 · 数据",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "长度"
+      },
+      {
+        "color": "#25808e",
+        "label": "类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "主题 ID"
+      },
+      {
+        "color": "#a57322",
+        "label": "消息 ID"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "8/16 bit",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "Msg Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "topicid",
+          "name": "Topic ID",
+          "bits": "16 bit",
+          "span": 14,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "msgid",
+          "name": "Msg ID",
+          "bits": "16 bit",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 20,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "8/16 bit",
+      "group": "包头",
+      "color": "#1f639e",
+      "desc": "报文总长度；单字节或双字节（长度>255 时以 0x01 开头扩展）。",
+      "points": [
+        "1 或 2 字节",
+        "分帧"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Msg Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "包头",
+      "color": "#25808e",
+      "desc": "消息类型：ADVERTISE、SEARCHGW、CONNECT、REGISTER、PUBLISH、SUBSCRIBE、SLEEP、PINGREQ 等。",
+      "points": [
+        "PUBLISH / SLEEP",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "topicid",
+      "name": "Topic ID",
+      "zh": "主题标识",
+      "bits": "16 bit",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "2 字节主题 ID，取代 MQTT 的长主题字符串；通过 REGISTER 预先向网关注册主题名与 ID 的映射。",
+      "points": [
+        "16 bit",
+        "压缩主题"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "Msg ID",
+      "zh": "消息标识",
+      "bits": "16 bit",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "消息 ID，用于确认与重传（QoS>0 时）。",
+      "points": [
+        "16 bit",
+        "可靠传输"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "实际载荷数据，即传感器读数或应用消息。",
+      "points": [
+        "变长",
+        "业务数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "num": "03",
+      "title": "为传感器做的优化",
+      "en": "Optimizations",
+      "intro": [
+        "MQTT-SN 针对 WSN 的约束做了多项裁剪。"
+      ],
+      "table": {
+        "head": [
+          "优化",
+          "说明",
+          "收益"
+        ],
+        "rows": [
+          [
+            "UDP 传输",
+            "免去 TCP 连接开销",
+            "省电、省带宽"
+          ],
+          [
+            "主题 ID",
+            "2 字节代替长字符串",
+            "报文更短"
+          ],
+          [
+            "睡眠模式",
+            "休眠时网关缓存消息",
+            "电池寿命更长"
+          ],
+          [
+            "网关转换",
+            "网关桥接到 MQTT  broker",
+            "兼容 MQTT 生态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "num": "04",
+      "title": "睡眠与网关",
+      "en": "Sleep & Gateway",
+      "intro": [
+        "睡眠机制是 MQTT-SN 省电的关键。"
+      ],
+      "callout": {
+        "title": "客户端睡，网关记",
+        "text": "客户端进入睡眠前用 SLEEP 报文告知网关睡眠时长；期间发往该客户端的消息由网关缓存，等客户端唤醒后发送 PINGREQ 时再一并投递。这让传感器可以大部分时间断电休眠。"
+      },
+      "table": {
+        "head": [
+          "报文",
+          "作用"
+        ],
+        "rows": [
+          [
+            "ADVERTISE",
+            "网关周期性广播自己的存在"
+          ],
+          [
+            "SEARCHGW / GWINFO",
+            "客户端主动搜索网关"
+          ],
+          [
+            "SLEEP",
+            "声明睡眠时长"
+          ],
+          [
+            "PINGREQ",
+            "唤醒并检查缓存消息"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 MQTT 对比",
+      "en": "vs MQTT",
+      "intro": [
+        "同思想，不同网络环境。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "MQTT",
+          "MQTT-SN"
+        ],
+        "rows": [
+          [
+            "传输",
+            "TCP",
+            "UDP / WSN"
+          ],
+          [
+            "主题",
+            "字符串",
+            "2 字节 Topic ID"
+          ],
+          [
+            "省电",
+            "依赖 TCP 长连接",
+            "睡眠 + 网关缓存"
+          ],
+          [
+            "适用",
+            "通用 IoT",
+            "无线传感器/电池设备"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 标准版消息协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · 另一种受限协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "6LoWPAN",
+      "label": "6LoWPAN · 低速网络适配",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "MQTT-SN v1.2 Specification · OASIS"
+}

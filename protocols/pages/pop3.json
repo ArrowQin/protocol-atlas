@@ -1,0 +1,331 @@
+{
+  "file": "pop3.html",
+  "abbr": "POP3",
+  "titleCn": "邮局协议第 3 版",
+  "eyebrow": "Post Office Protocol v3 · RFC 1935",
+  "crumb": "TCP/IP / LAYER 7 / POP3",
+  "tagline": "把邮件从服务器拉取到本地客户端的简单协议，用三个状态阶段完成取信，设计追求极简。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 邮件"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 1935"
+    ],
+    [
+      "端口",
+      "TCP 110 / 995(TLS)"
+    ],
+    [
+      "报文",
+      "命令行 + +OK/-ERR"
+    ],
+    [
+      "模式",
+      "下载并删除 / 保留"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "POP3 是邮件获取协议，让客户端从服务器把邮件取到本地。它基于 TCP，采用简单的请求—响应模型：客户端发命令，服务器用 +OK 或 -ERR 应答。",
+      "POP3 会话经历三个状态：授权（USER/PASS 登录）、事务（LIST/RETR/DELE 等操作邮件）、更新（QUIT 时提交删除）。它的设计目标是尽可能简单，因此不保存服务器端状态、不支持在服务器上管理文件夹。"
+    ],
+    "callout": {
+      "title": "为什么从 SMTP 页拆出",
+      "text": "SMTP 负责“发送”邮件（推），POP3 负责“收取”邮件（拉），方向相反、报文体系完全不同。SMTP 用状态码 + 邮件信封，POP3 用命令 + +OK/-ERR。两者只是同属邮件生态，不是同一协议的不同模式。"
+    }
+  },
+  "format": {
+    "title": "POP3 命令与响应",
+    "en": "POP3 Command & Response",
+    "intro": [
+      "POP3 报文是单行文本命令与单行状态响应；RETR 等命令后可跟多行邮件内容。"
+    ],
+    "diagramTitle": "POP3 SESSION · COMMAND / ARG / STATUS / INFO",
+    "diagramSub": "命令 · 参数 · 状态 · 响应信息",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "命令"
+      },
+      {
+        "color": "#25808e",
+        "label": "参数"
+      },
+      {
+        "color": "#74569c",
+        "label": "状态"
+      },
+      {
+        "color": "#a57322",
+        "label": "信息"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "文本",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "arg",
+          "name": "Argument",
+          "bits": "文本",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "crlf",
+          "name": "CRLF",
+          "bits": "2 B",
+          "span": 10,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "status",
+          "name": "+OK / -ERR",
+          "bits": "状态",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "info",
+          "name": "Info / Data",
+          "bits": "文本",
+          "span": 20,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "POP3 命令：USER、PASS、STAT、LIST、RETR、DELE、NOOP、RSET、QUIT、APOP、TOP、UIDL。",
+      "points": [
+        "RETR / DELE / QUIT",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "arg",
+      "name": "Argument",
+      "zh": "参数",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#25808e",
+      "desc": "命令参数，如报文编号或用户名；部分命令无参数。",
+      "points": [
+        "报文号 / 用户名",
+        "可选参数"
+      ]
+    },
+    {
+      "key": "crlf",
+      "name": "CRLF",
+      "zh": "行结束",
+      "bits": "2 B",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "命令行以 CRLF（回车换行）结束。",
+      "points": [
+        "\\r\\n",
+        "行结束符"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "+OK / -ERR",
+      "zh": "状态指示",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#74569c",
+      "desc": "响应首字符：+OK 表示成功，-ERR 表示失败，其后可跟说明文本。",
+      "points": [
+        "+OK / -ERR",
+        "成功或失败"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Info / Data",
+      "zh": "响应信息",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#a57322",
+      "desc": "状态后的说明信息；STAT/LIST 返回统计，RETR 后跟多行邮件内容，以单行句点结束。",
+      "points": [
+        "统计 / 邮件正文",
+        "响应内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "states",
+      "num": "03",
+      "title": "三个会话状态",
+      "en": "Session States",
+      "intro": [
+        "POP3 会话严格按授权—事务—更新三阶段推进。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "可用命令",
+          "说明"
+        ],
+        "rows": [
+          [
+            "授权 AUTHORIZATION",
+            "USER / PASS / APOP / QUIT",
+            "验证用户身份"
+          ],
+          [
+            "事务 TRANSACTION",
+            "STAT / LIST / RETR / DELE / NOOP / RSET / UIDL / TOP",
+            "查询与操作邮件"
+          ],
+          [
+            "更新 UPDATE",
+            "QUIT",
+            "提交删除，结束会话"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cmd",
+      "num": "04",
+      "title": "核心命令",
+      "en": "Commands",
+      "intro": [
+        "POP3 用少量命令完成取信。"
+      ],
+      "table": {
+        "head": [
+          "命令",
+          "作用"
+        ],
+        "rows": [
+          [
+            "USER / PASS",
+            "提交用户名与口令"
+          ],
+          [
+            "STAT",
+            "查询邮件数量与总大小"
+          ],
+          [
+            "LIST [n]",
+            "列出邮件或某封的大小"
+          ],
+          [
+            "RETR n",
+            "取回第 n 封邮件全文"
+          ],
+          [
+            "DELE n",
+            "标记第 n 封待删除"
+          ],
+          [
+            "UIDL",
+            "取邮件唯一标识，支持本地去重"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mode",
+      "num": "05",
+      "title": "下载模式与安全",
+      "en": "Modes & Security",
+      "intro": [
+        "POP3 默认下载后删除，也可配置为保留副本。"
+      ],
+      "callout": {
+        "title": "POP3 与 IMAP 的差异",
+        "text": "POP3 把邮件下载到本地，通常不保留服务器状态，适合单设备访问；IMAP 在服务器端管理邮箱并同步状态，适合多设备。POP3 原版明文传输口令，应配合 SSL/TLS（POP3S，端口 995）或 STLS 使用。"
+      },
+      "table": {
+        "head": [
+          "方面",
+          "POP3",
+          "IMAP"
+        ],
+        "rows": [
+          [
+            "邮件存放",
+            "下载到本地",
+            "保留在服务器"
+          ],
+          [
+            "多设备同步",
+            "弱",
+            "强"
+          ],
+          [
+            "服务器 folders",
+            "不支持",
+            "支持"
+          ],
+          [
+            "典型端口",
+            "110 / 995",
+            "143 / 993"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "IMAP",
+      "label": "IMAP · 服务器端邮箱管理",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SMTP",
+      "label": "SMTP · 邮件发送",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · POP3S 加密",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "DNS",
+      "label": "DNS · MX 邮件路由",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 1935 · RFC 2595 (STLS)"
+}

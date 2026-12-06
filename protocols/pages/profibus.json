@@ -1,0 +1,377 @@
+{
+  "file": "profibus.html",
+  "abbr": "PROFIBUS",
+  "titleCn": "过程现场总线",
+  "eyebrow": "PROFIBUS · IEC 61158 / DIN 19245",
+  "crumb": "ICS / LAYER 2 / PROFIBUS",
+  "tagline": "西门子主导的经典工业现场总线，用令牌+主从混合介质访问连接控制器与分布式 IO。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制 / 现场总线"
+    ],
+    [
+      "OSI 层次",
+      "第 1–2 层"
+    ],
+    [
+      "标准",
+      "IEC 61158 / DIN 19245"
+    ],
+    [
+      "介质",
+      "RS-485 双绞线 / 光纤"
+    ],
+    [
+      "速率",
+      "9.6 kbps – 12 Mbps"
+    ],
+    [
+      "类型",
+      "DP（分布式 IO）/ PA（过程自动化）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "PROFIBUS 是德国西门子等公司推动的工业现场总线标准，广泛用于制造业自动化与过程控制。它基于 RS-485 物理层，用令牌传递与主从轮询混合的介质访问控制。",
+      "PROFIBUS 分两大家族：PROFIBUS DP 面向高速分布式 IO（控制器与从站间周期性交换过程数据），PROFIBUS PA 面向过程自动化（本安型、可给现场仪表供电）。"
+    ],
+    "callout": {
+      "title": "为什么从 PROFINET 页拆出",
+      "text": "PROFIBUS 是基于 RS-485 的现场总线，用令牌+轮询；PROFINET 是基于工业以太网的协议，用标准以太网帧与 DCP/RT/IRT 通信。两者物理层、介质访问与帧格式完全不同，仅同属西门子工业网络家族。"
+    }
+  },
+  "format": {
+    "title": "PROFIBUS DP 帧",
+    "en": "PROFIBUS DP Telegram",
+    "intro": [
+      "PROFIBUS 帧以起始符开始，含目的/源地址、功能码、数据长度与数据区，以 CRC 与结束符收尾。"
+    ],
+    "diagramTitle": "PROFIBUS FRAME · SD / DA / SA / FC / DATA / FCS",
+    "diagramSub": "起始符 · 目的 · 源 · 功能码 · 数据 · 校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "起始符"
+      },
+      {
+        "color": "#25808e",
+        "label": "地址"
+      },
+      {
+        "color": "#74569c",
+        "label": "功能码"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "校验"
+      },
+      {
+        "color": "#8396a9",
+        "label": "结束符"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "sd",
+          "name": "SD",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "da",
+          "name": "DA",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "sa",
+          "name": "SA",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "fc",
+          "name": "FC",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 20,
+          "color": "#a57322"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "ed",
+          "name": "ED",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "sd",
+      "name": "SD",
+      "zh": "起始符",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "起始定界符，标识帧类型与格式（如 0x68 用于可变长数据帧）。",
+      "points": [
+        "0x68 等",
+        "帧定界"
+      ]
+    },
+    {
+      "key": "da",
+      "name": "DA",
+      "zh": "目的地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "目的站地址，指定接收从站；可为主站或广播地址。",
+      "points": [
+        "0–127",
+        "接收方"
+      ]
+    },
+    {
+      "key": "sa",
+      "name": "SA",
+      "zh": "源地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "源站地址，标识发送方。",
+      "points": [
+        "0–127",
+        "发送方"
+      ]
+    },
+    {
+      "key": "fc",
+      "name": "FC",
+      "zh": "功能码",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "功能码，区分令牌帧、主—从请求/响应、从站应答等，含FCB/FCS 位做帧计数。",
+      "points": [
+        "令牌 / 数据",
+        "帧类型"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据长度",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "数据区长度（字节数）。",
+      "points": [
+        "字节数",
+        "长度"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "承载过程数据或参数，最大 244 字节。",
+      "points": [
+        "≤244 B",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "帧校验序列，对本帧计算的校验和，检测传输错误。",
+      "points": [
+        "8 bit",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "ed",
+      "name": "ED",
+      "zh": "结束符",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#8396a9",
+      "desc": "结束定界符（0x16），标识帧结束。",
+      "points": [
+        "0x16",
+        "帧结束"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "access",
+      "num": "03",
+      "title": "介质访问控制",
+      "en": "Media Access",
+      "intro": [
+        "PROFIBUS 用令牌 + 主从混合方式共享总线。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "说明"
+        ],
+        "rows": [
+          [
+            "令牌传递",
+            "主站间按逻辑环传递令牌，持令牌者可发起通信"
+          ],
+          [
+            "主从轮询",
+            "持令牌主站轮询其从站，从站只在被问时回答"
+          ],
+          [
+            "确定性",
+            "令牌周期固定，保证实时响应时间可预测"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "types",
+      "num": "04",
+      "title": "DP 与 PA",
+      "en": "DP vs PA",
+      "intro": [
+        "两种类型面向不同工业场景。"
+      ],
+      "callout": {
+        "title": "同为 PROFIBUS，介质不同",
+        "text": "DP 用 RS-485 双绞线，追求高速（可达 12 Mbps），适合车间级分布式 IO；PA 用 IEC 61158-2 本安物理层，速率固定 31.25 kbps，但可给现场仪表供电、适合防爆区域。两者通过耦合器互联。"
+      },
+      "table": {
+        "head": [
+          "类型",
+          "物理层",
+          "速率",
+          "场景"
+        ],
+        "rows": [
+          [
+            "DP",
+            "RS-485 / 光纤",
+            "9.6k–12 Mbps",
+            "制造业分布式 IO"
+          ],
+          [
+            "PA",
+            "IEC 61158-2",
+            "31.25 kbps",
+            "过程自动化、防爆区"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 PROFINET 对比",
+      "en": "vs PROFINET",
+      "intro": [
+        "PROFINET 是 PROFIBUS 在以太网上的继任者。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "PROFIBUS",
+          "PROFINET"
+        ],
+        "rows": [
+          [
+            "物理层",
+            "RS-485",
+            "工业以太网"
+          ],
+          [
+            "速率",
+            "≤12 Mbps",
+            "100 Mbps+"
+          ],
+          [
+            "介质访问",
+            "令牌 + 轮询",
+            "交换式以太网"
+          ],
+          [
+            "实时",
+            "令牌周期",
+            "RT / IRT"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 以太网继任者",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RS-485",
+      "label": "RS-485 · 底层物理层",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 另一种实时以太网",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IEC 104",
+      "label": "IEC 104 · 电力规约",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEC 61158 · DIN 19245 · PROFIBUS Specification"
+}

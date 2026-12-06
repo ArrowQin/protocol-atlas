@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CANopen · CAN 开放协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / LAYER 7 / CANopen</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">CANopen · CiA 301</div>
+      <h1>CANopen <span>CAN 开放协议</span></h1>
+      <p class="hero-tagline">基于 CAN 的设备层协议，用对象字典与通信对象实现工业设备的标准化互操作。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS · 工业现场总线</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层（应用层）</dd></div><div class="fact-row"><dt>标准</dt><dd>CiA 301</dd></div><div class="fact-row"><dt>底层</dt><dd>CAN</dd></div><div class="fact-row"><dt>核心</dt><dd>对象字典 OD</dd></div><div class="fact-row"><dt>通信对象</dt><dd>PDO / SDO / NMT</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>CANopen 是建立在 CAN 之上的高层协议，由 CiA（CAN in Automation）标准化。它为每个设备定义一个对象字典（Object Dictionary），用统一的索引/子索引组织所有参数与数据；通过 PDO（过程数据对象）传输实时数据、SDO（服务数据对象）访问字典、NMT（网络管理）控制节点状态。</p><p>CANopen 规定了预定义连接集、心跳/节点守护、同步与紧急报文等机制，广泛用于运动控制、传感器与工业自动化设备，是 CAN 生态中最流行的应用层协议之一。</p></div><div class="callout"><b>为什么从 CAN 页拆出：</b>CAN 只定义数据链路层的帧与仲裁、差错处理；CANopen 在其上增加对象字典、PDO/SDO/NMT 通信对象、设备状态机与行规（profile），是完整的应用层协议。不同设备即使都用 CAN，也必须实现 CANopen 才能互操作。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CANopen PDO 报文</h2><span class="section-en">CANopen PDO Frame</span></div>
+    <div class="prose"><p>CANopen 用 CAN 帧承载 PDO，11 位标识符中编码了功能码与节点号。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">CANOPEN PDO · COB-ID (FUNCTION CODE + NODE ID) + DATA (PROCESS VALUE)</div>
+          <div class="diagram-sub">功能码 · 节点号 · 过程数据</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="func" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Function Code">Function Code</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="node" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Node ID">Node ID</span><span class="fbits" title="7 bit">7 bit</span></div><div class="bit" data-field="rtr" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="RTR">RTR</span><span class="fbits" title="1 bit">1 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Process Data">Process Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="sdo" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="SDO / NMT">SDO / NMT</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>功能码</span><span style="--c:#25808e"><i></i>节点号</span><span style="--c:#74569c"><i></i>过程数据</span><span style="--c:#a57322"><i></i>SDO</span><span style="--c:#2f7d5b"><i></i>NMT</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "func",
+      "name": "Function Code",
+      "zh": "功能码",
+      "bits": "4 bit",
+      "group": "标识",
+      "color": "#1f639e",
+      "desc": "COB-ID 的高位，标识通信对象类型：TPDO1/RPDO1(1/2)、SDO(11/12)、NMT(0)、心跳(14) 等。",
+      "points": [
+        "1 / 2 / 11",
+        "对象类型"
+      ]
+    },
+    {
+      "key": "node",
+      "name": "Node ID",
+      "zh": "节点号",
+      "bits": "7 bit",
+      "group": "标识",
+      "color": "#25808e",
+      "desc": "设备节点号（1–127），与功能码共同构成 11 位 COB-ID，实现寻址。",
+      "points": [
+        "1–127",
+        "设备寻址"
+      ]
+    },
+    {
+      "key": "rtr",
+      "name": "RTR",
+      "zh": "远程传输请求",
+      "bits": "1 bit",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "CAN 的远程帧标志；CANopen 中某些对象用 RTR 触发数据请求。",
+      "points": [
+        "0 / 1",
+        "请求标志"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Process Data",
+      "zh": "过程数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "PDO 携带的实际过程值（最多 8 字节），如温度、位置、速度等。",
+      "points": [
+        "≤8 字节",
+        "实时数据"
+      ]
+    },
+    {
+      "key": "sdo",
+      "name": "SDO / NMT",
+      "zh": "服务数据",
+      "bits": "变长",
+      "group": "扩展",
+      "color": "#2f7d5b",
+      "desc": "SDO 用多帧读写对象字典；NMT 报文控制节点启动、停止与复位状态。",
+      "points": [
+        "字典访问",
+        "配置管理"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="od">
+      <div class="section-head"><span class="section-num">03</span><h2>对象字典</h2><span class="section-en">Object Dictionary</span></div><div class="prose"><p>对象字典是 CANopen 设备的核心，所有参数与数据都以索引组织。</p></div><table class="addr-table"><thead><tr><th>索引区</th><th>范围</th><th>内容</th></tr></thead><tbody><tr><td>通用</td><td>0x0000–0x0FFF</td><td>数据类型、制造商信息</td></tr><tr><td>通信行规</td><td>0x1000–0x1FFF</td><td>SDO/PDO 参数、心跳</td></tr><tr><td>制造商</td><td>0x2000–0x5FFF</td><td>厂商自定义</td></tr><tr><td>设备行规</td><td>0x6000–0x9FFF</td><td> standardized 设备参数</td></tr></tbody></table></section>
+  <section class="section" id="objects">
+      <div class="section-head"><span class="section-num">04</span><h2>通信对象</h2><span class="section-en">Communication Objects</span></div><div class="prose"><p>CANopen 用不同的通信对象完成不同任务。</p></div><table class="addr-table"><thead><tr><th>对象</th><th>全称</th><th>用途</th></tr></thead><tbody><tr><td>PDO</td><td>Process Data Object</td><td>实时传输过程数据，无应答开销小</td></tr><tr><td>SDO</td><td>Service Data Object</td><td>读写对象字典，确认式访问</td></tr><tr><td>NMT</td><td>Network Management</td><td>启动/停止/复位节点</td></tr><tr><td>SYNC</td><td>Synchronous</td><td>同步多节点采样</td></tr><tr><td>EMCY</td><td>Emergency</td><td>设备错误上报</td></tr></tbody></table></section>
+  <section class="section" id="state">
+      <div class="section-head"><span class="section-num">05</span><h2>节点状态机</h2><span class="section-en">Node State Machine</span></div><div class="prose"><p>NMT 控制节点在几种状态间切换。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">初始化</span><span class="snames">Initialization</span></div><div class="stack-layer"><span class="slabel">预操作</span><span class="snames">Pre-operational · 可 SDO 配置</span></div><div class="stack-layer is-focus"><span class="slabel">操作</span><span class="snames">Operational · PDO 生效</span></div><div class="stack-layer"><span class="slabel">停止</span><span class="snames">Stopped · 仅 NMT</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 DeviceNet 对比</h2><span class="section-en">vs DeviceNet</span></div><div class="prose"><p>CANopen 与 DeviceNet 是 CAN 之上两个独立的高层协议。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>CANopen</th><th>DeviceNet</th></tr></thead><tbody><tr><td>组织</td><td>CiA</td><td>ODVA</td></tr><tr><td>寻址</td><td>节点号 + COB-ID</td><td>MAC ID + 连接</td></tr><tr><td>配置</td><td>对象字典 + EDS</td><td>对象模型</td></tr><tr><td>区域</td><td>欧洲/通用</td><td>北美/工业</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=CAN"><span class="rdot"></span>CAN · 底层总线</a><a class="rel-chip" style="--c:#25808e" href="../#p=DeviceNet"><span class="rdot"></span>DeviceNet · 另一种 CAN 高层协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=PROFIBUS"><span class="rdot"></span>PROFIBUS · 另一种现场总线</a><a class="rel-chip" style="--c:#a57322" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 工业以太网</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：CiA 301 · CANopen Specification · ISO 11898</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

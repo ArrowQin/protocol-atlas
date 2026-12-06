@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mDNS · 多播 DNS — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / mDNS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Multicast DNS · RFC 6762</div>
+      <h1>mDNS <span>多播 DNS</span></h1>
+      <p class="hero-tagline">在局域网内用组播做零配置主机名解析，无需中心 DNS 服务器即可互相发现。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 名称解析</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6762</dd></div><div class="fact-row"><dt>地址</dt><dd>224.0.0.251 / IPv6 ff02::fb</dd></div><div class="fact-row"><dt>端口</dt><dd>UDP 5353</dd></div><div class="fact-row"><dt>配合</dt><dd>DNS-SD</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>mDNS 让局域网设备在没有 DNS 服务器时也能互相解析主机名。它复用 DNS 报文格式，但把查询发到组播地址 224.0.0.251（UDP 5353），持有该名字的设备直接组播回应，从而实现零配置发现。</p><p>典型应用是 Bonjour/Avahi 服务发现：设备宣告自己的实例、服务类型与端口，其他设备通过 DNS-SD 浏览可用服务。mDNS 使用 .local 专用域，并通过冲突检测、缓存与抑制重复查询控制组播开销。</p></div><div class="callout"><b>为什么从 DNS 页拆出：</b>mDNS 虽复用 DNS 报文格式，但它是无服务器的组播协议，定义了独立的组播地址、端口、.local 域语义、冲突检测与查询抑制机制，配套 DNS-SD 服务发现。运行模式与中心化的 DNS 完全不同，值得单独成页。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>mDNS 查询报文</h2><span class="section-en">mDNS Query</span></div>
+    <div class="prose"><p>mDNS 沿用 DNS 报文头部与 Question 结构，但通过组播地址发送，并用特殊标志位表达意图。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MDNS QUERY · ID / FLAGS / QDCOUNT / QUESTION (NAME / TYPE / CLASS)</div>
+          <div class="diagram-sub">事务 ID · 标志 · 计数 · 查询项</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="ID">ID</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Flags">Flags</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="counts" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Counts">Counts</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(40,1fr)"><div class="bit" data-field="qname" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="QNAME">QNAME</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="qtype" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="QTYPE">QTYPE</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="qclass" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="QCLASS">QCLASS</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>事务 ID</span><span style="--c:#25808e"><i></i>标志</span><span style="--c:#74569c"><i></i>计数</span><span style="--c:#a57322"><i></i>查询名</span><span style="--c:#2f7d5b"><i></i>类型</span><span style="--c:#8396a9"><i></i>类</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "id",
+      "name": "ID",
+      "zh": "事务 ID",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "mDNS 查询通常置 0（与传统 DNS 用随机 ID 匹配不同，靠组播与名字匹配）。",
+      "points": [
+        "通常 0",
+        "事务标识"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "mDNS 中兼作意图标志，如缓存刷新位（QU）与unicast-response 位。",
+      "points": [
+        "0x0000",
+        "查询意图"
+      ]
+    },
+    {
+      "key": "counts",
+      "name": "Counts",
+      "zh": "计数",
+      "bits": "32 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "QD/AN/NS/AR 四段计数，指明各类资源记录数量。",
+      "points": [
+        "段计数",
+        "结构说明"
+      ]
+    },
+    {
+      "key": "qname",
+      "name": "QNAME",
+      "zh": "查询名",
+      "bits": "变长",
+      "group": "查询",
+      "color": "#a57322",
+      "desc": "要解析的主机名，mDNS 中以 .local 结尾，如 printer.local。",
+      "points": [
+        "*.local",
+        "本地名称"
+      ]
+    },
+    {
+      "key": "qtype",
+      "name": "QTYPE",
+      "zh": "查询类型",
+      "bits": "16 bit",
+      "group": "查询",
+      "color": "#2f7d5b",
+      "desc": "记录类型，如 A、AAAA、SRV、TXT、PTR（服务发现常用）。",
+      "points": [
+        "A / SRV / PTR",
+        "记录类型"
+      ]
+    },
+    {
+      "key": "qclass",
+      "name": "QCLASS",
+      "zh": "查询类",
+      "bits": "16 bit",
+      "group": "查询",
+      "color": "#8396a9",
+      "desc": "通常为 IN；最高位用作 unicast-response 标志，指示对方单播回应。",
+      "points": [
+        "IN",
+        "类别/标志"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="zero">
+      <div class="section-head"><span class="section-num">03</span><h2>零配置解析流程</h2><span class="section-en">Zero-Conf Resolution</span></div><div class="prose"><p>设备加入网络后即可用 .local 名字互相访问，无需服务器。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>行为</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td>主机组播查询</td><td>向 224.0.0.251:5353 问 *.local</td></tr><tr><td>2</td><td>持有者组播回应</td><td>所有同网段主机都能听到</td></tr><tr><td>3</td><td>其他主机缓存</td><td>按 TTL 缓存应答记录</td></tr><tr><td>4</td><td>冲突检测</td><td>宣告前探测名字是否已被占用</td></tr></tbody></table></section>
+  <section class="section" id="dnssd">
+      <div class="section-head"><span class="section-num">04</span><h2>与 DNS-SD 配合</h2><span class="section-en">DNS-SD</span></div><div class="prose"><p>DNS-SD 用标准 DNS 记录类型实现服务发现，常与 mDNS 组合。</p></div><table class="addr-table"><thead><tr><th>记录</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td>PTR</td><td>枚举服务实例</td><td>_http._tcp.local</td></tr><tr><td>SRV</td><td>定位主机与端口</td><td>实例 → host:port</td></tr><tr><td>TXT</td><td>附加元数据</td><td>路径、版本等键值为</td></tr><tr><td>A/AAAA</td><td>解析主机 IP</td><td>host → IP 地址</td></tr></tbody></table></section>
+  <section class="section" id="ctrl">
+      <div class="section-head"><span class="section-num">05</span><h2>报文与流量控制</h2><span class="section-en">Traffic Control</span></div><div class="prose"><p>mDNS 用多种机制抑制组播风暴。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">传输</span><span class="snames">UDP 5353 组播</span></div><div class="stack-layer"><span class="slabel">地址</span><span class="snames">IPv4 224.0.0.251 / IPv6 ff02::fb</span></div><div class="stack-layer"><span class="slabel">抑制</span><span class="snames">重复查询抑制、随机退避</span></div><div class="stack-layer"><span class="slabel">缓存</span><span class="snames">按 TTL 缓存，减少重复查询</span></div><div class="stack-layer"><span class="slabel">域</span><span class="snames">.local 专用后缀</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 DNS 的差异</h2><span class="section-en">vs DNS</span></div><div class="prose"><p>mDNS 与 DNS 共享报文格式，但运行方式截然不同。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>mDNS</th><th>DNS</th></tr></thead><tbody><tr><td>服务器</td><td>无中心服务器</td><td>层级式 DNS 服务器</td></tr><tr><td>通信</td><td>组播</td><td>单播查询</td></tr><tr><td>范围</td><td>本地链路</td><td>全球互联网</td></tr><tr><td>域名</td><td>.local</td><td>常规域名</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=DNS"><span class="rdot"></span>DNS · 共享报文格式</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 传输协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 组播地址</a><a class="rel-chip" style="--c:#a57322" href="../#p=SNMP"><span class="rdot"></span>SNMP · 另一种管理协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6762 · RFC 6763 · RFC 1035</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DirectAccess · DirectAccess 无缝远程接入 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">MS / LAYER 7 / DIRECTACCESS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Windows DirectAccess · IPv6 + IPsec</div>
+      <h1>DirectAccess <span>DirectAccess 无缝远程接入</span></h1>
+      <p class="hero-tagline">让域内客户端无需手动拨 VPN，只要能上网就自动建立到企业内网的 IPsec 隧道。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>Microsoft / 远程接入</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>承载</dt><dd>IPv6 + IPsec ESP</dd></div><div class="fact-row"><dt>连接触发</dt><dd>开机即连 · 自动</dd></div><div class="fact-row"><dt>关键组件</dt><dd>NLS / GSLB / DA 服务器</dd></div><div class="fact-row"><dt>认证</dt><dd>证书 + 计算机凭据</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DirectAccess 是 Windows 企业版的远程接入技术。客户端开机后自动探测网络，通过 NAT64/DNS64 或 6to4、Teredo 等过渡机制获得 IPv6 连通性，再与企业的 DirectAccess 服务器建立 IPsec 隧道。</p><p>用户体验上它像"永远在线的内网连接"：员工访问内网资源不需要点连接按钮，内网应用也可以通过强制隧道或应用服务器名解析自动走隧道回来。</p></div><div class="callout"><b>为什么从 RDP 页拆出：</b>RDP 是远程桌面显示协议，DirectAccess 是网络层远程接入框架。前者传输键盘鼠标与屏幕图像，后者建立 IPsec 隧道承载任意流量。唯一的共同点只是"远程办公"这个使用场景。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DirectAccess 隧道封装结构</h2><span class="section-en">DirectAccess IPsec Tunnel Encapsulation</span></div>
+    <div class="prose"><p>客户端与 DA 服务器之间用 IPsec ESP 隧道承载内层 IPv6 流量；外层地址由过渡机制决定。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DIRECTACCESS · IPSEC TUNNEL ENCAPSULATION</div>
+          <div class="diagram-sub">外层 IPv6 · ESP SPI · 序列号 · IV · 内层数据包 · 加密载荷 · ICV</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="outhdr" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Outer IPv6">Outer IPv6</span><span class="fbits" title="40 B">40 B</span></div><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="ESP SPI">ESP SPI</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Seq Number">Seq Number</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="iv" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#a57322"><span class="fname" title="IV">IV</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(28,1fr)"><div class="bit" data-field="inhdr" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="Inner IPv6">Inner IPv6</span><span class="fbits" title="40 B">40 B</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#8396a9"><span class="fname" title="Encrypted Payload">Encrypted Payload</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="icv" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="ESP ICV">ESP ICV</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>外层 IPv6 头</span><span style="--c:#25808e"><i></i>ESP 安全参数</span><span style="--c:#74569c"><i></i>序列号</span><span style="--c:#a57322"><i></i>初始化向量</span><span style="--c:#2f7d5b"><i></i>内层原始数据报</span><span style="--c:#8396a9"><i></i>加密载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "outhdr",
+      "name": "Outer IPv6",
+      "zh": "外层 IPv6 头",
+      "bits": "40 B",
+      "group": "隧道封装",
+      "color": "#1f639e",
+      "desc": "外层地址用于在公网或 IPv4 网络上传输。根据网络环境可能是原生 IPv6、6to4 或 Teredo 地址。",
+      "points": [
+        "过渡机制决定",
+        "承载可达性"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "ESP SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "与目的地址、安全协议一起唯一标识一条 SA。接收端据此选择解密密钥与算法。",
+      "points": [
+        "32 bit",
+        "定位安全关联"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Seq Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "ESP 序列号，用于防重放。接收端维护滑动窗口，拒绝重复或过旧的包。",
+      "points": [
+        "单调递增",
+        "防重放保护"
+      ]
+    },
+    {
+      "key": "iv",
+      "name": "IV",
+      "zh": "初始化向量",
+      "bits": "变长",
+      "group": "隧道封装",
+      "color": "#a57322",
+      "desc": "加密算法的初始化向量，确保相同明文加密出不同密文。长度取决于所选算法。",
+      "points": [
+        "算法相关",
+        "保证语义安全"
+      ]
+    },
+    {
+      "key": "inhdr",
+      "name": "Inner IPv6",
+      "zh": "内层 IPv6 头",
+      "bits": "40 B",
+      "group": "隧道内容",
+      "color": "#2f7d5b",
+      "desc": "被隧道封装的原始 IPv6 数据包。目标是企业内网资源，源是客户端的内网 IPv6 地址。",
+      "points": [
+        "内网 IPv6",
+        "真正的通信终点"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Encrypted Payload",
+      "zh": "加密载荷",
+      "bits": "变长",
+      "group": "隧道内容",
+      "color": "#8396a9",
+      "desc": "内层数据包的载荷部分被 AES 等算法加密，中间网络设备无法读取应用层内容。",
+      "points": [
+        "AES-128 / AES-256",
+        "机密性保护"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "ESP ICV",
+      "zh": "完整性校验值",
+      "bits": "变长",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "认证标签，覆盖 ESP 头与密文。篡改检测失败的包会被直接丢弃。",
+      "points": [
+        "HMAC / GCM 标签",
+        "完整性校验"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="components">
+      <div class="section-head"><span class="section-num">03</span><h2>核心组件</h2><span class="section-en">Components</span></div><div class="prose"><p>DirectAccess 由若干 Windows 组件协同完成自动连接与内网访问。</p></div><table class="addr-table"><thead><tr><th>组件</th><th>作用</th><th>部署位置</th></tr></thead><tbody><tr><td>NLS</td><td>网络位置服务器，判断客户端在内网还是外网</td><td>内网 HTTPS 站点</td></tr><tr><td>GSLB</td><td>全局服务器负载均衡，返回距离最近的 DA 服务器</td><td>DMZ / 公网</td></tr><tr><td>DA Server</td><td>终止 IPsec 隧道，转发内网流量</td><td>DMZ 双网卡</td></tr><tr><td>DNS64 / NAT64</td><td>让 IPv6 客户端访问仅支持 IPv4 的内网资源</td><td>内网</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>连接建立流程</h2><span class="section-en">Connection Flow</span></div><div class="prose"><p>从开机到可访问内网资源，客户端自动完成探测、寻址隧道建立三步。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>动作</th><th>关键点</th></tr></thead><tbody><tr><td>1</td><td>探测 NLS</td><td>能访问即判定在内网，不建立隧道</td></tr><tr><td>2</td><td>获取 IPv6</td><td>原生 IPv6 / 6to4 / Teredo 过渡</td></tr><tr><td>3</td><td>解析 DA 服务器</td><td>GSLB 返回最优入口地址</td></tr><tr><td>4</td><td>IPsec 握手</td><td>计算机证书认证，建立 ESP SA</td></tr><tr><td>5</td><td>访问内网</td><td>强制隧道或应用服务器名分流</td></tr></tbody></table></section>
+  <section class="section" id="tunnel">
+      <div class="section-head"><span class="section-num">05</span><h2>隧道模式选择</h2><span class="section-en">Tunnel Modes</span></div><div class="prose"><p>DirectAccess 支持强制隧道与拆分隧道两种流量策略，取舍在安全与带宽之间。</p></div><div class="callout"><b>强制隧道的代价：</b>强制隧道把所有流量回传企业内网，便于统一审计与过滤，但客户端的上网流量都要绕行，延迟和带宽消耗明显。拆分隧道只让内网地址走隧道，体验更好但需要严格的应用服务器名管理。</div><table class="addr-table"><thead><tr><th>模式</th><th>流量走向</th><th>适用场景</th></tr></thead><tbody><tr><td>强制隧道</td><td>全部流量经 DA 服务器</td><td>强合规、统一出口审计</td></tr><tr><td>拆分隧道</td><td>仅内网地址走隧道</td><td>普通办公、节省带宽</td></tr><tr><td>应用服务器名</td><td>按名称列表分流</td><td>精细控制、混合云</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与传统 VPN 对比</h2><span class="section-en">VPN Comparison</span></div><div class="prose"><p>DirectAccess 解决的是"免操作、始终在线"，传统 VPN 胜在兼容性与部署简单。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>DirectAccess</th><th>传统 VPN</th></tr></thead><tbody><tr><td>连接动作</td><td>开机自动</td><td>用户手动拨号</td></tr><tr><td>认证凭据</td><td>计算机 + 用户证书</td><td>用户名口令 / MFA</td></tr><tr><td>客户端</td><td>Windows 企业版内置</td><td>厂商客户端</td></tr><tr><td>部署复杂度</td><td>高（IPv6 + PKI）</td><td>中</td></tr><tr><td>网络要求</td><td>需要 IPv6 过渡</td><td>任意网络</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPsec"><span class="rdot"></span>IPsec · 隧道基础</a><a class="rel-chip" style="--c:#25808e" href="../#p=ESP"><span class="rdot"></span>ESP · 封装载荷</a><a class="rel-chip" style="--c:#74569c" href="../#p=IKEv2"><span class="rdot"></span>IKEv2 · 密钥协商</a><a class="rel-chip" style="--c:#a57322" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 承载网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Microsoft DirectAccess 部署指南 · RFC 4303</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

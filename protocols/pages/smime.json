@@ -1,0 +1,381 @@
+{
+  "file": "smime.html",
+  "abbr": "S/MIME",
+  "titleCn": "安全多用途邮件扩展",
+  "eyebrow": "Secure/Multipurpose Internet Mail Extensions · RFC 8551",
+  "crumb": "TCP/IP / LAYER 7 / S/MIME",
+  "tagline": "用 CMS 对邮件做数字签名与加密，让邮件内容保密、完整且可验证发件人身份。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 邮件安全"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 8551"
+    ],
+    [
+      "核心格式",
+      "CMS (RFC 5652)"
+    ],
+    [
+      "依赖",
+      "X.509 证书"
+    ],
+    [
+      "保护",
+      "签名 + 加密"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "S/MIME 是邮件的安全扩展，在 MIME 邮件之上增加数字签名与加密能力。签名提供完整性、来源认证与不可否认，加密保证只有收件人能读取正文。它使用 CMS（Cryptographic Message Syntax）封装密码学数据，并以 X.509 证书承载公钥。",
+      "它支持签名、加密或两者叠加：签名用发件人私钥对摘要签名，收件人用证书公钥验证；加密用收件人公钥封装内容加密密钥。S/MIME 与传输无关，通常经由 SMTP 投递、POP3/IMAP 收取。"
+    ],
+    "callout": {
+      "title": "为什么从 TLS 页拆出",
+      "text": "TLS 保护的是传输通道（ hop-by-hop 的字节流），连接结束保护即终止；S/MIME 保护的是邮件消息本身（end-to-end 的 CMS 对象），消息存在哪里都保持签名与加密。两者只是都用到 X.509 证书，报文格式、作用位置与信任模型完全不同。"
+    }
+  },
+  "format": {
+    "title": "CMS SignedData 结构",
+    "en": "CMS SignedData",
+    "intro": [
+      "S/MIME 签名的核心是 CMS SignedData：它把待签内容、签名值、证书链与算法标识打包成一个 ASN.1 对象。"
+    ],
+    "diagramTitle": "CMS SIGNEDDATA · VERSION / DIGEST-ALGS / ENCAP-CONTENT / CERTS / SIGNER-INFOS",
+    "diagramSub": "版本 · 摘要算法 · 封装内容 · 证书 · 签名者信息",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "算法"
+      },
+      {
+        "color": "#74569c",
+        "label": "内容"
+      },
+      {
+        "color": "#a57322",
+        "label": "证书"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "签名者"
+      },
+      {
+        "color": "#8396a9",
+        "label": "可选"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "version",
+          "name": "version",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "digestAlgs",
+          "name": "digestAlgorithms",
+          "bits": "变长",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "encap",
+          "name": "encapContentInfo",
+          "bits": "变长",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "certs",
+          "name": "certificates",
+          "bits": "变长",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "signerInfos",
+          "name": "signerInfos",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "crls",
+          "name": "crls (可选)",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "version",
+      "name": "version",
+      "zh": "版本",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "CMS 语法版本号，SignedData 通常为 1。",
+      "points": [
+        "1",
+        "语法版本"
+      ]
+    },
+    {
+      "key": "digestAlgs",
+      "name": "digestAlgorithms",
+      "zh": "摘要算法",
+      "bits": "变长",
+      "group": "算法",
+      "color": "#25808e",
+      "desc": "列出签名者使用的消息摘要算法标识，如 SHA-256。",
+      "points": [
+        "SHA-256 等",
+        "摘要算法集"
+      ]
+    },
+    {
+      "key": "encap",
+      "name": "encapContentInfo",
+      "zh": "封装内容",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "被签名的原始内容（eContent）及其类型标识；分离签名时 eContent 可省略。",
+      "points": [
+        "邮件正文",
+        "被保护数据"
+      ]
+    },
+    {
+      "key": "certs",
+      "name": "certificates",
+      "zh": "证书集",
+      "bits": "变长",
+      "group": "证书",
+      "color": "#a57322",
+      "desc": "随签名附上发件人证书链，便于收件人验证签名而无需预先取得证书。",
+      "points": [
+        "X.509 链",
+        "验证材料"
+      ]
+    },
+    {
+      "key": "signerInfos",
+      "name": "signerInfos",
+      "zh": "签名者信息",
+      "bits": "变长",
+      "group": "签名",
+      "color": "#2f7d5b",
+      "desc": "每个签名者一项，含签发者序列号、摘要算法、签名算法与signature 值。",
+      "points": [
+        "签名值",
+        "核心签名"
+      ]
+    },
+    {
+      "key": "crls",
+      "name": "crls",
+      "zh": "吊销列表",
+      "bits": "变长",
+      "group": "可选",
+      "color": "#8396a9",
+      "desc": "可选携带证书吊销列表或 OCSP 响应，供收件人检查证书有效性。",
+      "points": [
+        "可选",
+        "吊销状态"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "services",
+      "num": "03",
+      "title": "四类安全服务",
+      "en": "Security Services",
+      "intro": [
+        "S/MIME 通过 CMS 的不同内容类型组合出多种保护。"
+      ],
+      "table": {
+        "head": [
+          "能力",
+          "CMS 类型",
+          "作用"
+        ],
+        "rows": [
+          [
+            "数字签名",
+            "SignedData",
+            "完整性、来源认证、不可否认"
+          ],
+          [
+            "加密",
+            "EnvelopedData",
+            "只有指定收件人能解密"
+          ],
+          [
+            "签名并加密",
+            "Signed + Enveloped",
+            "同时提供认证与保密"
+          ],
+          [
+            "摘要",
+            "DigestedData",
+            "仅完整性校验，较少使用"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "num": "04",
+      "title": "签名与验证流程",
+      "en": "Sign & Verify",
+      "intro": [
+        "签名在发送端生成，验证在收件端完成，全程不依赖传输通道。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "发送方",
+          "接收方"
+        ],
+        "rows": [
+          [
+            "摘要",
+            "对规范化的正文计算摘要",
+            "对收到的正文重算摘要"
+          ],
+          [
+            "签名",
+            "用私钥加密摘要得签名值",
+            "用证书公钥解密签名值"
+          ],
+          [
+            "比对",
+            "打包 SignedData 随邮件发送",
+            "两个摘要一致则签名有效"
+          ],
+          [
+            "证书",
+            "附带 X.509 证书链",
+            "验证链并查吊销状态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encap",
+      "num": "05",
+      "title": "与邮件体系的配合",
+      "en": "Mail Integration",
+      "intro": [
+        "S/MIME 内容作为 MIME 部件嵌入邮件，与传输协议解耦。"
+      ],
+      "stack": [
+        {
+          "label": "应用层",
+          "names": "S/MIME · CMS 签名/加密对象",
+          "focus": true
+        },
+        {
+          "label": "邮件格式",
+          "names": "MIME · multipart/signed、application/pkcs7-mime"
+        },
+        {
+          "label": "投递",
+          "names": "SMTP · 发送"
+        },
+        {
+          "label": "收取",
+          "names": "POP3 / IMAP · 收取"
+        },
+        {
+          "label": "信任",
+          "names": "X.509 CA · 证书链与吊销"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 PGP 的对比",
+      "en": "vs PGP",
+      "intro": [
+        "S/MIME 与 OpenPGP 是两套并列的邮件加密体系。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "S/MIME",
+          "OpenPGP"
+        ],
+        "rows": [
+          [
+            "信任模型",
+            "集中式 X.509 CA 层级",
+            "分布式信任网 Web of Trust"
+          ],
+          [
+            "证书格式",
+            "X.509",
+            "PGP 公钥"
+          ],
+          [
+            "标准化",
+            "IETF RFC 8551",
+            "IETF RFC 4880 (OpenPGP)"
+          ],
+          [
+            "集成",
+            "内置于主流邮件客户端",
+            "常需插件或额外工具"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "TLS",
+      "label": "TLS · 通道安全的对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 证书基础",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SMTP",
+      "label": "SMTP · 邮件投递",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · CMS 编码",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 8551 · RFC 5652 · RFC 5280"
+}

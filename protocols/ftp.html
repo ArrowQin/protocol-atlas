@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">命令行 · 三位状态码 · 独立数据连接 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="command" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Command">Command</span><span class="fbits">4 字母</span></div><div class="bit" data-field="arg" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Argument">Argument</span><span class="fbits">文本</span></div><div class="bit" data-field="crlf" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="CRLF">CRLF</span><span class="fbits">2 B</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Code">Reply Code</span><span class="fbits">3 位数字</span></div><div class="bit" data-field="reason" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Text">Reply Text</span><span class="fbits">文本</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="ctrlconn" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits">TCP 21</span></div><div class="bit" data-field="mode" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="PORT / PASV">PORT / PASV</span><span class="fbits">模式协商</span></div><div class="bit" data-field="dataconn" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Data Conn">Data Conn</span><span class="fbits">TCP 临时端口</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="command" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Command">Command</span><span class="fbits" title="4 字母">4 字母</span></div><div class="bit" data-field="arg" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Argument">Argument</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="crlf" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="CRLF">CRLF</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Code">Reply Code</span><span class="fbits" title="3 位数字">3 位数字</span></div><div class="bit" data-field="reason" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Reply Text">Reply Text</span><span class="fbits" title="文本">文本</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ctrlconn" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits" title="TCP 21">TCP 21</span></div><div class="bit" data-field="mode" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="PORT / PASV">PORT / PASV</span><span class="fbits" title="模式协商">模式协商</span></div><div class="bit" data-field="dataconn" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Data Conn">Data Conn</span><span class="fbits" title="TCP 临时端口">TCP 临时端口</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>客户端命令</span><span style="--c:#25808e"><i></i>服务器响应</span><span style="--c:#74569c"><i></i>长连接</span><span style="--c:#a57322"><i></i>按需建立的数据通道</span></div>
         </div>
@@ -189,8 +189,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>SFTP 与 TFTP 都解决文件传输，但走的路完全不同：SFTP 借用 SSH 的加密通道，只有一个连接；TFTP 基于 UDP，简单到没有认证，主要用于设备引导与固件烧写。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SFTP</td><td>SSH 文件传输协议</td><td>基于 SSH 的加密文件传输，单连接、支持断点续传。</td><td>RFC 4253</td></tr><tr><td>TFTP</td><td>简单文件传输协议</td><td>UDP 上的极简传输，无认证，常用于网络启动。</td><td>RFC 1350</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SFTP</td><td>SSH 文件传输协议</td><td>基于 SSH 的加密文件传输，单连接、支持断点续传。 → <a href="sftp.html">查看帧格式</a></td><td>RFC 4253</td></tr><tr><td>TFTP</td><td>简单文件传输协议</td><td>UDP 上的极简传输，无认证，常用于网络启动。 → <a href="tftp.html">查看帧格式</a></td><td>RFC 1350</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebSocket · WebSocket 全双工通信协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / WEBSOCKET</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">WebSocket Protocol · RFC 6455</div>
+      <h1>WebSocket <span>WebSocket 全双工通信协议</span></h1>
+      <p class="hero-tagline">通过一次 HTTP Upgrade 建立长连接，之后用轻量帧实现客户端与服务端的双向实时通信。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6455</dd></div><div class="fact-row"><dt>握手</dt><dd>HTTP 101 Upgrade</dd></div><div class="fact-row"><dt>传输</dt><dd>TCP</dd></div><div class="fact-row"><dt>帧头</dt><dd>2–14 字节</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>WebSocket 先借 HTTP 完成握手：客户端发送带 <code>Upgrade: websocket</code> 的 GET 请求，服务端回 101 后，这条 TCP 连接就升级为 WebSocket，双方可用帧进行全双工通信。</p><p>相比轮询，WebSocket 连接建立后每帧只有 2–14 字节开销，服务端可主动推送。它广泛用于聊天、实时看板、在线游戏等场景。帧支持文本、二进制、Ping/Pong 与 Close 控制帧。</p></div><div class="callout"><b>一次握手，长期复用：</b>握手阶段消耗一个 HTTP 请求，之后所有通信都走帧，不再有 HTTP 头开销。连接由双方任一端关闭，中间可发送任意多帧。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>WebSocket 帧格式</h2><span class="section-en">WebSocket Frame</span></div>
+    <div class="prose"><p>Basic Header 固定 2 字节；当长度 ≥126 时追加 Extension Length（2 或 8 字节），客户端帧还需 4 字节 Masking Key。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">WEBSOCKET FRAME · BASIC HEADER 2 OCTETS</div>
+          <div class="diagram-sub">FIN · RSV · Opcode · MASK · Payload Len (+ Extended)</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="fin" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="FIN">FIN</span><span class="fbits" title="1 bit">1 bit</span></div><div class="bit" data-field="rsv" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="RSV">RSV</span><span class="fbits" title="3 bit">3 bit</span></div><div class="bit" data-field="opcode" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Opcode">Opcode</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="mask" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="MASK">MASK</span><span class="fbits" title="1 bit">1 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Payload Len">Payload Len</span><span class="fbits" title="7 bit">7 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="maskkey" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Masking Key">Masking Key</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>结束与保留</span><span style="--c:#25808e"><i></i>操作码</span><span style="--c:#74569c"><i></i>掩码标志</span><span style="--c:#a57322"><i></i>负载长度</span><span style="--c:#2f7d5b"><i></i>掩码密钥</span><span style="--c:#8396a9"><i></i>负载</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "fin",
+      "name": "FIN",
+      "zh": "结束标志",
+      "bits": "1 bit",
+      "group": "基本头",
+      "color": "#1f639e",
+      "desc": "表示这是消息的最后一帧。消息可由多帧组成，除最后一帧外 FIN=0。",
+      "points": [
+        "0=分片中 · 1=最后一帧",
+        "标识消息边界"
+      ]
+    },
+    {
+      "key": "rsv",
+      "name": "RSV1-3",
+      "zh": "保留位",
+      "bits": "3 bit",
+      "group": "基本头",
+      "color": "#1f639e",
+      "desc": "保留给扩展（如 permessage-deflate 压缩扩展）。未协商扩展时必须全为 0，否则连接被关闭。",
+      "points": [
+        "默认 000",
+        "扩展协商使用"
+      ]
+    },
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "4 bit",
+      "group": "基本头",
+      "color": "#25808e",
+      "desc": "帧类型：0x0=Continuation、0x1=Text(UTF-8)、0x2=Binary、0x8=Close、0x9=Ping、0xA=Pong。",
+      "points": [
+        "1 文本 / 2 二进制 / 8–A 控制",
+        "决定 Payload 解释方式"
+      ]
+    },
+    {
+      "key": "mask",
+      "name": "MASK",
+      "zh": "掩码标志",
+      "bits": "1 bit",
+      "group": "基本头",
+      "color": "#74569c",
+      "desc": "客户端发往服务端的帧必须置 1 并附带 Masking Key；服务端发往客户端的帧必须为 0。这条规则防止代理缓存被污染。",
+      "points": [
+        "客户端帧恒为 1",
+        "协议强制要求"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Payload Len",
+      "zh": "负载长度",
+      "bits": "7 bit",
+      "group": "基本头",
+      "color": "#a57322",
+      "desc": "Payload 字节数。7 位值 ≤125 时直接表示；=126 则后跟 2 字节长度；=127 则后跟 8 字节长度。",
+      "points": [
+        "≤125 / 126→2B / 127→8B",
+        "变长长度编码"
+      ]
+    },
+    {
+      "key": "maskkey",
+      "name": "Masking Key",
+      "zh": "掩码密钥",
+      "bits": "4 B",
+      "group": "扩展头",
+      "color": "#2f7d5b",
+      "desc": "客户端随机生成的 4 字节密钥，Payload 逐字节与密钥循环异或。服务端收到后需先解掩码才能使用。",
+      "points": [
+        "仅客户端帧携带",
+        "防止中间代理缓存污染"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "负载",
+      "bits": "变长",
+      "group": "帧内容",
+      "color": "#8396a9",
+      "desc": "实际数据。文本帧为 UTF-8 字符串，二进制帧为原始字节，控制帧有各自的格式约束。",
+      "points": [
+        "长度由 Payload Len 指定",
+        "承载真实数据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="handshake">
+      <div class="section-head"><span class="section-num">03</span><h2>HTTP Upgrade 握手</h2><span class="section-en">Upgrade Handshake</span></div><div class="prose"><p>WebSocket 借 HTTP/1.1 的 Upgrade 机制完成握手，之后这条连接就脱离 HTTP 语义。</p></div><table class="addr-table"><thead><tr><th>方向</th><th>关键内容</th><th>说明</th></tr></thead><tbody><tr><td>客户端请求</td><td>Upgrade: websocket · Sec-WebSocket-Key</td><td>带随机 Base64 密钥</td></tr><tr><td>服务端响应</td><td>101 Switching Protocols · Sec-WebSocket-Accept</td><td>密钥拼 GUID 后 SHA-1 + Base64</td></tr><tr><td>升级完成</td><td>TCP 连接转为 WebSocket</td><td>后续按帧格式通信</td></tr></tbody></table></section>
+  <section class="section" id="control">
+      <div class="section-head"><span class="section-num">04</span><h2>控制帧</h2><span class="section-en">Control Frames</span></div><div class="prose"><p>控制帧用于连接管理与保活，Payload 有长度上限（125 字节），且不能被分片。</p></div><table class="addr-table"><thead><tr><th>Opcode</th><th>名称</th><th>作用</th></tr></thead><tbody><tr><td>0x8</td><td>Close</td><td>关闭连接，可带状态码与原因</td></tr><tr><td>0x9</td><td>Ping</td><td>心跳探测，对端必须回 Pong</td></tr><tr><td>0xA</td><td>Pong</td><td>响应 Ping，也可主动发送</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与轮询对比</h2><span class="section-en">vs Polling</span></div><div class="prose"><p>在需要服务端主动推送的场景，WebSocket 在延迟与带宽上都明显优于轮询。</p></div><div class="callout"><b>何时不用 WebSocket：</b>若只需单向、低频的服务端推送（如通知），SSE（Server-Sent Events）更简单：基于普通 HTTP，自带断线重连。WebSocket 适合高频双向交互。</div><table class="addr-table"><thead><tr><th>方式</th><th>延迟</th><th>额外开销</th><th>双向</th></tr></thead><tbody><tr><td>短轮询</td><td>取决于轮询间隔</td><td>每请求完整 HTTP 头</td><td>否</td></tr><tr><td>长轮询</td><td>事件到达即返回</td><td>每次重建连接</td><td>否</td></tr><tr><td>WebSocket</td><td>毫秒级</td><td>帧头 2–14 字节</td><td>是</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=HTTP"><span class="rdot"></span>HTTP · Upgrade 握手</a><a class="rel-chip" style="--c:#25808e" href="../#p=TCP"><span class="rdot"></span>TCP · 底层传输</a><a class="rel-chip" style="--c:#74569c" href="../#p=TLS"><span class="rdot"></span>WSS · 加密版本</a><a class="rel-chip" style="--c:#a57322" href="../#p=QUIC"><span class="rdot"></span>WebTransport · 新替代</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6455 · MDN WebSocket API</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSVP · 资源预留协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 4 / RSVP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Resource Reservation Protocol · RFC 2205</div>
+      <h1>RSVP <span>资源预留协议</span></h1>
+      <p class="hero-tagline">在 IP 网络上为特定业务流预留带宽，用 PATH/RESV 消息逐跳建立 QoS 状态。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2205</dd></div><div class="fact-row"><dt>传输</dt><dd>IP 协议号 46</dd></div><div class="fact-row"><dt>消息</dt><dd>PATH / RESV</dd></div><div class="fact-row"><dt>状态</dt><dd>软状态，周期性刷新</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RSVP 是 QoS 信令协议：发送端发 PATH 消息沿路收集路径信息，接收端沿反向路径发 RESV 消息请求资源预留。沿途路由器据此为这条流建立状态，分配带宽与队列。</p><p>RSVP 使用<strong>软状态</strong>——预留状态需要被周期性刷新，若超时未收到刷新消息就自动过期释放。这让网络能自适应拓扑变化，也简化了错误处理。</p></div><div class="callout"><b>集成服务模型：</b>RSVP 属于 IntServ（集成服务）模型，能为每条流精确预留资源。但每条流都要在每台路由器维护状态，扩展性差——这促使了后来 DiffServ（区分服务）的流行。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RSVP 通用头</h2><span class="section-en">RSVP Common Header</span></div>
+    <div class="prose"><p>所有 RSVP 消息共享 8 字节通用头，后跟若干变长对象（Object）。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RSVP COMMON HEADER · 8 OCTETS</div>
+          <div class="diagram-sub">Ver · Flags · Msg Type · Checksum · Length · TTL</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Ver">Ver</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Msg Type">Msg Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="cksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="TTL">TTL</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="obj" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Objects">Objects</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本与标志</span><span style="--c:#25808e"><i></i>消息类型</span><span style="--c:#74569c"><i></i>校验和</span><span style="--c:#a57322"><i></i>长度</span><span style="--c:#2f7d5b"><i></i>TTL</span><span style="--c:#8396a9"><i></i>对象</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Ver",
+      "zh": "版本",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "RSVP 版本号，当前为 1。",
+      "points": [
+        "当前值 1",
+        "协议版本标识"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "保留标志位，当前未定义具体用途，全置 0。",
+      "points": [
+        "保留",
+        "未来扩展"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Msg Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#25808e",
+      "desc": "消息类型：1=PATH、2=RESV、3=PathErr、4=ResvErr、5=PathTear、6=ResvTear、7=ResvConf。",
+      "points": [
+        "1 PATH / 2 RESV",
+        "决定消息语义"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#74569c",
+      "desc": "标准 Internet 校验和，覆盖整个 RSVP 消息。",
+      "points": [
+        "16 bit",
+        "检测传输错误"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#a57322",
+      "desc": "整个 RSVP 消息的字节数，含通用头与所有对象。",
+      "points": [
+        "单位：字节",
+        "定位消息边界"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "生存时间",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#2f7d5b",
+      "desc": "IP TTL 的副本。RSVP 消息按 TTL 逐跳传送，路由器转发时递减。",
+      "points": [
+        "逐跳递减",
+        "限制传播范围"
+      ]
+    },
+    {
+      "key": "obj",
+      "name": "Objects",
+      "zh": "对象",
+      "bits": "变长",
+      "group": "消息体",
+      "color": "#8396a9",
+      "desc": "RSVP 消息体由若干对象构成，每个对象是 TLV 结构：Session、Sender Template、Tspec、Filter Spec、Flow Spec 等。",
+      "points": [
+        "TLV 编码的对象序列",
+        "承载具体预留参数"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="pathresv">
+      <div class="section-head"><span class="section-num">03</span><h2>PATH 与 RESV 流程</h2><span class="section-en">PATH / RESV</span></div><div class="prose"><p>RSVP 的预留过程由接收端驱动——发送端先探路，接收端再决定预留多少资源。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>消息</th><th>动作</th></tr></thead><tbody><tr><td>1</td><td>PATH</td><td>发送端沿路下发，携带 Tspec 描述流量特征</td></tr><tr><td>2</td><td>状态建立</td><td>每跳记录 Path State，保存上游地址</td></tr><tr><td>3</td><td>RESV</td><td>接收端沿反向路径发送，携带 Flow Spec</td></tr><tr><td>4</td><td>预留确认</td><td>每跳按 Flow Spec 分配资源，向下游转发 RESV</td></tr></tbody></table></section>
+  <section class="section" id="soft">
+      <div class="section-head"><span class="section-num">04</span><h2>软状态与刷新</h2><span class="section-en">Soft State</span></div><div class="prose"><p>RSVP 状态不是永久的，需要周期性刷新。这是它与传统虚电路信令的关键区别。</p></div><div class="callout"><b>软状态的好处：</b>路由变化时，旧的预留状态会在刷新超时后自动清除，新的 PATH 消息会沿新路径建立状态。无需复杂的显式拆除流程，网络自愈更简单。</div><table class="addr-table"><thead><tr><th>参数</th><th>含义</th><th>默认</th></tr></thead><tbody><tr><td>Refresh Interval</td><td>刷新周期</td><td>30 秒</td></tr><tr><td>Refresh Timeout</td><td>状态过期时间</td><td>约 90 秒</td></tr><tr><td>Tear</td><td>显式拆除消息</td><td>立即删除状态</td></tr></tbody></table></section>
+  <section class="section" id="qos">
+      <div class="section-head"><span class="section-num">05</span><h2>QoS 模型对比</h2><span class="section-en">IntServ vs DiffServ</span></div><div class="prose"><p>RSVP 代表 IntServ 思路，而现代网络更多用 DiffServ，两者在扩展性上差异明显。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>IntServ (RSVP)</th><th>DiffServ</th></tr></thead><tbody><tr><td>粒度</td><td>每条流</td><td>按类别聚合</td></tr><tr><td>状态量</td><td>每跳每流</td><td>每跳少量类别</td></tr><tr><td>精确性</td><td>高 · 精确预留</td><td>中 · 相对优先级</td></tr><tr><td>扩展性</td><td>差 · 核心网难部署</td><td>好 · 互联网主流</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IP"><span class="rdot"></span>IP · 承载协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=TCP"><span class="rdot"></span>TCP · 另一种 QoS 思路</a><a class="rel-chip" style="--c:#74569c" href="../#p=MPLS"><span class="rdot"></span>MPLS · 流量工程</a><a class="rel-chip" style="--c:#a57322" href="../#p=DCCP"><span class="rdot"></span>DCCP · 拥塞控制</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2205 · RFC 2210 · RFC 3936</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

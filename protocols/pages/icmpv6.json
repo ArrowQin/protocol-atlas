@@ -1,0 +1,281 @@
+{
+  "file": "icmpv6.html",
+  "abbr": "ICMPv6",
+  "titleCn": "互联网控制报文协议 v6",
+  "eyebrow": "Internet Control Message Protocol for IPv6 · RFC 4443",
+  "crumb": "TCP/IP SUITE / LAYER 3 / ICMPV6",
+  "tagline": "IPv6 的控制台。邻居发现、路径 MTU、错误报告全靠它——它是 IPv6 能自动组网的关键。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 4443"
+    ],
+    [
+      "发布",
+      "2006 年"
+    ],
+    [
+      "承载",
+      "IPv6 Next Header = 58"
+    ],
+    [
+      "核心用途",
+      "NDP · 错误报告 · PMTUD"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "ICMPv6 是 IPv6 体系中不可或缺的组成部分，功能远超 IPv4 的 ICMP。它承载错误报告（目的不可达、超时、参数问题）、诊断（Ping），以及<strong>邻居发现协议（NDP）</strong>——IPv6 无状态自动配置、地址解析、重复地址检测全靠 NDP 实现。",
+      "NDP 用五种 ICMPv6 报文取代了 IPv4 的 ARP、DHCP 部分功能和路由器发现：RS（路由请求）、RA（路由通告）、NS（邻居请求）、NA（邻居通告）、Redirect（重定向）。它跑在组播上，比 ARP 广播更高效。"
+    ],
+    "callout": {
+      "title": "ICMPv6 不是可选组件",
+      "text": "IPv6 主机必须完整实现 ICMPv6。没有它就无法做地址解析（无 ARP）、无法获得默认网关（无 DHCP 也能通过 RA 自动配置）、无法发现路径 MTU。IPv6 的即插即用正是建立在 ICMPv6 之上。"
+    }
+  },
+  "format": {
+    "title": "ICMPv6 通用报文头",
+    "en": "ICMPv6 Message Header",
+    "intro": [
+      "所有 ICMPv6 报文共享 4 字节头部：Type 决定报文类别，Code 细化原因，Checksum 覆盖整个报文。"
+    ],
+    "diagramTitle": "ICMPV6 HEADER · 32 BIT",
+    "diagramSub": "IPv6 Next Header = 58",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "code",
+          "name": "Code",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "cksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "类型细化码"
+      },
+      {
+        "color": "#74569c",
+        "label": "校验和"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "报文类型。最高位为 0 表示错误报文（1=目的不可达、2=包过大、3=超时、4=参数问题），为 1 表示信息报文（128=回显请求、129=回显应答、133–137=NDP 系列）。",
+      "points": [
+        "错误类 0–127 · 信息类 128–255",
+        "NDP 报文在 133–137"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "对 Type 的细化。如目的不可达（Type=1）的 Code 0=无路由、1=管理禁止、3=地址不可达、4=端口不可达。错误报文的 Code 语义由 Type 决定。",
+      "points": [
+        "细化错误原因",
+        "不同 Type 下含义不同"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "对 ICMPv6 头与载荷计算的校验和，伪首部包含 IPv6 源/目的地址、载荷长度与 Next Header。",
+      "points": [
+        "含 IPv6 伪首部",
+        "检测报文损坏"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "ndp",
+      "num": "03",
+      "title": "邻居发现协议 NDP",
+      "en": "Neighbor Discovery",
+      "intro": [
+        "NDP 是 ICMPv6 最重要的应用。它通过五种报文完成地址解析（取代 ARP）、路由器发现（取代 DHCP 默认网关）、地址自动配置（SLAAC）与重复地址检测（DAD）。NDP 使用链路本地组播地址，避免 ARP 的广播风暴问题。"
+      ],
+      "table": {
+        "head": [
+          "报文",
+          "Type",
+          "用途"
+        ],
+        "rows": [
+          [
+            "RS 路由请求",
+            "133",
+            "主机请求路由器通告"
+          ],
+          [
+            "RA 路由通告",
+            "134",
+            "路由器通告前缀与默认网关"
+          ],
+          [
+            "NS 邻居请求",
+            "135",
+            "解析邻居链路层地址"
+          ],
+          [
+            "NA 邻居通告",
+            "136",
+            "回应 NS 或主动通告"
+          ],
+          [
+            "Redirect 重定向",
+            "137",
+            "告知更优下一跳"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "errors",
+      "num": "04",
+      "title": "错误报文",
+      "en": "Error Messages",
+      "intro": [
+        "ICMPv6 定义四类错误报文：目的不可达（Type 1）、包过大（Type 2，PMTUD 的核心）、超时（Type 3，TTL 耗尽）、参数问题（Type 4）。错误报文载荷中包含触发错误的原始 IPv6 报文的前若干字节，便于发送方定位。"
+      ],
+      "callout": {
+        "title": "PTB 支撑路径 MTU 发现",
+        "text": "当包超过链路 MTU 时，路由器回 Type=2「包过大」并携带可用 MTU 值。发送方据此调整包大小，避免分片——IPv6 中间路由器不分片，PMTUD 完全依赖 ICMPv6。"
+      }
+    },
+    {
+      "id": "slaac",
+      "num": "05",
+      "title": "无状态地址自动配置",
+      "en": "SLAAC",
+      "intro": [
+        "主机收到 RA 后，取其中的网络前缀，结合自己的接口标识（EUI-64 或随机值）自动生成全球单播地址。地址生成后先做 DAD：发 NS 询问是否有人使用，无应答才启用。整个过程无需 DHCP 服务器。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "主机发 RS 请求配置"
+          ],
+          [
+            "2",
+            "路由器发 RA 携带前缀"
+          ],
+          [
+            "3",
+            "主机组合前缀 + 接口标识"
+          ],
+          [
+            "4",
+            "DAD 检测地址冲突"
+          ],
+          [
+            "5",
+            "无冲突则启用地址"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "ICMPv6 直接封装在 IPv6 报文中。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · ICMPv6",
+          "names": "ICMPv6 报文 ← 当前协议 · Next Header 58"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv6 · 组播 ff02::1/2"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 邻居发现"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "MLD",
+      "label": "MLD · 组播成员管理",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ICMP",
+      "label": "ICMP · IPv4 对应协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 承载网络",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "DHCP",
+      "label": "DHCP · 有地址分配对比",
+      "color": "#2f7d5b"
+    }
+  ],
+  "reference": "RFC 4443 · RFC 4861 (NDP) · RFC 4862 (SLAAC)"
+}

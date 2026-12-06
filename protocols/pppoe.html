@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPPoE · 以太网上的点对点协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 2 / PPPoE</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">PPP over Ethernet · RFC 2516</div>
+      <h1>PPPoE <span>以太网上的点对点协议</span></h1>
+      <p class="hero-tagline">把 PPP 会话封装进以太网帧，让宽带接入用户通过拨号完成认证并获取 IP 地址。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 宽带接入</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2516</dd></div><div class="fact-row"><dt>以太类型</dt><dd>0x8863 发现 / 0x8864 会话</dd></div><div class="fact-row"><dt>承载</dt><dd>PPP 帧</dd></div><div class="fact-row"><dt>典型场景</dt><dd>DSL / FTTH 拨号</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>PPPoE 把点到点协议（PPP）跑在以太网之上，兼顾以太网的共享介质与 PPP 的认证、IP 分配能力。它分两个阶段：发现阶段（Discovery）确定对端 MAC 与会话 ID，会话阶段（Session）封装真正的 PPP 帧。</p><p>发现阶段是广播—单播的四步握手：PADI（主动发现初始）、PADO（提供）、PADR（请求）、PADS（会话确认）。拿到会话 ID 后，双方进入会话阶段，用 LCP 协商链路、PAP/CHAP 认证、IPCP 分配地址，之后承载 IP 报文。</p></div><div class="callout"><b>为什么从 PPP 页拆出：</b>PPP 定义的是点到点串行链路上的帧与 LCP/NCP 状态机；PPPoE 增加了独立的发现报文体系、以太类型与会话头，属于以太网接入层封装，两者报文结构与部署位置完全不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>PPPoE 发现 / 会话头</h2><span class="section-en">PPPoE Header</span></div>
+    <div class="prose"><p>发现报文与会话报文共用同一头部，由 Code 字段区分阶段；Version 固定为 1，Type 固定为 1。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PPPOE HEADER · VER / TYPE / CODE / SESSION-ID / LENGTH</div>
+          <div class="diagram-sub">版本 · 类型 · 报文码 · 会话标识 · 载荷长度</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Ver">Ver</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Code">Code</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="sid" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Session ID">Session ID</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本/类型</span><span style="--c:#25808e"><i></i>报文码</span><span style="--c:#74569c"><i></i>会话标识</span><span style="--c:#a57322"><i></i>长度</span><span style="--c:#2f7d5b"><i></i>载荷</span><span style="--c:#8396a9"><i></i>预留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Ver",
+      "zh": "版本号",
+      "bits": "4 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "PPPoE 协议版本，当前固定为 0x1。",
+      "points": [
+        "0x1",
+        "固定值"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "4 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "报文类型，当前固定为 0x1。",
+      "points": [
+        "0x1",
+        "固定值"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "报文码",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "区分发现与会话阶段：0x09 PADI、0x07 PADO、0x19 PADR、0x65 PADS、0xA7 PADT；0x00 表示会话阶段的 PPP 数据。",
+      "points": [
+        "0x00 / 0x09 / 0x07",
+        "决定报文阶段"
+      ]
+    },
+    {
+      "key": "sid",
+      "name": "Session ID",
+      "zh": "会话标识",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "发现阶段由接入服务器分配，唯一标识一条 PPPoE 会话；发现阶段未分配时为 0x0000。",
+      "points": [
+        "0x0000 或有效值",
+        "会话唯一标识"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "载荷长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "Payload 的字节数，不包含以太网头与 PPPoE 头本身。",
+      "points": [
+        "字节数",
+        "不含头部"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "发现阶段携带 Tag（如服务名、主机唯一标识）；会话阶段携带完整的 PPP 帧。",
+      "points": [
+        "Tag 或 PPP 帧",
+        "阶段不同内容不同"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="discovery">
+      <div class="section-head"><span class="section-num">03</span><h2>发现阶段四步握手</h2><span class="section-en">Discovery Stage</span></div><div class="prose"><p>客户端通过广播找到接入服务器（BRAS），协商服务并拿到会话 ID。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>报文</th><th>以太类型 / 目的 MAC</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>PADI (0x09)</td><td>0x8863 / 广播</td><td>客户端广播寻找可用 BRAS</td></tr><tr><td>2</td><td>PADO (0x07)</td><td>0x8863 / 单播</td><td>BRAS 回应可提供服务的 MAC</td></tr><tr><td>3</td><td>PADR (0x19)</td><td>0x8863 / 单播</td><td>客户端选定 BRAS 请求会话</td></tr><tr><td>4</td><td>PADS (0x65)</td><td>0x8863 / 单播</td><td>BRAS 分配 Session ID，进入会话</td></tr></tbody></table></section>
+  <section class="section" id="session">
+      <div class="section-head"><span class="section-num">04</span><h2>会话阶段与 PPP 生命周期</h2><span class="section-en">Session Stage</span></div><div class="prose"><p>拿到 Session ID 后，链路进入会话阶段，PPPoE 头之后封装标准 PPP 帧。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>协议</th><th>作用</th></tr></thead><tbody><tr><td>链路建立</td><td>LCP</td><td>协商 MRU、认证协议、魔术字</td></tr><tr><td>认证</td><td>PAP / CHAP</td><td>用户名口令验证（多为 CHAP）</td></tr><tr><td>网络层</td><td>IPCP</td><td>分配 IP 地址、DNS</td></tr><tr><td>数据传输</td><td>IP</td><td>封装用户 IP 报文，MTU 通常 1492</td></tr><tr><td>断开</td><td>PADT (0xA7)</td><td>终止会话，释放资源</td></tr></tbody></table></section>
+  <section class="section" id="mtu">
+      <div class="section-head"><span class="section-num">05</span><h2>MTU 与封装开销</h2><span class="section-en">MTU &amp; Overhead</span></div><div class="prose"><p>每一层封装都吃掉以太网的 1500 字节载荷，PPPoE 链路的可用 MTU 因此变小。</p></div><div class="callout"><b>为什么是 1492：</b>1500 字节以太网载荷减去 6 字节 PPPoE 头、2 字节 PPP 协议字段，剩 1492 字节给 IP。若不分片地发 1500 字节 IP 包会被丢弃，拨号网络常需把 TCP MSS 调到 1452。</div><table class="addr-table"><thead><tr><th>层</th><th>开销</th><th>剩余</th></tr></thead><tbody><tr><td>以太网载荷</td><td>—</td><td>1500 B</td></tr><tr><td>PPPoE 头</td><td>6 B</td><td>1494 B</td></tr><tr><td>PPP 协议字段</td><td>2 B</td><td>1492 B</td></tr><tr><td>IP MTU</td><td>—</td><td>1492 B</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Protocol Stack</span></div><div class="prose"><p>PPPoE 位于以太网与 PPP 之间，向上提供点到点链路。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3</span><span class="snames">IP · IPv6</span></div><div class="stack-layer"><span class="slabel">L2 上层</span><span class="snames">PPP (LCP / IPCP / CHAP)</span></div><div class="stack-layer is-focus"><span class="slabel">L2 封装</span><span class="snames">PPPoE · 本页</span></div><div class="stack-layer"><span class="slabel">L2 下层</span><span class="snames">Ethernet · VLAN (802.1Q)</span></div><div class="stack-layer"><span class="slabel">L1</span><span class="snames">DSL / PON / 双绞线</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PPP"><span class="rdot"></span>PPP · 被封装的链路层</a><a class="rel-chip" style="--c:#25808e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载网络</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 运营商封装</a><a class="rel-chip" style="--c:#a57322" href="../#p=RADIUS"><span class="rdot"></span>RADIUS · 后台认证</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2516 · RFC 1661 · RFC 1994</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

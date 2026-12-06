@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoRa · 远距离调制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IoT / LAYER 1 / LoRa</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">LoRa · Chirp Spread Spectrum PHY</div>
+      <h1>LoRa <span>远距离调制</span></h1>
+      <p class="hero-tagline">Semtech 的扩频调制物理层，用啁啾扩频在低功耗下实现数公里的远距离通信。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IoT · 低功耗广域网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1 层</dd></div><div class="fact-row"><dt>技术</dt><dd>CSS 啁啾扩频</dd></div><div class="fact-row"><dt>频段</dt><dd>Sub-GHz ISM</dd></div><div class="fact-row"><dt>特点</dt><dd>远距离 / 低功耗</dd></div><div class="fact-row"><dt>上层</dt><dd>LoRaWAN</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LoRa（Long Range）是 Semtech 公司提出的物理层调制技术，采用 CSS（Chirp Spread Spectrum，啁啾扩频）：用频率随时间线性变化的信号承载信息，即使信号低于噪声底也能被解扩恢复，从而获得很远的通信距离与强抗干扰能力。</p><p>它的关键参数是扩频因子 SF（7–12）、带宽 BW 与编码率 CR：SF 越大传播越远但速率越低。LoRa 只定义物理层，上层通常由 LoRaWAN 提供 MAC、组网与安全管理。</p></div><div class="callout"><b>为什么从 LoRaWAN 页拆出：</b>LoRa 是物理层的调制技术（CSS 啁啾扩频、SF/BW/CR 参数），LoRaWAN 是跑在其上的 MAC 层网络协议（帧格式、Class A/B/C、入网与安全）。一层是无线波形、一层是网络协议，属于不同层次的两套规范。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LoRa 物理层帧结构</h2><span class="section-en">LoRa PHY Frame</span></div>
+    <div class="prose"><p>LoRa 数据包由前导码、同步字、物理头、载荷与校验组成，全部经啁啾扩频调制。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LORA PACKET · PREAMBLE / SYNCWORD / PHDR / PHDR-CRC / PAYLOAD / PAYLOAD-CRC</div>
+          <div class="diagram-sub">前导码 · 同步字 · 物理头 · 载荷 · 校验</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Preamble">Preamble</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="sync" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Sync Word">Sync Word</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="phdr" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="PHDR">PHDR</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="phdrcrc" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="PHDR-CRC">PHDR-CRC</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="crc" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Payload CRC">Payload CRC</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>前导码</span><span style="--c:#25808e"><i></i>同步字</span><span style="--c:#74569c"><i></i>物理头</span><span style="--c:#a57322"><i></i>头校验</span><span style="--c:#2f7d5b"><i></i>载荷</span><span style="--c:#8396a9"><i></i>载荷校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "同步",
+      "color": "#1f639e",
+      "desc": "一串上行啁啾，用于接收机定时与频率同步，长度可配置。",
+      "points": [
+        "N 个符号",
+        "收发同步"
+      ]
+    },
+    {
+      "key": "sync",
+      "name": "Sync Word",
+      "zh": "同步字",
+      "bits": "8 bit",
+      "group": "同步",
+      "color": "#25808e",
+      "desc": "固定同步字（公开网络 0x34、私有网络 0x12），标识 LoRa 并区分网络。",
+      "points": [
+        "0x34 / 0x12",
+        "网络标识"
+      ]
+    },
+    {
+      "key": "phdr",
+      "name": "PHDR",
+      "zh": "物理头",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "携带载荷长度、编码率与是否启用 CRC 等信息。",
+      "points": [
+        "长度/编码率",
+        "参数描述"
+      ]
+    },
+    {
+      "key": "phdrcrc",
+      "name": "PHDR-CRC",
+      "zh": "头校验",
+      "bits": "8 bit",
+      "group": "校验",
+      "color": "#a57322",
+      "desc": "对物理头的 CRC，防止头部参数被误解导致后续解析失败。",
+      "points": [
+        "CRC",
+        "头部校验"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#2f7d5b",
+      "desc": "实际数据，通常是 LoRaWAN 帧；长度由 SF 与地区法规限定。",
+      "points": [
+        "LoRaWAN 帧",
+        "上层数据"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "Payload CRC",
+      "zh": "载荷校验",
+      "bits": "16 bit",
+      "group": "校验",
+      "color": "#8396a9",
+      "desc": "可选的对载荷的 16 位 CRC，由物理头中的标志位决定是否启用。",
+      "points": [
+        "16 bit CRC",
+        "数据校验"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="css">
+      <div class="section-head"><span class="section-num">03</span><h2>啁啾扩频原理</h2><span class="section-en">Chirp Spread Spectrum</span></div><div class="prose"><p>CSS 用线性扫频信号承载符号，抗干扰且能远距离传输。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>说明</th><th>影响</th></tr></thead><tbody><tr><td>Chirp</td><td>频率随时间线性变化的信号</td><td>扩频基础</td></tr><tr><td>SF 扩频因子</td><td>每符号的啁啾数（7–12）</td><td>越大越远越慢</td></tr><tr><td>BW 带宽</td><td>信号占用频宽</td><td>影响速率与灵敏度</td></tr><tr><td>CR 编码率</td><td>前向纠错冗余</td><td>越大越可靠越慢</td></tr></tbody></table></section>
+  <section class="section" id="params">
+      <div class="section-head"><span class="section-num">04</span><h2>参数与速率权衡</h2><span class="section-en">Spreading Factors</span></div><div class="prose"><p>SF 决定速率与距离的权衡。</p></div><table class="addr-table"><thead><tr><th>SF</th><th>速率（约, BW125）</th><th>特点</th></tr></thead><tbody><tr><td>SF7</td><td>~5.5 kbps</td><td>最快、距离最近</td></tr><tr><td>SF9</td><td>~1.0 kbps</td><td>均衡</td></tr><tr><td>SF12</td><td>~0.3 kbps</td><td>最慢、距离最远</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>在 LPWAN 中的位置</h2><span class="section-en">In LPWAN</span></div><div class="prose"><p>LoRa 只做物理层，网络功能交给 LoRaWAN。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">应用</span><span class="snames">传感器 / 行业应用</span></div><div class="stack-layer"><span class="slabel">MAC</span><span class="snames">LoRaWAN · 帧与组网</span></div><div class="stack-layer is-focus"><span class="slabel">PHY</span><span class="snames">LoRa · CSS 调制（本页）</span></div><div class="stack-layer"><span class="slabel">射频</span><span class="snames">Sub-GHz ISM 频段</span></div><div class="stack-layer"><span class="slabel">天线</span><span class="snames">868 / 915 MHz</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与其他 LPWAN 技术</h2><span class="section-en">vs Other LPWAN</span></div><div class="prose"><p>LoRa 与 NB-IoT、Sigfox 是并行的低功耗广域方案。</p></div><table class="addr-table"><thead><tr><th>技术</th><th>频段</th><th>特点</th></tr></thead><tbody><tr><td>LoRa</td><td>非授权 Sub-GHz</td><td>自建网络、灵活部署</td></tr><tr><td>NB-IoT</td><td>授权蜂窝频段</td><td>运营商网络、QoS 保障</td></tr><tr><td>Sigfox</td><td>非授权 Sub-GHz</td><td>超窄带、极低功耗</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=LoRaWAN"><span class="rdot"></span>LoRaWAN · 上层 MAC 协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · 另一种低功耗适配</a><a class="rel-chip" style="--c:#74569c" href="../#p=UDP"><span class="rdot"></span>UDP · 上层传输</a><a class="rel-chip" style="--c:#a57322" href="../#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 另一种无线技术</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Semtech LoRa PHY Spec · SX1276 Datasheet</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

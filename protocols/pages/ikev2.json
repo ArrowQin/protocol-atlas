@@ -1,0 +1,414 @@
+{
+  "file": "ikev2.html",
+  "abbr": "IKEv2",
+  "titleCn": "互联网密钥交换 v2",
+  "eyebrow": "Internet Key Exchange v2 · RFC 7296",
+  "crumb": "TCP/IP SUITE / LAYER 5 / IKEV2",
+  "tagline": "IPsec 的协商大脑。自动建立安全关联、交换密钥，让 VPN 不用手工配置密钥。",
+  "facts": [
+    [
+      "协议族",
+      "IPsec"
+    ],
+    [
+      "OSI 层次",
+      "第 5 层"
+    ],
+    [
+      "标准",
+      "RFC 7296"
+    ],
+    [
+      "发布",
+      "2014 年"
+    ],
+    [
+      "承载",
+      "UDP 端口 500 / 4500"
+    ],
+    [
+      "交换",
+      "IKE_SA + CREATE_CHILD_SA"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IKEv2 负责在 IPsec 通信双方之间自动协商安全关联（SA）：认证对端身份、协商加密算法、通过 DH 交换生成会话密钥。没有 IKE，IPsec 的密钥就得手工配置，无法大规模部署。",
+      "IKEv2 相比 v1 大幅简化：初始交换只需两个往返（4 条报文）就能建立 IKE SA 和第一个 Child SA，而 IKEv1 需要 6–9 条报文。它还内建 NAT 穿越（UDP 4500）、死对端检测（DPD）与完整性检查，更适合移动场景。"
+    ],
+    "callout": {
+      "title": "MOBIKE 让移动更顺畅",
+      "text": "IKEv2 的 MOBIKE 扩展允许 VPN 客户端在 IP 地址变化时（如 Wi-Fi 切蜂窝）保持隧道不中断，只需更新 IKE SA 的地址信息，无需重新协商——这是手机 VPN 体验好的关键。"
+    }
+  },
+  "format": {
+    "title": "IKEv2 报文头格式",
+    "en": "IKEv2 Message Header",
+    "intro": [
+      "IKEv2 报文由固定头部与若干载荷（Payload）组成。头部含 SPI、版本、交换类型与消息 ID。"
+    ],
+    "diagramTitle": "IKEV2 HEADER",
+    "diagramSub": "UDP 500 · NAT-T 时 4500",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ispi",
+          "name": "Initiator SPI",
+          "bits": "8 B",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rspi",
+          "name": "Responder SPI",
+          "bits": "8 B",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#8396a9"
+        },
+        {
+          "key": "exchange",
+          "name": "Exchange Type",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#a57322"
+        },
+        {
+          "key": "reserved",
+          "name": "Reserved",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "msgid",
+          "name": "Message ID",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "4 B",
+          "span": 7,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "payloads",
+          "name": "Payloads",
+          "bits": "变长",
+          "span": 32,
+          "color": "#a04444"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "发起方 SPI"
+      },
+      {
+        "color": "#25808e",
+        "label": "响应方 SPI"
+      },
+      {
+        "color": "#74569c",
+        "label": "版本与长度"
+      },
+      {
+        "color": "#a57322",
+        "label": "交换类型"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "消息 ID"
+      },
+      {
+        "color": "#8396a9",
+        "label": "标志与保留"
+      },
+      {
+        "color": "#a04444",
+        "label": "协商载荷"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ispi",
+      "name": "Initiator SPI",
+      "zh": "发起方 SPI",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "发起方生成的 64 位 Cookie，标识 IKE SA。与响应方 SPI 一起唯一确定一条 IKE 安全关联。",
+      "points": [
+        "64 位 · IKE SA 标识",
+        "与响应 SPI 配对"
+      ]
+    },
+    {
+      "key": "rspi",
+      "name": "Responder SPI",
+      "zh": "响应方 SPI",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "响应方生成的 64 位 Cookie。初始请求中此字段为 0，响应方回复后填入。",
+      "points": [
+        "初始请求为 0",
+        "响应后确定"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "高 4 位主版本、低 4 位次版本，IKEv2 为 2.0。",
+      "points": [
+        "2.0",
+        "IKEv1 不兼容"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "最高位 I=1 表示发起方（Initiator），最低位 V=1 表示版本协商响应。",
+      "points": [
+        "I 位标识发起方",
+        "V 位用于版本协商"
+      ]
+    },
+    {
+      "key": "exchange",
+      "name": "Exchange Type",
+      "zh": "交换类型",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "33=IKE_SA_INIT、34=IKE_AUTH、35=CREATE_CHILD_SA、36=INFORMATIONAL。不同交换完成 SA 建立、认证、密钥更新与状态维护。",
+      "points": [
+        "33–36 四种交换",
+        "两往返完成初始建立"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "Message ID",
+      "zh": "消息 ID",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "标识同一 IKE SA 内的消息序号，用于匹配请求与响应、检测重放。",
+      "points": [
+        "请求响应配对",
+        "防重放检测"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "整个 IKE 报文的长度，含头与所有载荷。",
+      "points": [
+        "总字节长度",
+        "载荷边界依据"
+      ]
+    },
+    {
+      "key": "payloads",
+      "name": "Payloads",
+      "zh": "协商载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a04444",
+      "desc": "串接的载荷链：SA（安全关联提议）、KE（DH 密钥交换）、N（Nonce）、ID（身份）、AUTH（认证）、TS（流量选择子）等。每个载荷有 Next Payload 字段串成链。",
+      "points": [
+        "SA/KE/Nonce/ID/AUTH/TS",
+        "载荷链式组织"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "IKEv2 头中的保留字段，必须置 0。接收端忽略。",
+      "points": [
+        "恒为 0",
+        "协议扩展预留"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "exchange",
+      "num": "03",
+      "title": "初始交换流程",
+      "en": "Initial Exchanges",
+      "intro": [
+        "IKEv2 建立隧道只需两个往返：第一个往返 IKE_SA_INIT 协商加密算法、做 DH 交换生成共享密钥；第二个往返 IKE_AUTH 认证对端身份并建立第一个 Child SA（承载 ESP/AH）。之后用 CREATE_CHILD_SA 增删 SA、用 INFORMATIONAL 做 DPD 与通知。"
+      ],
+      "table": {
+        "head": [
+          "往返",
+          "交换",
+          "完成内容"
+        ],
+        "rows": [
+          [
+            "1",
+            "IKE_SA_INIT",
+            "算法协商、DH 交换、Nonce"
+          ],
+          [
+            "2",
+            "IKE_AUTH",
+            "身份认证、建立 Child SA"
+          ],
+          [
+            "后续",
+            "CREATE_CHILD_SA",
+            "新增/更新 SA 与密钥"
+          ],
+          [
+            "后续",
+            "INFORMATIONAL",
+            "DPD、删除 SA、通知"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "auth",
+      "num": "04",
+      "title": "认证方式",
+      "en": "Authentication",
+      "intro": [
+        "IKEv2 支持预共享密钥（PSK）、数字证书（RSA/ECDSA）与 EAP 认证。认证用 AUTH 载荷中的签名或 MAC 证明身份，同时验证整个初始交换的完整性——防止中间人篡改 DH 公钥。"
+      ],
+      "callout": {
+        "title": "NAT-T 用 UDP 4500",
+        "text": "检测到路径上有 NAT 时，IKE 从 UDP 500 切到 UDP 4500，并给 ESP 包加一层 UDP 封装。这样 NAT 能正常做端口映射，ESP 流量得以穿越。IKEv2 还用 UDP 封装的 keepalive 维持 NAT 映射。"
+      }
+    },
+    {
+      "id": "rekey",
+      "num": "05",
+      "title": "密钥更新与 MOBIKE",
+      "en": "Rekey & MOBIKE",
+      "intro": [
+        "SA 有生存期（时间或流量），到期前用 CREATE_CHILD_SA 重新协商密钥（rekey），保证前向保密。MOBIKE 扩展让客户端 IP 变化时无需重建隧道，只更新 IKE SA 的地址与端口。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "作用"
+        ],
+        "rows": [
+          [
+            "PFS 完美前向保密",
+            "每次 rekey 做新 DH 交换"
+          ],
+          [
+            "DPD 死对端检测",
+            "通过 INFORMATIONAL 探活"
+          ],
+          [
+            "MOBIKE",
+            "IP 变化时保持隧道"
+          ],
+          [
+            "NAT-T",
+            "UDP 4500 封装穿透 NAT"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IKEv2 用 UDP 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · IKEv2",
+          "names": "IKEv2 报文 ← 当前协议 · UDP 500"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP · 500 / 4500 (NAT-T)"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4/IPv6 · 协商 ESP SA"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 协议族",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ESP",
+      "label": "ESP · 被协商的数据协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "AH",
+      "label": "AH · 被协商的认证协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · NAT-T 穿越场景",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 另一密钥协商体系",
+      "color": "#2f7d5b"
+    }
+  ],
+  "reference": "RFC 7296 · RFC 4555 (MOBIKE) · RFC 3947 (NAT-T)"
+}

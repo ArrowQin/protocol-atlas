@@ -1,0 +1,353 @@
+{
+  "file": "rtcp.html",
+  "abbr": "RTCP",
+  "titleCn": "实时传输控制协议",
+  "eyebrow": "Real-time Transport Control Protocol · RFC 3550",
+  "crumb": "VOIP / LAYER 6 / RTCP",
+  "tagline": "与 RTP 成对出现，用接收报告反馈丢包、抖动与延迟，让发送端能自适应调整码率。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 多媒体"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层"
+    ],
+    [
+      "标准",
+      "RFC 3550"
+    ],
+    [
+      "传输",
+      "UDP（偶数端口）"
+    ],
+    [
+      "端口",
+      "RTP 端口 +1"
+    ],
+    [
+      "最小单元",
+      "32 bit 字对齐"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RTCP 是 RTP 的配套控制协议。它通过周期性发送统计报告，让会话中的各方了解网络状况：丢包率、抖动、往返时延、已收包数。发送端据此调整编码码率，接收端据此判断链路质量。",
+      "RTCP 报文有几种核心类型：SR（发送端报告）、RR（接收端报告）、SDES（源描述）、BYE（离开）、APP（应用自定义）。所有 RTCP 包都以 4 字节固定头开始，Length 以 32 bit 字为单位。"
+    ],
+    "callout": {
+      "title": "为什么用偶数端口",
+      "text": "RTP 用偶数 UDP 端口，RTCP 用紧邻的奇数端口。这种成对约定让防火墙和 NAT 只需开放一组端口就能同时处理媒体与控制。注意：常见实现里 RTP/RTCP 端口奇偶定义 inverses，实际以 SDP 协商为准。"
+    }
+  },
+  "format": {
+    "title": "RTCP 公共头 + SR 报文",
+    "en": "RTCP Header & Sender Report",
+    "intro": [
+      "所有 RTCP 包共享 4 字节头；SR 在头后追加发送端信息和接收报告块。"
+    ],
+    "diagramTitle": "RTCP COMMON HEADER · 32 BIT",
+    "diagramSub": "V · P · RC · PT · Length · SSRC",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本与填充"
+      },
+      {
+        "color": "#25808e",
+        "label": "报告块计数"
+      },
+      {
+        "color": "#74569c",
+        "label": "包类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "长度"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "同步源标识"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "v",
+          "name": "V",
+          "bits": "2 bit",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "p",
+          "name": "P",
+          "bits": "1 bit",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rc",
+          "name": "RC",
+          "bits": "5 bit",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "pt",
+          "name": "PT",
+          "bits": "8 bit",
+          "span": 11,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "ssrc",
+          "name": "SSRC",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "v",
+      "name": "V",
+      "zh": "版本",
+      "bits": "2 bit",
+      "group": "公共头",
+      "color": "#1f639e",
+      "desc": "RTP 版本号，当前为 2。",
+      "points": [
+        "当前值 2",
+        "与 RTP 保持一致"
+      ]
+    },
+    {
+      "key": "p",
+      "name": "P",
+      "zh": "填充位",
+      "bits": "1 bit",
+      "group": "公共头",
+      "color": "#1f639e",
+      "desc": "置 1 表示包尾有填充字节，最后一个填充字节记录填充长度。加密场景常见。",
+      "points": [
+        "0 或 1",
+        "影响包尾解析"
+      ]
+    },
+    {
+      "key": "rc",
+      "name": "RC",
+      "zh": "报告块计数",
+      "bits": "5 bit",
+      "group": "公共头",
+      "color": "#25808e",
+      "desc": "本包包含的接收报告块（RR block）个数。SR/RR 最多 31 个。",
+      "points": [
+        "0–31",
+        "决定后续块数量"
+      ]
+    },
+    {
+      "key": "pt",
+      "name": "PT",
+      "zh": "包类型",
+      "bits": "8 bit",
+      "group": "公共头",
+      "color": "#74569c",
+      "desc": "RTCP 包类型：200=SR、201=RR、202=SDES、203=BYE、204=APP。",
+      "points": [
+        "200 SR / 201 RR",
+        "接收端据此解析"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "公共头",
+      "color": "#a57322",
+      "desc": "整个 RTCP 包长度，以 32 bit 字为单位减 1。接收端用它定位包边界。",
+      "points": [
+        "单位：32 bit 字 − 1",
+        "RTCP 包可 compositions 拼接"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "SSRC",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "公共头",
+      "color": "#2f7d5b",
+      "desc": "发送该报告的同步源标识符，与 RTP 包中的 SSRC 对应。",
+      "points": [
+        "随机 32 bit",
+        "标识媒体源"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "types",
+      "num": "03",
+      "title": "RTCP 包类型",
+      "en": "Packet Types",
+      "intro": [
+        "RTCP 用 PT 字段区分报告类型，不同类型承载不同信息。"
+      ],
+      "table": {
+        "head": [
+          "PT",
+          "类型",
+          "作用"
+        ],
+        "rows": [
+          [
+            "200",
+            "SR 发送端报告",
+            "发送包的数量、字节数、NTP 时间戳"
+          ],
+          [
+            "201",
+            "RR 接收端报告",
+            "丢包率、累计丢包、抖动、LSR/DLSR"
+          ],
+          [
+            "202",
+            "SDES 源描述",
+            "CNAME、姓名、邮箱等身份信息"
+          ],
+          [
+            "203",
+            "BYE 离开",
+            "告知会话中某源退出"
+          ],
+          [
+            "204",
+            "APP 应用定义",
+            "留给应用自定义扩展"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "feedback",
+      "num": "04",
+      "title": "反馈与自适应",
+      "en": "Feedback & Adaptation",
+      "intro": [
+        "接收端通过 RR 报告把网络质量反馈给发送端，形成闭环。"
+      ],
+      "callout": {
+        "title": "fraction lost 是关键",
+        "text": "RR 中的 fraction lost 是两次报告间的丢包比例（8 bit 定点数）。发送端看到持续丢包就降码率，看到网络恢复再逐步升码率——WebRTC 的 GCC 拥塞控制正是基于这类反馈。"
+      },
+      "table": {
+        "head": [
+          "指标",
+          "来源",
+          "用途"
+        ],
+        "rows": [
+          [
+            "fraction lost",
+            "RR",
+            "短期丢包率 → 快速降码率"
+          ],
+          [
+            "cumulative lost",
+            "RR",
+            "累计丢包 → 长期质量评估"
+          ],
+          [
+            "interarrival jitter",
+            "RR",
+            "抖动 → 调整抖动缓冲"
+          ],
+          [
+            "DLSR",
+            "RR",
+            "往返时延 → 估算 RTT"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sr",
+      "num": "05",
+      "title": "发送端报告扩展",
+      "en": "Sender Report",
+      "intro": [
+        "SR 在公共头之后追加 20 字节的发送端信息，用于音视频同步与 RTT 计算。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "长度",
+          "作用"
+        ],
+        "rows": [
+          [
+            "NTP timestamp",
+            "8 B",
+            "绝对时钟，用于跨流同步"
+          ],
+          [
+            "RTP timestamp",
+            "4 B",
+            "与 RTP 包头同一时基"
+          ],
+          [
+            "sender packet count",
+            "4 B",
+            "累计发送包数"
+          ],
+          [
+            "sender octet count",
+            "4 B",
+            "累计发送字节数"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "RTP",
+      "label": "RTP · 媒体载体",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SRTP",
+      "label": "SRTP · 加密版本",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 信令控制",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "WebRTC",
+      "label": "WebRTC · 应用场景",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3550 · RFC 3611 (RTCP XR)"
+}

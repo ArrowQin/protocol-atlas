@@ -1,0 +1,320 @@
+{
+  "file": "s7comm.html",
+  "abbr": "S7comm",
+  "titleCn": "西门子 S7 通信协议",
+  "eyebrow": "Siemens S7 Communication Protocol",
+  "crumb": "ICS / FIELDBUS FAMILY / S7COMM",
+  "tagline": "走进西门子 PLC 的钥匙。读写数据块、上传程序、监控运行状态都靠它。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 工业"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "厂商",
+      "Siemens"
+    ],
+    [
+      "承载",
+      "TCP 102 (ISO-on-TCP)"
+    ],
+    [
+      "基础",
+      "TPKT + COTP"
+    ],
+    [
+      "用途",
+      "PLC 数据访问"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "S7comm 是西门子 SIMATIC S7 系列 PLC 的专有通信协议，用于上位机（SCADA、工程软件 TIA Portal）与 PLC 之间交换数据：读写过程映像区（I/Q）、数据块（DB）、标记位（M），以及上传下载程序、读取诊断信息。",
+      "它采用多层封装：最外层是 TPKT（RFC 1006），里面是 ISO-COTP（面向连接的传输协议），再里面才是 S7 报文头与参数/数据区。这种\"三段式\"结构让它在工业以太网里独树一帜。"
+    ],
+    "callout": {
+      "title": "S7comm 与 S7comm-Plus",
+      "text": "传统 S7comm 用明文功能码（0x04 读、0x05 写）。新版固件引入 S7comm-Plus，增加了认证与更复杂的作业结构，TIA Portal 与 PLC 之间的通信多用后者。"
+    }
+  },
+  "format": {
+    "title": "S7comm 封装结构",
+    "en": "S7comm Encapsulation",
+    "intro": [
+      "一个 S7comm 请求从外到内是 TPKT 头、COTP 头、S7 头，然后是参数与数据。"
+    ],
+    "diagramTitle": "S7COMM · TPKT + COTP + S7",
+    "diagramSub": "TCP 102 · ISO-on-TCP",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "tpkt",
+          "name": "TPKT Header",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cotp",
+          "name": "COTP Header",
+          "bits": "3 B",
+          "span": 7,
+          "color": "#25808e"
+        },
+        {
+          "key": "s7head",
+          "name": "S7 Header",
+          "bits": "10 B",
+          "span": 12,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "param",
+          "name": "Parameter",
+          "bits": "变长",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 10,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "TPKT 封装"
+      },
+      {
+        "color": "#25808e",
+        "label": "ISO-COTP"
+      },
+      {
+        "color": "#74569c",
+        "label": "S7 协议头"
+      },
+      {
+        "color": "#a57322",
+        "label": "功能参数"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "读写数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "tpkt",
+      "name": "TPKT Header",
+      "zh": "TPKT 头",
+      "bits": "4 B",
+      "group": "封装层",
+      "color": "#1f639e",
+      "desc": "版本(0x03)、保留(0x00)、总长度(2 B)。TPKT 是 RFC 1006 定义的等时传输封装，让 ISO 协议能跑在 TCP 上。",
+      "points": [
+        "版本 3 + 长度",
+        "ISO-on-TCP 的外壳"
+      ]
+    },
+    {
+      "key": "cotp",
+      "name": "COTP Header",
+      "zh": "COTP 头",
+      "bits": "3 B",
+      "group": "封装层",
+      "color": "#25808e",
+      "desc": "长度(1 B)、PDU 类型(0xF0=数据)、TPDU 编号。COTP 提供面向连接的传输语义。",
+      "points": [
+        "PDU 类型 0xF0",
+        "连接导向传输"
+      ]
+    },
+    {
+      "key": "s7head",
+      "name": "S7 Header",
+      "zh": "S7 头",
+      "bits": "10 B",
+      "group": "S7 层",
+      "color": "#74569c",
+      "desc": "协议 ID(0x32)、报文类型(0x01 请求/0x03 响应)、冗余识别、协议数据单元引用、参数长度、数据长度、错误类与错误码。",
+      "points": [
+        "协议 ID 0x32",
+        "报文类型与错误指示"
+      ]
+    },
+    {
+      "key": "param",
+      "name": "Parameter",
+      "zh": "参数区",
+      "bits": "变长",
+      "group": "S7 层",
+      "color": "#a57322",
+      "desc": "功能码决定操作：0x04=读变量、0x05=写变量、0x06=下载块、0x1A=上传块、0x1C=启动/停止 CPU。参数区含功能码与变量规格。",
+      "points": [
+        "0x04 读 · 0x05 写 · 0x1C 控制",
+        "功能码决定操作类型"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "读写操作的实际数据：读请求只有返回码，读响应携带变量值；写请求携带要写入的数据。",
+      "points": [
+        "返回码 + 变量值",
+        "实际传输的数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "func",
+      "num": "03",
+      "title": "核心功能码",
+      "en": "Function Codes",
+      "intro": [
+        "S7comm 用功能码区分操作：读变量（0x04）、写变量（0x05）、读/写块（0x1A/0x1C 等）。变量地址用面积码（I=输入、Q=输出、M=位存储、DB=数据块）+ 字节/位偏移表示。"
+      ],
+      "table": {
+        "head": [
+          "功能码",
+          "操作"
+        ],
+        "rows": [
+          [
+            "0x04",
+            "读变量（Read Var）"
+          ],
+          [
+            "0x05",
+            "写变量（Write Var）"
+          ],
+          [
+            "0x06",
+            "下载块到 PLC"
+          ],
+          [
+            "0x1A",
+            "从 PLC 上传块"
+          ],
+          [
+            "0x1C",
+            "CPU 启动/停止"
+          ],
+          [
+            "0x07",
+            "读 SZL 诊断信息"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "addr",
+      "num": "04",
+      "title": "寻址模型",
+      "en": "Addressing",
+      "intro": [
+        "S7 的地址空间由区域（Area）和偏移构成：I（输入映像）、Q（输出映像）、M（位存储区）、DB（数据块，带块号）、T（定时器）、C（计数器）。读写可指定字节数（位/字节/字/双字）与位偏移。"
+      ],
+      "callout": {
+        "title": "DB 块是数据核心",
+        "text": "数据块（DB）是 PLC 中存放工艺参数与运行状态的主要区域。上位机读写 DB 中的偏移量（如 DB1.DBW10）来监控和控制生产过程，这是 S7comm 最常见的用途。"
+      }
+    },
+    {
+      "id": "security",
+      "num": "05",
+      "title": "安全现状",
+      "en": "Security",
+      "intro": [
+        "传统 S7comm 无认证、无加密，任何能连到 TCP 102 端口的人都能读写 PLC——这是工控安全的重大隐患。西门子新版 CPU 支持 S7comm-Plus（带认证）与 TLS，但大量存量设备仍在用明文协议。"
+      ],
+      "table": {
+        "head": [
+          "风险",
+          "防护"
+        ],
+        "rows": [
+          [
+            "无认证读写",
+            "网络分区 + 防火墙"
+          ],
+          [
+            "明文传输",
+            "VPN / 工业防火墙"
+          ],
+          [
+            "CPU 启停未授权",
+            "关闭远程控制功能"
+          ],
+          [
+            "协议指纹暴露",
+            "端口白名单"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "S7comm 是多层封装的典型。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · S7comm",
+          "names": "功能参数 + 数据 ← 当前协议"
+        },
+        {
+          "label": "封装",
+          "names": "TPKT · COTP · S7 Header"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · 端口 102"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Modbus TCP",
+      "label": "Modbus · 另一工业协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Siemens S7 Protocol · RFC 1006"
+}

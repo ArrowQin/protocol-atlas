@@ -89,12 +89,7 @@
         "Teredo",
         "NAT"
       ],
-      "aliases": [
-        "ICMPv6",
-        "MLD",
-        "6to4",
-        "Teredo"
-      ]
+      "aliases": []
     },
     {
       "abbr": "IGMP",
@@ -144,11 +139,7 @@
         "SCTP",
         "QUIC"
       ],
-      "aliases": [
-        "DCCP",
-        "UDP-Lite",
-        "RSVP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "UDP",
@@ -164,9 +155,7 @@
         "RTP",
         "IPv4"
       ],
-      "aliases": [
-        "SOCKS"
-      ]
+      "aliases": []
     },
     {
       "abbr": "SCTP",
@@ -217,7 +206,6 @@
       ],
       "aliases": [
         "DNSSEC",
-        "mDNS",
         "DNS SRV",
         "ENUM"
       ]
@@ -238,13 +226,7 @@
         "DNS"
       ],
       "aliases": [
-        "HTTP/2",
-        "HTTP/3",
-        "HTTPS",
-        "WebSocket",
-        "gRPC",
-        "GraphQL",
-        "SOAP"
+        "HTTPS"
       ]
     },
     {
@@ -265,9 +247,7 @@
       "aliases": [
         "TLS 1.3",
         "SSL",
-        "DTLS",
-        "mTLS",
-        "S/MIME"
+        "mTLS"
       ]
     },
     {
@@ -304,10 +284,7 @@
         "HTTPS",
         "mTLS"
       ],
-      "aliases": [
-        "POP3",
-        "IMAP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "MQTT",
@@ -323,11 +300,7 @@
         "LwM2M",
         "MQTT-SN"
       ],
-      "aliases": [
-        "MQTT-SN",
-        "AMQP",
-        "oneM2M"
-      ]
+      "aliases": []
     },
     {
       "abbr": "Modbus TCP",
@@ -361,13 +334,7 @@
         "TLS",
         "DNS SRV"
       ],
-      "aliases": [
-        "H.323",
-        "MGCP",
-        "H.248",
-        "T.38",
-        "SDP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "RTP",
@@ -385,9 +352,6 @@
         "G.711"
       ],
       "aliases": [
-        "RTCP",
-        "SRTP",
-        "RTCP XR",
         "Opus",
         "G.711",
         "G.729",
@@ -413,14 +377,7 @@
         "NAT",
         "WireGuard"
       ],
-      "aliases": [
-        "ESP",
-        "AH",
-        "IKEv2",
-        "ISAKMP",
-        "NAT-T",
-        "IPsec NAT-T"
-      ]
+      "aliases": []
     },
     {
       "abbr": "BGP",
@@ -437,13 +394,7 @@
         "IPv6",
         "EIGRP"
       ],
-      "aliases": [
-        "OSPF",
-        "RIP",
-        "EIGRP",
-        "VRRP",
-        "HSRP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "PPP",
@@ -460,8 +411,6 @@
         "Ethernet"
       ],
       "aliases": [
-        "PPPoE",
-        "HDLC",
         "SLIP"
       ]
     },
@@ -528,10 +477,7 @@
         "NFC",
         "IEEE 802.15.4"
       ],
-      "aliases": [
-        "Bluetooth",
-        "NFC"
-      ]
+      "aliases": []
     },
     {
       "abbr": "WAN PHY",
@@ -568,9 +514,7 @@
         "SNMP",
         "DNS"
       ],
-      "aliases": [
-        "Telnet"
-      ]
+      "aliases": []
     },
     {
       "abbr": "SNMP",
@@ -586,9 +530,7 @@
         "SSH",
         "DNS"
       ],
-      "aliases": [
-        "Syslog"
-      ]
+      "aliases": []
     },
     {
       "abbr": "NTP",
@@ -636,10 +578,7 @@
         "TCP",
         "HTTP"
       ],
-      "aliases": [
-        "SFTP",
-        "TFTP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "XMPP",
@@ -703,9 +642,7 @@
         "Kerberos",
         "TLS"
       ],
-      "aliases": [
-        "TACACS+"
-      ]
+      "aliases": []
     },
     {
       "abbr": "802.1X",
@@ -721,9 +658,7 @@
         "Ethernet",
         "Wi-Fi"
       ],
-      "aliases": [
-        "EAP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "WPA2",
@@ -739,9 +674,7 @@
         "Wi-Fi",
         "AES"
       ],
-      "aliases": [
-        "WPA3"
-      ]
+      "aliases": []
     },
     {
       "abbr": "OAuth 2.0",
@@ -757,9 +690,7 @@
         "LDAP",
         "JWT"
       ],
-      "aliases": [
-        "OIDC"
-      ]
+      "aliases": []
     },
     {
       "abbr": "WireGuard",
@@ -775,9 +706,7 @@
         "NAT",
         "DNS"
       ],
-      "aliases": [
-        "OpenVPN"
-      ]
+      "aliases": []
     },
     {
       "abbr": "CoAP",
@@ -809,9 +738,7 @@
         "LoRaWAN",
         "UDP"
       ],
-      "aliases": [
-        "RPL"
-      ]
+      "aliases": []
     },
     {
       "abbr": "Zigbee",
@@ -843,9 +770,7 @@
         "MQTT",
         "AES"
       ],
-      "aliases": [
-        "LoRa"
-      ]
+      "aliases": []
     },
     {
       "abbr": "LwM2M",
@@ -877,9 +802,7 @@
         "CBOR",
         "HTTP"
       ],
-      "aliases": [
-        "JSON"
-      ]
+      "aliases": []
     },
     {
       "abbr": "OPC UA",
@@ -895,9 +818,7 @@
         "MQTT",
         "TLS"
       ],
-      "aliases": [
-        "OPC DA"
-      ]
+      "aliases": []
     },
     {
       "abbr": "PROFINET",
@@ -913,9 +834,7 @@
         "Ethernet",
         "VLAN"
       ],
-      "aliases": [
-        "PROFIBUS"
-      ]
+      "aliases": []
     },
     {
       "abbr": "EtherCAT",
@@ -931,10 +850,7 @@
         "Modbus TCP",
         "IEC 61850"
       ],
-      "aliases": [
-        "EtherNet/IP",
-        "ControlNet"
-      ]
+      "aliases": []
     },
     {
       "abbr": "CAN",
@@ -950,10 +866,7 @@
         "Modbus TCP",
         "OPC UA"
       ],
-      "aliases": [
-        "CANopen",
-        "DeviceNet"
-      ]
+      "aliases": []
     },
     {
       "abbr": "IEC 61850",
@@ -969,10 +882,7 @@
         "TCP",
         "S7comm"
       ],
-      "aliases": [
-        "IEC 104",
-        "DNP3"
-      ]
+      "aliases": []
     },
     {
       "abbr": "Fieldbus",
@@ -988,12 +898,7 @@
         "OPC UA",
         "RS-485"
       ],
-      "aliases": [
-        "HART",
-        "Foundation Fieldbus",
-        "S7comm",
-        "FINS"
-      ]
+      "aliases": []
     },
     {
       "abbr": "WebRTC",
@@ -1010,9 +915,7 @@
         "UDP"
       ],
       "aliases": [
-        "ICE",
-        "STUN",
-        "TURN"
+        "ICE"
       ]
     },
     {
@@ -1029,10 +932,7 @@
         "RTCP",
         "TCP"
       ],
-      "aliases": [
-        "H.245",
-        "Q.931"
-      ]
+      "aliases": []
     },
     {
       "abbr": "IAX2",
@@ -1047,9 +947,7 @@
         "UDP",
         "WireGuard"
       ],
-      "aliases": [
-        "SCCP"
-      ]
+      "aliases": []
     },
     {
       "abbr": "SMB",
@@ -1107,9 +1005,7 @@
         "SMB",
         "DirectAccess"
       ],
-      "aliases": [
-        "DirectAccess"
-      ]
+      "aliases": []
     },
     {
       "abbr": "NTLM",
@@ -1273,11 +1169,7 @@
         "HTTPS",
         "Kerberos"
       ],
-      "aliases": [
-        "X.500",
-        "X.400",
-        "FTAM"
-      ]
+      "aliases": []
     },
     {
       "abbr": "IPX",
@@ -1293,9 +1185,7 @@
         "XNS",
         "NetBIOS"
       ],
-      "aliases": [
-        "LLC"
-      ]
+      "aliases": []
     },
     {
       "abbr": "TP0–TP4",
@@ -1331,8 +1221,6 @@
         "Token Ring"
       ],
       "aliases": [
-        "SDLC",
-        "Token Ring",
         "VTAM",
         "SNA Routing",
         "APPC",
@@ -1390,9 +1278,7 @@
         "TLS",
         "TCP"
       ],
-      "aliases": [
-        "TN5250"
-      ]
+      "aliases": []
     },
     {
       "abbr": "CICS",
@@ -1408,9 +1294,7 @@
         "TLS",
         "TCP"
       ],
-      "aliases": [
-        "IMS"
-      ]
+      "aliases": []
     },
     {
       "abbr": "VLAN",
@@ -1446,8 +1330,7 @@
         "IP"
       ],
       "aliases": [
-        "VTEP",
-        "EVPN"
+        "VTEP"
       ]
     },
     {
@@ -1552,6 +1435,1346 @@
         "STP"
       ],
       "aliases": []
+    },
+    {
+      "abbr": "OSPF",
+      "title": "开放最短路径优先",
+      "url": "protocols/ospf.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "BGP",
+        "RIP",
+        "EIGRP",
+        "IS-IS",
+        "IP"
+      ],
+      "aliases": [
+        "OSPFv2",
+        "OSPFv3"
+      ]
+    },
+    {
+      "abbr": "RIP",
+      "title": "路由信息协议",
+      "url": "protocols/rip.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "OSPF",
+        "EIGRP",
+        "BGP",
+        "UDP"
+      ],
+      "aliases": [
+        "RIPv1",
+        "RIPv2",
+        "RIPng"
+      ]
+    },
+    {
+      "abbr": "EIGRP",
+      "title": "增强型内部网关路由协议",
+      "url": "protocols/eigrp.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "OSPF",
+        "RIP",
+        "BGP",
+        "IP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "VRRP",
+      "title": "虚拟路由冗余协议",
+      "url": "protocols/vrrp.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "HSRP",
+        "IP",
+        "ARP",
+        "BGP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "HSRP",
+      "title": "热备份路由协议",
+      "url": "protocols/hsrp.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "VRRP",
+        "IP",
+        "ARP",
+        "BGP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "ICMPv6",
+      "title": "互联网控制报文协议 v6",
+      "url": "protocols/icmpv6.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "IPv6",
+        "MLD",
+        "ICMP",
+        "NDP",
+        "DHCP"
+      ],
+      "aliases": [
+        "NDP"
+      ]
+    },
+    {
+      "abbr": "MLD",
+      "title": "组播监听发现协议",
+      "url": "protocols/mld.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "ICMPv6",
+        "IPv6",
+        "IGMP",
+        "RTP"
+      ],
+      "aliases": [
+        "MLDv1",
+        "MLDv2"
+      ]
+    },
+    {
+      "abbr": "ESP",
+      "title": "封装安全载荷",
+      "url": "protocols/esp.html",
+      "family": "vpn",
+      "layer": 3,
+      "related": [
+        "IPsec",
+        "AH",
+        "IKEv2",
+        "WireGuard",
+        "TLS"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "AH",
+      "title": "认证头",
+      "url": "protocols/ah.html",
+      "family": "vpn",
+      "layer": 3,
+      "related": [
+        "IPsec",
+        "ESP",
+        "IKEv2",
+        "NAT"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "IKEv2",
+      "title": "互联网密钥交换 v2",
+      "url": "protocols/ikev2.html",
+      "family": "vpn",
+      "layer": 5,
+      "related": [
+        "IPsec",
+        "ESP",
+        "AH",
+        "NAT",
+        "TLS"
+      ],
+      "aliases": [
+        "ISAKMP",
+        "IKE"
+      ]
+    },
+    {
+      "abbr": "IEC 104",
+      "title": "IEC 60870-5-104 远动协议",
+      "url": "protocols/iec104.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "IEC 61850",
+        "DNP3",
+        "S7comm",
+        "TCP",
+        "Modbus TCP"
+      ],
+      "aliases": [
+        "104 规约"
+      ]
+    },
+    {
+      "abbr": "DNP3",
+      "title": "分布式网络协议",
+      "url": "protocols/dnp3.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "IEC 104",
+        "IEC 61850",
+        "Modbus TCP",
+        "TCP",
+        "UDP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "S7comm",
+      "title": "西门子 S7 通信协议",
+      "url": "protocols/s7comm.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "S7comm Plus",
+        "PROFINET",
+        "EtherCAT",
+        "IEC 61850",
+        "TCP"
+      ],
+      "aliases": [
+        "S7comm Plus"
+      ]
+    },
+    {
+      "abbr": "FINS",
+      "title": "FINS 工厂网络服务协议",
+      "url": "protocols/fins.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "S7comm",
+        "Modbus TCP",
+        "EtherCAT",
+        "UDP",
+        "TCP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "HART",
+      "title": "可寻址远程传感器高速通道",
+      "url": "protocols/hart.html",
+      "family": "ics",
+      "layer": 2,
+      "related": [
+        "Fieldbus",
+        "Foundation Fieldbus",
+        "PROFINET",
+        "CAN"
+      ],
+      "aliases": [
+        "HART-IP"
+      ]
+    },
+    {
+      "abbr": "Foundation Fieldbus",
+      "title": "基金会现场总线",
+      "url": "protocols/foundation-fieldbus.html",
+      "family": "ics",
+      "layer": 2,
+      "related": [
+        "HART",
+        "Fieldbus",
+        "PROFINET",
+        "EtherCAT"
+      ],
+      "aliases": [
+        "FF H1",
+        "FF HSE"
+      ]
+    },
+    {
+      "abbr": "AMQP",
+      "title": "高级消息队列协议",
+      "url": "protocols/amqp.html",
+      "family": "iot",
+      "layer": 7,
+      "related": [
+        "MQTT",
+        "IBM MQ",
+        "CoAP",
+        "TCP",
+        "TLS"
+      ],
+      "aliases": [
+        "AMQP 1.0",
+        "AMQP 0-9-1"
+      ]
+    },
+    {
+      "abbr": "TACACS+",
+      "title": "终端访问控制器控制系统",
+      "url": "protocols/tacacs.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "RADIUS",
+        "Diameter",
+        "Kerberos",
+        "LDAP",
+        "TCP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "Diameter",
+      "title": "Diameter 认证计费协议",
+      "url": "protocols/diameter.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "RADIUS",
+        "TACACS+",
+        "SIP",
+        "TCP",
+        "TLS"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "STUN",
+      "title": "会话遍历实用工具",
+      "url": "protocols/stun.html",
+      "family": "voip",
+      "layer": 4,
+      "related": [
+        "TURN",
+        "WebRTC",
+        "SIP",
+        "UDP",
+        "ICE"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "TURN",
+      "title": "中继穿越 NAT",
+      "url": "protocols/turn.html",
+      "family": "voip",
+      "layer": 4,
+      "related": [
+        "STUN",
+        "WebRTC",
+        "ICE",
+        "UDP",
+        "SIP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "SDLC",
+      "title": "同步数据链路控制",
+      "url": "protocols/sdlc.html",
+      "family": "ibm",
+      "layer": 2,
+      "related": [
+        "SNA",
+        "Token Ring",
+        "HDLC",
+        "PPP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "Token Ring",
+      "title": "令牌环网",
+      "url": "protocols/token-ring.html",
+      "family": "ibm",
+      "layer": 2,
+      "related": [
+        "SDLC",
+        "SNA",
+        "Ethernet",
+        "FDDI"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "HTTP/2",
+      "title": "超文本传输协议第 2 版",
+      "url": "protocols/http2.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "TLS",
+        "TCP",
+        "HTTP/3",
+        "WebSocket"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "HTTP/3",
+      "title": "超文本传输协议第 3 版",
+      "url": "protocols/http3.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "QUIC",
+        "HTTP/2",
+        "TLS",
+        "UDP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "WebSocket",
+      "title": "WebSocket 全双工通信协议",
+      "url": "protocols/websocket.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "HTTP",
+        "TCP",
+        "TLS",
+        "QUIC"
+      ],
+      "aliases": [
+        "WSS"
+      ]
+    },
+    {
+      "abbr": "RTCP",
+      "title": "实时传输控制协议",
+      "url": "protocols/rtcp.html",
+      "family": "voip",
+      "layer": 6,
+      "related": [
+        "RTP",
+        "SRTP",
+        "SIP",
+        "WebRTC"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "SRTP",
+      "title": "安全实时传输协议",
+      "url": "protocols/srtp.html",
+      "family": "voip",
+      "layer": 6,
+      "related": [
+        "RTP",
+        "RTCP",
+        "DTLS",
+        "TLS"
+      ],
+      "aliases": [
+        "SRTCP"
+      ]
+    },
+    {
+      "abbr": "DCCP",
+      "title": "数据报拥塞控制协议",
+      "url": "protocols/dccp.html",
+      "family": "tcpip",
+      "layer": 4,
+      "related": [
+        "TCP",
+        "UDP",
+        "SCTP",
+        "RTP"
+      ],
+      "aliases": []
+    },
+    {
+      "abbr": "RSVP",
+      "title": "资源预留协议",
+      "url": "protocols/rsvp.html",
+      "family": "tcpip",
+      "layer": 4,
+      "related": [
+        "IP",
+        "TCP",
+        "MPLS",
+        "DCCP"
+      ],
+      "aliases": [
+        "RSVP-TE"
+      ]
+    },
+    {
+      "abbr": "SOCKS",
+      "title": "套接字安全协议",
+      "url": "protocols/socks.html",
+      "family": "vpn",
+      "layer": 4,
+      "related": [
+        "UDP",
+        "TLS",
+        "SSH",
+        "WireGuard"
+      ],
+      "aliases": [
+        "SOCKS5",
+        "SOCKS4"
+      ]
+    },
+    {
+      "abbr": "SCCP",
+      "title": "Skinny 客户端控制协议",
+      "url": "protocols/sccp.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "IAX2",
+        "SIP",
+        "H.225",
+        "RTP"
+      ],
+      "aliases": [
+        "Skinny",
+        "SCCPS"
+      ]
+    },
+    {
+      "abbr": "DirectAccess",
+      "title": "DirectAccess 无缝远程接入",
+      "url": "protocols/directaccess.html",
+      "family": "ms",
+      "layer": 7,
+      "related": [
+        "IPsec",
+        "ESP",
+        "IKEv2",
+        "IPv6"
+      ],
+      "aliases": [
+        "DA"
+      ]
+    },
+    {
+      "abbr": "EtherNet/IP",
+      "title": "工业以太网协议",
+      "url": "protocols/ethernet-ip.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "ControlNet",
+        "EtherCAT",
+        "PROFINET",
+        "Ethernet"
+      ],
+      "aliases": [
+        "CIP",
+        "EtherNet IP"
+      ]
+    },
+    {
+      "abbr": "ControlNet",
+      "title": "控制网",
+      "url": "protocols/controlnet.html",
+      "family": "ics",
+      "layer": 2,
+      "related": [
+        "EtherNet/IP",
+        "EtherCAT",
+        "CAN",
+        "PROFINET"
+      ],
+      "aliases": [
+        "ControlNet HSE"
+      ]
+    },
+    {
+      "abbr": "PPPoE",
+      "title": "以太网上的点对点协议",
+      "url": "protocols/pppoe.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "PPP",
+        "Ethernet",
+        "VLAN",
+        "RADIUS"
+      ],
+      "aliases": [
+        "PPPoE Session",
+        "PPPoED"
+      ]
+    },
+    {
+      "abbr": "HDLC",
+      "title": "高级数据链路控制",
+      "url": "protocols/hdlc.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "PPP",
+        "SDLC",
+        "Ethernet",
+        "MPLS"
+      ],
+      "aliases": [
+        "ISO HDLC",
+        "高级数据链路控制"
+      ]
+    },
+    {
+      "abbr": "TFTP",
+      "title": "简单文件传输协议",
+      "url": "protocols/tftp.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "FTP",
+        "UDP",
+        "DHCP",
+        "SSH"
+      ],
+      "aliases": [
+        "简单文件传输协议"
+      ]
+    },
+    {
+      "abbr": "Syslog",
+      "title": "系统日志协议",
+      "url": "protocols/syslog.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "SNMP",
+        "UDP",
+        "TLS",
+        "NTP"
+      ],
+      "aliases": [
+        "系统日志协议",
+        "RFC5424"
+      ]
+    },
+    {
+      "abbr": "DTLS",
+      "title": "数据报传输层安全",
+      "url": "protocols/dtls.html",
+      "family": "vpn",
+      "layer": 6,
+      "related": [
+        "TLS",
+        "UDP",
+        "CoAP",
+        "SRTP"
+      ],
+      "aliases": [
+        "DTLS 1.2",
+        "DTLS 1.3",
+        "数据报传输层安全"
+      ]
+    },
+    {
+      "abbr": "EAP",
+      "title": "可扩展认证协议",
+      "url": "protocols/eap.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "802.1X",
+        "RADIUS",
+        "TLS",
+        "WPA2"
+      ],
+      "aliases": [
+        "EAP-TLS",
+        "PEAP",
+        "可扩展认证协议"
+      ]
+    },
+    {
+      "abbr": "X.500",
+      "title": "目录服务",
+      "url": "protocols/x500.html",
+      "family": "iso",
+      "layer": 7,
+      "related": [
+        "X.509",
+        "LDAP",
+        "ASN.1",
+        "DNS"
+      ],
+      "aliases": [
+        "DAP",
+        "目录访问协议"
+      ]
+    },
+    {
+      "abbr": "X.400",
+      "title": "消息处理系统",
+      "url": "protocols/x400.html",
+      "family": "iso",
+      "layer": 7,
+      "related": [
+        "SMTP",
+        "X.500",
+        "ASN.1",
+        "X.509"
+      ],
+      "aliases": [
+        "MHS",
+        "消息处理系统"
+      ]
+    },
+    {
+      "abbr": "FTAM",
+      "title": "文件传输访问与管理",
+      "url": "protocols/ftam.html",
+      "family": "iso",
+      "layer": 7,
+      "related": [
+        "X.400",
+        "X.500",
+        "ASN.1",
+        "FTP"
+      ],
+      "aliases": [
+        "ISO 8571"
+      ]
+    },
+    {
+      "abbr": "H.323",
+      "title": "多媒体通信框架",
+      "url": "protocols/h323.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "H.225",
+        "SIP",
+        "RTP",
+        "SDP"
+      ],
+      "aliases": [
+        "H.323 框架",
+        "可视电话"
+      ]
+    },
+    {
+      "abbr": "MGCP",
+      "title": "媒体网关控制协议",
+      "url": "protocols/mgcp.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "H.248",
+        "H.323",
+        "SIP",
+        "SDP"
+      ],
+      "aliases": [
+        "媒体网关控制协议"
+      ]
+    },
+    {
+      "abbr": "H.248",
+      "title": "Megaco 媒体网关控制",
+      "url": "protocols/h248.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "MGCP",
+        "H.323",
+        "SIP",
+        "SDP"
+      ],
+      "aliases": [
+        "Megaco",
+        "网关控制协议"
+      ]
+    },
+    {
+      "abbr": "T.38",
+      "title": "IP 传真协议",
+      "url": "protocols/t38.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "SIP",
+        "H.323",
+        "RTP",
+        "UDP"
+      ],
+      "aliases": [
+        "IP 传真",
+        "T.38 传真"
+      ]
+    },
+    {
+      "abbr": "SDP",
+      "title": "会话描述协议",
+      "url": "protocols/sdp.html",
+      "family": "voip",
+      "layer": 7,
+      "related": [
+        "SIP",
+        "WebRTC",
+        "RTP",
+        "H.323"
+      ],
+      "aliases": [
+        "会话描述协议"
+      ]
+    },
+    {
+      "abbr": "POP3",
+      "title": "邮局协议第 3 版",
+      "url": "protocols/pop3.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "IMAP",
+        "SMTP",
+        "TLS",
+        "DNS"
+      ],
+      "aliases": [
+        "POP",
+        "邮局协议"
+      ]
+    },
+    {
+      "abbr": "IMAP",
+      "title": "互联网消息访问协议",
+      "url": "protocols/imap.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "POP3",
+        "SMTP",
+        "TLS",
+        "HTTP"
+      ],
+      "aliases": [
+        "IMAP4",
+        "互联网消息访问协议"
+      ]
+    },
+    {
+      "abbr": "Bluetooth",
+      "title": "蓝牙",
+      "url": "protocols/bluetooth.html",
+      "family": "tcpip",
+      "layer": 1,
+      "related": [
+        "Wi-Fi",
+        "NFC",
+        "Zigbee",
+        "USB"
+      ],
+      "aliases": [
+        "蓝牙",
+        "IEEE 802.15.1"
+      ]
+    },
+    {
+      "abbr": "NFC",
+      "title": "近场通信",
+      "url": "protocols/nfc.html",
+      "family": "tcpip",
+      "layer": 1,
+      "related": [
+        "Bluetooth",
+        "Wi-Fi",
+        "Zigbee",
+        "USB"
+      ],
+      "aliases": [
+        "近场通信"
+      ]
+    },
+    {
+      "abbr": "OpenVPN",
+      "title": "开放 VPN",
+      "url": "protocols/openvpn.html",
+      "family": "vpn",
+      "layer": 4,
+      "related": [
+        "WireGuard",
+        "TLS",
+        "IPsec",
+        "UDP"
+      ],
+      "aliases": [
+        "开放 VPN",
+        "SSL VPN"
+      ]
+    },
+    {
+      "abbr": "SFTP",
+      "title": "SSH 文件传输协议",
+      "url": "protocols/sftp.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "SSH",
+        "FTP",
+        "TFTP",
+        "TLS"
+      ],
+      "aliases": [
+        "SSH 文件传输",
+        "安全文件传输协议"
+      ]
+    },
+    {
+      "abbr": "JSON",
+      "title": "对象简谱",
+      "url": "protocols/json.html",
+      "family": "iot",
+      "layer": 6,
+      "related": [
+        "CBOR",
+        "HTTP",
+        "MessagePack",
+        "ASN.1"
+      ],
+      "aliases": [
+        "对象简谱",
+        "JavaScript Object Notation"
+      ]
+    },
+    {
+      "abbr": "OPC DA",
+      "title": "OPC 数据访问",
+      "url": "protocols/opc-da.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "OPC UA",
+        "PROFINET",
+        "EtherNet/IP",
+        "MSRPC"
+      ],
+      "aliases": [
+        "OPC Data Access",
+        "OPC DA 3.0"
+      ]
+    },
+    {
+      "abbr": "PROFIBUS",
+      "title": "过程现场总线",
+      "url": "protocols/profibus.html",
+      "family": "ics",
+      "layer": 2,
+      "related": [
+        "PROFINET",
+        "RS-485",
+        "EtherCAT",
+        "IEC 104"
+      ],
+      "aliases": [
+        "过程现场总线",
+        "PROFIBUS DP"
+      ]
+    },
+    {
+      "abbr": "IMS",
+      "title": "信息管理系统",
+      "url": "protocols/ims.html",
+      "family": "ibm",
+      "layer": 7,
+      "related": [
+        "CICS",
+        "TN3270",
+        "SNA",
+        "MQTT"
+      ],
+      "aliases": [
+        "信息管理系统",
+        "IBM IMS"
+      ]
+    },
+    {
+      "abbr": "MQTT-SN",
+      "title": "传感器网络版 MQTT",
+      "url": "protocols/mqtt-sn.html",
+      "family": "iot",
+      "layer": 5,
+      "related": [
+        "MQTT",
+        "CoAP",
+        "6LoWPAN",
+        "UDP"
+      ],
+      "aliases": [
+        "MQTT SN",
+        "传感器网络版 MQTT"
+      ]
+    },
+    {
+      "abbr": "oneM2M",
+      "title": "跨行业 IoT 平台框架",
+      "url": "protocols/onem2m.html",
+      "family": "iot",
+      "layer": 7,
+      "related": [
+        "MQTT",
+        "CoAP",
+        "LwM2M",
+        "HTTP"
+      ],
+      "aliases": [
+        "oneM2M 服务层"
+      ]
+    },
+    {
+      "abbr": "RPL",
+      "title": "低功耗有损网络路由",
+      "url": "protocols/rpl.html",
+      "family": "iot",
+      "layer": 4,
+      "related": [
+        "6LoWPAN",
+        "ICMPv6",
+        "IPv6",
+        "CoAP"
+      ],
+      "aliases": [
+        "路由协议 for LLN"
+      ]
+    },
+    {
+      "abbr": "S/MIME",
+      "title": "安全多用途邮件扩展",
+      "url": "protocols/smime.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "TLS",
+        "X.509",
+        "SMTP",
+        "ASN.1"
+      ],
+      "aliases": [
+        "安全多用途邮件扩展"
+      ]
+    },
+    {
+      "abbr": "6to4",
+      "title": "IPv6 过渡机制",
+      "url": "protocols/6to4.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "IPv6",
+        "IPv4",
+        "Teredo",
+        "NAT"
+      ],
+      "aliases": [
+        "IPv6 过渡机制"
+      ]
+    },
+    {
+      "abbr": "Teredo",
+      "title": "Teredo 隧道",
+      "url": "protocols/teredo.html",
+      "family": "tcpip",
+      "layer": 3,
+      "related": [
+        "IPv6",
+        "UDP",
+        "NAT",
+        "6to4"
+      ],
+      "aliases": [
+        "Teredo 隧道"
+      ]
+    },
+    {
+      "abbr": "gRPC",
+      "title": "高性能 RPC 框架",
+      "url": "protocols/grpc.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "HTTP/2",
+        "JSON",
+        "GraphQL",
+        "SOAP"
+      ],
+      "aliases": [
+        "高性能 RPC 框架"
+      ]
+    },
+    {
+      "abbr": "GraphQL",
+      "title": "API 查询语言",
+      "url": "protocols/graphql.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "HTTP",
+        "JSON",
+        "gRPC",
+        "WebSocket"
+      ],
+      "aliases": [
+        "API 查询语言"
+      ]
+    },
+    {
+      "abbr": "SOAP",
+      "title": "简单对象访问协议",
+      "url": "protocols/soap.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "HTTP",
+        "ASN.1",
+        "gRPC",
+        "GraphQL"
+      ],
+      "aliases": [
+        "简单对象访问协议"
+      ]
+    },
+    {
+      "abbr": "mDNS",
+      "title": "多播 DNS",
+      "url": "protocols/mdns.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "DNS",
+        "UDP",
+        "IPv6",
+        "SNMP"
+      ],
+      "aliases": [
+        "多播 DNS"
+      ]
+    },
+    {
+      "abbr": "WPA3",
+      "title": "Wi-Fi 保护访问 3",
+      "url": "protocols/wpa3.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "WPA2",
+        "802.1X",
+        "EAP",
+        "RADIUS"
+      ],
+      "aliases": [
+        "Wi-Fi 保护访问 3"
+      ]
+    },
+    {
+      "abbr": "Telnet",
+      "title": "远程终端协议",
+      "url": "protocols/telnet.html",
+      "family": "tcpip",
+      "layer": 7,
+      "related": [
+        "SSH",
+        "TCP",
+        "TN3270",
+        "UDP"
+      ],
+      "aliases": [
+        "远程终端协议"
+      ]
+    },
+    {
+      "abbr": "UDP-Lite",
+      "title": "轻量用户数据报",
+      "url": "protocols/udp-lite.html",
+      "family": "tcpip",
+      "layer": 4,
+      "related": [
+        "UDP",
+        "TCP",
+        "RTP",
+        "IPv6"
+      ],
+      "aliases": [
+        "轻量用户数据报"
+      ]
+    },
+    {
+      "abbr": "LoRa",
+      "title": "远距离调制",
+      "url": "protocols/lora.html",
+      "family": "iot",
+      "layer": 1,
+      "related": [
+        "LoRaWAN",
+        "6LoWPAN",
+        "UDP",
+        "Wi-Fi"
+      ],
+      "aliases": [
+        "远距离调制"
+      ]
+    },
+    {
+      "abbr": "OIDC",
+      "title": "OpenID Connect",
+      "url": "protocols/oidc.html",
+      "family": "vpn",
+      "layer": 7,
+      "related": [
+        "OAuth 2.0",
+        "HTTP",
+        "TLS",
+        "X.509"
+      ],
+      "aliases": [
+        "OpenID Connect"
+      ]
+    },
+    {
+      "abbr": "EVPN",
+      "title": "以太网虚拟专用网络",
+      "url": "protocols/evpn.html",
+      "family": "tcpip",
+      "layer": 2,
+      "related": [
+        "VXLAN",
+        "BGP",
+        "VLAN",
+        "MPLS"
+      ],
+      "aliases": [
+        "以太网虚拟专用网络"
+      ]
+    },
+    {
+      "abbr": "NAT-T",
+      "title": "NAT 穿越",
+      "url": "protocols/nat-t.html",
+      "family": "vpn",
+      "layer": 3,
+      "related": [
+        "ESP",
+        "IKEv2",
+        "NAT",
+        "UDP"
+      ],
+      "aliases": [
+        "NAT 穿越",
+        "IPsec NAT-T"
+      ]
+    },
+    {
+      "abbr": "H.245",
+      "title": "H.245 控制协议",
+      "url": "protocols/h245.html",
+      "family": "voip",
+      "layer": 5,
+      "related": [
+        "H.323",
+        "H.225",
+        "RTP",
+        "ASN.1"
+      ],
+      "aliases": [
+        "H.245 控制协议"
+      ]
+    },
+    {
+      "abbr": "Q.931",
+      "title": "Q.931 呼叫控制",
+      "url": "protocols/q931.html",
+      "family": "voip",
+      "layer": 3,
+      "related": [
+        "H.225",
+        "H.323",
+        "H.245",
+        "SIP"
+      ],
+      "aliases": [
+        "Q.931 呼叫控制"
+      ]
+    },
+    {
+      "abbr": "CANopen",
+      "title": "CAN 开放协议",
+      "url": "protocols/canopen.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "CAN",
+        "DeviceNet",
+        "PROFIBUS",
+        "EtherCAT"
+      ],
+      "aliases": [
+        "CAN 开放协议"
+      ]
+    },
+    {
+      "abbr": "DeviceNet",
+      "title": "设备网",
+      "url": "protocols/devicenet.html",
+      "family": "ics",
+      "layer": 7,
+      "related": [
+        "CAN",
+        "EtherNet/IP",
+        "ControlNet",
+        "CANopen"
+      ],
+      "aliases": [
+        "设备网"
+      ]
+    },
+    {
+      "abbr": "LLC",
+      "title": "逻辑链路控制",
+      "url": "protocols/llc.html",
+      "family": "iso",
+      "layer": 2,
+      "related": [
+        "IPX",
+        "Ethernet",
+        "VLAN",
+        "STP"
+      ],
+      "aliases": [
+        "逻辑链路控制"
+      ]
+    },
+    {
+      "abbr": "RTCP XR",
+      "title": "RTP 扩展报告",
+      "url": "protocols/rtcp-xr.html",
+      "family": "voip",
+      "layer": 4,
+      "related": [
+        "RTCP",
+        "RTP",
+        "SRTP",
+        "SIP"
+      ],
+      "aliases": [
+        "RTP 扩展报告"
+      ]
+    },
+    {
+      "abbr": "TN5250",
+      "title": "Telnet 5250 仿真",
+      "url": "protocols/tn5250.html",
+      "family": "ibm",
+      "layer": 7,
+      "related": [
+        "TN3270",
+        "Telnet",
+        "SSH",
+        "SNA"
+      ],
+      "aliases": [
+        "Telnet 5250 仿真"
+      ]
     }
   ]
 }

@@ -1,0 +1,357 @@
+{
+  "file": "sdp.html",
+  "abbr": "SDP",
+  "titleCn": "会话描述协议",
+  "eyebrow": "Session Description Protocol · RFC 4566",
+  "crumb": "VOIP / LAYER 7 / SDP",
+  "tagline": "用简洁的文本行描述多媒体会话的媒体类型、编解码与传输地址，是 SIP 与 WebRTC 的通用“媒价协商语言”。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 会话描述"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 4566"
+    ],
+    [
+      "格式",
+      "文本 key=value 行"
+    ],
+    [
+      "承载",
+      "SIP / HTTP / WebRTC"
+    ],
+    [
+      "编码",
+      "UTF-8"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SDP 是一种会话描述格式，而不是传输协议。它用一系列 `<type>=<value>` 文本行描述会话的元信息、媒体组成、编解码器、传输地址与网络带宽，供通信双方协商媒体参数。",
+      "SDP 分为会话级（v=、o=、s=、c=、t=）与媒体级（m= 及其 a= 属性）两部分。它本身不负责传输，而是被 SIP、WebRTC、RTSP 等协议携带，是多媒体协商的通用语言。"
+    ],
+    "callout": {
+      "title": "为什么从 SIP 页拆出",
+      "text": "SDP 是独立的会话描述格式（RFC 4566），被 SIP、WebRTC、RTSP 等多种协议复用；SIP 只是它的承载者之一。把 SDP 当作 SIP 的别名会掩盖它作为通用媒体描述语言的独立地位。"
+    }
+  },
+  "format": {
+    "title": "SDP 报文结构",
+    "en": "SDP Session Description",
+    "intro": [
+      "SDP 由会话级字段与若干媒体描述块组成，每行一个类型字母加等号与值。"
+    ],
+    "diagramTitle": "SDP · v / o / s / c / t / m / a LINES",
+    "diagramSub": "版本 · 发起者 · 会话名 · 连接 · 时间 · 媒体 · 属性",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "会话级"
+      },
+      {
+        "color": "#25808e",
+        "label": "连接信息"
+      },
+      {
+        "color": "#74569c",
+        "label": "媒体级"
+      },
+      {
+        "color": "#a57322",
+        "label": "属性"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "v",
+          "name": "v=",
+          "bits": "版本",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "o",
+          "name": "o=",
+          "bits": "发起者",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "s",
+          "name": "s=",
+          "bits": "会话名",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "t",
+          "name": "t=",
+          "bits": "时间",
+          "span": 10,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "c",
+          "name": "c=",
+          "bits": "连接",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "m",
+          "name": "m=",
+          "bits": "媒体",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "a",
+          "name": "a=",
+          "bits": "属性",
+          "span": 10,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "v",
+      "name": "v=",
+      "zh": "协议版本",
+      "bits": "文本行",
+      "group": "会话级",
+      "color": "#1f639e",
+      "desc": "SDP 版本，当前固定为 v=0。",
+      "points": [
+        "v=0",
+        "固定值"
+      ]
+    },
+    {
+      "key": "o",
+      "name": "o=",
+      "zh": "发起者",
+      "bits": "文本行",
+      "group": "会话级",
+      "color": "#1f639e",
+      "desc": "会话发起者标识与会话版本，格式 o=<username> <sess-id> <sess-version> <nettype> <addrtype> <unicast-address>。",
+      "points": [
+        "用户名+ID+版本",
+        "唯一标识会话"
+      ]
+    },
+    {
+      "key": "s",
+      "name": "s=",
+      "zh": "会话名",
+      "bits": "文本行",
+      "group": "会话级",
+      "color": "#1f639e",
+      "desc": "会话名称，必须存在，可为 - 表示无名称。",
+      "points": [
+        "文本",
+        "会话标识"
+      ]
+    },
+    {
+      "key": "t",
+      "name": "t=",
+      "zh": "时间",
+      "bits": "文本行",
+      "group": "会话级",
+      "color": "#1f639e",
+      "desc": "会话的起止时间（NTP 时间戳），0 0 表示永久会话。",
+      "points": [
+        "开始 结束",
+        "有效期"
+      ]
+    },
+    {
+      "key": "c",
+      "name": "c=",
+      "zh": "连接信息",
+      "bits": "文本行",
+      "group": "会话级",
+      "color": "#25808e",
+      "desc": "连接地址信息：网络类型、地址类型与地址，如 c=IN IP4 192.0.2.1，可在会话级或媒体级出现。",
+      "points": [
+        "IN IP4 地址",
+        "传输地址"
+      ]
+    },
+    {
+      "key": "m",
+      "name": "m=",
+      "zh": "媒体描述",
+      "bits": "文本行",
+      "group": "媒体级",
+      "color": "#74569c",
+      "desc": "媒体行：m=<media> <port> <proto> <fmt>，如 m=audio 49170 RTP/AVP 0，描述一种媒体流及其格式列表。",
+      "points": [
+        "audio/video + 端口",
+        "媒体流定义"
+      ]
+    },
+    {
+      "key": "a",
+      "name": "a=",
+      "zh": "属性",
+      "bits": "文本行",
+      "group": "媒体级",
+      "color": "#a57322",
+      "desc": "属性行扩展会话或媒体信息，如 a=rtpmap、a=sendrecv、a=fingerprint（WebRTC）、a=candidate（ICE）。",
+      "points": [
+        "rtpmap / candidate",
+        "扩展参数"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "struct",
+      "num": "03",
+      "title": "会话级与媒体级",
+      "en": "Structure",
+      "intro": [
+        "SDP 用缩进层级组织：会话级字段在前，媒体描述跟随其后并继承会话级设置。"
+      ],
+      "table": {
+        "head": [
+          "级别",
+          "字段",
+          "作用范围"
+        ],
+        "rows": [
+          [
+            "会话级",
+            "v o s c t",
+            "整个会话，作为媒体级默认值"
+          ],
+          [
+            "媒体级",
+            "m 及其后 a c",
+            "仅该媒体流，可覆盖会话级"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "example",
+      "num": "04",
+      "title": "一个简单示例",
+      "en": "Example",
+      "intro": [
+        "一段音频会话的 SDP 片段。"
+      ],
+      "table": {
+        "head": [
+          "行",
+          "含义"
+        ],
+        "rows": [
+          [
+            "v=0",
+            "SDP 版本 0"
+          ],
+          [
+            "o=alice 2890844526 2890844526 IN IP4 192.0.2.1",
+            "发起者与地址"
+          ],
+          [
+            "s=Call",
+            "会话名"
+          ],
+          [
+            "c=IN IP4 192.0.2.1",
+            "媒体地址"
+          ],
+          [
+            "t=0 0",
+            "永久会话"
+          ],
+          [
+            "m=audio 49170 RTP/AVP 0",
+            "音频流，RTP，PCMU 编码"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "num": "05",
+      "title": "使用场景",
+      "en": "Usage",
+      "intro": [
+        "SDP 是多种多媒体协议的共同协商语言。"
+      ],
+      "callout": {
+        "title": "只描述，不传输",
+        "text": "SDP 不建立连接、不传输媒体，它只是“描述”。实际的会话控制由 SIP/WebRTC 完成，媒体由 RTP/SRTP 传输。这种“描述与控制分离”让 SDP 能被多种协议复用。"
+      },
+      "table": {
+        "head": [
+          "协议",
+          "如何使用 SDP"
+        ],
+        "rows": [
+          [
+            "SIP",
+            "在 INVITE 的 body 中携带，协商媒体"
+          ],
+          [
+            "WebRTC",
+            "Offer/Answer 交换，配合 ICE 候选"
+          ],
+          [
+            "RTSP",
+            "DESCRIBE 响应中返回媒体描述"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "SIP",
+      "label": "SIP · 主要承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "WebRTC",
+      "label": "WebRTC · Offer/Answer 协商",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 描述的媒体承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 另一套 VoIP 体系",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 4566 · RFC 3264 (Offer/Answer)"
+}

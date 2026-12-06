@@ -109,7 +109,8 @@
           "key": "key",
           "name": "SessionKey",
           "bits": "16 B",
-          "span": 4
+          "span": 4,
+          "color": "#2f7d5b"
         }
       ]
     ],

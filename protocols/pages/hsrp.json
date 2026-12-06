@@ -1,0 +1,440 @@
+{
+  "file": "hsrp.html",
+  "abbr": "HSRP",
+  "titleCn": "热备份路由协议",
+  "eyebrow": "Hot Standby Router Protocol · Cisco",
+  "crumb": "TCP/IP SUITE / LAYER 3 / HSRP",
+  "tagline": "Cisco 的网关冗余协议。一组路由器共享虚拟网关，主用故障时备份秒级接管。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "Cisco 专有"
+    ],
+    [
+      "发布",
+      "1994 年"
+    ],
+    [
+      "承载",
+      "UDP 端口 1985"
+    ],
+    [
+      "组播地址",
+      "224.0.0.2 / 224.0.0.102"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "HSRP 与 VRRP 目标一致：为终端提供一个永不宕机的默认网关。多个路由器组成 HSRP 组，共享虚拟 IP 和虚拟 MAC（v1 为 00-00-0C-07-AC-{组号}），由一个 Active 路由器负责转发，一个 Standby 待命。",
+      "Active 每 3 秒（默认）发送 Hello 报文。Standby 若 10 秒（默认 Hold 时间）收不到 Hello，就认为 Active 失效，升为 Active 并接管虚拟地址。整个切换过程对终端透明。"
+    ],
+    "callout": {
+      "title": "HSRP v1 与 v2",
+      "text": "v1 用组播 224.0.0.2、虚拟 MAC 00-00-0C-07-AC-XX、组号 0–255；v2 改用 224.0.0.102、MAC 00-00-0C-09-FC-XX、组号 0–4095，并支持 IPv6 与更短的 Hello 计时器（毫秒级）。"
+    }
+  },
+  "format": {
+    "title": "HSRP Hello 报文格式",
+    "en": "HSRP Hello Packet",
+    "intro": [
+      "HSRP 通过 UDP 1985 发送 Hello 报文，字段涵盖版本、操作码、状态、计时器、优先级与虚拟 IP。"
+    ],
+    "diagramTitle": "HSRP HELLO · V1",
+    "diagramSub": "UDP 1985 · 组播 224.0.0.2",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "opcode",
+          "name": "Opcode",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#25808e"
+        },
+        {
+          "key": "state",
+          "name": "State",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#74569c"
+        },
+        {
+          "key": "hello",
+          "name": "Hellotime",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "hold",
+          "name": "Holdtime",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#a57322"
+        },
+        {
+          "key": "prio",
+          "name": "Priority",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "group",
+          "name": "Group",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#8396a9"
+        },
+        {
+          "key": "reserved",
+          "name": "Reserved",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "auth",
+          "name": "Auth Data",
+          "bits": "8 B",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "vip",
+          "name": "Virtual IP",
+          "bits": "4 B",
+          "span": 6,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "操作码"
+      },
+      {
+        "color": "#74569c",
+        "label": "状态与虚拟 IP"
+      },
+      {
+        "color": "#a57322",
+        "label": "计时器"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "优先级"
+      },
+      {
+        "color": "#8396a9",
+        "label": "组号"
+      },
+      {
+        "label": "保留"
+      },
+      {
+        "label": "认证"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "HSRP 版本，v1=1、v2=2。",
+      "points": [
+        "v1 / v2",
+        "v2 支持 IPv6 与毫秒计时"
+      ]
+    },
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "0=Hello（通告）、1=Coup（抢占请求）、2=Resign（退出）。",
+      "points": [
+        "Hello / Coup / Resign",
+        "抢占时发 Coup"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "State",
+      "zh": "状态",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "发送方当前状态：6=Active、8=Standby 等。",
+      "points": [
+        "6=Active · 8=Standby",
+        "让邻居知道自己角色"
+      ]
+    },
+    {
+      "key": "hello",
+      "name": "Hellotime",
+      "zh": "Hello 间隔",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "发送 Hello 的间隔，默认 3 秒。v2 可用毫秒级。",
+      "points": [
+        "默认 3 秒",
+        "越小切换越快、开销越大"
+      ]
+    },
+    {
+      "key": "hold",
+      "name": "Holdtime",
+      "zh": "保持时间",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "判定 Active 失效的超时时间，默认 10 秒，通常为 Hello 的 3 倍多。",
+      "points": [
+        "默认 10 秒",
+        "超时未收 Hello 则重选"
+      ]
+    },
+    {
+      "key": "prio",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "0–255，默认 100，大者成为 Active。可追踪接口自动降低。",
+      "points": [
+        "默认 100",
+        "用于选举 Active"
+      ]
+    },
+    {
+      "key": "group",
+      "name": "Group",
+      "zh": "组号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "HSRP 组编号，决定虚拟 MAC 末字节。v1 范围 0–255。",
+      "points": [
+        "0–255",
+        "同网段可多组并存"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "1 B",
+      "group": "报文头",
+      "desc": "HSRP 报文头中的保留字段，发送时必须置 0，接收方忽略。为后续协议扩展预留空间，不参与状态机判定。",
+      "points": [
+        "固定为 0",
+        "预留扩展"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Auth Data",
+      "zh": "认证数据",
+      "bits": "8 B",
+      "group": "报文头",
+      "desc": "明文认证口令（v1 最多 8 字符）。v2 改用 MD5 认证。",
+      "points": [
+        "v1 明文 · v2 MD5",
+        "防止伪造 Hello"
+      ]
+    },
+    {
+      "key": "vip",
+      "name": "Virtual IP",
+      "zh": "虚拟 IP",
+      "bits": "4 B",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "备份组共享的虚拟网关地址，终端默认网关指向它。",
+      "points": [
+        "终端的默认网关",
+        "Active 故障时不变"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "state",
+      "num": "03",
+      "title": "六种状态机",
+      "en": "State Machine",
+      "intro": [
+        "HSRP 定义 Init、Learn、Listen、Speak、Standby、Active 六种状态。路由器从 Learn（学习虚拟 IP）开始，经 Listen（监听 Hello）、Speak（参与选举），最终成为 Standby 或 Active。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "行为"
+        ],
+        "rows": [
+          [
+            "Init",
+            "接口刚启用，尚未确定虚拟 IP"
+          ],
+          [
+            "Learn",
+            "等待 Active 的 Hello 学习虚拟 IP"
+          ],
+          [
+            "Listen",
+            "监听 Hello，判断是否有 Active/Standby"
+          ],
+          [
+            "Speak",
+            "发送 Hello，参与选举"
+          ],
+          [
+            "Standby",
+            "次优者，监控 Active"
+          ],
+          [
+            "Active",
+            "转发目的为虚拟 MAC 的流量"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "track",
+      "num": "04",
+      "title": "抢占与接口追踪",
+      "en": "Preempt & Tracking",
+      "intro": [
+        "HSRP 默认不抢占（可通过 standby preempt 开启）。接口追踪让 Active 在上联故障时降低优先级，触发 Standby 抢占。配合抢占延迟使用可避免链路抖动导致的频繁切换。"
+      ],
+      "callout": {
+        "title": "默认不抢占是历史设计",
+        "text": "与 VRRP 默认抢占不同，HSRP 默认关闭抢占：即使 Backup 优先级更高，也不会取代当前 Active。这种设计避免新加入的高优先级路由器引起不必要的切换，但需要时可用 preempt 命令开启。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 VRRP 的对比",
+      "en": "HSRP vs VRRP",
+      "intro": [
+        "HSRP 是 Cisco 私有协议，VRRP 是 IETF 开放标准。功能几乎等价，但 HSRP 状态机更复杂（六状态 vs 三状态），报文封装不同（UDP vs 直接 IP），默认计时器也不同。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "HSRP",
+          "VRRP"
+        ],
+        "rows": [
+          [
+            "标准化",
+            "Cisco 专有",
+            "IETF RFC 5798"
+          ],
+          [
+            "封装",
+            "UDP 1985",
+            "IP 协议号 112"
+          ],
+          [
+            "默认 Hello",
+            "3 秒",
+            "1 秒"
+          ],
+          [
+            "状态数",
+            "6 种",
+            "3 种"
+          ],
+          [
+            "默认抢占",
+            "关闭",
+            "开启"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "HSRP 封装在 UDP 数据报中。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · HSRP",
+          "names": "HSRP Hello ← 当前协议 · UDP 1985"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP · 端口 1985"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 组播 224.0.0.2"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "VRRP",
+      "label": "VRRP · 开放标准同类协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 承载协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ARP",
+      "label": "ARP · 网关地址解析",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 网关冗余场景",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Cisco HSRP · RFC 2281 (历史参考)"
+}

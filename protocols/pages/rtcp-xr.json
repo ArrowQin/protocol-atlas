@@ -1,0 +1,381 @@
+{
+  "file": "rtcp-xr.html",
+  "abbr": "RTCP XR",
+  "titleCn": "RTP 扩展报告",
+  "eyebrow": "RTCP Extension Reports · RFC 3611",
+  "crumb": "VoIP / LAYER 4 / RTCP XR",
+  "tagline": "为 RTP 会话提供更细粒度的质量统计，把丢包、抖动与时延等度量反馈给发送端。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP · 媒体质量"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层"
+    ],
+    [
+      "标准",
+      "RFC 3611"
+    ],
+    [
+      "承载",
+      "RTCP 扩展报告块"
+    ],
+    [
+      "报告类型",
+      "Loss / Jitter / DLRR"
+    ],
+    [
+      "用途",
+      "QoS 监控"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RTCP XR（RTCP Extended Reports）在标准 RTCP 的发送者/接收者报告之外，定义了一组可扩展的报告块，用于更精确地度量 RTP 媒体质量：丢包率与突发丢包、抖动、往返时延（DLRR）、目的地丢包（VoIP metrics）等。",
+      "XR 报文以 RTCP 报文头（PT=207）开头，后接多个报告块，每个块有自己的 BT（Block Type）与长度。它为网络运营商与应用提供可观测性，支撑 QoS 监控、故障定位与自适应码率决策。"
+    ],
+    "callout": {
+      "title": "为什么从 RTCP 页拆出",
+      "text": "RTCP 定义基础收发报告（SR/RR）、SDES 与 BYE；RTCP XR 引入独立的报文类型（PT 207）与一整套报告块体系（loss、jitter、DLRR、VoIP metrics 等），是 RFC 3611 单独标准化的扩展协议，内容与基础 RTCP 明显不同。"
+    }
+  },
+  "format": {
+    "title": "RTCP XR 报文",
+    "en": "RTCP XR Packet",
+    "intro": [
+      "RTCP XR 用 PT=207 标识，头部之后串联多个报告块，每块以 BT 与长度开头。"
+    ],
+    "diagramTitle": "RTCP XR · PT=207 / LENGTH / SSRC + REPORT BLOCKS (BT / LENGTH / METRICS)",
+    "diagramSub": "报文类型 · 长度 · SSRC · 报告块",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文头"
+      },
+      {
+        "color": "#25808e",
+        "label": "SSRC"
+      },
+      {
+        "color": "#74569c",
+        "label": "块类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "块长度"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "度量值"
+      },
+      {
+        "color": "#8396a9",
+        "label": "扩展"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "pt",
+          "name": "PT (207)",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "ssrc",
+          "name": "SSRC",
+          "bits": "32 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "bt",
+          "name": "Block Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "blockLen",
+          "name": "Block Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "metrics",
+          "name": "Metrics",
+          "bits": "变长",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "pt",
+      "name": "PT",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "RTCP 报文类型，XR 固定为 207（0xCF），区别于 SR(200)/RR(201)。",
+      "points": [
+        "207",
+        "XR 标识"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "以 32 位字为单位的报文长度减一，指示整个 XR 报文大小。",
+      "points": [
+        "字长-1",
+        "报文长度"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "SSRC",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "报告发送者的同步源标识，指明这份 XR 报告针对哪个媒体源。",
+      "points": [
+        "32 bit",
+        "源标识"
+      ]
+    },
+    {
+      "key": "bt",
+      "name": "Block Type",
+      "zh": "块类型",
+      "bits": "8 bit",
+      "group": "报告块",
+      "color": "#a57322",
+      "desc": "报告块种类：1 丢包、2 突发丢包、3 抖动、4 DLRR、5 VoIP 度量、6 目标比特率等。",
+      "points": [
+        "1 / 2 / 3 / 4",
+        "度量类型"
+      ]
+    },
+    {
+      "key": "blockLen",
+      "name": "Block Length",
+      "zh": "块长度",
+      "bits": "16 bit",
+      "group": "报告块",
+      "color": "#2f7d5b",
+      "desc": "该报告块的长度，用于分隔同一 XR 报文中的多个块。",
+      "points": [
+        "32 位字",
+        "块分隔"
+      ]
+    },
+    {
+      "key": "metrics",
+      "name": "Metrics",
+      "zh": "度量值",
+      "bits": "变长",
+      "group": "报告块",
+      "color": "#8396a9",
+      "desc": "度量数据，如丢包数、抖动值、最后接收 RR 时间（LRRR）与时延（DLRR）等。",
+      "points": [
+        "统计数据",
+        "质量度量"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "blocks",
+      "num": "03",
+      "title": "主要报告块",
+      "en": "Report Blocks",
+      "intro": [
+        "XR 用不同 BT 承载各类质量度量。"
+      ],
+      "table": {
+        "head": [
+          "BT",
+          "名称",
+          "度量的指标"
+        ],
+        "rows": [
+          [
+            "1",
+            "Loss RLE",
+            "丢包/接收序列（游程编码）"
+          ],
+          [
+            "2",
+            "Burst Loss/Gap",
+            "突发丢包与间隙分布"
+          ],
+          [
+            "3",
+            "Jitter Buffer",
+            "抖动缓冲配置与丢弃"
+          ],
+          [
+            "4",
+            "DLRR",
+            "往返时延（配合 LRRR）"
+          ],
+          [
+            "5",
+            "VoIP Metrics",
+            "MOS、时延、丢包、抖动"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qos",
+      "num": "04",
+      "title": "QoS 监控价值",
+      "en": "QoS Value",
+      "intro": [
+        "XR 让质量评估从\"能不能收到\"细化到\"质量如何\"。"
+      ],
+      "stack": [
+        {
+          "label": "媒体",
+          "names": "RTP 音视频流"
+        },
+        {
+          "label": "基础反馈",
+          "names": "RTCP SR/RR · 基本丢包抖动"
+        },
+        {
+          "label": "细粒度",
+          "names": "RTCP XR · 详细质量块",
+          "focus": true
+        },
+        {
+          "label": "分析",
+          "names": " QoS 监控 / 故障定位"
+        },
+        {
+          "label": "决策",
+          "names": "码率自适应 / 路由优化"
+        }
+      ]
+    },
+    {
+      "id": "dlrr",
+      "num": "05",
+      "title": "往返时延测量",
+      "en": "DLRR",
+      "intro": [
+        "DLRR 块用成对时间戳测端到端往返时延。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "含义",
+          "作用"
+        ],
+        "rows": [
+          [
+            "LRRR",
+            "最近收到 RR 的时间",
+            "基准时间"
+          ],
+          [
+            "DLRR",
+            "自 LRRR 起的时延",
+            "差值反映往返"
+          ],
+          [
+            "SSRC",
+            "目标源",
+            "针对哪个发送端"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与基础 RTCP 对比",
+      "en": "vs RTCP",
+      "intro": [
+        "XR 是 RTCP 反馈能力的扩展。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "RTCP SR/RR",
+          "RTCP XR"
+        ],
+        "rows": [
+          [
+            "报文类型",
+            "PT 200/201",
+            "PT 207"
+          ],
+          [
+            "度量粒度",
+            "基本丢包/抖动",
+            "详细多维度量"
+          ],
+          [
+            "报告块",
+            "固定格式",
+            "可扩展 BT 块"
+          ],
+          [
+            "用途",
+            "基本反馈与同步",
+            "QoS 监控分析"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "RTCP",
+      "label": "RTCP · 基础报告协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 被监控的媒体流",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SRTP",
+      "label": "SRTP · 安全媒体",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 呼叫控制",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3611 · RFC 3550 · RFC 7005"
+}

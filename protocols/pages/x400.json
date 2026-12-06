@@ -1,0 +1,416 @@
+{
+  "file": "x400.html",
+  "abbr": "X.400",
+  "titleCn": "消息处理系统",
+  "eyebrow": "X.400 Message Handling System · ITU-T",
+  "crumb": "ISO / LAYER 7 / X.400",
+  "tagline": "ITU-T 定义的电子邮件标准体系，以富寻址、强投递报告与严格的编码规则著称，是 SMTP 之外的另一条邮件路线。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI 应用"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ITU-T X.400 / ISO 10021"
+    ],
+    [
+      "核心协议",
+      "P1 / P2 / P3 / P7"
+    ],
+    [
+      "寻址",
+      "ORAddress（多属性地址）"
+    ],
+    [
+      "编码",
+      "ASN.1 BER"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "X.400 是 ITU-T 定义的消息处理系统（MHS），目标是在全球范围内提供可靠、可追溯的电子邮件与消息交换。它与互联网世界的 SMTP 几乎同期发展，但走了不同的设计路线。",
+      "X.400 用 ASN.1 定义消息结构，用 ORAddress 作为丰富的多属性地址，支持投递报告、未投递通知、优先级与安全标签等 SMTP 早期不具备的能力。它曾在欧洲、政府机构与运营商网络中广泛使用。"
+    ],
+    "callout": {
+      "title": "为什么从 X.509 页拆出",
+      "text": "X.400 是完整的电子邮件系统（消息格式 + 寻址 + 传输协议族），X.509 是公钥证书标准。两者只是都属于 ITU-T X.5xx / OSI 应用体系，编号相近，协议内容与报文格式毫无共同之处。"
+    }
+  },
+  "format": {
+    "title": "X.400 消息结构",
+    "en": "X.400 Message",
+    "intro": [
+      "一条 X.400 消息由信封（Envelope）与内容（Content）组成，信封负责寻址与路由，内容携带正文与附件。"
+    ],
+    "diagramTitle": "X.400 MESSAGE · ENVELOPE / ORADDRESS / CONTENT / BODY",
+    "diagramSub": "信封 · 源/目的地址 · 内容类型 · 正文",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "信封"
+      },
+      {
+        "color": "#25808e",
+        "label": "地址"
+      },
+      {
+        "color": "#74569c",
+        "label": "内容"
+      },
+      {
+        "color": "#a57322",
+        "label": "正文"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "originator",
+          "name": "Originator",
+          "bits": "ORAddress",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "recipient",
+          "name": "Recipient",
+          "bits": "ORAddress",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "bits": "枚举",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "位串",
+          "span": 6,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "ctype",
+          "name": "Content-Type",
+          "bits": "OID",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "subject",
+          "name": "Subject",
+          "bits": "变长",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "body",
+          "name": "Body Parts",
+          "bits": "变长",
+          "span": 10,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "originator",
+      "name": "Originator",
+      "zh": "发信人地址",
+      "bits": "ORAddress",
+      "group": "信封",
+      "color": "#25808e",
+      "desc": "发信人的 ORAddress，由国家、组织、部门、姓名等多个属性组成，比单一邮件地址表达力更强。",
+      "points": [
+        "多属性地址",
+        "结构化寻址"
+      ]
+    },
+    {
+      "key": "recipient",
+      "name": "Recipient",
+      "zh": "收信人地址",
+      "bits": "ORAddress",
+      "group": "信封",
+      "color": "#25808e",
+      "desc": "一个或多个收件人的 ORAddress，支持收件人类型（To / Cc / Bcc）。",
+      "points": [
+        "多属性地址",
+        "支持多个"
+      ]
+    },
+    {
+      "key": "priority",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "枚举",
+      "group": "信封",
+      "color": "#1f639e",
+      "desc": "消息优先级：low / normal / high / urgent，影响投递处理次序。",
+      "points": [
+        "low–urgent",
+        "投递次序"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "位串",
+      "group": "信封",
+      "color": "#1f639e",
+      "desc": "控制标志，如请求投递报告、未投递通知、内容返回等。",
+      "points": [
+        "位串",
+        "报告控制"
+      ]
+    },
+    {
+      "key": "ctype",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "OID",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "用对象标识符标识内容类型，如 interpersonal message（P2）、文件传输（P7）。",
+      "points": [
+        "OID",
+        "内容分类"
+      ]
+    },
+    {
+      "key": "subject",
+      "name": "Subject",
+      "zh": "主题",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "消息主题字段，以文本形式描述邮件的主题或摘要，供收件人在不打开正文时快速了解消息内容。属于 X.400 消息头中的可选属性。",
+      "points": [
+        "文本",
+        "摘要"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Body Parts",
+      "zh": "正文部件",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#a57322",
+      "desc": "消息正文，可包含多个主体部分（文本、附件等），各部分可有不同的编码与类型。",
+      "points": [
+        "多部件",
+        "正文 + 附件"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "proto",
+      "num": "03",
+      "title": "P 系列协议",
+      "en": "P-Protocols",
+      "intro": [
+        "X.400 把邮件系统的不同环节拆成独立的协议。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "全称 / 作用",
+          "对应组件"
+        ],
+        "rows": [
+          [
+            "P1",
+            "消息传送协议，MTA 之间转发",
+            "MTA ↔ MTA"
+          ],
+          [
+            "P2",
+            "人际消息协议，定义内容格式",
+            "UA 之间"
+          ],
+          [
+            "P3",
+            "用户代理到消息传送代理的提交/投递",
+            "UA ↔ MTA"
+          ],
+          [
+            "P7",
+            "消息存储访问协议",
+            "UA ↔ Message Store"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mhs",
+      "num": "04",
+      "title": "消息处理系统组成",
+      "en": "MHS Components",
+      "intro": [
+        "X.400 把用户接口、存储与转发分离成多个代理。"
+      ],
+      "table": {
+        "head": [
+          "组件",
+          "名称",
+          "职责"
+        ],
+        "rows": [
+          [
+            "UA",
+            "用户代理",
+            "撰写与阅读邮件"
+          ],
+          [
+            "MS",
+            "消息存储",
+            "为用户保存邮件"
+          ],
+          [
+            "MTA",
+            "消息传送代理",
+            "路由与转发邮件"
+          ],
+          [
+            "AU",
+            "访问单元",
+            "与其他网络（如传真）互通"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "addr",
+      "num": "05",
+      "title": "ORAddress 寻址",
+      "en": "OR Addressing",
+      "intro": [
+        "ORAddress 由多个属性构成，可表达国家、组织、部门等层级。"
+      ],
+      "callout": {
+        "title": "比邮件地址更强的表达力",
+        "text": "ORAddress 如 /C=GB/O=Example/OU=Sales/CN=Alice，天然带有组织层级，便于按机构路由与策略管理。但代价是地址冗长、不易记忆，这也是它在与简单 email 地址的竞争中处于劣势的原因之一。"
+      },
+      "table": {
+        "head": [
+          "属性",
+          "含义",
+          "示例"
+        ],
+        "rows": [
+          [
+            "C",
+            "国家",
+            "GB"
+          ],
+          [
+            "O",
+            "组织",
+            "Example"
+          ],
+          [
+            "OU",
+            "部门",
+            "Sales"
+          ],
+          [
+            "CN",
+            "常用名",
+            "Alice"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 SMTP 的对比",
+      "en": "vs SMTP",
+      "intro": [
+        "X.400 与 SMTP 代表了邮件系统的两种设计哲学。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "X.400",
+          "SMTP"
+        ],
+        "rows": [
+          [
+            "标准组织",
+            "ITU-T / ISO",
+            "IETF"
+          ],
+          [
+            "地址",
+            "ORAddress 多属性",
+            "user@domain 单一字符串"
+          ],
+          [
+            "编码",
+            "ASN.1 BER",
+            "文本 + MIME"
+          ],
+          [
+            "投递报告",
+            "内建强机制",
+            "DSN 扩展"
+          ],
+          [
+            "部署",
+            "运营商 / 政府为主",
+            "互联网主流"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "SMTP",
+      "label": "SMTP · 另一条邮件路线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "X.500",
+      "label": "X.500 · 同属 OSI 应用体系",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 消息抽象语法",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 同体系证书标准",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T X.400 · ISO 10021 · RFC 2153"
+}

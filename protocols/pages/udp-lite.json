@@ -1,0 +1,311 @@
+{
+  "file": "udp-lite.html",
+  "abbr": "UDP-Lite",
+  "titleCn": "轻量用户数据报",
+  "eyebrow": "Lightweight User Datagram Protocol · RFC 3828",
+  "crumb": "TCP/IP / LAYER 4 / UDP-Lite",
+  "tagline": "允许报文部分字节受校验和保护，让multimedia 流在轻微损坏时仍可交付而不是整包丢弃。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 传输层"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层"
+    ],
+    [
+      "标准",
+      "RFC 3828"
+    ],
+    [
+      "IP 协议号",
+      "136"
+    ],
+    [
+      "核心差异",
+      "部分校验和覆盖"
+    ],
+    [
+      "适用",
+      "多媒体 / 无线"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "UDP-Lite 在 UDP 基础上做了一处关键修改：校验和覆盖长度可变。接收端只校验 Coverage Length 指定的字节，其余部分即使损坏也照样交付应用。这对能容忍少量比特错误的音视频流很有价值——与其丢弃整包，不如把轻微失真的媒体帧交给解码器。",
+      "它的头部与 UDP 完全相同（源/目的端口、长度、校验和），仅语义不同：UDP-Lite 的校验和字段为 0 表示不校验（UDP 中为关闭校验），Coverage Length 为 0 表示校验整个包。IP 协议号为 136，与 UDP 的 17 区分。"
+    ],
+    "callout": {
+      "title": "为什么从 TCP 页拆出",
+      "text": "UDP-Lite 属于无连接数据报传输，位于 UDP 旁边，与面向连接、可靠、字节流的 TCP 毫无关系。它被挂在 TCP 页纯属位置错误；作为独立传输层协议，它有专门的 IP 协议号与部分校验语义。"
+    }
+  },
+  "format": {
+    "title": "UDP-Lite 头部",
+    "en": "UDP-Lite Header",
+    "intro": [
+      "UDP-Lite 头部与 UDP 布局一致，但 Length 字段被重新解释为校验和覆盖长度。"
+    ],
+    "diagramTitle": "UDP-LITE HEADER · SRC PORT / DST PORT / COVERAGE LENGTH / CHECKSUM",
+    "diagramSub": "源端口 · 目的端口 · 覆盖长度 · 校验和",
+    "maxBits": 64,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "源端口"
+      },
+      {
+        "color": "#25808e",
+        "label": "目的端口"
+      },
+      {
+        "color": "#74569c",
+        "label": "覆盖长度"
+      },
+      {
+        "color": "#a57322",
+        "label": "校验和"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "载荷"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "sport",
+          "name": "Source Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dport",
+          "name": "Destination Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "coverage",
+          "name": "Coverage Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "checksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "sport",
+      "name": "Source Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "发送方端口号，用于标识源应用进程。",
+      "points": [
+        "16 bit",
+        "源应用"
+      ]
+    },
+    {
+      "key": "dport",
+      "name": "Destination Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "接收方端口号，用于标识目标应用进程。",
+      "points": [
+        "16 bit",
+        "目标应用"
+      ]
+    },
+    {
+      "key": "coverage",
+      "name": "Coverage Length",
+      "zh": "覆盖长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "校验和覆盖的字节数，从头部开始计算；小于完整报文长度时，尾部可带错交付。",
+      "points": [
+        "字节数",
+        "部分校验"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "覆盖范围内的因特网校验和；与 UDP 不同，值为 0 表示不校验，覆盖长度为 0 表示校验全部。",
+      "points": [
+        "0 = 不校验",
+        "差错检测"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "coverage",
+      "num": "03",
+      "title": "部分校验的语义",
+      "en": "Partial Checksum",
+      "intro": [
+        "Coverage Length 决定了哪些字节参与校验、哪些可带错交付。"
+      ],
+      "table": {
+        "head": [
+          "取值",
+          "含义",
+          "效果"
+        ],
+        "rows": [
+          [
+            "0",
+            "校验整个报文",
+            "等同 UDP 全包校验"
+          ],
+          [
+            "8",
+            "只校验头部",
+            "载荷完全不校验"
+          ],
+          [
+            "8..len",
+            "校验前 N 字节",
+            "尾部允许损坏"
+          ],
+          [
+            "< 8 或非法",
+            "报文丢弃",
+            "协议错误"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "payload",
+      "num": "04",
+      "title": "为何适合多媒体",
+      "en": "For Multimedia",
+      "intro": [
+        "音视频流可容忍少量比特错误，胜过整包重传或丢弃。"
+      ],
+      "stack": [
+        {
+          "label": "应用层",
+          "names": "RTP / 音视频解码器",
+          "focus": true
+        },
+        {
+          "label": "传输层",
+          "names": "UDP-Lite · 部分校验"
+        },
+        {
+          "label": "网络层",
+          "names": "IPv4 proto 136 / IPv6"
+        },
+        {
+          "label": "链路",
+          "names": "无线 / 易错链路"
+        },
+        {
+          "label": "收益",
+          "names": "减少丢包、降低延迟"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 UDP 的对比",
+      "en": "vs UDP",
+      "intro": [
+        "两者头部相同，差异在覆盖长度语义与 IP 协议号。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "UDP",
+          "UDP-Lite"
+        ],
+        "rows": [
+          [
+            "IP 协议号",
+            "17",
+            "136"
+          ],
+          [
+            "校验覆盖",
+            "全包或关闭",
+            "可变长度"
+          ],
+          [
+            "校验和为 0",
+            "表示未启用校验",
+            "表示不校验"
+          ],
+          [
+            "适用",
+            "通用数据报",
+            "容错媒体流"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "deploy",
+      "num": "06",
+      "title": "部署现状",
+      "en": "Deployment",
+      "intro": [
+        "UDP-Lite 设计精巧但部署有限。"
+      ],
+      "callout": {
+        "title": "为什么少见",
+        "text": "UDP-Lite 需要应用与操作系统同时支持，且上层协议栈改动较大；大多数多媒体应用用 UDP 加应用层的 FEC/重传即可。它主要出现在研究项目与特定无线多媒体场景中。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "UDP",
+      "label": "UDP · 基础协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 另一种传输风格",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 典型媒体承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 承载网络",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3828 · RFC 768 · RFC 1071"
+}

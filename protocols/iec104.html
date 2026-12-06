@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IEC 104 · IEC 60870-5-104 远动协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / IEC 61850 FAMILY / IEC 104</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">IEC 60870-5-104 · Telecontrol over TCP/IP</div>
+      <h1>IEC 104 <span>IEC 60870-5-104 远动协议</span></h1>
+      <p class="hero-tagline">电力调度中心的"千里眼"。把变电站的遥测遥信通过 TCP 网络送到调度端。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 电力</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 60870-5-104</dd></div><div class="fact-row"><dt>承载</dt><dd>TCP 端口 2404</dd></div><div class="fact-row"><dt>基础</dt><dd>IEC 60870-5-101</dd></div><div class="fact-row"><dt>应用</dt><dd>SCADA 远动通信</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IEC 60870-5-104（简称 IEC 104）是电力自动化领域最常用的远动通信协议。它把 IEC 101 的 ASDU（应用服务数据单元）搬到 TCP/IP 上，用于调度中心与变电站之间传输遥测（测量值）、遥信（开关状态）、遥控命令与告警事件。</p><p>报文采用典型的"启动字符 + 长度 + 控制域 + ASDU"结构。APCI（应用协议控制信息）负责连接管理与序号确认，ASDU 承载实际数据。它用 TCP 保证可靠传输，取代了早期 101 的串口链路。</p></div><div class="callout"><b>104 = 101 over TCP/IP：</b>IEC 104 的 ASDU 格式与 IEC 101 基本一致，主要差别是把链路层换成 TCP，并加了 APCI 控制域管理序列号与确认。这让远动通信能直接跑在电力专用数据网上。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IEC 104 APDU 格式</h2><span class="section-en">IEC 60870-5-104 APDU</span></div>
+    <div class="prose"><p>IEC 104 的 APDU 以 0x68 启动，长度字段后是四字节控制域（APCI）与可选的 ASDU。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IEC 104 APDU</div>
+          <div class="diagram-sub">TCP 2404 · 启动字符 0x68</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="start" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="启动字符">启动字符</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="长度">长度</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl1" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="控制域 1">控制域 1</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl2" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="控制域 2">控制域 2</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(26,1fr)"><div class="bit" data-field="ctrl3" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="控制域 3">控制域 3</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl4" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="控制域 4">控制域 4</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="asdu" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="ASDU">ASDU</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>启动字符</span><span style="--c:#25808e"><i></i>APDU 长度</span><span style="--c:#74569c"><i></i>四字节控制域</span><span style="--c:#a57322"><i></i>应用服务数据单元</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "start",
+      "name": "启动字符",
+      "zh": "启动字符",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#1f639e",
+      "desc": "固定为 0x68，标识一个 APDU 的开始。接收方靠它做帧同步。",
+      "points": [
+        "固定 0x68",
+        "帧同步标志"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#25808e",
+      "desc": "APDU 中控制域与 ASDU 的总字节长度，不含启动字符与长度字段本身。最大 253。",
+      "points": [
+        "控制域 + ASDU 长度",
+        "最大 253 字节"
+      ]
+    },
+    {
+      "key": "ctrl1",
+      "name": "Control 1",
+      "zh": "控制域 1",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "四字节控制域的第一字节。I 格式（编号信息传输）中高两位为 00，低 7 位是发送序号低 7 位；S/U 格式有不同编码。",
+      "points": [
+        "I 格式含发送序号",
+        "区分 I/S/U 三种格式"
+      ]
+    },
+    {
+      "key": "ctrl2",
+      "name": "Control 2",
+      "zh": "控制域 2",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第二字节。I 格式中是发送序号高 7 位（最低位为 0）。",
+      "points": [
+        "发送序号高 7 位",
+        "与 ctrl1 组成序号"
+      ]
+    },
+    {
+      "key": "ctrl3",
+      "name": "Control 3",
+      "zh": "控制域 3",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第三字节。I 格式中是接收序号低 7 位。",
+      "points": [
+        "接收序号低 7 位",
+        "确认对端数据"
+      ]
+    },
+    {
+      "key": "ctrl4",
+      "name": "Control 4",
+      "zh": "控制域 4",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第四字节。I 格式中是接收序号高 7 位（最低位为 0）。",
+      "points": [
+        "接收序号高 7 位",
+        "捎带确认机制"
+      ]
+    },
+    {
+      "key": "asdu",
+      "name": "ASDU",
+      "zh": "应用服务数据单元",
+      "bits": "变长",
+      "group": "应用数据",
+      "color": "#a57322",
+      "desc": "承载实际远动数据：类型标识（如 1=单点遥信、9=归一化遥测）、可变结构限定词、传送原因、公共地址、信息对象地址与值。",
+      "points": [
+        "类型标识 + 数据对象",
+        "遥信/遥测/遥控都在这里"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="format">
+      <div class="section-head"><span class="section-num">03</span><h2>三种 APDU 格式</h2><span class="section-en">APDU Formats</span></div><div class="prose"><p>IEC 104 定义三种 APDU：I 格式（编号的信息传输，携带 ASDU 与收发序号）、S 格式（编号的确认，只确认不传数据）、U 格式（未编号的控制，用于启动/停止/测试连接）。</p></div><table class="addr-table"><thead><tr><th>格式</th><th>用途</th><th>携带 ASDU</th></tr></thead><tbody><tr><td>I 格式</td><td>数据传输 + 捎带确认</td><td>是</td></tr><tr><td>S 格式</td><td>单独确认</td><td>否</td></tr><tr><td>U 格式</td><td>连接控制（STARTDT/STOPDT/TESTFR）</td><td>否</td></tr></tbody></table></section>
+  <section class="section" id="asdu">
+      <div class="section-head"><span class="section-num">04</span><h2>ASDU 与信息类型</h2><span class="section-en">ASDU Types</span></div><div class="prose"><p>ASDU 的类型标识决定数据类型：1=单点信息（遥信）、3=双点信息、9=归一化测量值、13=带时标测量值、45=单点命令（遥控）、58=带时标单点事件。传送原因（COT）说明是周期、突发还是命令确认。</p></div><div class="callout"><b>时标支撑事件顺序记录：</b>带时标的 ASDU（如类型 13、58）携带毫秒级时间戳，让调度端能还原事件发生的精确顺序（SOE），这对事故分析至关重要。</div></section>
+  <section class="section" id="cyber">
+      <div class="section-head"><span class="section-num">05</span><h2>安全考量</h2><span class="section-en">Security</span></div><div class="prose"><p>IEC 104 设计时未考虑网络安全：无认证、无加密、源地址可伪造。现代电力监控系统通常把它放在物理隔离的专用网络，或通过安全网关/IPsec 隧道承载，并配合白名单与访问控制。</p></div><table class="addr-table"><thead><tr><th>风险</th><th>缓解措施</th></tr></thead><tbody><tr><td>无认证</td><td>网络隔离 + 白名单</td></tr><tr><td>明文传输</td><td>IPsec / 专用通道</td></tr><tr><td>序号可预测</td><td>监控异常报文</td></tr><tr><td>未授权遥控</td><td>遥控需二次确认</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>IEC 104 用 TCP 承载。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · IEC 104</span><span class="snames">APDU ← 当前协议 · ASDU</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · 端口 2404</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · 电力数据网</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IEC%2061850"><span class="rdot"></span>IEC 61850 · 变电站通信</a><a class="rel-chip" style="--c:#25808e" href="../#p=DNP3"><span class="rdot"></span>DNP3 · 另一远动协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=S7comm"><span class="rdot"></span>S7comm · 工业控制</a><a class="rel-chip" style="--c:#a57322" href="../#p=TCP"><span class="rdot"></span>TCP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEC 60870-5-104 · UCA IUG</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

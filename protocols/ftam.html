@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTAM · 文件传输访问与管理 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / LAYER 7 / FTAM</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">File Transfer Access and Management · ISO 8571</div>
+      <h1>FTAM <span>文件传输访问与管理</span></h1>
+      <p class="hero-tagline">ISO 定义的应用层文件服务，用虚拟文件存储抽象屏蔽异构系统差异，支持远端的读写、访问与管理。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO / OSI 应用</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ISO/IEC 8571</dd></div><div class="fact-row"><dt>核心抽象</dt><dd>虚拟文件存储 VFS</dd></div><div class="fact-row"><dt>能力</dt><dd>传输 + 访问 + 管理</dd></div><div class="fact-row"><dt>编码</dt><dd>ASN.1 BER</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>FTAM 是 ISO 为 OSI 环境定义的文件传输、访问与管理协议。它不仅能在主机间传整个文件，还支持按记录、按字段访问远端文件，并对文件属性与目录进行管理。</p><p>它的核心思想是“虚拟文件存储”（Virtual File Store）：定义一个统一的文件模型，不同系统的本地文件映射到这个模型，从而屏蔽操作系统间的差异。FTAM 的操作用 ASN.1 描述，走 OSI 表示层与会话层。</p></div><div class="callout"><b>为什么从 X.509 页拆出：</b>FTAM 是完整的文件应用协议（有 FSP 原语、虚拟文件模型、状态机），X.509 是证书格式标准。两者只是同属 ISO/OSI 应用套件，编号相近，没有协议层面的联系。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>FTAM 文件结构与 FSP</h2><span class="section-en">Virtual File &amp; FSP</span></div>
+    <div class="prose"><p>FTAM 把文件建模为属性 + 文件结构 + 数据单元；访问通过文件服务原语（FSP）完成。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">FTAM VIRTUAL FILE · ATTRIBUTES / STRUCTURE / DATA UNITS</div>
+          <div class="diagram-sub">文件属性 · 文件结构 · 数据单元</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="attr" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="File Attributes">File Attributes</span><span class="fbits" title="属性集">属性集</span></div><div class="bit" data-field="structure" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="File Structure">File Structure</span><span class="fbits" title="枚举">枚举</span></div><div class="bit" data-field="ftype" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="File Type">File Type</span><span class="fbits" title="枚举">枚举</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="fsp" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="FSP Primitive">FSP Primitive</span><span class="fbits" title="ASN.1">ASN.1</span></div><div class="bit" data-field="dataunit" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Data Unit">Data Unit</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>文件属性</span><span style="--c:#25808e"><i></i>文件结构</span><span style="--c:#74569c"><i></i>数据单元</span><span style="--c:#a57322"><i></i>FSP 原语</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "attr",
+      "name": "File Attributes",
+      "zh": "文件属性",
+      "bits": "属性集",
+      "group": "文件模型",
+      "color": "#1f639e",
+      "desc": "描述文件的属性，如文件名、大小、创建时间、访问控制、计费信息等。",
+      "points": [
+        "属性集合",
+        "元数据"
+      ]
+    },
+    {
+      "key": "structure",
+      "name": "File Structure",
+      "zh": "文件结构",
+      "bits": "枚举",
+      "group": "文件模型",
+      "color": "#25808e",
+      "desc": "文件结构类型：扁平字节流、记录结构、分层结构等，决定如何组织与访问数据单元。",
+      "points": [
+        "扁平 / 记录 / 分层",
+        "访问方式"
+      ]
+    },
+    {
+      "key": "ftype",
+      "name": "File Type",
+      "zh": "文件类型",
+      "bits": "枚举",
+      "group": "文件模型",
+      "color": "#1f639e",
+      "desc": "文件类型：顺序、随机、索引顺序等，影响定位与读写语义。",
+      "points": [
+        "顺序 / 随机",
+        "读写语义"
+      ]
+    },
+    {
+      "key": "fsp",
+      "name": "FSP Primitive",
+      "zh": "服务原语",
+      "bits": "ASN.1",
+      "group": "操作",
+      "color": "#a57322",
+      "desc": "文件服务原语，如 OPEN、READ、WRITE、CLOSE、DELETE、LOCATE，用 ASN.1 定义请求与响应。",
+      "points": [
+        "OPEN / READ / WRITE",
+        "操作接口"
+      ]
+    },
+    {
+      "key": "dataunit",
+      "name": "Data Unit",
+      "zh": "数据单元",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "文件中的实际数据，按文件结构组织为字节、记录或更粗粒度的单元。",
+      "points": [
+        "变长",
+        "实际内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="vfs">
+      <div class="section-head"><span class="section-num">03</span><h2>虚拟文件存储</h2><span class="section-en">Virtual File Store</span></div><div class="prose"><p>VFS 是 FTAM 屏蔽异构系统的关键抽象。</p></div><table class="addr-table"><thead><tr><th>层面</th><th>说明</th></tr></thead><tbody><tr><td>虚拟文件</td><td>统一的逻辑文件模型，与具体 OS 无关</td></tr><tr><td>属性</td><td>文件名、大小、访问权、计费等元数据</td></tr><tr><td>结构</td><td>字节流 / 记录 / 分层，定义数据单元组织</td></tr><tr><td>映射</td><td>本地系统把虚拟文件映射为实际文件</td></tr></tbody></table></section>
+  <section class="section" id="fsp">
+      <div class="section-head"><span class="section-num">04</span><h2>文件服务原语</h2><span class="section-en">File Service Primitives</span></div><div class="prose"><p>FTAM 用一组服务原语完成传输之外的精细访问。</p></div><table class="addr-table"><thead><tr><th>类别</th><th>原语</th><th>用途</th></tr></thead><tbody><tr><td>管理</td><td>OPEN / CLOSE / DELETE</td><td>建立会话、结束、删除文件</td></tr><tr><td>传输</td><td>READ / WRITE</td><td>读写整个文件或数据单元</td></tr><tr><td>访问</td><td>LOCATE / ERASE</td><td>按记录定位与删除</td></tr><tr><td>属性</td><td>READ ATTRIBUTES / CHANGE</td><td>查询与修改文件属性</td></tr></tbody></table></section>
+  <section class="section" id="state">
+      <div class="section-head"><span class="section-num">05</span><h2>状态模型</h2><span class="section-en">State Model</span></div><div class="prose"><p>FTAM 会话有明确的状态机，约束什么操作在什么阶段可用。</p></div><div class="callout"><b>不只是“传文件”：</b>与 FTP 简单上传下载不同，FTAM 的完整状态机支持在已打开的文件上反复定位、局部读写、追加与修改。这种“远端文件访问”能力正是它名字里 Access and Management 的由来。</div><table class="addr-table"><thead><tr><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>未连接</td><td>尚未建立 FTAM 会话</td></tr><tr><td>空闲</td><td>已连接，未选文件</td></tr><tr><td>数据传输</td><td>已打开文件，可读写</td></tr><tr><td>完成</td><td>传输结束，等待关闭</td></tr></tbody></table></section>
+  <section class="section" id="legacy">
+      <div class="section-head"><span class="section-num">06</span><h2>现状</h2><span class="section-en">Today</span></div><div class="prose"><p>FTAM 随 OSI 体系的退潮而淡出，但概念仍有影响。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>情况</th></tr></thead><tbody><tr><td>部署</td><td>曾在欧洲与政府网络使用，现已少见</td></tr><tr><td>替代</td><td>FTP/SFTP、NFS、SMB 成为主流</td></tr><tr><td>遗产</td><td>虚拟文件模型与属性管理思想被后续系统借鉴</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=X.400"><span class="rdot"></span>X.400 · OSI 应用套件</a><a class="rel-chip" style="--c:#25808e" href="../#p=X.500"><span class="rdot"></span>X.500 · OSI 目录服务</a><a class="rel-chip" style="--c:#74569c" href="../#p=ASN.1"><span class="rdot"></span>ASN.1 · 描述语法</a><a class="rel-chip" style="--c:#a57322" href="../#p=FTP"><span class="rdot"></span>FTP · 现代文件传输</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ISO/IEC 8571-1..5 · ISO 10165</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

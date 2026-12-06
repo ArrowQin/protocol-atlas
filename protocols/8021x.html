@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">链路层封装 · 承载 EAP · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">1 B</span></div><div class="bit" data-field="ptype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="plen" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="eapcode" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="EAP Code">EAP Code</span><span class="fbits">1 B</span></div><div class="bit" data-field="eapid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EAP ID">EAP ID</span><span class="fbits">1 B</span></div><div class="bit" data-field="eaplen" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="EAP Length">EAP Length</span><span class="fbits">2 B</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="EAP Type">EAP Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="edata" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="EAP Data">EAP Data</span><span class="fbits">变长</span></div><div class="bit" data-field="mka" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#8396a9"><span class="fname" title="Key / MKA">Key / MKA</span><span class="fbits">可选</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="ptype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="plen" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="eapcode" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="EAP Code">EAP Code</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="eapid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EAP ID">EAP ID</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="eaplen" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="EAP Length">EAP Length</span><span class="fbits" title="2 B">2 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="EAP Type">EAP Type</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="edata" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="EAP Data">EAP Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="mka" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#8396a9"><span class="fname" title="Key / MKA">Key / MKA</span><span class="fbits" title="可选">可选</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>EAPOL 头</span><span style="--c:#25808e"><i></i>EAP 头</span><span style="--c:#74569c"><i></i>认证方法</span><span style="--c:#a57322"><i></i>方法数据</span></div>
         </div>
@@ -202,8 +202,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>EAP 是 802.1X 的认证载体，本身不是独立算法。它与 RADIUS、WPA2 企业版共同构成完整的企业无线认证链条。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>EAP</td><td>可扩展认证协议</td><td>承载多种认证方法的通用框架，定义请求与响应骨架。</td><td>RFC 3748</td></tr><tr><td>MACsec</td><td>媒体访问控制安全</td><td>802.1X-2020 的逐跳链路加密，用 MKA 协商密钥。</td><td>IEEE 802.1AE</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>EAP</td><td>可扩展认证协议</td><td>承载多种认证方法的通用框架，定义请求与响应骨架。 → <a href="eap.html">查看帧格式</a></td><td>RFC 3748</td></tr><tr><td>MACsec</td><td>媒体访问控制安全</td><td>802.1X-2020 的逐跳链路加密，用 MKA 协商密钥。</td><td>IEEE 802.1AE</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

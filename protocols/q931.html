@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q.931 · Q.931 呼叫控制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VoIP / LAYER 3 / Q.931</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">ITU-T Q.931 · ISDN Call Control</div>
+      <h1>Q.931 <span>Q.931 呼叫控制</span></h1>
+      <p class="hero-tagline">ISDN 的呼叫控制信令，在 H.323 中被 H.225 复用，负责建立、维护与释放呼叫连接。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP · ISDN</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T Q.931</dd></div><div class="fact-row"><dt>承载</dt><dd>H.225 呼叫信令通道</dd></div><div class="fact-row"><dt>用途</dt><dd>呼叫建立/释放</dd></div><div class="fact-row"><dt>复用</dt><dd>H.323 / ISDN</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Q.931 是 ISDN 用户—网络接口第 3 层的呼叫控制协议，定义 SETUP、CALL PROCEEDING、ALERTING、CONNECT、RELEASE 等消息，用呼叫参考值（call reference）区分多路呼叫。它负责呼叫的建立、维持与释放，以及 II 层链路的配合。</p><p>在 H.323 体系中，Q.931 消息被封装进 H.225 呼叫信令通道，用于 VoIP 呼叫的建立与拆除。消息用 ASN.1 PER 编码，并携带快速连接（fastStart）等 H.323 扩展信息元素。</p></div><div class="callout"><b>为什么从 H.225 页拆出：</b>H.225 是承载协议与 RAS 体系，Q.931 是被它承载的独立呼叫控制信令，有自己的消息集（SETUP/CONNECT/RELEASE…）、状态机与呼叫参考机制。Q.931 源自 ISDN，也独立于 H.323 使用，属于可单独成页的协议。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Q.931 消息结构</h2><span class="section-en">Q.931 Message</span></div>
+    <div class="prose"><p>Q.931 消息由协议鉴别符、呼叫参考、消息类型与若干信息元素组成。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">Q.931 · PROTOCOL DISCRIMINATOR / CALL REF / MESSAGE TYPE / INFORMATION ELEMENTS</div>
+          <div class="diagram-sub">协议鉴别 · 呼叫参考 · 消息类型 · 信息元素</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="pd" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Protocol Discriminator">Proto Disc</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="callRefLen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="Call Ref Length">Ref Len</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="callRef" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Call Reference">Call Reference</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="msgType" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Message Type">Message Type</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ie" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Information Elements">Information Elements</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="ieLen" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="IE Length">IE Length</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>协议鉴别</span><span style="--c:#25808e"><i></i>呼叫参考</span><span style="--c:#74569c"><i></i>消息类型</span><span style="--c:#a57322"><i></i>信息元素</span><span style="--c:#2f7d5b"><i></i>长度</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "pd",
+      "name": "Protocol Discriminator",
+      "zh": "协议鉴别符",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "标识这是 Q.931 呼叫控制消息，值 0x08。",
+      "points": [
+        "0x08",
+        "消息类别"
+      ]
+    },
+    {
+      "key": "callRefLen",
+      "name": "Call Ref Length",
+      "zh": "呼叫参考长度",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "呼叫参考值字段的长度，通常 1 或 2 字节。",
+      "points": [
+        "1 / 2",
+        "长度指示"
+      ]
+    },
+    {
+      "key": "callRef",
+      "name": "Call Reference",
+      "zh": "呼叫参考",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "在本地接口上唯一标识一路呼叫，区分同一链路上的多个并发呼叫。",
+      "points": [
+        "呼叫标识",
+        "多路呼叫"
+      ]
+    },
+    {
+      "key": "msgType",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "消息种类，如 SETUP(0x05)、CONNECT(0x07)、RELEASE(0x4D) 等。",
+      "points": [
+        "SETUP / CONNECT",
+        "呼叫动作"
+      ]
+    },
+    {
+      "key": "ie",
+      "name": "Information Elements",
+      "zh": "信息元素",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#2f7d5b",
+      "desc": "携带具体参数：承载能力、主叫/被叫号码、用户—用户信息（含 fastStart）等。",
+      "points": [
+        "号码/能力",
+        "呼叫参数"
+      ]
+    },
+    {
+      "key": "ieLen",
+      "name": "IE Length",
+      "zh": "元素长度",
+      "bits": "8 bit",
+      "group": "数据",
+      "color": "#8396a9",
+      "desc": "每个信息元素的长度字段，用于分隔多个 IE。",
+      "points": [
+        "字节数",
+        "元素分隔"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="messages">
+      <div class="section-head"><span class="section-num">03</span><h2>主要呼叫消息</h2><span class="section-en">Call Messages</span></div><div class="prose"><p>Q.931 用一组消息完成呼叫的建立与释放。</p></div><table class="addr-table"><thead><tr><th>消息</th><th>方向</th><th>作用</th></tr></thead><tbody><tr><td>SETUP</td><td>主叫→网络</td><td>发起呼叫请求</td></tr><tr><td>CALL PROCEEDING</td><td>网络→主叫</td><td>呼叫正在处理</td></tr><tr><td>ALERTING</td><td>被叫→主叫</td><td>被叫振铃</td></tr><tr><td>CONNECT</td><td>被叫→主叫</td><td>被叫摘机接通</td></tr><tr><td>RELEASE</td><td>任一方</td><td>请求释放呼叫</td></tr></tbody></table></section>
+  <section class="section" id="state">
+      <div class="section-head"><span class="section-num">04</span><h2>呼叫状态机</h2><span class="section-en">Call State</span></div><div class="prose"><p>呼叫在空闲、发起、接通、释放等状态间迁移。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">空闲</span><span class="snames">Null · 无呼叫</span></div><div class="stack-layer is-focus"><span class="slabel">发起</span><span class="snames">Initiated → Call Proceeding</span></div><div class="stack-layer"><span class="slabel">振铃</span><span class="snames">Alerting · 被叫提示</span></div><div class="stack-layer"><span class="slabel">接通</span><span class="snames">Active · 媒体传输</span></div><div class="stack-layer"><span class="slabel">释放</span><span class="snames">Release → Release Complete</span></div></div></section>
+  <section class="section" id="ie">
+      <div class="section-head"><span class="section-num">05</span><h2>信息元素</h2><span class="section-en">Information Elements</span></div><div class="prose"><p>信息元素为呼叫携带 negotiated 参数。</p></div><table class="addr-table"><thead><tr><th>信息元素</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td>Bearer Capability</td><td>业务类型</td><td>64k 语音 / 数据</td></tr><tr><td>Called Party Number</td><td>被叫号码</td><td>E.164 号码</td></tr><tr><td>Calling Party Number</td><td>主叫号码</td><td>主叫识别</td></tr><tr><td>User-User IE</td><td>透明扩展</td><td>H.323 fastStart 数据</td></tr></tbody></table></section>
+  <section class="section" id="role">
+      <div class="section-head"><span class="section-num">06</span><h2>在 H.323 中的角色</h2><span class="section-en">In H.323</span></div><div class="prose"><p>Q.931 被 H.225 承载，完成 VoIP 呼叫的信令交互。</p></div><div class="callout"><b>与 H.225 的关系：</b>H.225.0 定义了两类信令：RAS（与网守交互）与呼叫信令（承载 Q.931）。Q.931 提供呼叫控制的消息与状态机，H.225 提供其在 IP 网络上的承载方式。把 Q.931 当作 H.225 的别名会掩盖这套源自 ISDN 的完整信令体系。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=H.225"><span class="rdot"></span>H.225 · 承载协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=H.323"><span class="rdot"></span>H.323 · 所属框架</a><a class="rel-chip" style="--c:#74569c" href="../#p=H.245"><span class="rdot"></span>H.245 · 配套控制协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=SIP"><span class="rdot"></span>SIP · 另一种呼叫信令</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T Q.931 · ITU-T H.225.0 · RFC 4571</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

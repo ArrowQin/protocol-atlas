@@ -1,0 +1,413 @@
+{
+  "file": "rip.html",
+  "abbr": "RIP",
+  "titleCn": "路由信息协议",
+  "eyebrow": "Routing Information Protocol · RFC 1058",
+  "crumb": "TCP/IP SUITE / LAYER 3 / RIP",
+  "tagline": "最古老的内部网关协议之一。用跳数衡量距离，每 30 秒广播一次路由表，简单但收敛慢。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 1058 / 2453"
+    ],
+    [
+      "发布",
+      "1988 年"
+    ],
+    [
+      "承载",
+      "UDP 端口 520"
+    ],
+    [
+      "最大跳数",
+      "15 · 16 表示不可达"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RIP 是<strong>距离矢量路由协议</strong>：每台路由器定期把自己的整张路由表发给邻居，邻居在此基础上加上一跳的代价，形成自己的路由表。它只关心「到某个网络有几跳」，不知道完整拓扑。",
+      "RIP 用跳数（hop count）作为唯一度量，最大 15 跳，16 跳视为不可达。这个限制让它只能用于小型网络，但实现简单、配置容易，至今仍在教学和简单场景中使用。"
+    ],
+    "callout": {
+      "title": "好消息传得快，坏消息传得慢",
+      "text": "链路故障时，RIP 的坏消息需要逐跳扩散，可能出现路由环路和计数到无穷（count-to-infinity）。触发更新、水平分割、毒性逆转和保持计时器都是为此设计的防护机制。"
+    }
+  },
+  "format": {
+    "title": "RIP 报文格式",
+    "en": "RIP Packet Format",
+    "intro": [
+      "RIP 报文由 4 字节头部加若干 20 字节的路由条目构成。一个报文最多携带 25 条路由（UDP 载荷 512 字节）。"
+    ],
+    "diagramTitle": "RIP HEADER + ROUTE ENTRY",
+    "diagramSub": "头部 4 B · 每条路由 20 B · 最多 25 条",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 2,
+          "color": "#25808e"
+        },
+        {
+          "key": "zero",
+          "name": "Must be zero",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "family",
+          "name": "Address Family",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "tag",
+          "name": "Route Tag",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#8396a9"
+        },
+        {
+          "key": "addr",
+          "name": "IP Address",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "mask",
+          "name": "Subnet Mask",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "next",
+          "name": "Next Hop",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "metric",
+          "name": "Metric",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "命令"
+      },
+      {
+        "color": "#25808e",
+        "label": "版本"
+      },
+      {
+        "color": "#74569c",
+        "label": "路由度量"
+      },
+      {
+        "color": "#a57322",
+        "label": "目的网络"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "下一跳"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留与标签"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "1=Request（请求路由）、2=Response（响应/定期更新）。启动时路由器发 Request 请求邻居的完整路由表。",
+      "points": [
+        "1=请求 · 2=响应",
+        "定期更新用 Response"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "RIPv1=1、RIPv2=2。v2 支持子网掩码、认证与组播更新，v1 只有有类路由。",
+      "points": [
+        "RIPv1 / RIPv2",
+        "v2 改进了掩码与认证"
+      ]
+    },
+    {
+      "key": "zero",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "必须为 0。RIPv2 里这个位置在认证场景下被认证信息占用。",
+      "points": [
+        "通常为 0",
+        "认证时另作他用"
+      ]
+    },
+    {
+      "key": "family",
+      "name": "Address Family",
+      "zh": "地址族标识",
+      "bits": "2 B",
+      "group": "路由条目",
+      "color": "#74569c",
+      "desc": "IP 地址为 2。表示后面地址字段的地址族类型。",
+      "points": [
+        "IP = 2",
+        "预留给其他网络层协议"
+      ]
+    },
+    {
+      "key": "tag",
+      "name": "Route Tag",
+      "zh": "路由标签",
+      "bits": "2 B",
+      "group": "路由条目",
+      "color": "#8396a9",
+      "desc": "RIPv2 新增，用于标记路由来源（如重分发标记），便于路由策略识别。",
+      "points": [
+        "标记路由来源",
+        "用于路由策略匹配"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "IP Address",
+      "zh": "目的网络",
+      "bits": "4 B",
+      "group": "路由条目",
+      "color": "#a57322",
+      "desc": "目的网络的 IP 地址。RIPv1 只能表示有类网络，RIPv2 配合掩码支持无类 CIDR。",
+      "points": [
+        "目的网络地址",
+        "v2 支持 VLSM"
+      ]
+    },
+    {
+      "key": "mask",
+      "name": "Subnet Mask",
+      "zh": "子网掩码",
+      "bits": "4 B",
+      "group": "路由条目",
+      "color": "#a57322",
+      "desc": "RIPv2 新增的子网掩码，让 RIP 支持变长子网掩码（VLSM）与无类域间路由。",
+      "points": [
+        "v2 支持无类路由",
+        "v1 缺失此字段"
+      ]
+    },
+    {
+      "key": "next",
+      "name": "Next Hop",
+      "zh": "下一跳",
+      "bits": "4 B",
+      "group": "路由条目",
+      "color": "#2f7d5b",
+      "desc": "到目的网络应当发给的下一跳路由器。0.0.0.0 表示通告者自己就是下一跳。",
+      "points": [
+        "为 0 表示自己",
+        "避免额外一跳"
+      ]
+    },
+    {
+      "key": "metric",
+      "name": "Metric",
+      "zh": "跳数度量",
+      "bits": "4 B",
+      "group": "路由条目",
+      "color": "#74569c",
+      "desc": "到目的网络的跳数，范围 1–15，16 表示不可达。这是 RIP 唯一的度量方式。",
+      "points": [
+        "1–15 · 16 不可达",
+        "最大 15 跳限制网络规模"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "timer",
+      "num": "03",
+      "title": "四个计时器",
+      "en": "Timers",
+      "intro": [
+        "RIP 用四个计时器维持路由状态：更新计时器（30 秒）、失效计时器（180 秒）、保持计时器（180 秒）、刷新计时器（240 秒）。超时没有更新的路由先标记为可能失效，最终从路由表删除。"
+      ],
+      "table": {
+        "head": [
+          "计时器",
+          "默认值",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Update",
+            "30 秒",
+            "定期发送路由更新"
+          ],
+          [
+            "Invalid",
+            "180 秒",
+            "超时后标记路由失效"
+          ],
+          [
+            "Hold-down",
+            "180 秒",
+            "抑制期间不接受更差路由"
+          ],
+          [
+            "Flush",
+            "240 秒",
+            "超时后删除路由条目"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loop",
+      "num": "04",
+      "title": "环路避免机制",
+      "en": "Loop Prevention",
+      "intro": [
+        "距离矢量协议天然容易产生环路。RIP 用多种机制组合防护：水平分割（不向来源方向回告路由）、毒性逆转（回告但标记 16 跳）、触发更新（变化时立即通告）、保持计时器（抑制期内不接受劣质路由）。"
+      ],
+      "callout": {
+        "title": "计数到无穷仍需限制",
+        "text": "即使有上述机制，复杂拓扑下仍可能出现计数到无穷。RIP 把最大跳数限定为 15，让环路最坏情况下在 16 跳时终止——这是简单性换取规模的典型折中。"
+      }
+    },
+    {
+      "id": "v12",
+      "num": "05",
+      "title": "RIPv1 与 RIPv2",
+      "en": "Version Comparison",
+      "intro": [
+        "RIPv1 用广播 255.255.255.255 更新，报文不含掩码，只支持有类路由；RIPv2 改用组播 224.0.0.9，携带掩码和下一跳，支持 VLSM、CIDR 与 MD5 认证。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "RIPv1",
+          "RIPv2"
+        ],
+        "rows": [
+          [
+            "更新方式",
+            "广播",
+            "组播 224.0.0.9"
+          ],
+          [
+            "子网掩码",
+            "不支持",
+            "支持"
+          ],
+          [
+            "VLSM / CIDR",
+            "不支持",
+            "支持"
+          ],
+          [
+            "认证",
+            "无",
+            "简单口令 / MD5"
+          ],
+          [
+            "下一跳字段",
+            "无",
+            "有"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "RIP 封装在 UDP 数据报中，使用端口 520。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · RIP",
+          "names": "RIP 报文 ← 当前协议 · UDP 520"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP · 端口 520"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 组播 224.0.0.9"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "OSPF",
+      "label": "OSPF · 链路状态路由",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "EIGRP",
+      "label": "EIGRP · 高级距离矢量",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 域间路由",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 1058 · RFC 2453"
+}

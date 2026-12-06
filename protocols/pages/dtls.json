@@ -1,0 +1,385 @@
+{
+  "file": "dtls.html",
+  "abbr": "DTLS",
+  "titleCn": "数据报传输层安全",
+  "eyebrow": "Datagram Transport Layer Security · RFC 6347",
+  "crumb": "VPN / LAYER 6 / DTLS",
+  "tagline": "为 UDP 量身打造的安全协议，在不可靠的数据报链路上提供与 TLS 相当的机密性与完整性。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层"
+    ],
+    [
+      "标准",
+      "RFC 6347 (1.2) / RFC 9147 (1.3)"
+    ],
+    [
+      "传输层",
+      "UDP"
+    ],
+    [
+      "对应协议",
+      "TLS"
+    ],
+    [
+      "典型应用",
+      "CoAP / WebRTC / VPN"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DTLS 是 TLS 在数据报环境下的对应版本。TLS 依赖 TCP 的可靠、有序交付，UDP 却会丢包与乱序，因此 DTLS 在记录层加入显式的 epoch 与序列号，在握手层加入超时重传、分片重组与无状态 Cookie，以适应不可靠链路。",
+      "DTLS 与同版本 TLS 提供同等的安全强度：握手协商密钥、证书认证、记录加密与消息认证。它广泛用于 IoT（CoAP over UDP）、实时通信（WebRTC 的 SRTP 密钥协商）以及 OpenVPN 等 VPN 的数据通道。"
+    ],
+    "callout": {
+      "title": "为什么从 TLS 页拆出",
+      "text": "虽然 DTLS 复用 TLS 的握手消息与密码套件，但它的记录头多了 epoch 与 48 位序列号，握手有独立的重传与 Cookie 机制，且直接跑在 UDP 上。这些差异是协议行为层面的，不能仅当作 TLS 的一个别名。"
+    }
+  },
+  "format": {
+    "title": "DTLS 记录头",
+    "en": "DTLS Record Header",
+    "intro": [
+      "与 TLS 记录头相比，DTLS 在版本与长度之间插入了 epoch 与序列号，用于抗重放与乱序重组。"
+    ],
+    "diagramTitle": "DTLS RECORD · TYPE / VERSION / EPOCH / SEQ / LENGTH",
+    "diagramSub": "内容类型 · 版本 · 纪元 · 序列号 · 长度",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "内容类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "版本"
+      },
+      {
+        "color": "#74569c",
+        "label": "纪元"
+      },
+      {
+        "color": "#a57322",
+        "label": "序列号"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "长度"
+      },
+      {
+        "color": "#8396a9",
+        "label": "密文"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "ctype",
+          "name": "Content Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "version",
+          "name": "Version",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "epoch",
+          "name": "Epoch",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "48 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "fragment",
+          "name": "Fragment",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "ctype",
+      "name": "Content Type",
+      "zh": "内容类型",
+      "bits": "8 bit",
+      "group": "记录头",
+      "color": "#1f639e",
+      "desc": "记录承载的类型：20 ChangeCipherSpec、21 Alert、22 Handshake、23 Application Data。",
+      "points": [
+        "20–23",
+        "记录类型"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#25808e",
+      "desc": "协议版本，DTLS 1.2 记录层为 0xFEFT (254,253)，握手体中携带真实版本。",
+      "points": [
+        "0xFEFT",
+        "记录版本"
+      ]
+    },
+    {
+      "key": "epoch",
+      "name": "Epoch",
+      "zh": "纪元",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#74569c",
+      "desc": "每完成一次密钥变更递增，与序列号共同构成记录序号，区分不同密码上下文。",
+      "points": [
+        "密钥代数",
+        "抗重放"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "48 bit",
+      "group": "记录头",
+      "color": "#a57322",
+      "desc": "记录序号，配合 epoch 检测重放并排序乱序到达的记录；TLS 中该序号是隐式的，DTLS 必须显式携带。",
+      "points": [
+        "48 bit",
+        "乱序重组"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#2f7d5b",
+      "desc": "Fragment 的字节长度。",
+      "points": [
+        "字节数",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "fragment",
+      "name": "Fragment",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "加密后的握手消息或应用数据；握手消息可跨多个记录分片传输。",
+      "points": [
+        "密文 / 握手",
+        "可分片"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "diff",
+      "num": "03",
+      "title": "DTLS 与 TLS 的关键差异",
+      "en": "DTLS vs TLS",
+      "intro": [
+        "为了在 UDP 上工作，DTLS 对 TLS 做了几处针对数据报的调整。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "TLS (TCP)",
+          "DTLS (UDP)"
+        ],
+        "rows": [
+          [
+            "记录序号",
+            "隐式维护",
+            "显式携带 epoch + 序列号"
+          ],
+          [
+            "丢包处理",
+            "TCP 重传",
+            "握手定时器 + 重传"
+          ],
+          [
+            "乱序",
+            "TCP 保证有序",
+            "序列号重组 + 抗重放窗口"
+          ],
+          [
+            "握手消息",
+            "可很长",
+            "分片 + 重组"
+          ],
+          [
+            "防放大攻击",
+            "不需要",
+            "HelloVerifyRequest Cookie"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cookie",
+      "num": "04",
+      "title": "无状态 Cookie 防放大",
+      "en": "Stateless Cookie",
+      "intro": [
+        "UDP 无连接，攻击者可伪造源地址发起握手，把响应放大到无辜主机。"
+      ],
+      "callout": {
+        "title": "HelloVerifyRequest 的作用",
+        "text": "服务器收到 ClientHello 后不立即分配状态，而是回一个带 Cookie 的 HelloVerifyRequest。客户端必须带着这个 Cookie 再次请求，服务器才继续握手。只有能收到响应的真实源地址才能通过，从而阻断地址伪造的放大攻击。"
+      },
+      "table": {
+        "head": [
+          "步骤",
+          "消息",
+          "说明"
+        ],
+        "rows": [
+          [
+            "1",
+            "ClientHello（无 Cookie）",
+            "客户端发起"
+          ],
+          [
+            "2",
+            "HelloVerifyRequest + Cookie",
+            "服务器不建状态"
+          ],
+          [
+            "3",
+            "ClientHello（带 Cookie）",
+            "证明源地址可达"
+          ],
+          [
+            "4",
+            "ServerHello …",
+            "进入正常握手"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "retransmit",
+      "num": "05",
+      "title": "丢包重传与抗重放",
+      "en": "Retransmission & Anti-replay",
+      "intro": [
+        "DTLS 用定时器与滑动窗口弥补 UDP 的不可靠。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "做法"
+        ],
+        "rows": [
+          [
+            "握手重传",
+            "每个 flight 启动定时器，超时重发整组消息"
+          ],
+          [
+            "序号递增",
+            "重传消息使用新序列号，避免被当成重复"
+          ],
+          [
+            "抗重放窗口",
+            "接收端维护滑动窗口，丢弃旧/重复记录"
+          ],
+          [
+            "分片重组",
+            "按 message_seq + fragment 偏移拼接"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "apps",
+      "num": "06",
+      "title": "典型应用",
+      "en": "Use Cases",
+      "intro": [
+        "DTLS 在需要加密但又依赖 UDP 的场景中不可替代。"
+      ],
+      "table": {
+        "head": [
+          "场景",
+          "用法"
+        ],
+        "rows": [
+          [
+            "CoAP",
+            "IoT 受限设备的 REST 协议，加密即 DTLS"
+          ],
+          [
+            "WebRTC",
+            "为 SRTP 媒体流协商密钥（DTLS-SRTP）"
+          ],
+          [
+            "OpenVPN",
+            "UDP 模式下的数据通道加密"
+          ],
+          [
+            "QUIC 之前",
+            "部分实时协议用 DTLS 保护数据报"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "TLS",
+      "label": "TLS · TCP 上的对应版本",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · IoT 应用",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SRTP",
+      "label": "SRTP · 媒体加密",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 6347 (DTLS 1.2) · RFC 9147 (DTLS 1.3)"
+}

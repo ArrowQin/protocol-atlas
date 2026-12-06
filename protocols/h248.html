@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H.248 · Megaco 媒体网关控制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 7 / H.248</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Megaco / H.248 · RFC 3525 · ITU-T H.248</div>
+      <h1>H.248 <span>Megaco 媒体网关控制</span></h1>
+      <p class="hero-tagline">MGCP 的后继，用上下文与终止点模型统一描述媒体网关连接，支持文本与二进制两种编码。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 网关控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3525 / ITU-T H.248</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP / TCP（3525 等）</dd></div><div class="fact-row"><dt>编码</dt><dd>文本 / ASN.1 BER</dd></div><div class="fact-row"><dt>模型</dt><dd>Context + Termination</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>H.248（又称 Megaco）是 IETF 与 ITU-T 联合制定的媒体网关控制协议，用于媒体网关控制器（MGC）控制媒体网关（MG）。它是 MGCP 的演进，抽象更通用、能力更完整。</p><p>核心模型是“上下文（Context）”与“终止点（Termination）”：终止点是媒体流的源或宿（如一个时隙或一个 RTP 流），上下文是一组终止点的关联关系。通过对终止点执行 Add / Subtract / Modify 等命令，控制器精确操控媒体连接。</p></div><div class="callout"><b>为什么从 SIP 页拆出：</b>H.248 是 MGC 与 MG 之间的网关控制协议，用事务—上下文—命令的层次结构与专有编码；SIP 是端到端用户信令。二者角色、报文结构与交互模型都不同，仅同属 VoIP 领域。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>H.248 事务与命令</h2><span class="section-en">H.248 Transaction</span></div>
+    <div class="prose"><p>一个事务包含事务 ID 与若干动作（Action），每个动作针对一个上下文执行命令。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">H.248 TRANSACTION · TXID / CONTEXT / COMMAND / TERMINATION</div>
+          <div class="diagram-sub">事务号 · 上下文 · 命令 · 终止点</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="txid" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="ctxid" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Context ID">Context ID</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Command">Command</span><span class="fbits" title="枚举">枚举</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="termid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Termination ID">Termination ID</span><span class="fbits" title="标识">标识</span></div><div class="bit" data-field="desc" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#2f7d5b"><span class="fname" title="Descriptors">Descriptors</span><span class="fbits" title="ASN.1/文本">ASN.1/文本</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>事务</span><span style="--c:#25808e"><i></i>上下文</span><span style="--c:#74569c"><i></i>命令</span><span style="--c:#a57322"><i></i>终止点</span><span style="--c:#2f7d5b"><i></i>描述符</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "txid",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "整数",
+      "group": "事务",
+      "color": "#1f639e",
+      "desc": "事务 ID，命令与应答配对；事务可包含多个 Action，一次下发多个上下文的操作。",
+      "points": [
+        "整数",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "ctxid",
+      "name": "Context ID",
+      "zh": "上下文标识",
+      "bits": "整数",
+      "group": "动作",
+      "color": "#25808e",
+      "desc": "上下文 ID，标识一组被关联的终止点；特殊值 ALL / CHOOSE 用于批量操作。",
+      "points": [
+        "整数 / ALL",
+        "媒体关联组"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "枚举",
+      "group": "动作",
+      "color": "#74569c",
+      "desc": "命令类型：Add 加入终止点、Subtract 移除、Modify 修改、Move 移动、AuditValue 查询值、AuditCapabilities 查询能力、Notify 通知。",
+      "points": [
+        "Add / Subtract / Modify",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "termid",
+      "name": "Termination ID",
+      "zh": "终止点标识",
+      "bits": "标识",
+      "group": "动作",
+      "color": "#a57322",
+      "desc": "终止点 ID，标识媒体流的源或宿，如物理时隙或 RTP 流。",
+      "points": [
+        "终止点 ID",
+        "媒体端点"
+      ]
+    },
+    {
+      "key": "desc",
+      "name": "Descriptors",
+      "zh": "描述符",
+      "bits": "ASN.1/文本",
+      "group": "动作",
+      "color": "#2f7d5b",
+      "desc": "描述符携带命令的细节参数，如 Media（媒体）、Modem、Events、Signals、DigitMap 等。",
+      "points": [
+        "Media / Events / Signals",
+        "参数集合"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>上下文与终止点</h2><span class="section-en">Context &amp; Termination</span></div><div class="prose"><p>H.248 用两个核心抽象统一描述媒体连接。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>Termination</td><td>媒体流的源或宿</td><td>一个 RTP 流 / 一个 PSTN 时隙</td></tr><tr><td>Context</td><td>终止点之间的关联</td><td>一次通话把两个终止点放入同一上下文</td></tr><tr><td>Null Context</td><td>未关联的终止点</td><td>等待加入连接的空闲端点</td></tr><tr><td>Descriptor</td><td>命令的详细参数</td><td>Media 描述编解码与地址</td></tr></tbody></table></section>
+  <section class="section" id="cmd">
+      <div class="section-head"><span class="section-num">04</span><h2>命令集</h2><span class="section-en">Commands</span></div><div class="prose"><p>控制器用一组命令操纵上下文内的终止点。</p></div><table class="addr-table"><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td>Add</td><td>向上下文加入终止点</td></tr><tr><td>Subtract</td><td>从上下文移除终止点</td></tr><tr><td>Modify</td><td>修改终止点属性/事件</td></tr><tr><td>Move</td><td>把终止点移到另一上下文</td></tr><tr><td>Notify</td><td>网关上报事件</td></tr><tr><td>AuditValue / AuditCapabilities</td><td>查询当前值 / 能力</td></tr></tbody></table></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">05</span><h2>两种编码</h2><span class="section-en">Encodings</span></div><div class="prose"><p>H.248 同时定义文本与二进制编码，适应不同实现。</p></div><div class="callout"><b>文本还是二进制：</b>文本编码（文本形式的命令与描述符）可读、易调试，适合控制面路径带宽充足的设备间通信；ASN.1 BER 二进制编码紧凑，适合资源受限或大批量网关场景。两者语义等价。</div><table class="addr-table"><thead><tr><th>编码</th><th>特点</th><th>适用</th></tr></thead><tbody><tr><td>文本</td><td>可读、易调试</td><td>开发调试、带宽充足</td></tr><tr><td>ASN.1 BER</td><td>紧凑、解析快</td><td>大规模部署、受限设备</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=MGCP"><span class="rdot"></span>MGCP · 前身协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=H.323"><span class="rdot"></span>H.323 · 另一套 VoIP 体系</a><a class="rel-chip" style="--c:#74569c" href="../#p=SIP"><span class="rdot"></span>SIP · 用户信令</a><a class="rel-chip" style="--c:#a57322" href="../#p=SDP"><span class="rdot"></span>SDP · 媒体描述</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3525 · ITU-T H.248.1</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

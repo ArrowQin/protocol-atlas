@@ -1,0 +1,393 @@
+{
+  "file": "fins.html",
+  "abbr": "FINS",
+  "titleCn": "FINS 工厂网络服务协议",
+  "eyebrow": "Factory Interface Network Service · OMRON",
+  "crumb": "ICS / FIELDBUS FAMILY / FINS",
+  "tagline": "欧姆龙 PLC 的网络通信协议。读写内存、监控节点，串起工厂设备。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 工业"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "厂商",
+      "OMRON"
+    ],
+    [
+      "承载",
+      "UDP 9600 / TCP 9600"
+    ],
+    [
+      "网络",
+      "FINS 网络 · 以太网"
+    ],
+    [
+      "用途",
+      "PLC 内存读写"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "FINS（Factory Interface Network Service）是欧姆龙为其 PLC 与上位机设计的通信协议。它支持读写 PLC 的内存区（DM、CIO、HR、WR 等）、控制运行状态、读取节点状态，是欧姆龙工业自动化生态的通信基础。",
+      "FINS 报文由 FINS 头（含源/目的节点地址、指令、响应码）与命令体组成。它既能跑在欧姆龙专有的 FINS 网络上，也能封装在 UDP/TCP 里跑在以太网上（FINS over Ethernet）。"
+    ],
+    "callout": {
+      "title": "节点地址需要路由",
+      "text": "FINS 用网络号、节点号、单元号三级地址定位目标。跨以太网与 FINS 网络时，需配置网关（如以太网单元）做地址转换，源/目的地址在 FINS 头中逐跳传递。"
+    }
+  },
+  "format": {
+    "title": "FINS 报文格式",
+    "en": "FINS Message Format",
+    "intro": [
+      "FINS 报文由 12 字节头部与命令/响应体组成，头部含地址、控制与服务信息。"
+    ],
+    "diagramTitle": "FINS MESSAGE",
+    "diagramSub": "UDP/TCP 9600 · FINS 头 12 B",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "srcaddr",
+          "name": "源地址",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dstaddr",
+          "name": "目的地址",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "srcunit",
+          "name": "源单元",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "dstunit",
+          "name": "目的单元",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "sid",
+          "name": "服务 ID",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "rc",
+          "name": "响应码",
+          "bits": "2 B",
+          "span": 5,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "cmd",
+          "name": "命令码",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "body",
+          "name": "命令体",
+          "bits": "变长",
+          "span": 12,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "节点地址"
+      },
+      {
+        "color": "#25808e",
+        "label": "单元号"
+      },
+      {
+        "color": "#74569c",
+        "label": "服务标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "响应状态"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "命令码"
+      },
+      {
+        "color": "#8396a9",
+        "label": "命令数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "srcaddr",
+      "name": "Source Addr",
+      "zh": "源地址",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#1f639e",
+      "desc": "源节点地址（网络号 + 节点号），标识请求来源。",
+      "points": [
+        "标识发送节点",
+        "用于响应回送"
+      ]
+    },
+    {
+      "key": "dstaddr",
+      "name": "Dest Addr",
+      "zh": "目的地址",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#1f639e",
+      "desc": "目的节点地址，标识目标 PLC。",
+      "points": [
+        "标识目标节点",
+        "跨网需网关路由"
+      ]
+    },
+    {
+      "key": "srcunit",
+      "name": "Source Unit",
+      "zh": "源单元号",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#25808e",
+      "desc": "源单元编号，区分同一节点上的多个 CPU 或通信单元。",
+      "points": [
+        "单元标识",
+        "多 CPU 场景"
+      ]
+    },
+    {
+      "key": "dstunit",
+      "name": "Dest Unit",
+      "zh": "目的单元号",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#25808e",
+      "desc": "目的单元编号，标识报文要送达的目标 CPU 或网络单元。在欧姆龙 PLC 体系中通常指向 CPU 单元，配合目的节点与目的网络完成寻址。",
+      "points": [
+        "目标单元",
+        "通常为 CPU 单元"
+      ]
+    },
+    {
+      "key": "sid",
+      "name": "Service ID",
+      "zh": "服务 ID",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#74569c",
+      "desc": "服务标识符，用于匹配请求与响应（并发时区分）。",
+      "points": [
+        "请求响应配对",
+        "类似事务 ID"
+      ]
+    },
+    {
+      "key": "rc",
+      "name": "Response Code",
+      "zh": "响应码",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#a57322",
+      "desc": "响应状态：0x0000 表示成功，其他值表示错误类型（如 0x0401=非法地址）。请求报文中为 0。",
+      "points": [
+        "0 = 成功",
+        "错误诊断依据"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Code",
+      "zh": "命令码",
+      "bits": "2 B",
+      "group": "命令体",
+      "color": "#2f7d5b",
+      "desc": "主命令与子命令组合：0x0101=读内存区、0x0102=写内存区、0x0401=读 CPU 状态、0x2801=改变运行模式。",
+      "points": [
+        "0x0101 读 · 0x0102 写",
+        "决定操作类型"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Command Body",
+      "zh": "命令体",
+      "bits": "变长",
+      "group": "命令体",
+      "color": "#8396a9",
+      "desc": "命令的具体参数：内存区代码、起始地址、数量与读写数据。",
+      "points": [
+        "地址 + 数据",
+        "实际数据载荷"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "memory",
+      "num": "03",
+      "title": "内存区寻址",
+      "en": "Memory Areas",
+      "intro": [
+        "FINS 用区域代码标识 PLC 内不同的内存区：CIO（00）、WR（37）、HR（82）、AR（80）、DM（82/用 D 区）、EM 等。命令体指定区域代码、起始字地址与读取字数。"
+      ],
+      "table": {
+        "head": [
+          "区域",
+          "代码",
+          "用途"
+        ],
+        "rows": [
+          [
+            "CIO",
+            "00",
+            "输入输出映像"
+          ],
+          [
+            "WR",
+            "37",
+            "内部辅助继电器"
+          ],
+          [
+            "HR",
+            "82",
+            "保持继电器"
+          ],
+          [
+            "DM",
+            "82 (D)",
+            "数据存储器"
+          ],
+          [
+            "AR",
+            "80",
+            "特殊辅助继电器"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transport",
+      "num": "04",
+      "title": "承载方式",
+      "en": "FINS over Ethernet",
+      "intro": [
+        "FINS 可跑在多种载体上：欧姆龙专有 FINS 网络、以太网（UDP/TCP 9600）、串行链路。以太网上用 UDP 时效率高但无确认，用 TCP 时可靠但要处理粘包。"
+      ],
+      "callout": {
+        "title": "UDP 模式需自己做超时重传",
+        "text": "FINS over UDP 依靠服务 ID（SID）匹配请求与响应。若超时未收到响应，上位机需自行重发。TCP 模式则由传输层保证可靠，更适合大数据量场景。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 S7comm 对比",
+      "en": "FINS vs S7comm",
+      "intro": [
+        "FINS 与 S7comm 是两大 PLC 厂商各自的专有协议：欧姆龙用 FINS，西门子用 S7comm。功能类似（内存读写、状态监控），但报文格式、端口与寻址模型完全不同。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "FINS",
+          "S7comm"
+        ],
+        "rows": [
+          [
+            "厂商",
+            "OMRON",
+            "Siemens"
+          ],
+          [
+            "端口",
+            "UDP/TCP 9600",
+            "TCP 102"
+          ],
+          [
+            "封装",
+            "FINS 头直接封装",
+            "TPKT + COTP"
+          ],
+          [
+            "寻址",
+            "区域码 + 字地址",
+            "区域 + 字节/位"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "FINS 可封装在 UDP 或 TCP 中。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · FINS",
+          "names": "FINS 头 + 命令 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP / TCP · 端口 9600"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 工厂以太网"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 工业以太网对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "S7comm",
+      "label": "S7comm · 西门子同类协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 工业以太网",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "OMRON FINS Protocol · Network Manual"
+}

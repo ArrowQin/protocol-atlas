@@ -1,0 +1,381 @@
+{
+  "file": "mdns.html",
+  "abbr": "mDNS",
+  "titleCn": "多播 DNS",
+  "eyebrow": "Multicast DNS · RFC 6762",
+  "crumb": "TCP/IP / LAYER 7 / mDNS",
+  "tagline": "在局域网内用组播做零配置主机名解析，无需中心 DNS 服务器即可互相发现。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 名称解析"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 6762"
+    ],
+    [
+      "地址",
+      "224.0.0.251 / IPv6 ff02::fb"
+    ],
+    [
+      "端口",
+      "UDP 5353"
+    ],
+    [
+      "配合",
+      "DNS-SD"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "mDNS 让局域网设备在没有 DNS 服务器时也能互相解析主机名。它复用 DNS 报文格式，但把查询发到组播地址 224.0.0.251（UDP 5353），持有该名字的设备直接组播回应，从而实现零配置发现。",
+      "典型应用是 Bonjour/Avahi 服务发现：设备宣告自己的实例、服务类型与端口，其他设备通过 DNS-SD 浏览可用服务。mDNS 使用 .local 专用域，并通过冲突检测、缓存与抑制重复查询控制组播开销。"
+    ],
+    "callout": {
+      "title": "为什么从 DNS 页拆出",
+      "text": "mDNS 虽复用 DNS 报文格式，但它是无服务器的组播协议，定义了独立的组播地址、端口、.local 域语义、冲突检测与查询抑制机制，配套 DNS-SD 服务发现。运行模式与中心化的 DNS 完全不同，值得单独成页。"
+    }
+  },
+  "format": {
+    "title": "mDNS 查询报文",
+    "en": "mDNS Query",
+    "intro": [
+      "mDNS 沿用 DNS 报文头部与 Question 结构，但通过组播地址发送，并用特殊标志位表达意图。"
+    ],
+    "diagramTitle": "MDNS QUERY · ID / FLAGS / QDCOUNT / QUESTION (NAME / TYPE / CLASS)",
+    "diagramSub": "事务 ID · 标志 · 计数 · 查询项",
+    "maxBits": 48,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "事务 ID"
+      },
+      {
+        "color": "#25808e",
+        "label": "标志"
+      },
+      {
+        "color": "#74569c",
+        "label": "计数"
+      },
+      {
+        "color": "#a57322",
+        "label": "查询名"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "类型"
+      },
+      {
+        "color": "#8396a9",
+        "label": "类"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "id",
+          "name": "ID",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "counts",
+          "name": "Counts",
+          "bits": "32 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "qname",
+          "name": "QNAME",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "qtype",
+          "name": "QTYPE",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "qclass",
+          "name": "QCLASS",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "id",
+      "name": "ID",
+      "zh": "事务 ID",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "mDNS 查询通常置 0（与传统 DNS 用随机 ID 匹配不同，靠组播与名字匹配）。",
+      "points": [
+        "通常 0",
+        "事务标识"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "mDNS 中兼作意图标志，如缓存刷新位（QU）与unicast-response 位。",
+      "points": [
+        "0x0000",
+        "查询意图"
+      ]
+    },
+    {
+      "key": "counts",
+      "name": "Counts",
+      "zh": "计数",
+      "bits": "32 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "QD/AN/NS/AR 四段计数，指明各类资源记录数量。",
+      "points": [
+        "段计数",
+        "结构说明"
+      ]
+    },
+    {
+      "key": "qname",
+      "name": "QNAME",
+      "zh": "查询名",
+      "bits": "变长",
+      "group": "查询",
+      "color": "#a57322",
+      "desc": "要解析的主机名，mDNS 中以 .local 结尾，如 printer.local。",
+      "points": [
+        "*.local",
+        "本地名称"
+      ]
+    },
+    {
+      "key": "qtype",
+      "name": "QTYPE",
+      "zh": "查询类型",
+      "bits": "16 bit",
+      "group": "查询",
+      "color": "#2f7d5b",
+      "desc": "记录类型，如 A、AAAA、SRV、TXT、PTR（服务发现常用）。",
+      "points": [
+        "A / SRV / PTR",
+        "记录类型"
+      ]
+    },
+    {
+      "key": "qclass",
+      "name": "QCLASS",
+      "zh": "查询类",
+      "bits": "16 bit",
+      "group": "查询",
+      "color": "#8396a9",
+      "desc": "通常为 IN；最高位用作 unicast-response 标志，指示对方单播回应。",
+      "points": [
+        "IN",
+        "类别/标志"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "zero",
+      "num": "03",
+      "title": "零配置解析流程",
+      "en": "Zero-Conf Resolution",
+      "intro": [
+        "设备加入网络后即可用 .local 名字互相访问，无需服务器。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "行为",
+          "说明"
+        ],
+        "rows": [
+          [
+            "1",
+            "主机组播查询",
+            "向 224.0.0.251:5353 问 *.local"
+          ],
+          [
+            "2",
+            "持有者组播回应",
+            "所有同网段主机都能听到"
+          ],
+          [
+            "3",
+            "其他主机缓存",
+            "按 TTL 缓存应答记录"
+          ],
+          [
+            "4",
+            "冲突检测",
+            "宣告前探测名字是否已被占用"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dnssd",
+      "num": "04",
+      "title": "与 DNS-SD 配合",
+      "en": "DNS-SD",
+      "intro": [
+        "DNS-SD 用标准 DNS 记录类型实现服务发现，常与 mDNS 组合。"
+      ],
+      "table": {
+        "head": [
+          "记录",
+          "作用",
+          "示例"
+        ],
+        "rows": [
+          [
+            "PTR",
+            "枚举服务实例",
+            "_http._tcp.local"
+          ],
+          [
+            "SRV",
+            "定位主机与端口",
+            "实例 → host:port"
+          ],
+          [
+            "TXT",
+            "附加元数据",
+            "路径、版本等键值为"
+          ],
+          [
+            "A/AAAA",
+            "解析主机 IP",
+            "host → IP 地址"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ctrl",
+      "num": "05",
+      "title": "报文与流量控制",
+      "en": "Traffic Control",
+      "intro": [
+        "mDNS 用多种机制抑制组播风暴。"
+      ],
+      "stack": [
+        {
+          "label": "传输",
+          "names": "UDP 5353 组播",
+          "focus": true
+        },
+        {
+          "label": "地址",
+          "names": "IPv4 224.0.0.251 / IPv6 ff02::fb"
+        },
+        {
+          "label": "抑制",
+          "names": "重复查询抑制、随机退避"
+        },
+        {
+          "label": "缓存",
+          "names": "按 TTL 缓存，减少重复查询"
+        },
+        {
+          "label": "域",
+          "names": ".local 专用后缀"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 DNS 的差异",
+      "en": "vs DNS",
+      "intro": [
+        "mDNS 与 DNS 共享报文格式，但运行方式截然不同。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "mDNS",
+          "DNS"
+        ],
+        "rows": [
+          [
+            "服务器",
+            "无中心服务器",
+            "层级式 DNS 服务器"
+          ],
+          [
+            "通信",
+            "组播",
+            "单播查询"
+          ],
+          [
+            "范围",
+            "本地链路",
+            "全球互联网"
+          ],
+          [
+            "域名",
+            ".local",
+            "常规域名"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "DNS",
+      "label": "DNS · 共享报文格式",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 传输协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 组播地址",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SNMP",
+      "label": "SNMP · 另一种管理协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 6762 · RFC 6763 · RFC 1035"
+}

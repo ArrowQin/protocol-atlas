@@ -480,14 +480,6 @@
     $('#zoomOut').addEventListener('click', () => setZoom(zoom - .1));
     $('#zoomReset').addEventListener('click', () => setZoom(1));
 
-    // 主题
-    $('#themeToggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      const next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      $('#themeToggle').setAttribute('aria-label', next === 'dark' ? '切换到浅色' : '切换到深色');
-    });
-
     // 节点交互（事件委托）
     grid.addEventListener('mouseover', e => {
       const el = e.target.closest('.node');

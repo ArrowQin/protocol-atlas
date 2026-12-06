@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TN5250 · Telnet 5250 仿真 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / LAYER 7 / TN5250</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">TN5250 · RFC 2877</div>
+      <h1>TN5250 <span>Telnet 5250 仿真</span></h1>
+      <p class="hero-tagline">通过 Telnet 访问 IBM AS/400 的 5250 终端，把字符流映射为 5250 数据流的终端仿真协议。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM · 终端仿真</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2877</dd></div><div class="fact-row"><dt>承载</dt><dd>Telnet (TCP 23)</dd></div><div class="fact-row"><dt>目标</dt><dd>AS/400 · iSeries</dd></div><div class="fact-row"><dt>终端类型</dt><dd>5250</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>TN5250 是访问 IBM AS/400（iSeries）系统的终端仿真协议。它经由 Telnet 建立连接，通过 Telnet 选项协商（如终端类型 TN5250）进入 5250 数据流模式，把本地键盘与屏幕映射为 IBM 5250 终端的字段格式化显示。</p><p>与 TN3270（面向大型机 3270 终端）类似，TN5250 面向 5250 终端，但两者的控制码、数据格式与屏幕模型不同。5250 使用数据流的字段属性与 7 位 EBCDIC 字符，仿真器负责在 ASCII 终端与 EBCDIC 主机之间转换。</p></div><div class="callout"><b>为什么从 TN3270 页拆出：</b>TN3270 仿真 3270 终端（大型机 z/OS），TN5250 仿真 5250 终端（AS/400），两者字节序、控制码与屏幕处理模型不同，对应不同的 IBM 平台与 RFC（1041 vs 2877）。只是名字与用途相似，属于两个独立的终端仿真协议。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>TN5250 数据流</h2><span class="section-en">TN5250 Data Stream</span></div>
+    <div class="prose"><p>TN5250 在 Telnet 连接上传输 5250 数据流，含 EBCDIC 字符与 5250 控制码。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TN5250 · TELNET HEADER + 5250 CTRL / FIELD ATTRIBUTE / EBCDIC DATA</div>
+          <div class="diagram-sub">Telnet 封装 · 控制码 · 字段属性 · EBCDIC 数据</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="iac" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="IAC / TN5250">IAC / TN5250</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="5250 Control">5250 Control</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="attr" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Field Attribute">Field Attribute</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="EBCDIC Data">EBCDIC Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="neg" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="Telnet 选项协商">Telnet 选项协商</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>Telnet</span><span style="--c:#25808e"><i></i>控制码</span><span style="--c:#74569c"><i></i>字段属性</span><span style="--c:#a57322"><i></i>数据</span><span style="--c:#2f7d5b"><i></i>协商</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "iac",
+      "name": "IAC / TN5250",
+      "zh": "转义封装",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "通过 Telnet 的 IAC 机制协商终端类型 TN5250，进入 5250 数据流模式。",
+      "points": [
+        "IAC 0xFF",
+        "模式切换"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "5250 Control",
+      "zh": "控制码",
+      "bits": "8 bit",
+      "group": "控制",
+      "color": "#25808e",
+      "desc": "5250 数据流控制字符，如写屏幕、清屏、光标定位与字段格式化命令。",
+      "points": [
+        "W / NL 等",
+        "屏幕控制"
+      ]
+    },
+    {
+      "key": "attr",
+      "name": "Field Attribute",
+      "zh": "字段属性",
+      "bits": "8 bit",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "描述屏幕字段的属性：可输入/仅显示、高亮、颜色、校验等。",
+      "points": [
+        "字段属性",
+        "显示格式"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "EBCDIC Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "屏幕字段内容，用 7 位 EBCDIC 编码，仿真器需转换为本地字符集。",
+      "points": [
+        "EBCDIC",
+        "屏幕内容"
+      ]
+    },
+    {
+      "key": "neg",
+      "name": "Telnet 选项协商",
+      "zh": "选项协商",
+      "bits": "变长",
+      "group": "协商",
+      "color": "#2f7d5b",
+      "desc": "协商终端类型（TERMINAL-TYPE = TN5250）、二进制模式等参数。",
+      "points": [
+        "终端类型",
+        "会话协商"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>连接与协商</h2><span class="section-en">Connection Flow</span></div><div class="prose"><p>TN5250 先建立 Telnet 连接，再协商进入 5250 模式。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>交互</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>TCP 连接到端口 23</td><td>建立 Telnet 会话</td></tr><tr><td>2</td><td>协商 TERMINAL-TYPE=TN5250</td><td>告知对端终端类型</td></tr><tr><td>3</td><td>协商二进制/ suppression</td><td>避免数据被 Telnet 改写</td></tr><tr><td>4</td><td>开始 5250 数据流</td><td>屏幕与键盘交互</td></tr></tbody></table></section>
+  <section class="section" id="data">
+      <div class="section-head"><span class="section-num">04</span><h2>5250 数据流与 EBCDIC</h2><span class="section-en">Data Stream</span></div><div class="prose"><p>5250 用字段化屏幕与 EBCDIC 字符，与 ASCII 终端不同。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>TN5250</th><th>普通终端</th></tr></thead><tbody><tr><td>字符编码</td><td>7 位 EBCDIC</td><td>ASCII / UTF-8</td></tr><tr><td>屏幕模型</td><td>字段属性 + 格式化</td><td>裸字符流</td></tr><tr><td>主机</td><td>AS/400 iSeries</td><td>Unix / Linux</td></tr><tr><td>仿真</td><td>需 5250 仿真器</td><td>通用终端即可</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">05</span><h2>协议栈</h2><span class="section-en">Protocol Stack</span></div><div class="prose"><p>TN5250 是承载在 Telnet 之上的应用层仿真。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">应用</span><span class="snames">5250 屏幕仿真 / EBCDIC 转换</span></div><div class="stack-layer is-focus"><span class="slabel">仿真</span><span class="snames">TN5250 数据流（本页）</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">Telnet · 选项协商 + 字节流</span></div><div class="stack-layer"><span class="slabel">传输</span><span class="snames">TCP · 端口 23</span></div><div class="stack-layer"><span class="slabel">主机</span><span class="snames">IBM AS/400 · iSeries</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 TN3270 对比</h2><span class="section-en">vs TN3270</span></div><div class="prose"><p>两种终端仿真面向不同 IBM 平台。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>TN3270</th><th>TN5250</th></tr></thead><tbody><tr><td>目标主机</td><td>z/OS 大型机</td><td>AS/400 / iSeries</td></tr><tr><td>终端类型</td><td>3270</td><td>5250</td></tr><tr><td>标准</td><td>RFC 1041 / 1576</td><td>RFC 2877</td></tr><tr><td>屏幕模型</td><td>3270 字段</td><td>5250 字段</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=TN3270"><span class="rdot"></span>TN3270 · 另一种 IBM 终端仿真</a><a class="rel-chip" style="--c:#25808e" href="../#p=Telnet"><span class="rdot"></span>Telnet · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=SSH"><span class="rdot"></span>SSH · 安全远程登录</a><a class="rel-chip" style="--c:#a57322" href="../#p=SNA"><span class="rdot"></span>SNA · IBM 网络体系</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2877 · RFC 1041 · TN5250 Emulation</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bluetooth · 蓝牙 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 1 / Bluetooth</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Bluetooth · IEEE 802.15.1</div>
+      <h1>Bluetooth <span>蓝牙</span></h1>
+      <p class="hero-tagline">短距离无线通信技术，用跳频与低功耗设计连接耳机、键鼠与传感器等个人设备。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 短距无线</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1–2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.15.1</dd></div><div class="fact-row"><dt>频段</dt><dd>2.4 GHz ISM</dd></div><div class="fact-row"><dt>版本</dt><dd>经典 BR/EDR / 低功耗 BLE</dd></div><div class="fact-row"><dt>拓扑</dt><dd>微微网（主/从）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>蓝牙是工作在 2.4 GHz ISM 频段的短距离无线通信技术，用于个人设备间的连接。它采用跳频扩频（FHSS）抗干扰，以微微网（Piconet）组织设备：一个主设备最多连接七个从设备。</p><p>蓝牙分两条路线：经典蓝牙（BR/EDR）面向音频与较高速率数据传输，协议栈含 L2CAP、RFCOMM、SDP；低功耗蓝牙（BLE）面向传感器与 IoT，用 GAP/GATT 模型，以极低功耗间歇工作。</p></div><div class="callout"><b>为什么从 Wi-Fi 页拆出：</b>蓝牙与 Wi-Fi 虽都工作在 2.4 GHz、都属于无线接入，但介质访问控制、协议栈、帧格式与拓扑完全不同：蓝牙用跳频 + 主从时分，Wi-Fi 用 CSMA/CA。蓝牙是独立完整的技术体系，不是 Wi-Fi 的一个变体。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Bluetooth 基带帧</h2><span class="section-en">Bluetooth Baseband Packet</span></div>
+    <div class="prose"><p>蓝牙基带包以接入码开头，后跟包头与载荷；不同物理链路类型对应不同包格式。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">BLUETOOTH PACKET · ACCESS CODE / HEADER / PAYLOAD</div>
+          <div class="diagram-sub">接入码 · 包头 · 载荷</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="access" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Access Code">Access Code</span><span class="fbits" title="72 bit">72 bit</span></div><div class="bit" data-field="header" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Packet Header">Packet Header</span><span class="fbits" title="54 bit">54 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="crc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#a57322"><span class="fname" title="CRC">CRC</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>接入码</span><span style="--c:#25808e"><i></i>包头</span><span style="--c:#74569c"><i></i>载荷</span><span style="--c:#a57322"><i></i>校验</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "access",
+      "name": "Access Code",
+      "zh": "接入码",
+      "bits": "72 bit",
+      "group": "基带",
+      "color": "#1f639e",
+      "desc": "接入码用于同步与标识微微网，由 64 位训练序列 + 前导/尾码组成；主设备接入码标识该微微网。",
+      "points": [
+        "72 bit",
+        "同步与组网"
+      ]
+    },
+    {
+      "key": "header",
+      "name": "Packet Header",
+      "zh": "包头",
+      "bits": "54 bit",
+      "group": "基带",
+      "color": "#25808e",
+      "desc": "包头含从设备地址（3 bit）、包类型、流控位、确认位与头部纠错（HEC）。",
+      "points": [
+        "地址 + 类型 + 控制",
+        "链路控制"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "基带",
+      "color": "#74569c",
+      "desc": "载荷承载语音或数据，长度随包类型变化，可包含 L2CAP 帧或应用层数据。",
+      "points": [
+        "变长",
+        "实际数据"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "帧校验",
+      "bits": "16 bit",
+      "group": "基带",
+      "color": "#a57322",
+      "desc": "对载荷计算的 CRC，检测传输错误（部分控制包无 CRC）。",
+      "points": [
+        "16 bit",
+        "差错检测"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">03</span><h2>协议栈</h2><span class="section-en">Protocol Stack</span></div><div class="prose"><p>蓝牙协议栈从物理层到应用层分层清晰。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">物理</span><span class="snames">2.4GHz 射频 · 跳频 · GFSK</span></div><div class="stack-layer"><span class="slabel">基带</span><span class="snames">链路控制 · 包格式 · 时分双工</span></div><div class="stack-layer"><span class="slabel">L2CAP</span><span class="snames">逻辑链路控制与适配</span></div><div class="stack-layer is-focus"><span class="slabel">上层</span><span class="snames">RFCOMM · SDP · ATT/GATT</span></div><div class="stack-layer"><span class="slabel">应用</span><span class="snames">A2DP · HID · BLE Profile</span></div></div></section>
+  <section class="section" id="classic">
+      <div class="section-head"><span class="section-num">04</span><h2>经典蓝牙与 BLE</h2><span class="section-en">BR/EDR vs BLE</span></div><div class="prose"><p>两条路线面向不同场景，物理层与协议栈都有差异。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>经典 BR/EDR</th><th>低功耗 BLE</th></tr></thead><tbody><tr><td>速率</td><td>1–3 Mbps</td><td>125 kbps – 2 Mbps</td></tr><tr><td>功耗</td><td>较高</td><td>极低，纽扣电池可运行数月</td></tr><tr><td>拓扑</td><td>微微网 1:7</td><td>星型，连接数更多</td></tr><tr><td>协议</td><td>RFCOMM / SDP / A2DP</td><td>ATT / GATT</td></tr><tr><td>用途</td><td>音频、文件传输</td><td>传感器、信标、可穿戴</td></tr></tbody></table></section>
+  <section class="section" id="app">
+      <div class="section-head"><span class="section-num">05</span><h2>典型应用</h2><span class="section-en">Profiles</span></div><div class="prose"><p>蓝牙用 Profile 定义具体应用的行为规范。</p></div><div class="callout"><b>Profile 保证互操作：</b>蓝牙设备要互通，不仅物理层兼容，还必须支持相同的 Profile（应用规范），如 A2DP 用于立体声音乐、HID 用于键鼠、HFP 用于免提通话。Profile 规定了设备角色、命令流程与数据格式。</div><table class="addr-table"><thead><tr><th>Profile</th><th>用途</th></tr></thead><tbody><tr><td>A2DP</td><td>高质量立体声音频</td></tr><tr><td>HFP / HSP</td><td>免提与耳机通话</td></tr><tr><td>HID</td><td>键盘、鼠标、游戏手柄</td></tr><tr><td>PAN</td><td>蓝牙个人局域网</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 另一种短距无线</a><a class="rel-chip" style="--c:#25808e" href="../#p=NFC"><span class="rdot"></span>NFC · 更短距通信</a><a class="rel-chip" style="--c:#74569c" href="../#p=Zigbee"><span class="rdot"></span>Zigbee · IoT 无线对比</a><a class="rel-chip" style="--c:#a57322" href="../#p=USB"><span class="rdot"></span>USB · 有线外设对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.15.1 · Bluetooth Core Specification</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

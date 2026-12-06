@@ -81,7 +81,8 @@
           "bits": "1 bit",
           "span": 2,
           "color": "#74569c",
-          "short": "D"
+          "short": "D",
+          "shortBits": "1b"
         },
         {
           "key": "vid",

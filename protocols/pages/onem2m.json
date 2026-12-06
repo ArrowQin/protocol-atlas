@@ -1,0 +1,342 @@
+{
+  "file": "onem2m.html",
+  "abbr": "oneM2M",
+  "titleCn": "跨行业 IoT 平台框架",
+  "eyebrow": "oneM2M · Global IoT Standard",
+  "crumb": "IoT / LAYER 7 / oneM2M",
+  "tagline": "跨行业的机器通信服务层标准，用统一资源模型与 RESTful API 打通不同领域的 IoT 平台。",
+  "facts": [
+    [
+      "协议族",
+      "IoT / 服务层"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "oneM2M（ETSI / 3GPP 等）"
+    ],
+    [
+      "架构",
+      "公共服务层 CSE"
+    ],
+    [
+      "接口",
+      "RESTful 原语"
+    ],
+    [
+      "模型",
+      "资源树 + 资源类型"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "oneM2M 是由多个国际标准组织联合制定的机器对机器（M2M）/ IoT 服务层框架。它位于设备与具体应用之间，提供公共服务功能（Common Services Functions），让不同行业的应用能共享通信、存储、安全与设备管理能力的。",
+      "oneM2M 把一切建模为资源（Resource），组织成资源树，通过统一原语（CREATE/RETRIEVE/UPDATE/DELETE/NOTIFY）以 RESTful 方式访问。它向下屏蔽网络差异，向上提供一致的服务 API。"
+    ],
+    "callout": {
+      "title": "为什么从 MQTT 页拆出",
+      "text": "MQTT 是轻量消息传输协议（发布/订阅 + topic），oneM2M 是完整的服务层框架（资源模型 + 公共服务 + 多行业互操作）。两者不在同一层次：MQTT 可作为 oneM2M 的底层传输之一，把它当 MQTT 别名完全混淆了层级。"
+    }
+  },
+  "format": {
+    "title": "oneM2M 请求原语",
+    "en": "oneM2M Request Primitive",
+    "intro": [
+      "oneM2M 用统一的请求原语操作资源，原语含操作类型、目标资源、来源、内容与请求标识等字段。"
+    ],
+    "diagramTitle": "ONEM2M PRIMITIVE · OP / TO / FR / RQI / RTY / CONTENT",
+    "diagramSub": "操作 · 目标 · 来源 · 请求号 · 类型 · 内容",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "操作"
+      },
+      {
+        "color": "#25808e",
+        "label": "寻址"
+      },
+      {
+        "color": "#74569c",
+        "label": "标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "内容"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "op",
+          "name": "Operation",
+          "bits": "枚举",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "to",
+          "name": "To",
+          "bits": "URI",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "fr",
+          "name": "From",
+          "bits": "URI",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "rqi",
+          "name": "Request ID",
+          "bits": "字符串",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "rty",
+          "name": "Resource Type",
+          "bits": "整数",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "content",
+          "name": "Content",
+          "bits": "资源",
+          "span": 12,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "op",
+      "name": "Operation",
+      "zh": "操作类型",
+      "bits": "枚举",
+      "group": "原语",
+      "color": "#1f639e",
+      "desc": "操作码：CREATE、RETRIEVE、UPDATE、DELETE、NOTIFY，对应资源的增删改查与通知。",
+      "points": [
+        "CREATE / RETRIEVE",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "To",
+      "zh": "目标资源",
+      "bits": "URI",
+      "group": "寻址",
+      "color": "#25808e",
+      "desc": "目标资源地址，指向资源树中的某个资源（如 /MN-CSE/device_1/data）。",
+      "points": [
+        "资源 URI",
+        "操作对象"
+      ]
+    },
+    {
+      "key": "fr",
+      "name": "From",
+      "zh": "来源",
+      "bits": "URI",
+      "group": "寻址",
+      "color": "#25808e",
+      "desc": "请求发起者的标识，用于鉴权与响应投递。",
+      "points": [
+        "应用 / CSE ID",
+        "发起者"
+      ]
+    },
+    {
+      "key": "rqi",
+      "name": "Request ID",
+      "zh": "请求标识",
+      "bits": "字符串",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "请求 ID，响应携带相同 ID 以配对。",
+      "points": [
+        "唯一 ID",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "rty",
+      "name": "Resource Type",
+      "zh": "资源类型",
+      "bits": "整数",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "资源类型编号，如 Application Entity、Container、Content Instance 等。",
+      "points": [
+        "类型号",
+        "资源分类"
+      ]
+    },
+    {
+      "key": "content",
+      "name": "Content",
+      "zh": "内容",
+      "bits": "资源",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "请求携带的资源表示，如要创建的资源属性或更新内容。",
+      "points": [
+        "资源 XML/JSON",
+        "数据内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "arch",
+      "num": "03",
+      "title": "CSE 与公共服务",
+      "en": "CSE & CSF",
+      "intro": [
+        "oneM2M 的核心是公共服务层 CSE 与一组公共服务功能。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "说明"
+        ],
+        "rows": [
+          [
+            "CSE",
+            "公共服务实体，部署在设备/网关/云端"
+          ],
+          [
+            "CSF",
+            "公共服务功能，如注册、发现、数据存储、设备管理"
+          ],
+          [
+            "AE",
+            "应用实体，使用 CSE 服务的具体应用"
+          ],
+          [
+            "NSE",
+            "网络服务实体，屏蔽底层网络"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "resource",
+      "num": "04",
+      "title": "资源模型",
+      "en": "Resource Model",
+      "intro": [
+        "oneM2M 把信息统一建模为资源树。"
+      ],
+      "callout": {
+        "title": "一切皆资源",
+        "text": "设备、应用、数据容器、订阅、安全凭证在 oneM2M 中都是资源，用统一 URI 寻址与统一原语操作。这种一致性让跨行业的应用能共享同一套服务层，而不需要为每种设备单独开发集成逻辑。"
+      },
+      "table": {
+        "head": [
+          "资源类型",
+          "用途"
+        ],
+        "rows": [
+          [
+            "AE",
+            "应用实体注册信息"
+          ],
+          [
+            "Container",
+            "数据容器"
+          ],
+          [
+            "ContentInstance",
+            "一条数据实例"
+          ],
+          [
+            "Subscription",
+            "事件订阅"
+          ],
+          [
+            "Group",
+            "资源分组"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 MQTT / CoAP 的关系",
+      "en": "vs MQTT & CoAP",
+      "intro": [
+        "oneM2M 是服务层，MQTT/CoAP 可作为其传输。"
+      ],
+      "table": {
+        "head": [
+          "层次",
+          "协议",
+          "角色"
+        ],
+        "rows": [
+          [
+            "服务层",
+            "oneM2M",
+            "资源模型 + 公共服务 + 互操作"
+          ],
+          [
+            "传输层",
+            "MQTT / CoAP / HTTP",
+            "消息传输"
+          ],
+          [
+            "网络层",
+            "IP / 蜂窝 / 低功耗网络",
+            "承载"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 可作底层传输",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · 受限设备传输",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "LwM2M",
+      "label": "LwM2M · 设备管理对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · RESTful 承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "oneM2M TS-0001 Functional Architecture · ETSI"
+}

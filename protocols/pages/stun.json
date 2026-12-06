@@ -1,0 +1,318 @@
+{
+  "file": "stun.html",
+  "abbr": "STUN",
+  "titleCn": "NAT 会话穿越工具",
+  "eyebrow": "Session Traversal Utilities for NAT · RFC 5389",
+  "crumb": "WEBRTC / ICE FAMILY / STUN",
+  "tagline": "问一台公网服务器\"我在 NAT 外面看起来是什么地址\"，是打洞的第一步。",
+  "facts": [
+    [
+      "协议族",
+      "WebRTC / ICE"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 5389"
+    ],
+    [
+      "承载",
+      "UDP/TCP 3478"
+    ],
+    [
+      "用途",
+      "发现 NAT 映射地址"
+    ],
+    [
+      "配合",
+      "ICE · TURN"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "STUN 是一个轻量客户端-服务器协议：客户端向公网 STUN 服务器发送请求，服务器把看到的客户端源 IP:端口（即 NAT 映射后的公网地址）放回响应里。客户端由此知道自己的\"公网身份\"，可用于 NAT 打洞。",
+      "STUN 本身不解决所有 NAT 问题——对称型 NAT 下打洞往往失败，此时需要 TURN 中继兜底。STUN 通常作为 ICE 框架的一部分使用，配合 TURN 与连通性检查选出最佳通信路径。"
+    ],
+    "callout": {
+      "title": "STUN 是工具不是完整方案",
+      "text": "RFC 5389 强调 STUN 只是\"NAT 穿越工具\"，需配合 ICE 使用。它提供地址发现与连通性检查能力，但真正的路径选择、候选排序由 ICE 负责。"
+    }
+  },
+  "format": {
+    "title": "STUN 报文格式",
+    "en": "STUN Message Format",
+    "intro": [
+      "STUN 报文由 20 字节头 + 若干 TLV 属性构成。头部含类型、长度、Magic Cookie 与事务 ID。"
+    ],
+    "diagramTitle": "STUN MESSAGE",
+    "diagramSub": "UDP/TCP 3478 · Magic Cookie 0x2112A442",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "类型",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "cookie",
+          "name": "Magic Cookie",
+          "bits": "4 B",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "tid",
+          "name": "Transaction ID",
+          "bits": "12 B",
+          "span": 14,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "attrs",
+          "name": "属性 TLV",
+          "bits": "变长",
+          "span": 32,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "消息类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "消息长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "固定魔数"
+      },
+      {
+        "color": "#a57322",
+        "label": "事务标识"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "属性列表"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "类型",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "编码方法（高 12 位）与类别（低 4 位）。类别：0=请求、1=指示、2=成功响应、3=错误响应。Binding 请求为 0x0001，成功响应为 0x0101。",
+      "points": [
+        "Binding 0x0001/0x0101",
+        "请求/响应/指示四类"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "属性部分的总字节长度，不含 20 字节头。",
+      "points": [
+        "属性总长度",
+        "不含头"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Magic Cookie",
+      "zh": "魔数",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "固定 0x2112A442，用于区分 STUN 与其他协议，也用于 RTP 复用时的标识。",
+      "points": [
+        "固定 0x2112A442",
+        "协议识别"
+      ]
+    },
+    {
+      "key": "tid",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "12 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "96 位随机事务标识，用于匹配请求与响应。响应中原样返回。",
+      "points": [
+        "96 位随机值",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "TLV 属性：0x0006 USERNAME、0x0008 MAPPED-ADDRESS（映射地址）、0x0020 XOR-MAPPED-ADDRESS、0x000C XOR-RELAYED-ADDRESS、0x0009 ERROR-CODE 等。",
+      "points": [
+        "XOR-MAPPED-ADDRESS 是核心",
+        "携带地址与认证信息"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "binding",
+      "num": "03",
+      "title": "Binding 请求流程",
+      "en": "Binding Request",
+      "intro": [
+        "客户端发 Binding 请求到 STUN 服务器，服务器从请求看到的源地址是 NAT 映射后的公网地址，把它放进 XOR-MAPPED-ADDRESS 属性返回。客户端据此得知自己的公网地址与端口（srflx 候选）。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "客户端发 Binding Request"
+          ],
+          [
+            "2",
+            "NAT 转换源地址为公网地址"
+          ],
+          [
+            "3",
+            "服务器看到公网地址"
+          ],
+          [
+            "4",
+            "响应携带 XOR-MAPPED-ADDRESS"
+          ],
+          [
+            "5",
+            "客户端得知 srflx 候选"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nat",
+      "num": "04",
+      "title": "NAT 类型与打洞",
+      "en": "NAT Types",
+      "intro": [
+        "STUN 对锥形 NAT（Full Cone、Restricted Cone、Port Restricted）有效：映射地址稳定，两端可同时发包打洞。对称型 NAT（Symmetric）每次连接映射不同端口，STUN 无法预测，打洞成功率低，需 TURN 中继。"
+      ],
+      "callout": {
+        "title": "XOR 编码避免被 NAT 改写",
+        "text": "MAPPED-ADDRESS 属性曾被某些 NAT 设备错误地\"帮助\"改写。改用 XOR-MAPPED-ADDRESS（地址与 Cookie 异或）后，NAT 无法识别并篡改，保证返回的地址是真实的。"
+      }
+    },
+    {
+      "id": "ice",
+      "num": "05",
+      "title": "在 ICE 中的角色",
+      "en": "Role in ICE",
+      "intro": [
+        "ICE 收集三类候选：主机候选（本机地址）、srflx 候选（STUN 发现的公网映射）、relay 候选（TURN 分配的中继地址）。STUN 还提供连通性检查机制：Binding 请求作为检查包验证候选对是否可达。"
+      ],
+      "table": {
+        "head": [
+          "候选类型",
+          "来源"
+        ],
+        "rows": [
+          [
+            "Host",
+            "本机接口地址"
+          ],
+          [
+            "Srflx",
+            "STUN 服务器发现"
+          ],
+          [
+            "Relay",
+            "TURN 服务器分配"
+          ],
+          [
+            "Prflx",
+            "对等端反射地址"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "STUN 可用 UDP 或 TCP 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · STUN",
+          "names": "STUN 报文 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP / TCP · 3478"
+        },
+        {
+          "label": "用途",
+          "names": "ICE 候选发现与连通性检查"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "WebRTC",
+      "label": "WebRTC · 使用 ICE/STUN",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TURN",
+      "label": "TURN · 中继兜底",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ICE",
+      "label": "ICE · 框架",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 5389 · RFC 5780 (NAT 类型发现)"
+}

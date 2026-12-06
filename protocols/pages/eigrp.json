@@ -1,0 +1,384 @@
+{
+  "file": "eigrp.html",
+  "abbr": "EIGRP",
+  "titleCn": "增强型内部网关路由协议",
+  "eyebrow": "Enhanced Interior Gateway Routing Protocol · Cisco",
+  "crumb": "TCP/IP SUITE / LAYER 3 / EIGRP",
+  "tagline": "Cisco 私有的高级距离矢量协议。用 DUAL 算法保证无环路，收敛速度媲美链路状态协议。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "Cisco 专有（现部分开放）"
+    ],
+    [
+      "发布",
+      "1994 年"
+    ],
+    [
+      "承载",
+      "IP 协议号 88"
+    ],
+    [
+      "算法",
+      "DUAL · 可行后继"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "EIGRP 虽属距离矢量家族，但做了大量增强：它维护邻居的拓扑表而非仅路由表，用复合度量（带宽、延迟、可靠性、负载、MTU）选路，并用 <strong>DUAL 算法</strong>保证无环路。",
+      "DUAL 的核心是「可行条件」：只要备份路径的通告距离小于当前最优距离，就可确保无环。满足条件的备份路径称为可行后继（Feasible Successor），主路径故障时能立即切换，无需重新计算——这是 EIGRP 快速收敛的秘密。"
+    ],
+    "callout": {
+      "title": "触发更新只发变化部分",
+      "text": "EIGRP 不做周期性整表更新，只在拓扑变化时用触发更新通告受影响的路由，且更新只包含变化条目。这大大降低了带宽消耗，比 RIP 的 30 秒整表广播高效得多。"
+    }
+  },
+  "format": {
+    "title": "EIGRP 报文头格式",
+    "en": "EIGRP Packet Header",
+    "intro": [
+      "EIGRP 头部之后是一串 TLV（类型-长度-值）结构，承载路由、参数、认证等信息。这种 TLV 设计让协议易于扩展。"
+    ],
+    "diagramTitle": "EIGRP HEADER + TLV",
+    "diagramSub": "IP 协议号 88 · 组播 224.0.0.10",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 1,
+          "color": "#1f639e",
+          "short": "Ver"
+        },
+        {
+          "key": "opcode",
+          "name": "Opcode",
+          "bits": "1 B",
+          "span": 1,
+          "color": "#25808e"
+        },
+        {
+          "key": "cksum",
+          "name": "Checksum",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "ack",
+          "name": "Ack",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "asn",
+          "name": "AS Number",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "tlv",
+          "name": "TLV 列表",
+          "bits": "变长",
+          "span": 12,
+          "color": "#74569c"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "操作码"
+      },
+      {
+        "color": "#74569c",
+        "label": "校验与 TLV"
+      },
+      {
+        "color": "#a57322",
+        "label": "序列号"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "自治系统号"
+      },
+      {
+        "color": "#8396a9",
+        "label": "标志位"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "EIGRP 版本号，经典实现为 4。",
+      "points": [
+        "版本 4",
+        "标识协议版本"
+      ]
+    },
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "1=Update、2=Request、3=Query、4=Reply、5=Hello、6=IPX SAP。不同操作码完成邻居发现、路由更新与查询应答。",
+      "points": [
+        "1–6 六种操作",
+        "Hello 建邻 · Query/Reply 收敛"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "对整个 EIGRP 报文计算校验和。",
+      "points": [
+        "标准校验和",
+        "检测传输损坏"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "0x00000001 表示 initiating（ initiating 新邻居关系），0x00000002 表示条件接收。",
+      "points": [
+        "首包置 initiating",
+        "控制邻居建立流程"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "可靠传输机制使用的序列号，保证更新按序送达。",
+      "points": [
+        "可靠传输序列号",
+        "与 ACK 配对确认"
+      ]
+    },
+    {
+      "key": "ack",
+      "name": "Ack",
+      "zh": "确认号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "对收到的可靠报文的确认号，0 表示本报文不含确认。",
+      "points": [
+        "0 表示无确认",
+        "实现可靠组播"
+      ]
+    },
+    {
+      "key": "asn",
+      "name": "AS Number",
+      "zh": "自治系统号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "EIGRP 自治系统号，两端必须一致才能建立邻居。",
+      "points": [
+        "邻居必须匹配",
+        "标识路由域"
+      ]
+    },
+    {
+      "key": "tlv",
+      "name": "TLV 列表",
+      "zh": "类型-长度-值",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "一串 TLV 结构：0x0001 EIGRP 参数、0x0002 IP 内部路由、0x0003 IP 外部路由、0x0004 度量、0x0005 认证等。TLV 让协议可以平滑扩展新特性。",
+      "points": [
+        "类型 1–5 等",
+        "扩展性好"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "dual",
+      "num": "03",
+      "title": "DUAL 算法与可行条件",
+      "en": "DUAL Algorithm",
+      "intro": [
+        "DUAL（Diffusing Update Algorithm）保证无环路收敛。可行条件是：邻居通告的到某网络的距离（AD，通告距离）必须严格小于本地当前最优距离（FD，可行距离）。满足此条件的邻居成为可行后继（FS），是安全的无环备份。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "含义",
+          "作用"
+        ],
+        "rows": [
+          [
+            "FD 可行距离",
+            "当前最优路径总代价",
+            "选路依据"
+          ],
+          [
+            "AD 通告距离",
+            "邻居到目的的距离",
+            "判断可行条件"
+          ],
+          [
+            "Successor 后继",
+            "最优下一跳",
+            "实际转发"
+          ],
+          [
+            "Feasible Successor",
+            "满足可行条件的备份",
+            "故障立即接管"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "metric",
+      "num": "04",
+      "title": "复合度量计算",
+      "en": "Composite Metric",
+      "intro": [
+        "EIGRP 默认用带宽和延迟计算度量：metric = 256 × [(10⁷/最小带宽 kbps) + (总延迟 tens of μs)]。可靠性、负载、MTU 也可参与，但默认不启用。"
+      ],
+      "callout": {
+        "title": "带宽取路径最小值",
+        "text": "公式中的带宽是路径上所有链路的最小带宽（瓶颈），延迟是路径延迟之和。K1–K5 是度量权重系数，默认 K1=K3=1、其余为 0，即只用带宽和延迟。"
+      }
+    },
+    {
+      "id": "query",
+      "num": "05",
+      "title": "查询与应答传播",
+      "en": "Query & Reply",
+      "intro": [
+        "当失去后继且没有可行后继时，EIGRP 向所有邻居发 Query 询问是否有到该网络的路径，邻居逐级扩散并回 Reply。收到所有 Reply 后重新计算。这个过程叫「扩散计算」，范围受 Stub 区域限制。"
+      ],
+      "table": {
+        "head": [
+          "场景",
+          "行为",
+          "收敛速度"
+        ],
+        "rows": [
+          [
+            "有可行后继",
+            "直接切换到 FS",
+            "瞬间收敛"
+          ],
+          [
+            "无可行后继",
+            "发 Query 扩散计算",
+            "取决于查询范围"
+          ],
+          [
+            "Stub 路由器",
+            "不转发 Query",
+            "限制扩散范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "EIGRP 直接封装在 IP 报文中，不经过传输层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · EIGRP",
+          "names": "EIGRP 报文 ← 当前协议 · IP 协议号 88"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 组播 224.0.0.10"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 可靠组播"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "OSPF",
+      "label": "OSPF · 链路状态路由",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RIP",
+      "label": "RIP · 距离矢量",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 域间路由",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Cisco EIGRP · RFC 7868"
+}

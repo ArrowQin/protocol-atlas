@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">每格 1 bit · 每行 32 bit · 共 8 字节</div>
           <div class="bit-grid">
             <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
-            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits">16 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">16 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>端口寻址</span><span style="--c:#25808e"><i></i>长度与校验</span></div>
         </div>
@@ -136,9 +136,9 @@
       <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>UDP 处于传输层，向下交给 IP 封装（协议号 17），向上为应用提供轻量的数据报接口。它是 DNS、DHCP、SNMP、RTP 以及 QUIC 的承载基础。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">DNS · DHCP · SNMP · RTP · QUIC</span></div><div class="stack-layer is-focus"><span class="slabel">L4 · 传输</span><span class="snames">TCP · UDP ← 当前协议 · SCTP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · ICMP</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · Wi-Fi · VLAN</span></div></div></section>
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">7</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
-      <div class="prose"><p>SOCKS 是通用代理协议，SOCKS5 增加了 UDP 转发与认证。它工作在传输层与应用层之间，常与 UDP 一起用于代理与穿透场景。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SOCKS</td><td>套接字安全协议</td><td>通用代理协议，SOCKS5 支持 UDP 与认证。</td><td>RFC 1928</td></tr></tbody></table>
+      <div class="prose"><p>SOCKS5 是独立的会话层代理协议，有完整的握手报文体系，已拆分为详情页。它可通过 UDP ASSOCIATE 命令为 UDP 流量建立中继——点击下方协议名可跳转。</p></div>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>SOCKS</td><td>套接字安全协议</td><td>通用代理协议 · UDP ASSOCIATE 中继 → <a href="socks.html">查看报文</a></td><td>RFC 1928</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

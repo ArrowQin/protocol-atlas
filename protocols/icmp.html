@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,9 +47,9 @@
           <div class="diagram-sub">前 4 字节为所有 ICMP 报文通用 · 每格 1 bit · 每行 32 bit</div>
           <div class="bit-grid">
             <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
-            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits">8 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits">8 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Checksum">Checksum</span><span class="fbits">16 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="identifier" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Identifier">Identifier</span><span class="fbits">16 bit</span></div><div class="bit" data-field="sequence" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits">16 bit</span></div></div>
-            <div class="bit-row"><div class="bit opt" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Data（可变长）">Data（可变长）</span><span class="fbits">可变</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="identifier" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Identifier">Identifier</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="sequence" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Data（可变长）">Data（可变长）</span><span class="fbits" title="可变">可变</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>通用头部</span><span style="--c:#25808e"><i></i>回显标识</span><span style="--c:#8396a9"><i></i>数据区</span></div>
         </div>

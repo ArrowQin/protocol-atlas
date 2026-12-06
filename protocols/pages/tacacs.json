@@ -1,0 +1,322 @@
+{
+  "file": "tacacs.html",
+  "abbr": "TACACS+",
+  "titleCn": "终端访问控制器控制系统",
+  "eyebrow": "Terminal Access Controller Access-Control System Plus · Cisco",
+  "crumb": "AAA / RADIUS FAMILY / TACACS+",
+  "tagline": "Cisco 的 AAA 协议。认证、授权、计费彻底分离，且整个报文加密。",
+  "facts": [
+    [
+      "协议族",
+      "AAA"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "厂商",
+      "Cisco"
+    ],
+    [
+      "承载",
+      "TCP 端口 49"
+    ],
+    [
+      "特性",
+      "认证授权计费分离"
+    ],
+    [
+      "安全",
+      "全报文加密"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "TACACS+ 是 Cisco 提出的 AAA（认证 Authentication、授权 Authorization、计费 Accounting）协议，用于网络设备（交换机、路由器）的登录认证与命令授权。它与 RADIUS 目标相同，但设计理念截然不同。",
+      "最关键的两点差异：TACACS+ 把认证、授权、计费三个功能完全分离，可独立配置；且它加密<strong>整个报文体</strong>（含用户名、密码、命令），只暴露头部。而 RADIUS 只加密密码字段，且把认证与授权捆绑。"
+    ],
+    "callout": {
+      "title": "为什么网络设备常用 TACACS+",
+      "text": "TACACS+ 的授权分离让\"能不能登录\"和\"登录后能执行哪些命令\"可以分别控制——比如允许只读用户查看配置但禁止 modify 命令。这种细粒度命令授权是网络运维审计的关键需求。"
+    }
+  },
+  "format": {
+    "title": "TACACS+ 报文头",
+    "en": "TACACS+ Packet Header",
+    "intro": [
+      "TACACS+ 报文由 12 字节明文头 + 加密的 body 组成。头部标识版本、类型、会话 ID 与 body 长度。"
+    ],
+    "diagramTitle": "TACACS+ HEADER",
+    "diagramSub": "TCP 49 · 头部明文 + body 加密",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "版本",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "类型",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "sid",
+          "name": "会话 ID",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "body",
+          "name": "加密 Body",
+          "bits": "变长",
+          "span": 18,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "会话标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "body 长度"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "加密载荷"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "主版本与次版本，通常为 0xc0（主版本 12）。",
+      "points": [
+        "通常 0xc0",
+        "版本标识"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "0x01=认证、0x02=授权、0x03=计费。三类报文独立处理，体现 AAA 分离设计。",
+      "points": [
+        "1=认证 · 2=授权 · 3=计费",
+        "AAA 三类功能分离"
+      ]
+    },
+    {
+      "key": "sid",
+      "name": "Session ID",
+      "zh": "会话 ID",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "一次 AAA 会话的唯一标识，同一会话的多个报文共享它。",
+      "points": [
+        "会话唯一标识",
+        "关联多次交互"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "body 长度",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "加密 body 的字节长度，不含 12 字节头部。",
+      "points": [
+        "不含头的长度",
+        "接收方据此读取 body"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Encrypted Body",
+      "zh": "加密报文体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "用预共享密钥（MD5 派生）加密的 body，含用户名、密码、命令、参数等。加密覆盖除头部外的所有字段。",
+      "points": [
+        "全 body 加密",
+        "比 RADIUS 仅加密密码更安全"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "aaa",
+      "num": "03",
+      "title": "AAA 三阶段",
+      "en": "Authentication / Authorization / Accounting",
+      "intro": [
+        "认证（Authentication）验证用户身份：用户名 + 密码或挑战应答。授权（Authorization）决定用户能做什么：可执行哪些命令、能访问哪些资源。计费（Accounting）记录用户做了什么：登录时间、执行的命令、会话时长。三者独立，可分别对接不同策略。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "回答的问题",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "认证",
+            "你是谁？",
+            "登录验证"
+          ],
+          [
+            "授权",
+            "你能做什么？",
+            "命令授权"
+          ],
+          [
+            "计费",
+            "你做了什么？",
+            "审计记账"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encrypt",
+      "num": "04",
+      "title": "加密机制",
+      "en": "Encryption",
+      "intro": [
+        "TACACS+ 用预共享密钥对整个 body 做加密（基于 MD5 的伪随机流异或）。相比 RADIUS 只加密密码、用户名等字段明文传输，TACACS+ 的加密范围更大，隐蔽性更好。但 MD5 派生已属老旧算法，安全性有限。"
+      ],
+      "callout": {
+        "title": "加密不等于现代安全",
+        "text": "TACACS+ 的 MD5 派生加密在现代标准下已不够强。它主要价值是隐藏用户名与命令（防嗅探），真正的安全应依赖 TCP + 网络隔离，或配合 IPsec/TLS 通道。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 RADIUS 对比",
+      "en": "TACACS+ vs RADIUS",
+      "intro": [
+        "RADIUS 用 UDP 1812/1813，把认证与授权合并、只加密密码；TACACS+ 用 TCP 49，AAA 三功能分离、全 body 加密。网络设备管理常用 TACACS+（命令授权），拨号/无线接入常用 RADIUS（简单高效）。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "TACACS+",
+          "RADIUS"
+        ],
+        "rows": [
+          [
+            "传输",
+            "TCP 49",
+            "UDP 1812/1813"
+          ],
+          [
+            "AAA",
+            "三功能分离",
+            "认证+授权合并"
+          ],
+          [
+            "加密范围",
+            "整个 body",
+            "仅密码字段"
+          ],
+          [
+            "命令授权",
+            "支持细粒度",
+            "较弱"
+          ],
+          [
+            "主要厂商",
+            "Cisco",
+            "开放标准"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "TACACS+ 用 TCP 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · TACACS+",
+          "names": "AAA 报文 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · 端口 49"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4/IPv6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · AAA 同类协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 认证协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "802.1X",
+      "label": "802.1X · 端口认证",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Cisco TACACS+ · RFC 1492 (historical)"
+}

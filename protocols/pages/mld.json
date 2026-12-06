@@ -1,0 +1,334 @@
+{
+  "file": "mld.html",
+  "abbr": "MLD",
+  "titleCn": "组播监听发现协议",
+  "eyebrow": "Multicast Listener Discovery · RFC 3810",
+  "crumb": "TCP/IP SUITE / LAYER 3 / MLD",
+  "tagline": "IPv6 组播的成员管理机制。主机告诉路由器「我要听哪个组」，路由器才知道往哪转发组播。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 3810"
+    ],
+    [
+      "发布",
+      "2004 年"
+    ],
+    [
+      "承载",
+      "ICMPv6 类型 130–143"
+    ],
+    [
+      "版本",
+      "MLDv1 / MLDv2"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "MLD 是 IPv6 网络上管理组播成员的标准协议，功能对应 IPv4 的 IGMP。主机用 MLD 向本地路由器声明希望加入的组播组，路由器据此维护每张接口的组成员表，只向有成员的链路转发组播流量。",
+      "MLD 直接构建在 ICMPv6 之上（Type 130–143），使用链路本地组播地址。MLDv2 增加了源过滤能力（INCLUDE/EXCLUDE 模式），主机可以精确声明「只接收来自某些源的组播」。"
+    ],
+    "callout": {
+      "title": "MLD 与 IGMP 的关键差异",
+      "text": "MLD 基于 ICMPv6 而非直接封装 IP，使用 IPv6 组播地址（ff02:: 链路本地），并借助 ICMPv6 的校验和与扩展头机制。概念上与 IGMPv2/v3 一一对应，但报文格式是 ICMPv6 风格。"
+    }
+  },
+  "format": {
+    "title": "MLDv2 报告报文格式",
+    "en": "MLDv2 Report Message",
+    "intro": [
+      "MLDv2 报告包含若干组播地址记录，每条记录声明对某个组的订阅状态与源过滤模式。"
+    ],
+    "diagramTitle": "MLDV2 REPORT",
+    "diagramSub": "ICMPv6 Type 143 · 组播地址记录",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "reserved",
+          "name": "Reserved",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#8396a9"
+        },
+        {
+          "key": "cksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "nrg",
+          "name": "Nr of Group Records",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "reserved2",
+          "name": "Reserved",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "record",
+          "name": "组播地址记录",
+          "bits": "变长",
+          "span": 18,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "校验和"
+      },
+      {
+        "color": "#74569c",
+        "label": "记录数量"
+      },
+      {
+        "color": "#a57322",
+        "label": "组播地址记录"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留字段"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "MLDv2 报告为 143。其他类型：130=MLDv1 查询、131=v1 报告、132=v1 离开、133=v2 查询。",
+      "points": [
+        "143 = v2 报告",
+        "基于 ICMPv6 类型空间"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "ICMPv6 校验和，含 IPv6 伪首部。",
+      "points": [
+        "ICMPv6 风格校验和",
+        "伪首部含源目的地址"
+      ]
+    },
+    {
+      "key": "nrg",
+      "name": "Group Records",
+      "zh": "记录数量",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "本报告中携带的组播地址记录条数。一个报告可以同时声明多个组的订阅状态。",
+      "points": [
+        "可携带多条记录",
+        "批量报告减少报文数"
+      ]
+    },
+    {
+      "key": "record",
+      "name": "Multicast Address Record",
+      "zh": "组播地址记录",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "每条记录包含记录类型（当前状态/过滤模式改变/源列表改变）、组播地址与源地址列表。记录类型决定路由器如何更新组成员状态。",
+      "points": [
+        "记录类型 + 组地址 + 源列表",
+        "支持源过滤 INCLUDE/EXCLUDE"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "MLD 报文头中的保留字段，必须置 0。接收端忽略该字段。",
+      "points": [
+        "恒为 0",
+        "协议扩展预留"
+      ]
+    },
+    {
+      "key": "reserved2",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "MLD 报文头的第二个保留字段，同样必须置 0。",
+      "points": [
+        "恒为 0",
+        "协议扩展预留"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "query",
+      "num": "03",
+      "title": "查询与报告机制",
+      "en": "Query & Report",
+      "intro": [
+        "路由器周期性发送组播地址查询（Type 133）询问链路上有哪些组播组有成员。主机在随机延时后回报告，避免多台主机同时响应冲突。MLDv1 还定义离开报文（Type 132），主机退出组时主动通告。"
+      ],
+      "table": {
+        "head": [
+          "报文",
+          "方向",
+          "用途"
+        ],
+        "rows": [
+          [
+            "Query 133",
+            "路由器→主机",
+            "查询组成员"
+          ],
+          [
+            "Report 143",
+            "主机→路由器",
+            "报告订阅状态"
+          ],
+          [
+            "Done 132",
+            "主机→路由器",
+            "MLDv1 离开组"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "filter",
+      "num": "04",
+      "title": "源过滤模式",
+      "en": "Source Filtering",
+      "intro": [
+        "MLDv2 支持 INCLUDE 和 EXCLUDE 两种过滤模式：INCLUDE 表示只接收指定源的组播，EXCLUDE 表示接收除指定源外的所有组播。这让主机可以精确控制组播来源，避免接收不需要的流量。"
+      ],
+      "callout": {
+        "title": "报告聚合减少开销",
+        "text": "MLDv2 主机会合并多个组的订阅状态到一个报告里，并用随机延时错开响应。路由器只需按记录类型增量更新状态，不必每次全量重算组成员表。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 IGMP 的对应",
+      "en": "MLD vs IGMP",
+      "intro": [
+        "MLD 与 IGMP 在设计上高度对应：MLDv1≈IGMPv2、MLDv2≈IGMPv3。差别主要在承载方式——MLD 是 ICMPv6 的一部分，IGMP 直接封装在 IPv4 中。"
+      ],
+      "table": {
+        "head": [
+          "IPv4",
+          "IPv6",
+          "功能"
+        ],
+        "rows": [
+          [
+            "IGMPv1",
+            "MLDv1",
+            "基本查询报告"
+          ],
+          [
+            "IGMPv2",
+            "MLDv1",
+            "离开报文"
+          ],
+          [
+            "IGMPv3",
+            "MLDv2",
+            "源过滤"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "MLD 作为 ICMPv6 的一类报文承载。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · MLD",
+          "names": "MLD 报文 ← 当前协议 · ICMPv6 143"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "ICMPv6 · IPv6 组播 ff02::"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 组播 MAC 映射"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "ICMPv6",
+      "label": "ICMPv6 · 承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 网络层",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IGMP",
+      "label": "IGMP · IPv4 对应协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 组播媒体应用",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3810 · RFC 4604 (SSM)"
+}

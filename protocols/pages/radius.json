@@ -6,12 +6,30 @@
   "crumb": "VPN / SECURITY / LAYER 7 / RADIUS",
   "tagline": "网络准入的中央门禁。Wi-Fi、VPN、交换机端口把认证请求交给 RADIUS 服务器，由它统一决定谁能连、连了能做什么。",
   "facts": [
-    ["协议族", "VPN / 安全"],
-    ["OSI 层次", "第 7 层 · 应用层"],
-    ["标准", "RFC 2865 / 2866"],
-    ["默认端口", "1812（认证）· 1813（计费）"],
-    ["传输", "UDP"],
-    ["模型", "AAA 客户端—服务器"]
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用层"
+    ],
+    [
+      "标准",
+      "RFC 2865 / 2866"
+    ],
+    [
+      "默认端口",
+      "1812（认证）· 1813（计费）"
+    ],
+    [
+      "传输",
+      "UDP"
+    ],
+    [
+      "模型",
+      "AAA 客户端—服务器"
+    ]
   ],
   "overview": {
     "paras": [
@@ -36,96 +54,255 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "code", "name": "Code", "bits": "1 B", "span": 5, "color": "#1f639e" },
-        { "key": "id", "name": "Identifier", "bits": "1 B", "span": 5, "color": "#1f639e" },
-        { "key": "length", "name": "Length", "bits": "2 B", "span": 6, "color": "#1f639e" },
-        { "key": "auth", "name": "Authenticator", "bits": "16 B", "span": 16, "color": "#74569c" }
+        {
+          "key": "code",
+          "name": "Code",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "id",
+          "name": "Identifier",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "auth",
+          "name": "Authenticator",
+          "bits": "16 B",
+          "span": 16,
+          "color": "#74569c"
+        }
       ],
       [
-        { "key": "type", "name": "Type", "bits": "1 B", "span": 5, "color": "#25808e" },
-        { "key": "alen", "name": "Length", "bits": "1 B", "span": 5, "color": "#25808e" },
-        { "key": "value", "name": "Value", "bits": "变长", "span": 22, "color": "#a57322" }
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "alen",
+          "name": "Length",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "value",
+          "name": "Value",
+          "bits": "变长",
+          "span": 22,
+          "color": "#a57322"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "报文头" },
-      { "color": "#74569c", "label": "认证器" },
-      { "color": "#25808e", "label": "属性头" },
-      { "color": "#a57322", "label": "属性值" }
+      {
+        "color": "#1f639e",
+        "label": "报文头"
+      },
+      {
+        "color": "#74569c",
+        "label": "认证器"
+      },
+      {
+        "color": "#25808e",
+        "label": "属性头"
+      },
+      {
+        "color": "#a57322",
+        "label": "属性值"
+      }
     ]
   },
   "fields": [
     {
-      "key": "code", "name": "Code", "zh": "报文类型", "bits": "1 字节", "group": "报文头", "color": "#1f639e",
+      "key": "code",
+      "name": "Code",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "报文头",
+      "color": "#1f639e",
       "desc": "常用类型：1=Access-Request，2=Access-Accept，3=Access-Reject，4=Accounting-Request，5=Accounting-Response，11=Access-Challenge。",
-      "points": ["1 请求 · 2 接受 · 3 拒绝", "11 表示需要继续挑战"]
+      "points": [
+        "1 请求 · 2 接受 · 3 拒绝",
+        "11 表示需要继续挑战"
+      ]
     },
     {
-      "key": "id", "name": "Identifier", "zh": "标识", "bits": "1 字节", "group": "报文头", "color": "#1f639e",
+      "key": "id",
+      "name": "Identifier",
+      "zh": "标识",
+      "bits": "1 字节",
+      "group": "报文头",
+      "color": "#1f639e",
       "desc": "客户端分配的编号，响应中原样带回。配合认证器与源端口，用于在重传与并发请求中配对请求与响应。",
-      "points": ["响应原样返回", "配合重传检测"]
+      "points": [
+        "响应原样返回",
+        "配合重传检测"
+      ]
     },
     {
-      "key": "length", "name": "Length", "zh": "报文长度", "bits": "2 字节", "group": "报文头", "color": "#1f639e",
+      "key": "length",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "2 字节",
+      "group": "报文头",
+      "color": "#1f639e",
       "desc": "整个报文的字节数，包含头与所有属性。最小 20，最大 4096。超出范围的报文会被直接丢弃。",
-      "points": ["含头与属性", "范围 20–4096"]
+      "points": [
+        "含头与属性",
+        "范围 20–4096"
+      ]
     },
     {
-      "key": "auth", "name": "Authenticator", "zh": "认证器", "bits": "16 字节", "group": "报文头", "color": "#74569c",
+      "key": "auth",
+      "name": "Authenticator",
+      "zh": "认证器",
+      "bits": "16 字节",
+      "group": "报文头",
+      "color": "#74569c",
       "desc": "请求中是随机数，用于口令混淆与响应验证；响应中是对「响应码+ID+长度+请求认证器+属性+共享密钥」的 MD5 哈希，接收方据此确认服务器身份。",
-      "points": ["请求中为随机数", "响应中作为完整性校验"]
+      "points": [
+        "请求中为随机数",
+        "响应中作为完整性校验"
+      ]
     },
     {
-      "key": "type", "name": "Attribute Type", "zh": "属性类型", "bits": "1 字节", "group": "属性头", "color": "#25808e",
+      "key": "type",
+      "name": "Attribute Type",
+      "zh": "属性类型",
+      "bits": "1 字节",
+      "group": "属性头",
+      "color": "#25808e",
       "desc": "标识属性含义：1=User-Name，2=User-Password，4=NAS-IP-Address，8=NAS-Identifier，18=Reply-Message，26=厂商私有属性（VSAs）。",
-      "points": ["1=用户名 · 2=口令", "26 为厂商扩展"]
+      "points": [
+        "1=用户名 · 2=口令",
+        "26 为厂商扩展"
+      ]
     },
     {
-      "key": "alen", "name": "Attribute Length", "zh": "属性长度", "bits": "1 字节", "group": "属性头", "color": "#25808e",
+      "key": "alen",
+      "name": "Attribute Length",
+      "zh": "属性长度",
+      "bits": "1 字节",
+      "group": "属性头",
+      "color": "#25808e",
       "desc": "包含 Type、Length 与 Value 在内的整个属性字节数，最小 3，最大 255。解析器据此跳过属性值、定位下一属性。",
-      "points": ["最小为 3", "上限 255 字节"]
+      "points": [
+        "最小为 3",
+        "上限 255 字节"
+      ]
     },
     {
-      "key": "value", "name": "Attribute Value", "zh": "属性值", "bits": "0–253 字节", "group": "属性内容", "color": "#a57322",
+      "key": "value",
+      "name": "Attribute Value",
+      "zh": "属性值",
+      "bits": "0–253 字节",
+      "group": "属性内容",
+      "color": "#a57322",
       "desc": "属性的实际数据，格式由类型决定：字符串、整数、IP 地址或嵌套 TLV。一个 RADIUS 报文可以携带多个属性。",
-      "points": ["格式依类型而定", "一个报文可带多个属性"]
+      "points": [
+        "格式依类型而定",
+        "一个报文可带多个属性"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "aaa", "num": "03", "title": "AAA 三职能", "en": "Authentication / Authorization / Accounting",
+      "id": "aaa",
+      "num": "03",
+      "title": "AAA 三职能",
+      "en": "Authentication / Authorization / Accounting",
       "intro": [
         "RADIUS 把三项职能分在两类报文中：认证与授权通过 Access-Request / Accept / Reject 完成，计费通过 Accounting-Request / Response 记录会话起止。",
         "响应中携带的属性就是授权结果——比如下发 VLAN、ACL、带宽限速与会话超时时间。"
       ],
       "table": {
-        "head": ["职能", "报文", "结果体现"],
+        "head": [
+          "职能",
+          "报文",
+          "结果体现"
+        ],
         "rows": [
-          ["认证", "Access-Request → Accept/Reject", "确认用户身份是否合法"],
-          ["授权", "Access-Accept 中的属性", "下发 VLAN、ACL、限速、会话时长"],
-          ["计费", "Accounting-Request → Response", "记录上线/离线、流量与时长"]
+          [
+            "认证",
+            "Access-Request → Accept/Reject",
+            "确认用户身份是否合法"
+          ],
+          [
+            "授权",
+            "Access-Accept 中的属性",
+            "下发 VLAN、ACL、限速、会话时长"
+          ],
+          [
+            "计费",
+            "Accounting-Request → Response",
+            "记录上线/离线、流量与时长"
+          ]
         ]
       }
     },
     {
-      "id": "e2e", "num": "04", "title": "一次 Wi-Fi 认证的往返", "en": "Authentication Flow",
+      "id": "e2e",
+      "num": "04",
+      "title": "一次 Wi-Fi 认证的往返",
+      "en": "Authentication Flow",
       "intro": [
         "终端连上企业 Wi-Fi 后，AP 作为 RADIUS 客户端把凭据封装成 Access-Request 发出。服务器验证通过则回 Access-Accept，AP 随即放行并应用下发的授权属性。",
         "需要多轮挑战时（如 EAP），服务器回 Access-Challenge，客户端继续提交响应，直到给出最终接受或拒绝。"
       ],
       "table": {
-        "head": ["步骤", "消息", "说明"],
+        "head": [
+          "步骤",
+          "消息",
+          "说明"
+        ],
         "rows": [
-          ["1", "Access-Request", "AP 转发用户名、口令摘要、NAS 信息"],
-          ["2", "Access-Challenge（可选）", "EAP 多轮协商的中间挑战"],
-          ["3", "Access-Accept", "认证成功，附带授权属性"],
-          ["4", "Accounting-Request(Start)", "会话开始，开始计费"],
-          ["5", "Accounting-Request(Stop)", "会话结束，上报流量与时长"]
+          [
+            "1",
+            "Access-Request",
+            "AP 转发用户名、口令摘要、NAS 信息"
+          ],
+          [
+            "2",
+            "Access-Challenge（可选）",
+            "EAP 多轮协商的中间挑战"
+          ],
+          [
+            "3",
+            "Access-Accept",
+            "认证成功，附带授权属性"
+          ],
+          [
+            "4",
+            "Accounting-Request(Start)",
+            "会话开始，开始计费"
+          ],
+          [
+            "5",
+            "Accounting-Request(Stop)",
+            "会话结束，上报流量与时长"
+          ]
         ]
       }
     },
     {
-      "id": "security", "num": "05", "title": "共享密钥与局限", "en": "Shared Secret",
+      "id": "security",
+      "num": "05",
+      "title": "共享密钥与局限",
+      "en": "Shared Secret",
       "intro": [
         "RADIUS 客户端与服务器之间配置一个共享密钥，用于口令混淆与响应校验。它不加密整个报文——用户名、属性等字段仍以明文出现，因此管理链路应当使用 IPsec 或 RadSec（RADIUS over TLS）。",
         "另外，UDP 无连接意味着服务器无法区分「请求丢失」与「响应丢失」，客户端需要靠超时重传与 ID 去重来处理。"
@@ -136,15 +313,30 @@
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "RADIUS 本身跑在 UDP 上，由接入设备作为客户端发起请求。它常与 802.1X、EAP、LDAP/AD 组合使用：802.1X 管端口，EAP 承载认证方法，RADIUS 传消息，AD 存账号。"
       ],
       "stack": [
-        { "label": "L7 · 应用", "names": "LDAP / AD（用户库）· EAP 方法" },
-        { "label": "RADIUS", "names": "AAA 报文 · TLV 属性 ← 当前协议" },
-        { "label": "L4 · 传输", "names": "UDP 1812 / 1813 · TCP 2083（RadSec）" },
-        { "label": "接入层", "names": "802.1X · Wi-Fi AP · VPN 网关" }
+        {
+          "label": "L7 · 应用",
+          "names": "LDAP / AD（用户库）· EAP 方法"
+        },
+        {
+          "label": "RADIUS",
+          "names": "AAA 报文 · TLV 属性 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP 1812 / 1813 · TCP 2083（RadSec）"
+        },
+        {
+          "label": "接入层",
+          "names": "802.1X · Wi-Fi AP · VPN 网关"
+        }
       ]
     }
   ],
@@ -153,22 +345,61 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "TACACS+ 是 Cisco 提出的替代方案，同样做 AAA，但把认证、授权、计费拆成独立流程，并使用 TCP 与整体加密。Diameter 则是 RADIUS 的后继者，面向下一代移动网络。"
+      "TACACS+ 与 Diameter 都是独立的 AAA 协议，各有完整报文体系，已拆分为详情页。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["TACACS+", "终端访问控制器", "Cisco 的 AAA 协议，TCP 49，认证授权分离且全报文加密。", "RFC 1492"],
-      ["Diameter", " diameter 协议", "RADIUS 后继，面向 LTE/5G 的 AAA，支持 TCP/SCTP 与peer发现。", "RFC 6733"]
+      [
+        "TACACS+",
+        "终端访问控制器",
+        "Cisco 的 AAA 协议，TCP 49，认证授权分离 → <a href=\"tacacs.html\">查看报文</a>",
+        "RFC 1492"
+      ],
+      [
+        "Diameter",
+        "Diameter 协议",
+        "RADIUS 后继，面向 LTE/5G 的 AAA → <a href=\"diameter.html\">查看报文</a>",
+        "RFC 6733"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "TACACS+", "label": "TACACS+ · Cisco AAA", "color": "#1f639e" },
-    { "abbr": "802.1X", "label": "802.1X · 端口准入", "color": "#25808e" },
-    { "abbr": "EAP", "label": "EAP · 认证框架", "color": "#74569c" },
-    { "abbr": "LDAP", "label": "LDAP · 账号来源", "color": "#a57322" },
-    { "abbr": "Kerberos", "label": "Kerberos · 票据认证", "color": "#1f639e" },
-    { "abbr": "TLS", "label": "TLS · RadSec 加密", "color": "#25808e" }
+    {
+      "abbr": "TACACS+",
+      "label": "TACACS+ · Cisco AAA",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "802.1X",
+      "label": "802.1X · 端口准入",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EAP",
+      "label": "EAP · 认证框架",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 账号来源",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Kerberos",
+      "label": "Kerberos · 票据认证",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · RadSec 加密",
+      "color": "#25808e"
+    }
   ],
   "reference": "RFC 2865 · RFC 2866 · RFC 3579 · RFC 6614"
 }

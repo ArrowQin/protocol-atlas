@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">20 字节头 · TLV 属性序列 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits">1 B</span></div><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Identifier">Identifier</span><span class="fbits">1 B</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">2 B</span></div><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Authenticator">Authenticator</span><span class="fbits">16 B</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Type">Type</span><span class="fbits">1 B</span></div><div class="bit" data-field="alen" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">1 B</span></div><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:22;--c:#a57322"><span class="fname" title="Value">Value</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Code">Code</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="id" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Identifier">Identifier</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Authenticator">Authenticator</span><span class="fbits" title="16 B">16 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Type">Type</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="alen" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:22;--c:#a57322"><span class="fname" title="Value">Value</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文头</span><span style="--c:#74569c"><i></i>认证器</span><span style="--c:#25808e"><i></i>属性头</span><span style="--c:#a57322"><i></i>属性值</span></div>
         </div>
@@ -175,9 +175,9 @@
       <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>RADIUS 本身跑在 UDP 上，由接入设备作为客户端发起请求。它常与 802.1X、EAP、LDAP/AD 组合使用：802.1X 管端口，EAP 承载认证方法，RADIUS 传消息，AD 存账号。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">LDAP / AD（用户库）· EAP 方法</span></div><div class="stack-layer"><span class="slabel">RADIUS</span><span class="snames">AAA 报文 · TLV 属性 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP 1812 / 1813 · TCP 2083（RadSec）</span></div><div class="stack-layer"><span class="slabel">接入层</span><span class="snames">802.1X · Wi-Fi AP · VPN 网关</span></div></div></section>
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
-      <div class="prose"><p>TACACS+ 是 Cisco 提出的替代方案，同样做 AAA，但把认证、授权、计费拆成独立流程，并使用 TCP 与整体加密。Diameter 则是 RADIUS 的后继者，面向下一代移动网络。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>TACACS+</td><td>终端访问控制器</td><td>Cisco 的 AAA 协议，TCP 49，认证授权分离且全报文加密。</td><td>RFC 1492</td></tr><tr><td>Diameter</td><td> diameter 协议</td><td>RADIUS 后继，面向 LTE/5G 的 AAA，支持 TCP/SCTP 与peer发现。</td><td>RFC 6733</td></tr></tbody></table>
+      <div class="prose"><p>TACACS+ 与 Diameter 都是独立的 AAA 协议，各有完整报文体系，已拆分为详情页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>TACACS+</td><td>终端访问控制器</td><td>Cisco 的 AAA 协议，TCP 49，认证授权分离 → <a href="tacacs.html">查看报文</a></td><td>RFC 1492</td></tr><tr><td>Diameter</td><td>Diameter 协议</td><td>RADIUS 后继，面向 LTE/5G 的 AAA → <a href="diameter.html">查看报文</a></td><td>RFC 6733</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

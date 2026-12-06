@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraphQL · API 查询语言 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / GraphQL</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">GraphQL · Query Language &amp; Runtime</div>
+      <h1>GraphQL <span>API 查询语言</span></h1>
+      <p class="hero-tagline">让客户端按需声明所需数据的 API 查询语言，一次请求即可精确取到嵌套资源。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · API 查询</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>GraphQL 规范</dd></div><div class="fact-row"><dt>传输</dt><dd>通常 HTTP POST</dd></div><div class="fact-row"><dt>格式</dt><dd>JSON</dd></div><div class="fact-row"><dt>类型系统</dt><dd>Schema 强类型</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>GraphQL 是一种 API 查询语言与运行时：客户端在请求里写明想要哪些字段、嵌套关系与参数，服务端按 Schema 解析并返回结构完全对应的 JSON。它解决了 REST 中常见的过度获取与获取不足问题。</p><p>GraphQL 定义三类操作：query（读取）、mutation（写入）与 subscription（订阅推送）。它自带强类型 Schema 与自省机制，客户端可查询服务端支持的类型与字段，配合工具链生成类型安全的代码。</p></div><div class="callout"><b>为什么从 HTTP 页拆出：</b>GraphQL 有自己的查询语法、Schema 类型系统、操作语义与响应结构，是一套独立的应用层协议；HTTP 只是它的传输载体之一（也可用 WebSocket）。与已拆出的 gRPC、WebSocket 保持一致，GraphQL 也应作为独立页呈现。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>GraphQL 请求与响应</h2><span class="section-en">GraphQL Request &amp; Response</span></div>
+    <div class="prose"><p>一次 GraphQL 交互由查询文档、变量与操作名组成，返回与查询结构对应的 JSON 数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">GRAPHQL REQUEST · QUERY / OPERATION-NAME / VARIABLES · RESPONSE { data, errors }</div>
+          <div class="diagram-sub">查询文档 · 操作名 · 变量 · 数据与错误</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="query" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="query">query</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="opName" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="operationName">operationName</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="variables" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="variables">variables</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="transport" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="HTTP POST">HTTP POST</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="data">data</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="errors" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="errors">errors</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>查询</span><span style="--c:#25808e"><i></i>操作名</span><span style="--c:#74569c"><i></i>变量</span><span style="--c:#a57322"><i></i>数据</span><span style="--c:#2f7d5b"><i></i>错误</span><span style="--c:#8396a9"><i></i>传输</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "query",
+      "name": "query",
+      "zh": "查询文档",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#1f639e",
+      "desc": "GraphQL 查询字符串，声明操作类型、字段、参数与片段；是请求的核心。",
+      "points": [
+        "query / mutation",
+        "声明所需数据"
+      ]
+    },
+    {
+      "key": "opName",
+      "name": "operationName",
+      "zh": "操作名",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#25808e",
+      "desc": "当文档含多个操作时，用操作名指明要执行哪一个，便于复用与缓存。",
+      "points": [
+        "可选",
+        "选择操作"
+      ]
+    },
+    {
+      "key": "variables",
+      "name": "variables",
+      "zh": "变量",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#74569c",
+      "desc": "以 JSON 对象传入的动态参数，避免字符串拼接，配合 $var 在查询中引用。",
+      "points": [
+        "JSON 对象",
+        "动态参数"
+      ]
+    },
+    {
+      "key": "transport",
+      "name": "HTTP POST",
+      "zh": "传输",
+      "bits": "8 bit",
+      "group": "传输",
+      "color": "#8396a9",
+      "desc": "最常用 HTTP POST 把请求以 JSON 发送；也可用 GET 或 WebSocket 订阅。",
+      "points": [
+        "POST / WS",
+        "承载方式"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "data",
+      "zh": "数据",
+      "bits": "16 bit",
+      "group": "响应",
+      "color": "#a57322",
+      "desc": "响应中的 data 字段，结构与查询字段一一对应，缺失字段为 null。",
+      "points": [
+        "JSON 对象",
+        "查询结果"
+      ]
+    },
+    {
+      "key": "errors",
+      "name": "errors",
+      "zh": "错误",
+      "bits": "16 bit",
+      "group": "响应",
+      "color": "#2f7d5b",
+      "desc": "可选的错误数组，含 message、locations 与 path，可与部分成功的 data 并存。",
+      "points": [
+        "错误数组",
+        "部分成功"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="ops">
+      <div class="section-head"><span class="section-num">03</span><h2>三类操作</h2><span class="section-en">Operations</span></div><div class="prose"><p>GraphQL 用不同的操作类型表达读写与订阅。</p></div><table class="addr-table"><thead><tr><th>操作</th><th>关键字</th><th>用途</th></tr></thead><tbody><tr><td>查询</td><td>query</td><td>读取数据，可并行取多个字段</td></tr><tr><td>变更</td><td>mutation</td><td>写入数据，按序执行</td></tr><tr><td>订阅</td><td>subscription</td><td>长连接上推送事件流</td></tr></tbody></table></section>
+  <section class="section" id="schema">
+      <div class="section-head"><span class="section-num">04</span><h2>Schema 与类型系统</h2><span class="section-en">Type System</span></div><div class="prose"><p>Schema 定义服务端能提供的类型与字段，是查询的契约。</p></div><table class="addr-table"><thead><tr><th>类型</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td>Scalar</td><td>标量基础类型</td><td>Int / String / ID / Boolean</td></tr><tr><td>Object</td><td>对象由字段组成</td><td>type User { id name }</td></tr><tr><td>Query/Mutation</td><td>操作入口类型</td><td>定义可查询/变更字段</td></tr><tr><td>Introspection</td><td>自省查询</td><td>__schema 查询可用类型</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">05</span><h2>一次查询的执行</h2><span class="section-en">Execution</span></div><div class="prose"><p>服务端把查询逐字段解析，再组装成与查询同构的响应。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">客户端</span><span class="snames">构造 query + variables</span></div><div class="stack-layer is-focus"><span class="slabel">传输</span><span class="snames">HTTP POST JSON（或 WS）</span></div><div class="stack-layer"><span class="slabel">解析</span><span class="snames">校验 against Schema，逐字段 resolver</span></div><div class="stack-layer"><span class="slabel">组装</span><span class="snames">生成与查询同构的 data</span></div><div class="stack-layer"><span class="slabel">返回</span><span class="snames">data + 可选 errors</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 REST 的差异</h2><span class="section-en">vs REST</span></div><div class="prose"><p>GraphQL 把数据形状的决定权交给客户端，REST 由服务端端点固定。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>GraphQL</th><th>REST</th></tr></thead><tbody><tr><td>端点</td><td>单一入口</td><td>多个资源端点</td></tr><tr><td>数据形状</td><td>客户端按需声明</td><td>服务端预定义</td></tr><tr><td>过度获取</td><td>按需字段避免</td><td>常见</td></tr><tr><td>类型契约</td><td>Schema 强类型 + 自省</td><td>OpenAPI 等可选</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=HTTP"><span class="rdot"></span>HTTP · 常用传输</a><a class="rel-chip" style="--c:#25808e" href="../#p=JSON"><span class="rdot"></span>JSON · 请求响应格式</a><a class="rel-chip" style="--c:#74569c" href="../#p=gRPC"><span class="rdot"></span>gRPC · 另一种 API 风格</a><a class="rel-chip" style="--c:#a57322" href="../#p=WebSocket"><span class="rdot"></span>WebSocket · 订阅承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：GraphQL Specification (2021) · RFC 8259</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

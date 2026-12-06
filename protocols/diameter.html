@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diameter · Diameter 认证计费协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">AAA / RADIUS FAMILY / DIAMETER</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Diameter · RFC 6733</div>
+      <h1>Diameter <span>Diameter 认证计费协议</span></h1>
+      <p class="hero-tagline">RADIUS 的后继者。为 4G/5G 移动网络打造，更大、更可靠、更安全。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>AAA</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6733</dd></div><div class="fact-row"><dt>承载</dt><dd>TCP 3868 / SCTP 3868</dd></div><div class="fact-row"><dt>前身</dt><dd>RADIUS</dd></div><div class="fact-row"><dt>应用</dt><dd>LTE/5G 移动核心网</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Diameter 是 IETF 为取代 RADIUS 设计的 AAA 协议。它保留了 RADIUS 的 AVP（Attribute-Value Pair）概念，但在传输可靠性（TCP/SCTP 而非 UDP）、安全性（TLS/IPsec）、能力协商、失败恢复与扩展性上全面增强。</p><p>Diameter 是 3GPP 移动核心网的关键协议：LTE/5G 的鉴权、计费、策略控制（PCRF/PCF）都基于 Diameter 的各种应用接口（如 Cx、Gx、Gy、S6a）。它是支撑现代移动网络用户管理与计费的骨干。</p></div><div class="callout"><b>为什么叫 Diameter：</b>名字是双关：RADIUS 是半径，Diameter 是直径（正好是两倍），暗喻它是 RADIUS 的增强升级版。协议设计上确实全面"加倍"了能力与可靠性。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Diameter 报文头</h2><span class="section-en">Diameter Message Header</span></div>
+    <div class="prose"><p>Diameter 报文由 20 字节固定头 + 若干 AVP 组成。头部含版本、长度、命令码、应用 ID 与端到端标识。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DIAMETER HEADER</div>
+          <div class="diagram-sub">TCP/SCTP 3868 · AVP 扩展</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="版本">版本</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="长度">长度</span><span class="fbits" title="3 B">3 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="标志">标志</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(15,1fr)"><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#a57322"><span class="fname" title="命令码">命令码</span><span class="fbits" title="3 B">3 B</span></div><div class="bit" data-field="appid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="应用 ID">应用 ID</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="hop" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Hop-by-Hop ID">Hop-by-Hop ID</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="e2e" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="End-to-End ID">End-to-End ID</span><span class="fbits" title="4 B">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本</span><span style="--c:#25808e"><i></i>报文长度</span><span style="--c:#74569c"><i></i>标志位</span><span style="--c:#a57322"><i></i>命令码</span><span style="--c:#2f7d5b"><i></i>应用标识</span><span style="--c:#8396a9"><i></i>请求匹配标识</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "Diameter 消息头的版本号，当前固定为 1。与 RADIUS 不同，Diameter 不再依靠版本号区分协议演进，而是通过命令码与 AVP 扩展能力。",
+      "points": [
+        "固定为 1",
+        "版本标识"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "3 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "整个 Diameter 报文长度，含头与所有 AVP。24 位可表示 16MB，远超 RADIUS 的 4096 字节限制。",
+      "points": [
+        "24 位 · 大报文支持",
+        "突破 RADIUS 长度限制"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "R（请求）、P（可代理）、E（错误）、T（重传）等位。",
+      "points": [
+        "R/P/E/T 标志",
+        "控制代理与错误处理"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Code",
+      "zh": "命令码",
+      "bits": "3 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "标识命令类型：1=Abort-Session-Request、257=Capabilities-Exchange、271=Accounting、272=Update-Location 等。",
+      "points": [
+        "24 位命令空间",
+        "丰富应用命令"
+      ]
+    },
+    {
+      "key": "appid",
+      "name": "Application ID",
+      "zh": "应用 ID",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "标识 Diameter 应用（如 0=基础协议、16777216=3GPP Cx）。让不同业务在同一连接上复用。",
+      "points": [
+        "标识业务应用",
+        "多应用复用"
+      ]
+    },
+    {
+      "key": "hop",
+      "name": "Hop-by-Hop ID",
+      "zh": "逐跳标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "匹配同一跳上的请求与响应，每经过一跳可能改变（代理转发时）。",
+      "points": [
+        "逐跳匹配",
+        "代理链中可能变化"
+      ]
+    },
+    {
+      "key": "e2e",
+      "name": "End-to-End ID",
+      "zh": "端到端标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "端到端唯一标识请求与响应，经过代理时保持不变，用于检测重复请求。",
+      "points": [
+        "端到端不变",
+        "重复请求检测"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="avp">
+      <div class="section-head"><span class="section-num">03</span><h2>AVP 结构</h2><span class="section-en">Attribute-Value Pairs</span></div><div class="prose"><p>Diameter 用 AVP 承载数据：每个 AVP 有 Code、Flags、Length 与 Value，支持嵌套（Grouped AVP）。相比 RADIUS 的 AVP，Diameter 支持更多数据类型、更长值与嵌套结构。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>长度</th><th>含义</th></tr></thead><tbody><tr><td>AVP Code</td><td>4 B</td><td>属性标识</td></tr><tr><td>Flags</td><td>1 B</td><td>Mandatory/Protected/VS</td></tr><tr><td>Length</td><td>3 B</td><td>AVP 总长度</td></tr><tr><td>Value</td><td>变长</td><td>属性值（可嵌套）</td></tr></tbody></table></section>
+  <section class="section" id="reliability">
+      <div class="section-head"><span class="section-num">04</span><h2>可靠性与安全</h2><span class="section-en">Reliability &amp; Security</span></div><div class="prose"><p>Diameter 用 TCP 或 SCTP 传输，提供可靠交付与拥塞控制（RADIUS 的 UDP 无此保障）。安全上强制支持 TLS 或 IPsec，提供机密性、完整性与端到端认证。还定义了看门狗（DWR/DWA）检测对端存活与连接故障恢复机制。</p></div><div class="callout"><b>SCTP 更适合电信场景：</b>SCTP 提供多宿主（multi-homing）与消息边界保护，链路切换时连接不中断——这对要求高可用的移动核心网特别有价值。3GPP 网络多用 SCTP 承载 Diameter。</div></section>
+  <section class="section" id="app">
+      <div class="section-head"><span class="section-num">05</span><h2>移动核心网应用</h2><span class="section-en">3GPP Applications</span></div><div class="prose"><p>3GPP 定义了大量 Diameter 应用接口：Cx（HSS 与 CSCF 间鉴权）、Gx（PCRF 策略控制）、Gy（在线计费）、S6a（MME 与 HSS 间位置更新与鉴权）。这些接口支撑 LTE/5G 的用户认证、移动性管理与计费。</p></div><table class="addr-table"><thead><tr><th>接口</th><th>用途</th></tr></thead><tbody><tr><td>Cx</td><td>IMS 鉴权与注册</td></tr><tr><td>Gx</td><td>策略与计费控制</td></tr><tr><td>Gy</td><td>在线计费</td></tr><tr><td>S6a</td><td>LTE 位置更新与鉴权</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>Diameter 用 TCP/SCTP 承载，可叠加 TLS。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · Diameter</span><span class="snames">Diameter 报文 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">安全</span><span class="snames">TLS / IPsec</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP / SCTP · 端口 3868</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=RADIUS"><span class="rdot"></span>RADIUS · 前身协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=TACACS%2B"><span class="rdot"></span>TACACS+ · AAA 同类</a><a class="rel-chip" style="--c:#74569c" href="../#p=SCTP"><span class="rdot"></span>SCTP · 承载协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=TCP"><span class="rdot"></span>TCP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6733 · 3GPP TS 29.329</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

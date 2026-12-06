@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AH · 认证头 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / AH</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Authentication Header · RFC 4302</div>
+      <h1>AH <span>认证头</span></h1>
+      <p class="hero-tagline">IPsec 的认证组件。不加密数据，但确保数据来源可信、未被篡改。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IPsec</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4302</dd></div><div class="fact-row"><dt>发布</dt><dd>2005 年</dd></div><div class="fact-row"><dt>承载</dt><dd>IP 协议号 51</dd></div><div class="fact-row"><dt>服务</dt><dd>完整性 · 来源认证 · 防重放</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>AH 为 IP 数据报提供无连接完整性、数据来源认证与防重放保护，但<strong>不提供机密性</strong>——数据以明文传输。它用 HMAC 对整个 IP 包（包括 IP 头中不变的字段）计算认证值，任何篡改都会被发现。</p><p>AH 与 ESP 的区别在于认证范围：ESP 只认证 ESP 头之后的载荷，AH 的认证范围覆盖整个 IP 包（含源/目的地址等头部字段）。这使 AH 能防止 IP 头被篡改，但也导致它与 NAT 冲突——NAT 修改 IP 地址会使 AH 校验失败。</p></div><div class="callout"><b>为什么 AH 很少用：</b>现实网络中 NAT 无处不在，而 AH 认证覆盖 IP 地址字段，经过 NAT 后校验必然失败。加上 ESP 也能提供认证，AH 的独立价值有限，现代 IPsec 部署几乎都用 ESP（可加 NULL 加密实现纯认证）。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>AH 报文格式</h2><span class="section-en">Authentication Header</span></div>
+    <div class="prose"><p>AH 头结构紧凑：下一头部、载荷长度、保留、SPI、序列号与认证数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">AH HEADER</div>
+          <div class="diagram-sub">IP 协议号 51 · 认证覆盖整个 IP 包</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="next" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Next Header">Next Header</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Payload Len">Payload Len</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="reserved" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Reserved">Reserved</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(20,1fr)"><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="SPI">SPI</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#a57322"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="icv" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#2f7d5b"><span class="fname" title="Authentication Data">Authentication Data</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>下一头部</span><span style="--c:#25808e"><i></i>载荷长度</span><span style="--c:#74569c"><i></i>安全参数索引</span><span style="--c:#a57322"><i></i>序列号</span><span style="--c:#2f7d5b"><i></i>认证数据</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "next",
+      "name": "Next Header",
+      "zh": "下一头部",
+      "bits": "8 bit",
+      "group": "AH 头",
+      "color": "#1f639e",
+      "desc": "标识 AH 之后的协议类型：传输模式下是 TCP/UDP，隧道模式下是 IPv4/IPv6。",
+      "points": [
+        "TCP/UDP/IP",
+        "紧跟 AH 头的协议"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Payload Len",
+      "zh": "载荷长度",
+      "bits": "8 bit",
+      "group": "AH 头",
+      "color": "#25808e",
+      "desc": "AH 头长度，以 32 位字为单位减 2。认证数据长度可变，因此头长也可变。",
+      "points": [
+        "以 4 字节字计",
+        "认证数据变长"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "16 bit",
+      "group": "AH 头",
+      "color": "#8396a9",
+      "desc": "认证头中的保留字段，发送方必须填 0，接收方忽略。为协议未来扩展预留空间，不参与认证计算之外的语义处理。",
+      "points": [
+        "固定为 0",
+        "预留扩展"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "AH 头",
+      "color": "#74569c",
+      "desc": "与目的 IP、协议号 51 一起标识 SA。接收方据此选择认证算法与密钥。",
+      "points": [
+        "定位 AH 安全关联",
+        "与 ESP 的 SPI 空间独立"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "AH 头",
+      "color": "#a57322",
+      "desc": "递增计数器，用于防重放检测，机制与 ESP 相同。",
+      "points": [
+        "递增 · 防重放",
+        "滑动窗口查重"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "Authentication Data",
+      "zh": "认证数据",
+      "bits": "变长",
+      "group": "认证尾",
+      "color": "#2f7d5b",
+      "desc": "HMAC 计算出的完整性校验值（ICV / MAC）。AH 的认证范围覆盖整个 IP 包，包括 IP 头中传输时不改变的字段。",
+      "points": [
+        "覆盖整个 IP 包",
+        "含源目的地址等头字段"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="scope">
+      <div class="section-head"><span class="section-num">03</span><h2>认证范围</h2><span class="section-en">Authentication Scope</span></div><div class="prose"><p>AH 的 ICV 覆盖整个 IP 数据报，包括 IP 头。但 IP 头中会在传输中改变的字段（TTL、校验和、分片标志、选项）被置零后再计算，否则正常路由就会被误判为篡改。这叫"可变字段置零"规则。</p></div><table class="addr-table"><thead><tr><th>IP 头字段</th><th>认证时处理</th></tr></thead><tbody><tr><td>版本、长度、源/目的地址</td><td>参与认证</td></tr><tr><td>TTL、Hop Limit</td><td>置零</td></tr><tr><td>头校验和</td><td>置零</td></tr><tr><td>分片标志与偏移</td><td>置零</td></tr></tbody></table></section>
+  <section class="section" id="nat">
+      <div class="section-head"><span class="section-num">04</span><h2>与 NAT 的冲突</h2><span class="section-en">AH &amp; NAT</span></div><div class="prose"><p>NAT 会修改 IP 源/目的地址与端口，而 AH 认证覆盖这些字段。经过 NAT 后，接收方计算的 ICV 与发送方不符，认证失败。这是 AH 在 NAT 环境下无法工作的根本原因，也是它被 ESP 取代的主要理由。</p></div><div class="callout"><b>ESP 不受此限：</b>ESP 的认证只覆盖 ESP 头之后的载荷，不认证外层 IP 头，因此能穿过 NAT（配合 NAT-T 的 UDP 封装更是彻底解决端口映射问题）。这就是实际部署几乎全用 ESP 的原因。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>AH 与 ESP 对比</h2><span class="section-en">AH vs ESP</span></div><div class="prose"><p>AH 提供认证但不加密，认证范围含 IP 头；ESP 提供加密与认证，认证范围不含外层 IP 头。两者可单独使用，也可嵌套组合，但现代实践基本只用 ESP。</p></div><table class="addr-table"><thead><tr><th>能力</th><th>AH</th><th>ESP</th></tr></thead><tbody><tr><td>机密性（加密）</td><td>不支持</td><td>支持</td></tr><tr><td>完整性认证</td><td>支持 · 含 IP 头</td><td>支持 · 不含外层头</td></tr><tr><td>防重放</td><td>支持</td><td>支持</td></tr><tr><td>穿透 NAT</td><td>不支持</td><td>支持（NAT-T）</td></tr><tr><td>IP 协议号</td><td>51</td><td>50</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>AH 直接封装在 IP 中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · AH</span><span class="snames">AH 头 ← 当前协议 · IP 协议号 51</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4/IPv6 · IP 头</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · 承载</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPsec"><span class="rdot"></span>IPsec · 协议族</a><a class="rel-chip" style="--c:#25808e" href="../#p=ESP"><span class="rdot"></span>ESP · 加密组件</a><a class="rel-chip" style="--c:#74569c" href="../#p=IKEv2"><span class="rdot"></span>IKEv2 · 密钥协商</a><a class="rel-chip" style="--c:#a57322" href="../#p=NAT"><span class="rdot"></span>NAT · 地址转换冲突</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4302 · RFC 4301 (IPsec 架构)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

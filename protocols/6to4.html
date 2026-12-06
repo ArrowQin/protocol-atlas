@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6to4 · IPv6 过渡机制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 3 / 6to4</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">6to4 · RFC 3056</div>
+      <h1>6to4 <span>IPv6 过渡机制</span></h1>
+      <p class="hero-tagline">把 IPv6 报文自动封装进 IPv4，让已有 IPv4 网络上的主机无需隧道配置即可互通 IPv6。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 过渡机制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3056</dd></div><div class="fact-row"><dt>地址前缀</dt><dd>2002::/16</dd></div><div class="fact-row"><dt>封装</dt><dd>IPv4 协议号 41</dd></div><div class="fact-row"><dt>状态</dt><dd>已弃用 RFC 7526</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>6to4 是一种无状态的 IPv6 过渡机制：它把 IPv6 报文直接封装在 IPv4 报文中（协议号 41），并把站点的 IPv4 地址嵌入 IPv6 前缀 2002:aaaa:bbbb::/48，从而自动生成可路由的 IPv6 地址。</p><p>边界路由器把 6to4 前缀的流量解封装或封装后经 IPv4 网络转发，与 6to4 中继路由器互通全球 IPv6。它免去了手工配置隧道的麻烦，但因依赖公网中继、地址不对称与安全问题，现已被 RFC 7526 废弃，被双栈与原生 IPv6 取代。</p></div><div class="callout"><b>为什么从 IPv6 页拆出：</b>IPv6 页讲的是 IPv6 地址与基础报文格式；6to4 是一套独立的过渡机制，定义了专用的 2002::/16 地址结构、IPv4 封装规则与中继发现流程，属于叠加在 IPv6 之上的独立协议，不是 IPv6 的版本变体。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>6to4 地址结构与封装</h2><span class="section-en">6to4 Address &amp; Encapsulation</span></div>
+    <div class="prose"><p>6to4 用固定前缀 2002::/16 加嵌入的公网 IPv4 地址构成 /48 站点前缀；报文则以 IPv4 协议号 41 直接封装 IPv6。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">6TO4 · 2002::/16 PREFIX + EMBEDDED IPV4 + SLA + INTERFACE ID</div>
+          <div class="diagram-sub">固定前缀 · 嵌入 IPv4 · 子网 · 接口标识</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="prefix" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="2002::/16">2002::/16</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="v4a" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="IPv4 第 1 八位组">八位组1</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="v4b" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="IPv4 第 2 八位组">八位组2</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="v4c" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="IPv4 第 3 八位组">八位组3</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="v4d" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="IPv4 第 4 八位组">八位组4</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="sla" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="SLA (子网)">SLA (子网)</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="iid" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a57322"><span class="fname" title="Interface ID">Interface ID</span><span class="fbits" title="64 bit">64 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>6to4 前缀</span><span style="--c:#25808e"><i></i>嵌入 IPv4</span><span style="--c:#74569c"><i></i>SLA</span><span style="--c:#a57322"><i></i>接口 ID</span><span style="--c:#2f7d5b"><i></i>封装头</span><span style="--c:#8396a9"><i></i>载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "prefix",
+      "name": "2002::/16",
+      "zh": "固定前缀",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#1f639e",
+      "desc": "6to4 专用前缀 0x2002，标识这是一个 6to4 派生地址。",
+      "points": [
+        "2002",
+        "固定值"
+      ]
+    },
+    {
+      "key": "v4a",
+      "name": "IPv4 octet 1",
+      "zh": "IPv4 第 1 段",
+      "bits": "8 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "嵌入站点公网 IPv4 地址的第一个八位组。",
+      "points": [
+        "首个八位组",
+        "地址嵌入"
+      ]
+    },
+    {
+      "key": "v4b",
+      "name": "IPv4 octet 2",
+      "zh": "IPv4 第 2 段",
+      "bits": "8 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "嵌入站点公网 IPv4 地址的第二个八位组。",
+      "points": [
+        "第二个八位组",
+        "地址嵌入"
+      ]
+    },
+    {
+      "key": "v4c",
+      "name": "IPv4 octet 3",
+      "zh": "IPv4 第 3 段",
+      "bits": "8 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "嵌入站点公网 IPv4 地址的第三个八位组。",
+      "points": [
+        "第三个八位组",
+        "地址嵌入"
+      ]
+    },
+    {
+      "key": "v4d",
+      "name": "IPv4 octet 4",
+      "zh": "IPv4 第 4 段",
+      "bits": "8 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "嵌入站点公网 IPv4 地址的第四个八位组，至此构成 /48 前缀。",
+      "points": [
+        "第四个八位组",
+        "地址嵌入"
+      ]
+    },
+    {
+      "key": "sla",
+      "name": "SLA",
+      "zh": "站点级聚合",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#74569c",
+      "desc": "站点内部用于划分子网的 16 位字段，相当于 IPv6 的子网 ID。",
+      "points": [
+        "16 bit",
+        "内部分网"
+      ]
+    },
+    {
+      "key": "iid",
+      "name": "Interface ID",
+      "zh": "接口标识",
+      "bits": "64 bit",
+      "group": "地址",
+      "color": "#a57322",
+      "desc": "接口标识，通常由 MAC 通过 EUI-64 生成，构成完整的 128 位地址。",
+      "points": [
+        "64 bit",
+        "接口标识"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="addr">
+      <div class="section-head"><span class="section-num">03</span><h2>地址生成规则</h2><span class="section-en">Address Derivation</span></div><div class="prose"><p>有公网 IPv4 的站点可自动获得一整块 /48 的 IPv6 地址空间。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>取值</th><th>说明</th></tr></thead><tbody><tr><td>前缀</td><td>2002::/16</td><td>6to4 标识</td></tr><tr><td>嵌入地址</td><td>公网 IPv4（4 字节）</td><td>例 192.0.2.1 → c000:0201</td></tr><tr><td>站点前缀</td><td>2002:c000:0201::/48</td><td>可划分 65536 个子网</td></tr><tr><td>主机地址</td><td>前缀 + SLA + 接口 ID</td><td>完整 128 位</td></tr></tbody></table></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">04</span><h2>封装与转发</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>6to4 使用 IPv4 协议号 41 承载 IPv6，边界路由器负责封装与解封装。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">源主机</span><span class="snames">IPv6 报文（2002:: 源地址）</span></div><div class="stack-layer is-focus"><span class="slabel">6to4 路由器</span><span class="snames">封装：IPv4 proto 41</span></div><div class="stack-layer"><span class="slabel">IPv4 网络</span><span class="snames">公网 IPv4 路由</span></div><div class="stack-layer"><span class="slabel">对端/中继</span><span class="snames">解封装，转入 IPv6</span></div><div class="stack-layer"><span class="slabel">目标</span><span class="snames">IPv6 主机或 6to4 站点</span></div></div></section>
+  <section class="section" id="relay">
+      <div class="section-head"><span class="section-num">05</span><h2>中继与通信场景</h2><span class="section-en">Relay &amp; Scenarios</span></div><div class="prose"><p>6to4 站点与原生 IPv6 之间需经 6to4 中继路由器转发。</p></div><table class="addr-table"><thead><tr><th>场景</th><th>路径</th><th>说明</th></tr></thead><tbody><tr><td>6to4 → 6to4</td><td>两站点直连 IPv4 网络</td><td>按嵌入 IPv4 地址直接封装送达</td></tr><tr><td>6to4 → 原生 IPv6</td><td>经 6to4 中继</td><td>中继拥有原生 IPv6 与任播地址</td></tr><tr><td>原生 IPv6 → 6to4</td><td>中继解封装转发</td><td>依赖 2002:: 前缀路由聚合</td></tr></tbody></table></section>
+  <section class="section" id="decline">
+      <div class="section-head"><span class="section-num">06</span><h2>为何被弃用</h2><span class="section-en">Deprecation</span></div><div class="prose"><p>RFC 7526 已将 6to4 标记为历史，建议迁移。</p></div><div class="callout"><b>主要问题：</b>6to4 依赖公共中继，中继地址伪造与不对称路由导致连接不可靠；嵌入的必须是公网 IPv4，NAT 后不可用；安全上易被用作流量放大与欺骗。随着原生 IPv6 部署与双栈普及，6to4 已被 RFC 7526 正式弃用。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 目标协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=IPv4"><span class="rdot"></span>IPv4 · 承载网络</a><a class="rel-chip" style="--c:#74569c" href="../#p=Teredo"><span class="rdot"></span>Teredo · 另一种过渡机制</a><a class="rel-chip" style="--c:#a57322" href="../#p=NAT"><span class="rdot"></span>NAT · 6to4 的局限来源</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3056 · RFC 7526 · RFC 4291</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

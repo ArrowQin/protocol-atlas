@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H.323 · 多媒体通信框架 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 7 / H.323</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">H.323 Multimedia Conferencing · ITU-T</div>
+      <h1>H.323 <span>多媒体通信框架</span></h1>
+      <p class="hero-tagline">ITU-T 的可视电话与视频会议完整框架，组合呼叫信令、媒体控制与传输，构建点对点与多点会议系统。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 视频会议</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T H.323</dd></div><div class="fact-row"><dt>呼叫信令</dt><dd>H.225.0（Q.931 / RAS）</dd></div><div class="fact-row"><dt>媒体控制</dt><dd>H.245</dd></div><div class="fact-row"><dt>媒体传输</dt><dd>RTP / RTCP</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>H.323 是 ITU-T 为局域网上的实时音视频通信定义的框架标准，覆盖终端、网关、网守与多点控制单元（MCU），支持从简单的点对点通话到多方会议。</p><p>它不是单一协议，而是一组协议的组合：H.225.0 负责呼叫建立与登记（RAS），H.245 负责能力协商与逻辑通道控制，RTP/RTCP 承载媒体，编解码遵循 G.7xx / H.26x 系列。</p></div><div class="callout"><b>为什么从 SIP 页拆出：</b>H.323 是与 SIP 平行、独立完成的 VoIP 体系，有自己完整的协议族、网守架构与会议控制机制。SIP 是 IETF 的轻量文本信令，两者设计哲学与报文格式完全不同，只是都做 VoIP 呼叫控制。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>H.225.0 RAS 注册报文</h2><span class="section-en">H.225.0 RAS Registration</span></div>
+    <div class="prose"><p>H.323 终端通过 RAS（注册 / 接纳 / 状态）与网守通信；注册请求 RRQ 与其应答 RCF/RRJ 是典型报文。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">H.323 RAS · RRQ / RCF / ENDPOINT / CALL SIGNAL</div>
+          <div class="diagram-sub">请求类型 · 终端标识 · 呼叫信号地址 · 注册状态</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="msgtype" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Message Type">Message Type</span><span class="fbits" title="枚举">枚举</span></div><div class="bit" data-field="endpoint" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Endpoint ID">Endpoint ID</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="sigaddr" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Signal Address">Signal Address</span><span class="fbits" title="地址">地址</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="capacity" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#a57322"><span class="fname" title="Capacity">Capacity</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="answer" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="Answer / Status">Answer / Status</span><span class="fbits" title="枚举">枚举</span></div><div class="bit" data-field="regid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#2f7d5b"><span class="fname" title="Reg ID">Reg ID</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文类型</span><span style="--c:#25808e"><i></i>终端标识</span><span style="--c:#74569c"><i></i>地址</span><span style="--c:#a57322"><i></i>能力</span><span style="--c:#2f7d5b"><i></i>注册状态</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "msgtype",
+      "name": "Message Type",
+      "zh": "报文类型",
+      "bits": "枚举",
+      "group": "RAS",
+      "color": "#1f639e",
+      "desc": "RAS 报文类型：RRQ 注册请求、RCF 注册确认、RRJ 拒绝、ARQ 接纳请求、LRQ 位置请求等。",
+      "points": [
+        "RRQ / RCF / ARQ",
+        "RAS 操作"
+      ]
+    },
+    {
+      "key": "endpoint",
+      "name": "Endpoint ID",
+      "zh": "终端标识",
+      "bits": "变长",
+      "group": "RAS",
+      "color": "#25808e",
+      "desc": "终端的唯一标识，网守据此管理注册终端。",
+      "points": [
+        "唯一 ID",
+        "终端身份"
+      ]
+    },
+    {
+      "key": "sigaddr",
+      "name": "Signal Address",
+      "zh": "呼叫信号地址",
+      "bits": "地址",
+      "group": "RAS",
+      "color": "#74569c",
+      "desc": "终端监听呼叫信令的传输地址（IP + 端口），网守用它把来电路由到终端。",
+      "points": [
+        "IP:Port",
+        "呼叫路由"
+      ]
+    },
+    {
+      "key": "capacity",
+      "name": "Capacity",
+      "zh": "带宽容量",
+      "bits": "整数",
+      "group": "RAS",
+      "color": "#a57322",
+      "desc": "终端或网守请求的带宽容量，用于带宽管理与接纳控制。",
+      "points": [
+        "带宽单位",
+        "带宽管理"
+      ]
+    },
+    {
+      "key": "answer",
+      "name": "Answer / Status",
+      "zh": "应答状态",
+      "bits": "枚举",
+      "group": "RAS",
+      "color": "#2f7d5b",
+      "desc": "RAS 应答的结果码，如确认、拒绝及拒绝原因。",
+      "points": [
+        "确认 / 拒绝",
+        "请求结果"
+      ]
+    },
+    {
+      "key": "regid",
+      "name": "Reg ID",
+      "zh": "注册标识",
+      "bits": "32 bit",
+      "group": "RAS",
+      "color": "#2f7d5b",
+      "desc": "网守分配的注册标识符，终端在后续 RAS 交互中引用。",
+      "points": [
+        "32 bit",
+        "会话关联"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="arch">
+      <div class="section-head"><span class="section-num">03</span><h2>组件与架构</h2><span class="section-en">Architecture</span></div><div class="prose"><p>H.323 定义了四类网元，组合出完整会议系统。</p></div><table class="addr-table"><thead><tr><th>网元</th><th>名称</th><th>职责</th></tr></thead><tbody><tr><td>Terminal</td><td>终端</td><td>参与实时音视频通信的端点</td></tr><tr><td>Gateway</td><td>网关</td><td>与 PSTN / 其他网络互通，做媒体转换</td></tr><tr><td>Gatekeeper</td><td>网守</td><td>地址解析、带宽管理、接入控制</td></tr><tr><td>MCU</td><td>多点控制单元</td><td>多点会议的音视频混合与切换</td></tr></tbody></table></section>
+  <section class="section" id="proto">
+      <div class="section-head"><span class="section-num">04</span><h2>协议族分工</h2><span class="section-en">Protocol Suite</span></div><div class="prose"><p>H.323 由多个协议协同完成一次通话。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>用途</th></tr></thead><tbody><tr><td>H.225.0 RAS</td><td>终端与网守的注册、接纳、状态</td></tr><tr><td>H.225.0 Q.931</td><td>呼叫建立与释放信令</td></tr><tr><td>H.245</td><td>能力交换、主从决定、逻辑通道控制</td></tr><tr><td>RTP / RTCP</td><td>媒体传输与质量反馈</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">05</span><h2>一次呼叫的建立</h2><span class="section-en">Call Flow</span></div><div class="prose"><p>从注册到通话，H.323 有严格的多阶段流程。</p></div><div class="callout"><b>与 H.225 / H.245 页的关系：</b>本站的 H.225 页聚焦 Q.931 呼叫控制报文与 H.245 能力交换消息；本页从框架整体视角讲解网元分工与协议族协作。想深入某类报文，可从下方相关协议跳转。</div><table class="addr-table"><thead><tr><th>阶段</th><th>协议</th><th>动作</th></tr></thead><tbody><tr><td>1 注册</td><td>RAS</td><td>终端向网守 RRQ，取得 RCF</td></tr><tr><td>2 接入</td><td>RAS</td><td>ARQ 请求带宽与接纳</td></tr><tr><td>3 呼叫</td><td>Q.931</td><td>SETUP / CONNECT 建立呼叫</td></tr><tr><td>4 协商</td><td>H.245</td><td>能力交换、打开逻辑通道</td></tr><tr><td>5 通话</td><td>RTP / RTCP</td><td>传输媒体并监控质量</td></tr><tr><td>6 释放</td><td>H.245 / Q.931</td><td>关闭通道、结束呼叫</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 SIP 的对比</h2><span class="section-en">vs SIP</span></div><div class="prose"><p>H.323 与 SIP 是 VoIP 的两大信令体系。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>H.323</th><th>SIP</th></tr></thead><tbody><tr><td>组织</td><td>ITU-T</td><td>IETF</td></tr><tr><td>报文</td><td>ASN.1 二进制</td><td>文本，类似 HTTP</td></tr><tr><td>架构</td><td>网守集中管理</td><td>分布式，无中心</td></tr><tr><td>复杂度</td><td>高，功能完备</td><td>轻量，易扩展</td></tr><tr><td>现状</td><td>传统视频会议/专网</td><td>互联网 VoIP 主流</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=H.225"><span class="rdot"></span>H.225 · 呼叫信令与 H.245</a><a class="rel-chip" style="--c:#25808e" href="../#p=SIP"><span class="rdot"></span>SIP · 另一套 VoIP 信令</a><a class="rel-chip" style="--c:#74569c" href="../#p=RTP"><span class="rdot"></span>RTP · 媒体承载</a><a class="rel-chip" style="--c:#a57322" href="../#p=SDP"><span class="rdot"></span>SDP · 媒体描述</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T H.323 · H.225.0 · H.245</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+{
+  "file": "foundation-fieldbus.html",
+  "abbr": "Foundation Fieldbus",
+  "titleCn": "基金会现场总线",
+  "eyebrow": "FOUNDATION Fieldbus · IEC 61158",
+  "crumb": "ICS / FIELDBUS FAMILY / FOUNDATION FIELDBUS",
+  "tagline": "全数字的过程自动化总线。把控制功能下放到现场设备，不怕控制室\"掉线\"。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 仪表"
+    ],
+    [
+      "OSI 层次",
+      "第 1/2/7 层"
+    ],
+    [
+      "标准",
+      "IEC 61158 Type 2"
+    ],
+    [
+      "速率",
+      "H1 31.25 kbps / HSE 100 Mbps"
+    ],
+    [
+      "特点",
+      "功能块分散控制"
+    ],
+    [
+      "应用",
+      "流程工业"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "FOUNDATION Fieldbus（FF）是流程工业的全数字现场总线。它用一根双绞线连接多台智能仪表（变送器、阀门定位器），不仅能传测量值，还能在设备间分散执行控制策略——控制回路可在现场设备内闭环运行，不依赖上位机。",
+      "FF 分两级：H1（31.25 kbps，距离 1900m，可总线供电）连接现场设备；HSE（High Speed Ethernet，100 Mbps）作为骨干网连接控制器与 H1 网段。两者通过网关互联，共享统一的功能块模型。"
+    ],
+    "callout": {
+      "title": "功能块让控制下沉",
+      "text": "FF 定义标准功能块：AI（模拟输入）、PID（控制算法）、AO（模拟输出）等。把 PID 块放进变送器或阀门定位器，控制回路就能在现场闭环运行——即使与上位机通信中断，控制也不中断。"
+    }
+  },
+  "format": {
+    "title": "FF H1 帧格式",
+    "en": "FOUNDATION Fieldbus H1 Frame",
+    "intro": [
+      "FF H1 帧由前导码、帧定界符、目的/源地址、控制、数据（LPDU）与 FCS 组成。"
+    ],
+    "diagramTitle": "FF H1 FRAME",
+    "diagramSub": "31.25 kbps · IEC 61158 Type 2",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "前导码",
+          "bits": "变长",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "delim",
+          "name": "定界符",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "dest",
+          "name": "目的地址",
+          "bits": "1–4 B",
+          "span": 6,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "src",
+          "name": "源地址",
+          "bits": "1–4 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "ctrl",
+          "name": "控制",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#a57322"
+        },
+        {
+          "key": "lpdu",
+          "name": "LPDU 数据",
+          "bits": "变长",
+          "span": 9,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "2 B",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "前导同步"
+      },
+      {
+        "color": "#25808e",
+        "label": "帧定界"
+      },
+      {
+        "color": "#74569c",
+        "label": "链路地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "链路控制"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "链路数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "帧校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "链路层",
+      "color": "#1f639e",
+      "desc": "特殊码型用于时钟同步与帧定界，接收方据此锁定比特流。",
+      "points": [
+        "时钟同步",
+        "物理层前导"
+      ]
+    },
+    {
+      "key": "delim",
+      "name": "Delimiter",
+      "zh": "帧定界符",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#25808e",
+      "desc": "标识帧开始，包含特殊编码区别于前导码。",
+      "points": [
+        "帧开始标志",
+        "与前导码区分"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Destination",
+      "zh": "目的地址",
+      "bits": "1–4 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "目的站点地址，可是单播、组播或广播。",
+      "points": [
+        "单播/组播/广播",
+        "支持灵活寻址"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source",
+      "zh": "源地址",
+      "bits": "1–4 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "源地址，标识链路上发送该帧的设备节点。每个设备在总线段内必须有唯一的链路地址，接收方据此确认报文来源并决定是否需要应答。",
+      "points": [
+        "标识发送方",
+        "链路层唯一"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "链路控制字段，含帧类型（令牌、数据、确认）与服务质量指示。",
+      "points": [
+        "帧类型 + QoS",
+        "令牌传递机制"
+      ]
+    },
+    {
+      "key": "lpdu",
+      "name": "LPDU",
+      "zh": "链路协议数据单元",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "上层报文：包含 FMS（报文规范）与功能块应用数据。",
+      "points": [
+        "FMS + 功能块数据",
+        "承载控制与测量"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#8396a9",
+      "desc": "16 位 CRC 校验帧完整性。",
+      "points": [
+        "16 位 CRC",
+        "检测传输错误"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "fb",
+      "num": "03",
+      "title": "功能块模型",
+      "en": "Function Blocks",
+      "intro": [
+        "FF 的核心是功能块：AI（模拟输入）采集传感器数据、PID 执行控制算法、AO（模拟输出）驱动执行器。功能块通过\"连线\"（功能块连接）交换数据，可在不同设备间分布，构成完整的控制策略。"
+      ],
+      "table": {
+        "head": [
+          "功能块",
+          "作用"
+        ],
+        "rows": [
+          [
+            "AI",
+            "模拟输入 · 采集测量值"
+          ],
+          [
+            "PID",
+            "比例积分微分控制"
+          ],
+          [
+            "AO",
+            "模拟输出 · 驱动阀门"
+          ],
+          [
+            "DI/DO",
+            "数字输入/输出"
+          ],
+          [
+            "CALC",
+            "自定义计算"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "schedule",
+      "num": "04",
+      "title": "调度与令牌",
+      "en": "Scheduling & Token",
+      "intro": [
+        "H1 网段用令牌传递+调度通信：链路活动调度器（LAS）按预定义的时间表周期性地\"拉\"各设备的功能块数据（如每 100ms 采一次 AI），保证控制的确定性。令牌则让设备有机会发送非周期数据（报警、事件）。"
+      ],
+      "callout": {
+        "title": "LAS 是网段的大脑",
+        "text": "每个 H1 网段有一个链路活动调度器（LAS），负责发布令牌、执行调度表、维护设备列表。冗余 LAS 可在主 LAS 故障时接管，保证网段持续运行。"
+      }
+    },
+    {
+      "id": "h1hse",
+      "num": "05",
+      "title": "H1 与 HSE",
+      "en": "H1 & HSE",
+      "intro": [
+        "H1 用 31.25 kbps、可总线供电、适合连接现场仪表；HSE 用 100 Mbps 以太网，连接控制器与 H1 网关。两者用相同的用户层协议，功能块可跨网段通信。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "H1",
+          "HSE"
+        ],
+        "rows": [
+          [
+            "速率",
+            "31.25 kbps",
+            "100 Mbps"
+          ],
+          [
+            "供电",
+            "可总线供电",
+            "独立供电"
+          ],
+          [
+            "介质",
+            "双绞线",
+            "以太网"
+          ],
+          [
+            "距离",
+            "≤1900 m",
+            "标准以太网"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "FF 是完整协议栈，跨物理层到应用层。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · 用户层",
+          "names": "功能块 · FMS ← 当前协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "LLC · LAS 调度"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "H1 31.25 kbps · HSE 100M"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "PROFIBUS",
+      "label": "PROFIBUS · 现场总线对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HART",
+      "label": "HART · 混合信号总线",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 实时以太网",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "FOUNDATION Fieldbus · IEC 61158-2"
+}

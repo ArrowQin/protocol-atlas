@@ -1,0 +1,347 @@
+{
+  "file": "llc.html",
+  "abbr": "LLC",
+  "titleCn": "逻辑链路控制",
+  "eyebrow": "Logical Link Control · IEEE 802.2",
+  "crumb": "ISO / LAYER 2 / LLC",
+  "tagline": "IEEE 802.2 定义的数据链路子层，向上层屏蔽不同 MAC 技术，提供统一的链路访问接口。",
+  "facts": [
+    [
+      "协议族",
+      "ISO · 局域网"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层（子层）"
+    ],
+    [
+      "标准",
+      "IEEE 802.2"
+    ],
+    [
+      "上层接口",
+      "SAP / SNAP"
+    ],
+    [
+      "下层",
+      "MAC (802.3 / 802.5)"
+    ],
+    [
+      "用途",
+      "多路复用上层协议"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "LLC（Logical Link Control）是 IEEE 802 参考模型中数据链路层的上层子层，位于 MAC 子层之上。它用 DSAP/SSAP 服务访问点标识上层协议，屏蔽以太网、令牌环等不同 MAC 技术的差异，为网络层提供统一接口。",
+      "LLC 帧头含 DSAP、SSAP 与控制字段；当以太网类型字段被长度字段取代时，用 SNAP（Subnetwork Access Protocol）扩展在 LLC 之后携带 OUI 与以太类型，从而承载 IP 等协议。随着 Ethernet II 类型字段的普及，LLC/SNAP 如今主要留在旧网络与特定协议中。"
+    ],
+    "callout": {
+      "title": "为什么从 IPX 页拆出",
+      "text": "LLC 是 IEEE 802.2 定义的通用链路子层，服务于以太网、令牌环、FDDI 等多种 MAC 与众多上层协议；IPX 只是曾经使用 LLC/SNAP 封装的一个网络层协议。把 LLC 挂在 IPX 页颠倒了层次关系——LLC 是独立的链路层规范，不是 IPX 的附属。"
+    }
+  },
+  "format": {
+    "title": "LLC / SNAP 头部",
+    "en": "LLC & SNAP Header",
+    "intro": [
+      "LLC 头部由 DSAP、SSAP 与控制字段组成；SNAP 扩展在其后携带 OUI 与协议类型。"
+    ],
+    "diagramTitle": "LLC/SNAP · DSAP / SSAP / CONTROL / OUI / ETHERTYPE",
+    "diagramSub": "目的 SAP · 源 SAP · 控制 · OUI · 类型",
+    "maxBits": 40,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "DSAP"
+      },
+      {
+        "color": "#25808e",
+        "label": "SSAP"
+      },
+      {
+        "color": "#74569c",
+        "label": "控制"
+      },
+      {
+        "color": "#a57322",
+        "label": "OUI"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "类型"
+      },
+      {
+        "color": "#8396a9",
+        "label": "数据"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "dsap",
+          "name": "DSAP",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ssap",
+          "name": "SSAP",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "ctrl",
+          "name": "Control",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "oui",
+          "name": "OUI",
+          "bits": "24 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "etype",
+          "name": "EtherType",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "dsap",
+      "name": "DSAP",
+      "zh": "目的服务访问点",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "Destination SAP，标识帧要送达的上层协议或服务；0xAA 表示后面跟 SNAP。",
+      "points": [
+        "0xAA = SNAP",
+        "目标上层"
+      ]
+    },
+    {
+      "key": "ssap",
+      "name": "SSAP",
+      "zh": "源服务访问点",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "Source SAP，标识发送端的上层协议或服务。",
+      "points": [
+        "8 bit",
+        "源上层"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "控制字段，0x03 表示无编号信息帧（UI），用于无连接数据传送。",
+      "points": [
+        "0x03 = UI",
+        "帧类型"
+      ]
+    },
+    {
+      "key": "oui",
+      "name": "OUI",
+      "zh": "组织唯一标识",
+      "bits": "24 bit",
+      "group": "SNAP",
+      "color": "#a57322",
+      "desc": "SNAP 的组织代码，通常 0x000000，表示后续类型字段为以太类型。",
+      "points": [
+        "0x000000",
+        "组织标识"
+      ]
+    },
+    {
+      "key": "etype",
+      "name": "EtherType",
+      "zh": "以太类型",
+      "bits": "16 bit",
+      "group": "SNAP",
+      "color": "#2f7d5b",
+      "desc": "SNAP 中承载的上层协议类型，如 0x0800 IPv4、0x86DD IPv6。",
+      "points": [
+        "0x0800 等",
+        "协议类型"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#8396a9",
+      "desc": "上层协议的数据单元，如 IP 数据报。",
+      "points": [
+        "上层 PDU",
+        "载荷"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "sublayer",
+      "num": "03",
+      "title": "数据链路层的两个子层",
+      "en": "DLL Sublayers",
+      "intro": [
+        "802 模型把数据链路层拆成 LLC 与 MAC 两个子层。"
+      ],
+      "stack": [
+        {
+          "label": "网络层",
+          "names": "IP / IPX / ARP"
+        },
+        {
+          "label": "LLC",
+          "names": "802.2 · SAP / SNAP（本页）",
+          "focus": true
+        },
+        {
+          "label": "MAC",
+          "names": "802.3 以太网 / 802.5 令牌环"
+        },
+        {
+          "label": "物理层",
+          "names": "双绞线 / 光纤"
+        }
+      ]
+    },
+    {
+      "id": "snap",
+      "num": "04",
+      "title": "SNAP 封装",
+      "en": "SNAP",
+      "intro": [
+        "当长度字段取代以太类型时，SNAP 用来恢复协议类型标识。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "值",
+          "作用"
+        ],
+        "rows": [
+          [
+            "DSAP/SSAP",
+            "0xAA / 0xAA",
+            "标识 SNAP 封装"
+          ],
+          [
+            "Control",
+            "0x03",
+            "无编号信息帧"
+          ],
+          [
+            "OUI",
+            "0x000000",
+            "标准以太类型"
+          ],
+          [
+            "EtherType",
+            "0x0800 等",
+            "真正的上层协议"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "modes",
+      "num": "05",
+      "title": "服务类型",
+      "en": "Service Types",
+      "intro": [
+        "LLC 提供面向连接与无连接两类服务。"
+      ],
+      "table": {
+        "head": [
+          "服务",
+          "模式",
+          "特点"
+        ],
+        "rows": [
+          [
+            "Type 1",
+            "无连接",
+            "不建立链路，直接发送 UI 帧"
+          ],
+          [
+            "Type 2",
+            "面向连接",
+            "建立链路、编号与确认"
+          ],
+          [
+            "Type 3",
+            "确认无连接",
+            "每帧确认但不建链路"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "today",
+      "num": "06",
+      "title": "现状",
+      "en": "Today",
+      "intro": [
+        "LLC/SNAP 因 Ethernet II 的普及而少见。"
+      ],
+      "callout": {
+        "title": "为什么淡出",
+        "text": "现代以太网普遍使用 Ethernet II 帧，直接用 1536 以上的类型字段标识上层协议（如 0x0800），无需 LLC/SNAP。LLC/SNAP 主要残留在令牌环、旧 FDDI 网络及少数协议（如某些 STP/AARP 实现）中，作为历史兼容机制存在。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPX",
+      "label": "IPX · 曾使用 LLC/SNAP 的上层协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载 MAC",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 二层封装",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "STP",
+      "label": "STP · 使用 LLC 的协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.2 · RFC 1042 · IEEE 802.3"
+}

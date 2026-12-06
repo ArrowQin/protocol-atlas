@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>oneM2M · 跨行业 IoT 平台框架 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IoT / LAYER 7 / oneM2M</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">oneM2M · Global IoT Standard</div>
+      <h1>oneM2M <span>跨行业 IoT 平台框架</span></h1>
+      <p class="hero-tagline">跨行业的机器通信服务层标准，用统一资源模型与 RESTful API 打通不同领域的 IoT 平台。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IoT / 服务层</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>oneM2M（ETSI / 3GPP 等）</dd></div><div class="fact-row"><dt>架构</dt><dd>公共服务层 CSE</dd></div><div class="fact-row"><dt>接口</dt><dd>RESTful 原语</dd></div><div class="fact-row"><dt>模型</dt><dd>资源树 + 资源类型</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>oneM2M 是由多个国际标准组织联合制定的机器对机器（M2M）/ IoT 服务层框架。它位于设备与具体应用之间，提供公共服务功能（Common Services Functions），让不同行业的应用能共享通信、存储、安全与设备管理能力的。</p><p>oneM2M 把一切建模为资源（Resource），组织成资源树，通过统一原语（CREATE/RETRIEVE/UPDATE/DELETE/NOTIFY）以 RESTful 方式访问。它向下屏蔽网络差异，向上提供一致的服务 API。</p></div><div class="callout"><b>为什么从 MQTT 页拆出：</b>MQTT 是轻量消息传输协议（发布/订阅 + topic），oneM2M 是完整的服务层框架（资源模型 + 公共服务 + 多行业互操作）。两者不在同一层次：MQTT 可作为 oneM2M 的底层传输之一，把它当 MQTT 别名完全混淆了层级。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>oneM2M 请求原语</h2><span class="section-en">oneM2M Request Primitive</span></div>
+    <div class="prose"><p>oneM2M 用统一的请求原语操作资源，原语含操作类型、目标资源、来源、内容与请求标识等字段。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ONEM2M PRIMITIVE · OP / TO / FR / RQI / RTY / CONTENT</div>
+          <div class="diagram-sub">操作 · 目标 · 来源 · 请求号 · 类型 · 内容</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="op" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Operation">Operation</span><span class="fbits" title="枚举">枚举</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="To">To</span><span class="fbits" title="URI">URI</span></div><div class="bit" data-field="fr" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="From">From</span><span class="fbits" title="URI">URI</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="rqi" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Request ID">Request ID</span><span class="fbits" title="字符串">字符串</span></div><div class="bit" data-field="rty" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Resource Type">Resource Type</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="content" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Content">Content</span><span class="fbits" title="资源">资源</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>操作</span><span style="--c:#25808e"><i></i>寻址</span><span style="--c:#74569c"><i></i>标识</span><span style="--c:#a57322"><i></i>内容</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "op",
+      "name": "Operation",
+      "zh": "操作类型",
+      "bits": "枚举",
+      "group": "原语",
+      "color": "#1f639e",
+      "desc": "操作码：CREATE、RETRIEVE、UPDATE、DELETE、NOTIFY，对应资源的增删改查与通知。",
+      "points": [
+        "CREATE / RETRIEVE",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "to",
+      "name": "To",
+      "zh": "目标资源",
+      "bits": "URI",
+      "group": "寻址",
+      "color": "#25808e",
+      "desc": "目标资源地址，指向资源树中的某个资源（如 /MN-CSE/device_1/data）。",
+      "points": [
+        "资源 URI",
+        "操作对象"
+      ]
+    },
+    {
+      "key": "fr",
+      "name": "From",
+      "zh": "来源",
+      "bits": "URI",
+      "group": "寻址",
+      "color": "#25808e",
+      "desc": "请求发起者的标识，用于鉴权与响应投递。",
+      "points": [
+        "应用 / CSE ID",
+        "发起者"
+      ]
+    },
+    {
+      "key": "rqi",
+      "name": "Request ID",
+      "zh": "请求标识",
+      "bits": "字符串",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "请求 ID，响应携带相同 ID 以配对。",
+      "points": [
+        "唯一 ID",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "rty",
+      "name": "Resource Type",
+      "zh": "资源类型",
+      "bits": "整数",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "资源类型编号，如 Application Entity、Container、Content Instance 等。",
+      "points": [
+        "类型号",
+        "资源分类"
+      ]
+    },
+    {
+      "key": "content",
+      "name": "Content",
+      "zh": "内容",
+      "bits": "资源",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "请求携带的资源表示，如要创建的资源属性或更新内容。",
+      "points": [
+        "资源 XML/JSON",
+        "数据内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="arch">
+      <div class="section-head"><span class="section-num">03</span><h2>CSE 与公共服务</h2><span class="section-en">CSE &amp; CSF</span></div><div class="prose"><p>oneM2M 的核心是公共服务层 CSE 与一组公共服务功能。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>说明</th></tr></thead><tbody><tr><td>CSE</td><td>公共服务实体，部署在设备/网关/云端</td></tr><tr><td>CSF</td><td>公共服务功能，如注册、发现、数据存储、设备管理</td></tr><tr><td>AE</td><td>应用实体，使用 CSE 服务的具体应用</td></tr><tr><td>NSE</td><td>网络服务实体，屏蔽底层网络</td></tr></tbody></table></section>
+  <section class="section" id="resource">
+      <div class="section-head"><span class="section-num">04</span><h2>资源模型</h2><span class="section-en">Resource Model</span></div><div class="prose"><p>oneM2M 把信息统一建模为资源树。</p></div><div class="callout"><b>一切皆资源：</b>设备、应用、数据容器、订阅、安全凭证在 oneM2M 中都是资源，用统一 URI 寻址与统一原语操作。这种一致性让跨行业的应用能共享同一套服务层，而不需要为每种设备单独开发集成逻辑。</div><table class="addr-table"><thead><tr><th>资源类型</th><th>用途</th></tr></thead><tbody><tr><td>AE</td><td>应用实体注册信息</td></tr><tr><td>Container</td><td>数据容器</td></tr><tr><td>ContentInstance</td><td>一条数据实例</td></tr><tr><td>Subscription</td><td>事件订阅</td></tr><tr><td>Group</td><td>资源分组</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 MQTT / CoAP 的关系</h2><span class="section-en">vs MQTT &amp; CoAP</span></div><div class="prose"><p>oneM2M 是服务层，MQTT/CoAP 可作为其传输。</p></div><table class="addr-table"><thead><tr><th>层次</th><th>协议</th><th>角色</th></tr></thead><tbody><tr><td>服务层</td><td>oneM2M</td><td>资源模型 + 公共服务 + 互操作</td></tr><tr><td>传输层</td><td>MQTT / CoAP / HTTP</td><td>消息传输</td></tr><tr><td>网络层</td><td>IP / 蜂窝 / 低功耗网络</td><td>承载</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=MQTT"><span class="rdot"></span>MQTT · 可作底层传输</a><a class="rel-chip" style="--c:#25808e" href="../#p=CoAP"><span class="rdot"></span>CoAP · 受限设备传输</a><a class="rel-chip" style="--c:#74569c" href="../#p=LwM2M"><span class="rdot"></span>LwM2M · 设备管理对比</a><a class="rel-chip" style="--c:#a57322" href="../#p=HTTP"><span class="rdot"></span>HTTP · RESTful 承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：oneM2M TS-0001 Functional Architecture · ETSI</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

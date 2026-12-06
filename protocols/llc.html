@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLC · 逻辑链路控制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / LAYER 2 / LLC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Logical Link Control · IEEE 802.2</div>
+      <h1>LLC <span>逻辑链路控制</span></h1>
+      <p class="hero-tagline">IEEE 802.2 定义的数据链路子层，向上层屏蔽不同 MAC 技术，提供统一的链路访问接口。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO · 局域网</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层（子层）</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 802.2</dd></div><div class="fact-row"><dt>上层接口</dt><dd>SAP / SNAP</dd></div><div class="fact-row"><dt>下层</dt><dd>MAC (802.3 / 802.5)</dd></div><div class="fact-row"><dt>用途</dt><dd>多路复用上层协议</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>LLC（Logical Link Control）是 IEEE 802 参考模型中数据链路层的上层子层，位于 MAC 子层之上。它用 DSAP/SSAP 服务访问点标识上层协议，屏蔽以太网、令牌环等不同 MAC 技术的差异，为网络层提供统一接口。</p><p>LLC 帧头含 DSAP、SSAP 与控制字段；当以太网类型字段被长度字段取代时，用 SNAP（Subnetwork Access Protocol）扩展在 LLC 之后携带 OUI 与以太类型，从而承载 IP 等协议。随着 Ethernet II 类型字段的普及，LLC/SNAP 如今主要留在旧网络与特定协议中。</p></div><div class="callout"><b>为什么从 IPX 页拆出：</b>LLC 是 IEEE 802.2 定义的通用链路子层，服务于以太网、令牌环、FDDI 等多种 MAC 与众多上层协议；IPX 只是曾经使用 LLC/SNAP 封装的一个网络层协议。把 LLC 挂在 IPX 页颠倒了层次关系——LLC 是独立的链路层规范，不是 IPX 的附属。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>LLC / SNAP 头部</h2><span class="section-en">LLC &amp; SNAP Header</span></div>
+    <div class="prose"><p>LLC 头部由 DSAP、SSAP 与控制字段组成；SNAP 扩展在其后携带 OUI 与协议类型。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">LLC/SNAP · DSAP / SSAP / CONTROL / OUI / ETHERTYPE</div>
+          <div class="diagram-sub">目的 SAP · 源 SAP · 控制 · OUI · 类型</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="dsap" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="DSAP">DSAP</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ssap" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="SSAP">SSAP</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="oui" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="OUI">OUI</span><span class="fbits" title="24 bit">24 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="EtherType">EtherType</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Data">Data</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>DSAP</span><span style="--c:#25808e"><i></i>SSAP</span><span style="--c:#74569c"><i></i>控制</span><span style="--c:#a57322"><i></i>OUI</span><span style="--c:#2f7d5b"><i></i>类型</span><span style="--c:#8396a9"><i></i>数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "dsap",
+      "name": "DSAP",
+      "zh": "目的服务访问点",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "Destination SAP，标识帧要送达的上层协议或服务；0xAA 表示后面跟 SNAP。",
+      "points": [
+        "0xAA = SNAP",
+        "目标上层"
+      ]
+    },
+    {
+      "key": "ssap",
+      "name": "SSAP",
+      "zh": "源服务访问点",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "Source SAP，标识发送端的上层协议或服务。",
+      "points": [
+        "8 bit",
+        "源上层"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "控制字段，0x03 表示无编号信息帧（UI），用于无连接数据传送。",
+      "points": [
+        "0x03 = UI",
+        "帧类型"
+      ]
+    },
+    {
+      "key": "oui",
+      "name": "OUI",
+      "zh": "组织唯一标识",
+      "bits": "24 bit",
+      "group": "SNAP",
+      "color": "#a57322",
+      "desc": "SNAP 的组织代码，通常 0x000000，表示后续类型字段为以太类型。",
+      "points": [
+        "0x000000",
+        "组织标识"
+      ]
+    },
+    {
+      "key": "etype",
+      "name": "EtherType",
+      "zh": "以太类型",
+      "bits": "16 bit",
+      "group": "SNAP",
+      "color": "#2f7d5b",
+      "desc": "SNAP 中承载的上层协议类型，如 0x0800 IPv4、0x86DD IPv6。",
+      "points": [
+        "0x0800 等",
+        "协议类型"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#8396a9",
+      "desc": "上层协议的数据单元，如 IP 数据报。",
+      "points": [
+        "上层 PDU",
+        "载荷"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="sublayer">
+      <div class="section-head"><span class="section-num">03</span><h2>数据链路层的两个子层</h2><span class="section-en">DLL Sublayers</span></div><div class="prose"><p>802 模型把数据链路层拆成 LLC 与 MAC 两个子层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">网络层</span><span class="snames">IP / IPX / ARP</span></div><div class="stack-layer is-focus"><span class="slabel">LLC</span><span class="snames">802.2 · SAP / SNAP（本页）</span></div><div class="stack-layer"><span class="slabel">MAC</span><span class="snames">802.3 以太网 / 802.5 令牌环</span></div><div class="stack-layer"><span class="slabel">物理层</span><span class="snames">双绞线 / 光纤</span></div></div></section>
+  <section class="section" id="snap">
+      <div class="section-head"><span class="section-num">04</span><h2>SNAP 封装</h2><span class="section-en">SNAP</span></div><div class="prose"><p>当长度字段取代以太类型时，SNAP 用来恢复协议类型标识。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>值</th><th>作用</th></tr></thead><tbody><tr><td>DSAP/SSAP</td><td>0xAA / 0xAA</td><td>标识 SNAP 封装</td></tr><tr><td>Control</td><td>0x03</td><td>无编号信息帧</td></tr><tr><td>OUI</td><td>0x000000</td><td>标准以太类型</td></tr><tr><td>EtherType</td><td>0x0800 等</td><td>真正的上层协议</td></tr></tbody></table></section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">05</span><h2>服务类型</h2><span class="section-en">Service Types</span></div><div class="prose"><p>LLC 提供面向连接与无连接两类服务。</p></div><table class="addr-table"><thead><tr><th>服务</th><th>模式</th><th>特点</th></tr></thead><tbody><tr><td>Type 1</td><td>无连接</td><td>不建立链路，直接发送 UI 帧</td></tr><tr><td>Type 2</td><td>面向连接</td><td>建立链路、编号与确认</td></tr><tr><td>Type 3</td><td>确认无连接</td><td>每帧确认但不建链路</td></tr></tbody></table></section>
+  <section class="section" id="today">
+      <div class="section-head"><span class="section-num">06</span><h2>现状</h2><span class="section-en">Today</span></div><div class="prose"><p>LLC/SNAP 因 Ethernet II 的普及而少见。</p></div><div class="callout"><b>为什么淡出：</b>现代以太网普遍使用 Ethernet II 帧，直接用 1536 以上的类型字段标识上层协议（如 0x0800），无需 LLC/SNAP。LLC/SNAP 主要残留在令牌环、旧 FDDI 网络及少数协议（如某些 STP/AARP 实现）中，作为历史兼容机制存在。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPX"><span class="rdot"></span>IPX · 曾使用 LLC/SNAP 的上层协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载 MAC</a><a class="rel-chip" style="--c:#74569c" href="../#p=VLAN"><span class="rdot"></span>VLAN · 二层封装</a><a class="rel-chip" style="--c:#a57322" href="../#p=STP"><span class="rdot"></span>STP · 使用 LLC 的协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 802.2 · RFC 1042 · IEEE 802.3</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

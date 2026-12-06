@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAT-T · NAT 穿越 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 3 / NAT-T</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">NAT Traversal for IPsec · RFC 3947 / 3948</div>
+      <h1>NAT-T <span>NAT 穿越</span></h1>
+      <p class="hero-tagline">把 ESP 报文封装进 UDP，使 IPsec 流量能穿过 NAT 设备而不破坏完整性与端口映射。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · VPN</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3947 / 3948</dd></div><div class="fact-row"><dt>封装</dt><dd>UDP 端口 4500</dd></div><div class="fact-row"><dt>检测</dt><dd>IKE Vendor ID</dd></div><div class="fact-row"><dt>对象</dt><dd>ESP over NAT</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IPsec 的 ESP（IP 协议号 50）没有端口概念，经过 NAT 时无法建立端口映射，且 NAT 改写 IP 地址会破坏 ESP 的完整性校验。NAT-T 通过Detection 发现路径上的 NAT，然后把 ESP 封装进 UDP（端口 4500），让 NAT 能正常做端口映射与转发。</p><p>NAT-T 分为两段：IKE 阶段用 UDP 4500 并在载荷前加 4 字节零值 Non-ESP Marker 以区分 IKE 与 ESP；数据阶段把 ESP 包放进 UDP 4500。为应对 NAT 改写地址，IKE 使用 NAT-D 载荷检测 NAT 并切换到 UDP 封装模式，同时用 UDP 校验和保持完整性。</p></div><div class="callout"><b>为什么从 ESP 页拆出：</b>ESP 定义的是加密认证载荷本身的格式（SPI、序列号、密文、认证数据）；NAT-T 定义的是发现 NAT 的 IKE 扩展、UDP 4500 封装、Non-ESP Marker 与端口映射维护。它是一套叠加在 ESP 之上的穿越机制，有独立的 RFC 与报文封装。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>NAT-T UDP 封装</h2><span class="section-en">UDP-Encapsulated ESP</span></div>
+    <div class="prose"><p>NAT-T 把 ESP 报文放进 UDP 4500；IKE 流量在同一端口用 Non-ESP Marker 区分。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NAT-T · UDP(4500) + [NON-ESP MARKER] + ESP (SPI / SEQ / CIPHERTEXT / AUTH)</div>
+          <div class="diagram-sub">UDP 头 · 标记 · SPI · 序列号 · 密文 · 认证</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="udp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="UDP Header">UDP Header</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="marker" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Non-ESP Marker">Non-ESP Marker</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="SPI">SPI</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Sequence">Sequence</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="cipher" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Ciphertext">Ciphertext</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="ICV">ICV</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>UDP 头</span><span style="--c:#25808e"><i></i>标记</span><span style="--c:#74569c"><i></i>SPI</span><span style="--c:#a57322"><i></i>序列号</span><span style="--c:#2f7d5b"><i></i>密文</span><span style="--c:#8396a9"><i></i>认证</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "udp",
+      "name": "UDP Header",
+      "zh": "UDP 头",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "源/目的端口均为 4500，让 NAT 建立并维护端口映射，承载封装后的 ESP。",
+      "points": [
+        "端口 4500",
+        "NAT 映射"
+      ]
+    },
+    {
+      "key": "marker",
+      "name": "Non-ESP Marker",
+      "zh": "非 ESP 标记",
+      "bits": "32 bit",
+      "group": "封装",
+      "color": "#25808e",
+      "desc": "IKE 消息在 UDP 4500 上发送时前置 4 字节全零，用来与 ESP 流量区分；ESP 报文无此标记。",
+      "points": [
+        "4 字节 0",
+        "流量区分"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "ESP",
+      "color": "#74569c",
+      "desc": "Security Parameter Index，与对端地址一起唯一确定一个 SA（安全关联）。",
+      "points": [
+        "32 bit",
+        "SA 标识"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "ESP",
+      "color": "#a57322",
+      "desc": "递增序列号，用于抗重放攻击。",
+      "points": [
+        "递增",
+        "抗重放"
+      ]
+    },
+    {
+      "key": "cipher",
+      "name": "Ciphertext",
+      "zh": "密文",
+      "bits": "变长",
+      "group": "ESP",
+      "color": "#2f7d5b",
+      "desc": "加密后的载荷与 IV，承载被保护的数据。",
+      "points": [
+        "加密载荷",
+        "机密性"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "ICV",
+      "zh": "完整性校验值",
+      "bits": "变长",
+      "group": "ESP",
+      "color": "#8396a9",
+      "desc": "完整性校验值，覆盖 UDP 头之后的内容，弥补 NAT 改写地址带来的校验问题。",
+      "points": [
+        "HMAC",
+        "完整性"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="detect">
+      <div class="section-head"><span class="section-num">03</span><h2>NAT 检测与协商</h2><span class="section-en">NAT Detection</span></div><div class="prose"><p>IKE 在建立 SA 时判断路径上是否存在 NAT。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>机制</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>Vendor ID 载荷</td><td>双方声明支持 NAT-T</td></tr><tr><td>2</td><td>NAT-D 载荷</td><td>交换地址/端口哈希，判断哪侧在 NAT 后</td></tr><tr><td>3</td><td>切换端口</td><td>从 UDP 500 迁移到 UDP 4500</td></tr><tr><td>4</td><td>UDP 封装 ESP</td><td>数据阶段用 UDP 承载 ESP</td></tr></tbody></table></section>
+  <section class="section" id="keepalive">
+      <div class="section-head"><span class="section-num">04</span><h2>NAT 映射维护</h2><span class="section-en">Keepalive</span></div><div class="prose"><p>NAT 映射有超时，NAT-T 用保活维持端口可用。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>说明</th><th>目的</th></tr></thead><tbody><tr><td>NAT Keepalive</td><td>周期性发送小 UDP 包</td><td>刷新 NAT 映射</td></tr><tr><td>默认间隔</td><td>约 20 秒</td><td>短于典型 NAT 超时</td></tr><tr><td>DPD</td><td>死亡对等体检测</td><td>发现对端不可达</td></tr></tbody></table></section>
+  <section class="section" id="format">
+      <div class="section-head"><span class="section-num">05</span><h2>封装层次</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>NAT-T 在外层 UDP 中承载 ESP 或 IKE。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">应用</span><span class="snames">IP 流量</span></div><div class="stack-layer"><span class="slabel">ESP</span><span class="snames">加密认证的 ESP 载荷</span></div><div class="stack-layer is-focus"><span class="slabel">NAT-T</span><span class="snames">UDP 4500 + Non-ESP Marker</span></div><div class="stack-layer"><span class="slabel">IP</span><span class="snames">外层 IPv4 / IPv6</span></div><div class="stack-layer"><span class="slabel">NAT</span><span class="snames">端口映射与转发</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与原生 ESP 对比</h2><span class="section-en">vs ESP</span></div><div class="prose"><p>NAT-T 是为穿越 NAT 而增加的封装层。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>原生 ESP</th><th>NAT-T</th></tr></thead><tbody><tr><td>IP 协议号</td><td>50</td><td>UDP 17</td></tr><tr><td>端口</td><td>无</td><td>4500</td></tr><tr><td>NAT 穿越</td><td>不友好</td><td>支持</td></tr><tr><td>开销</td><td>较小</td><td>额外 UDP 头</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=ESP"><span class="rdot"></span>ESP · 被封装的协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=IKEv2"><span class="rdot"></span>IKEv2 · 协商协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=NAT"><span class="rdot"></span>NAT · 穿越对象</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3947 · RFC 3948 · RFC 4303</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

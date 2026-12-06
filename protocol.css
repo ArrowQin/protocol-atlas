@@ -20,21 +20,6 @@
   --font-ui:    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
   --font-mono:  "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
 }
-html[data-theme="dark"] {
-  --paper:      #0d1622;
-  --surface:    #14202f;
-  --surface-2:  #111c29;
-  --grid-line:  #223349;
-  --border:     #2a3c52;
-  --ink:        #e6eef7;
-  --ink-2:      #9db1c7;
-  --ink-3:      #6c8299;
-  --ui-accent:  #6cb6f5;
-  --ui-accent-2:#17334c;
-  --f-tcpip: #63a9e8;
-  --shadow:     0 12px 34px rgba(0, 0, 0, .35);
-}
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -155,6 +140,10 @@ code, .mono { font-family: var(--font-mono); }
 }
 .bit .fname { font-family: var(--font-mono); font-size: 11px; font-weight: 620; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .bit .fbits { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* 极窄方块（1–2 bit）：压缩内边距，让短名能显示 */
+.bit.bit-tiny { padding: 6px 2px; }
+.bit.bit-tiny .fname { font-size: 10px; }
+.bit.bit-tiny .fbits { font-size: 8px; }
 .bit.opt { background: transparent; border-style: dashed; opacity: .75; }
 .diagram-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; font-size: 10px; color: var(--ink-3); }
 .diagram-legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -184,7 +173,7 @@ code, .mono { font-family: var(--font-mono); }
 .class-seg .range { font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); margin-top: 4px; }
 .class-seg .use { font-size: 10px; color: var(--ink-3); margin-top: 6px; }
 .addr-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }
-.addr-table th, .addr-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--grid-line); }
+.addr-table th, .addr-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--grid-line); overflow-wrap: anywhere; }
 .addr-table th { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-3); font-weight: 500; background: var(--surface-2); }
 .addr-table td:first-child { font-family: var(--font-mono); color: var(--ink); font-weight: 600; }
 .addr-table td { color: var(--ink-2); }

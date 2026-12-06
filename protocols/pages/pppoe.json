@@ -1,0 +1,394 @@
+{
+  "file": "pppoe.html",
+  "abbr": "PPPoE",
+  "titleCn": "以太网上的点对点协议",
+  "eyebrow": "PPP over Ethernet · RFC 2516",
+  "crumb": "TCP/IP / LAYER 2 / PPPoE",
+  "tagline": "把 PPP 会话封装进以太网帧，让宽带接入用户通过拨号完成认证并获取 IP 地址。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 宽带接入"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "RFC 2516"
+    ],
+    [
+      "以太类型",
+      "0x8863 发现 / 0x8864 会话"
+    ],
+    [
+      "承载",
+      "PPP 帧"
+    ],
+    [
+      "典型场景",
+      "DSL / FTTH 拨号"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "PPPoE 把点到点协议（PPP）跑在以太网之上，兼顾以太网的共享介质与 PPP 的认证、IP 分配能力。它分两个阶段：发现阶段（Discovery）确定对端 MAC 与会话 ID，会话阶段（Session）封装真正的 PPP 帧。",
+      "发现阶段是广播—单播的四步握手：PADI（主动发现初始）、PADO（提供）、PADR（请求）、PADS（会话确认）。拿到会话 ID 后，双方进入会话阶段，用 LCP 协商链路、PAP/CHAP 认证、IPCP 分配地址，之后承载 IP 报文。"
+    ],
+    "callout": {
+      "title": "为什么从 PPP 页拆出",
+      "text": "PPP 定义的是点到点串行链路上的帧与 LCP/NCP 状态机；PPPoE 增加了独立的发现报文体系、以太类型与会话头，属于以太网接入层封装，两者报文结构与部署位置完全不同。"
+    }
+  },
+  "format": {
+    "title": "PPPoE 发现 / 会话头",
+    "en": "PPPoE Header",
+    "intro": [
+      "发现报文与会话报文共用同一头部，由 Code 字段区分阶段；Version 固定为 1，Type 固定为 1。"
+    ],
+    "diagramTitle": "PPPOE HEADER · VER / TYPE / CODE / SESSION-ID / LENGTH",
+    "diagramSub": "版本 · 类型 · 报文码 · 会话标识 · 载荷长度",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本/类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "报文码"
+      },
+      {
+        "color": "#74569c",
+        "label": "会话标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "长度"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "载荷"
+      },
+      {
+        "color": "#8396a9",
+        "label": "预留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Ver",
+          "bits": "4 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "4 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "code",
+          "name": "Code",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "sid",
+          "name": "Session ID",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Ver",
+      "zh": "版本号",
+      "bits": "4 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "PPPoE 协议版本，当前固定为 0x1。",
+      "points": [
+        "0x1",
+        "固定值"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "4 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "报文类型，当前固定为 0x1。",
+      "points": [
+        "0x1",
+        "固定值"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "报文码",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "区分发现与会话阶段：0x09 PADI、0x07 PADO、0x19 PADR、0x65 PADS、0xA7 PADT；0x00 表示会话阶段的 PPP 数据。",
+      "points": [
+        "0x00 / 0x09 / 0x07",
+        "决定报文阶段"
+      ]
+    },
+    {
+      "key": "sid",
+      "name": "Session ID",
+      "zh": "会话标识",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "发现阶段由接入服务器分配，唯一标识一条 PPPoE 会话；发现阶段未分配时为 0x0000。",
+      "points": [
+        "0x0000 或有效值",
+        "会话唯一标识"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "载荷长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "Payload 的字节数，不包含以太网头与 PPPoE 头本身。",
+      "points": [
+        "字节数",
+        "不含头部"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "发现阶段携带 Tag（如服务名、主机唯一标识）；会话阶段携带完整的 PPP 帧。",
+      "points": [
+        "Tag 或 PPP 帧",
+        "阶段不同内容不同"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "discovery",
+      "num": "03",
+      "title": "发现阶段四步握手",
+      "en": "Discovery Stage",
+      "intro": [
+        "客户端通过广播找到接入服务器（BRAS），协商服务并拿到会话 ID。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "报文",
+          "以太类型 / 目的 MAC",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1",
+            "PADI (0x09)",
+            "0x8863 / 广播",
+            "客户端广播寻找可用 BRAS"
+          ],
+          [
+            "2",
+            "PADO (0x07)",
+            "0x8863 / 单播",
+            "BRAS 回应可提供服务的 MAC"
+          ],
+          [
+            "3",
+            "PADR (0x19)",
+            "0x8863 / 单播",
+            "客户端选定 BRAS 请求会话"
+          ],
+          [
+            "4",
+            "PADS (0x65)",
+            "0x8863 / 单播",
+            "BRAS 分配 Session ID，进入会话"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "session",
+      "num": "04",
+      "title": "会话阶段与 PPP 生命周期",
+      "en": "Session Stage",
+      "intro": [
+        "拿到 Session ID 后，链路进入会话阶段，PPPoE 头之后封装标准 PPP 帧。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "协议",
+          "作用"
+        ],
+        "rows": [
+          [
+            "链路建立",
+            "LCP",
+            "协商 MRU、认证协议、魔术字"
+          ],
+          [
+            "认证",
+            "PAP / CHAP",
+            "用户名口令验证（多为 CHAP）"
+          ],
+          [
+            "网络层",
+            "IPCP",
+            "分配 IP 地址、DNS"
+          ],
+          [
+            "数据传输",
+            "IP",
+            "封装用户 IP 报文，MTU 通常 1492"
+          ],
+          [
+            "断开",
+            "PADT (0xA7)",
+            "终止会话，释放资源"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mtu",
+      "num": "05",
+      "title": "MTU 与封装开销",
+      "en": "MTU & Overhead",
+      "intro": [
+        "每一层封装都吃掉以太网的 1500 字节载荷，PPPoE 链路的可用 MTU 因此变小。"
+      ],
+      "callout": {
+        "title": "为什么是 1492",
+        "text": "1500 字节以太网载荷减去 6 字节 PPPoE 头、2 字节 PPP 协议字段，剩 1492 字节给 IP。若不分片地发 1500 字节 IP 包会被丢弃，拨号网络常需把 TCP MSS 调到 1452。"
+      },
+      "table": {
+        "head": [
+          "层",
+          "开销",
+          "剩余"
+        ],
+        "rows": [
+          [
+            "以太网载荷",
+            "—",
+            "1500 B"
+          ],
+          [
+            "PPPoE 头",
+            "6 B",
+            "1494 B"
+          ],
+          [
+            "PPP 协议字段",
+            "2 B",
+            "1492 B"
+          ],
+          [
+            "IP MTU",
+            "—",
+            "1492 B"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Protocol Stack",
+      "intro": [
+        "PPPoE 位于以太网与 PPP 之间，向上提供点到点链路。"
+      ],
+      "stack": [
+        {
+          "label": "L3",
+          "names": "IP · IPv6"
+        },
+        {
+          "label": "L2 上层",
+          "names": "PPP (LCP / IPCP / CHAP)"
+        },
+        {
+          "label": "L2 封装",
+          "names": "PPPoE · 本页",
+          "focus": true
+        },
+        {
+          "label": "L2 下层",
+          "names": "Ethernet · VLAN (802.1Q)"
+        },
+        {
+          "label": "L1",
+          "names": "DSL / PON / 双绞线"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "PPP",
+      "label": "PPP · 被封装的链路层",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载网络",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 运营商封装",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 后台认证",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 2516 · RFC 1661 · RFC 1994"
+}

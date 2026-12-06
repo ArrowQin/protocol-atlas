@@ -1,0 +1,359 @@
+{
+  "file": "dnp3.html",
+  "abbr": "DNP3",
+  "titleCn": "分布式网络协议",
+  "eyebrow": "Distributed Network Protocol 3 · IEEE 1815",
+  "crumb": "ICS / IEC 61850 FAMILY / DNP3",
+  "tagline": "北美电力与公用事业的主流 SCADA 协议。可靠、带时间戳，专为恶劣信道设计。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 电力"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "IEEE 1815"
+    ],
+    [
+      "承载",
+      "TCP/UDP 20000 · 串口"
+    ],
+    [
+      "特点",
+      "可靠事件上报"
+    ],
+    [
+      "应用",
+      "电力/水利 SCADA"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DNP3 是北美电力、水利、油气等公用事业广泛使用的 SCADA 通信协议。它采用分层设计：数据链路层负责帧传输，传输层负责分片重组，应用层承载带时间戳的数据对象。",
+      "DNP3 的强项是事件上报：厂站设备可以缓存带时标的事件（变化遥信、遥测越限），在主站轮询时批量上报，并支持断点续传——即使通信中断，恢复后也能补齐丢失的事件。"
+    ],
+    "callout": {
+      "title": "DNP3 的三层结构",
+      "text": "链路层用 FT3 帧格式（含 CRC 校验）、传输层把大数据分成 16 字节块（TH）并编号、应用层用对象（Object）+ 变体（Variation）组织数据。这种分层让它能在串口、TCP、UDP 等多种载体上运行。"
+    }
+  },
+  "format": {
+    "title": "DNP3 FT3 数据链路帧",
+    "en": "DNP3 FT3 Frame",
+    "intro": [
+      "DNP3 链路帧以 0x0564 起始，含长度、控制、源/目的地址、数据与 CRC 校验。"
+    ],
+    "diagramTitle": "DNP3 FT3 FRAME",
+    "diagramSub": "0x0564 前导 · 16 位 CRC",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "前导字节",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "ctrl",
+          "name": "控制",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "dest",
+          "name": "目的地址",
+          "bits": "2 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "src",
+          "name": "源地址",
+          "bits": "2 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "数据",
+          "bits": "变长",
+          "span": 10,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "crc",
+          "name": "CRC",
+          "bits": "2 B",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "前导同步"
+      },
+      {
+        "color": "#25808e",
+        "label": "帧长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "链路控制"
+      },
+      {
+        "color": "#a57322",
+        "label": "地址"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "链路数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "CRC 校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导字节",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#1f639e",
+      "desc": "固定 0x0564，标识帧开始并用于同步。",
+      "points": [
+        "固定 0x0564",
+        "帧同步标志"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#25808e",
+      "desc": "链路数据部分的长度。",
+      "points": [
+        "数据长度",
+        "不含头尾"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "链路控制字段，含方向位、PRM（主/从）、功能码（如 3=用户数据、4=确认、9=请求状态）。",
+      "points": [
+        "方向 + 功能码",
+        "主站与从站用不同功能码"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Destination",
+      "zh": "目的地址",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "目的站点地址，16 位，支持 65535 个地址。",
+      "points": [
+        "16 位站址",
+        "可广播"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source",
+      "zh": "源地址",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "源站地址，16 位，标识发送该报文的 DNP3 站点链路地址。主站依据此地址识别报文来源，每个站点在链路配置中唯一。",
+      "points": [
+        "16 位站址",
+        "标识发送方"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "链路数据",
+      "bits": "变长",
+      "group": "链路层",
+      "color": "#2f7d5b",
+      "desc": "传输层的数据块（TH）与用户数据。",
+      "points": [
+        "传输层分片",
+        "最多 16 字节一块"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "循环冗余校验",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#8396a9",
+      "desc": "16 位 CRC 校验整个帧，检测传输错误。",
+      "points": [
+        "16 位 CRC",
+        "恶劣信道可靠传输"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "objects",
+      "num": "03",
+      "title": "对象与变体",
+      "en": "Objects & Variations",
+      "intro": [
+        "DNP3 应用层用对象号（Object Group）标识数据类型，变体号（Variation）指定数据格式。如对象 1 是单点状态，变体 2 是带时标；对象 30 是模拟量，变体 3 是 32 位浮点带时标。主站通过对象/变体精确请求所需数据。"
+      ],
+      "table": {
+        "head": [
+          "对象",
+          "含义",
+          "常见变体"
+        ],
+        "rows": [
+          [
+            "1",
+            "单点状态",
+            "0=不带时标 · 2=带时标"
+          ],
+          [
+            "30",
+            "模拟量输入",
+            "1=16位 · 3=32位浮点"
+          ],
+          [
+            "10",
+            "二进制命令",
+            "1=脉冲 · 2=锁存"
+          ],
+          [
+            "50",
+            "时间",
+            "1=时间同步"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "event",
+      "num": "04",
+      "title": "事件缓冲与断点续传",
+      "en": "Event Buffer",
+      "intro": [
+        "DNP3 从站维护事件缓冲区：当遥信变位或遥测越限时，记录带时标的事件。主站用\"读取事件\"请求获取，从站按序号逐批上报。通信中断期间的事件保留在缓冲区，恢复后继续上报，不丢失。"
+      ],
+      "callout": {
+        "title": "变化上报而非全量轮询",
+        "text": "传统轮询周期性读取全部数据，浪费带宽且难以及时发现瞬时事件。DNP3 的类数据（Class 0/1/2/3）机制让主站只取变化部分，事件驱动大幅提高效率。"
+      }
+    },
+    {
+      "id": "security",
+      "num": "05",
+      "title": "安全增强 (SA)",
+      "en": "Secure Authentication",
+      "intro": [
+        "原生 DNP3 无加密与强认证。IEEE 1815 定义了 DNP3 SA（安全认证），用 HMAC-SHA256 对报文签名，提供认证与完整性。现代部署也常用 TLS 隧道（DNP3 over TLS）保护传输。"
+      ],
+      "table": {
+        "head": [
+          "版本",
+          "安全能力"
+        ],
+        "rows": [
+          [
+            "原生 DNP3",
+            "无认证无加密"
+          ],
+          [
+            "DNP3 SA",
+            "HMAC 认证 + 完整性"
+          ],
+          [
+            "DNP3 over TLS",
+            "加密通道 + 证书认证"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "DNP3 可跑在串口、TCP 或 UDP 上。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · DNP3",
+          "names": "应用层对象 ← 当前协议"
+        },
+        {
+          "label": "L4 → L2",
+          "names": "TCP 20000 / UDP / 串口 FT3"
+        },
+        {
+          "label": "链路",
+          "names": "FT3 帧 · CRC 校验"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IEC 61850",
+      "label": "IEC 61850 · 变电站通信",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IEC 104",
+      "label": "IEC 104 · 另一远动协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Modbus TCP",
+      "label": "Modbus · 工业通信",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 1815 · DNP3 User Group"
+}

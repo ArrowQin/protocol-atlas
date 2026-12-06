@@ -1,0 +1,362 @@
+{
+  "file": "canopen.html",
+  "abbr": "CANopen",
+  "titleCn": "CAN 开放协议",
+  "eyebrow": "CANopen · CiA 301",
+  "crumb": "ICS / LAYER 7 / CANopen",
+  "tagline": "基于 CAN 的设备层协议，用对象字典与通信对象实现工业设备的标准化互操作。",
+  "facts": [
+    [
+      "协议族",
+      "ICS · 工业现场总线"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层（应用层）"
+    ],
+    [
+      "标准",
+      "CiA 301"
+    ],
+    [
+      "底层",
+      "CAN"
+    ],
+    [
+      "核心",
+      "对象字典 OD"
+    ],
+    [
+      "通信对象",
+      "PDO / SDO / NMT"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "CANopen 是建立在 CAN 之上的高层协议，由 CiA（CAN in Automation）标准化。它为每个设备定义一个对象字典（Object Dictionary），用统一的索引/子索引组织所有参数与数据；通过 PDO（过程数据对象）传输实时数据、SDO（服务数据对象）访问字典、NMT（网络管理）控制节点状态。",
+      "CANopen 规定了预定义连接集、心跳/节点守护、同步与紧急报文等机制，广泛用于运动控制、传感器与工业自动化设备，是 CAN 生态中最流行的应用层协议之一。"
+    ],
+    "callout": {
+      "title": "为什么从 CAN 页拆出",
+      "text": "CAN 只定义数据链路层的帧与仲裁、差错处理；CANopen 在其上增加对象字典、PDO/SDO/NMT 通信对象、设备状态机与行规（profile），是完整的应用层协议。不同设备即使都用 CAN，也必须实现 CANopen 才能互操作。"
+    }
+  },
+  "format": {
+    "title": "CANopen PDO 报文",
+    "en": "CANopen PDO Frame",
+    "intro": [
+      "CANopen 用 CAN 帧承载 PDO，11 位标识符中编码了功能码与节点号。"
+    ],
+    "diagramTitle": "CANOPEN PDO · COB-ID (FUNCTION CODE + NODE ID) + DATA (PROCESS VALUE)",
+    "diagramSub": "功能码 · 节点号 · 过程数据",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "功能码"
+      },
+      {
+        "color": "#25808e",
+        "label": "节点号"
+      },
+      {
+        "color": "#74569c",
+        "label": "过程数据"
+      },
+      {
+        "color": "#a57322",
+        "label": "SDO"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "NMT"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "func",
+          "name": "Function Code",
+          "bits": "4 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "node",
+          "name": "Node ID",
+          "bits": "7 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "rtr",
+          "name": "RTR",
+          "bits": "1 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Process Data",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "sdo",
+          "name": "SDO / NMT",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "func",
+      "name": "Function Code",
+      "zh": "功能码",
+      "bits": "4 bit",
+      "group": "标识",
+      "color": "#1f639e",
+      "desc": "COB-ID 的高位，标识通信对象类型：TPDO1/RPDO1(1/2)、SDO(11/12)、NMT(0)、心跳(14) 等。",
+      "points": [
+        "1 / 2 / 11",
+        "对象类型"
+      ]
+    },
+    {
+      "key": "node",
+      "name": "Node ID",
+      "zh": "节点号",
+      "bits": "7 bit",
+      "group": "标识",
+      "color": "#25808e",
+      "desc": "设备节点号（1–127），与功能码共同构成 11 位 COB-ID，实现寻址。",
+      "points": [
+        "1–127",
+        "设备寻址"
+      ]
+    },
+    {
+      "key": "rtr",
+      "name": "RTR",
+      "zh": "远程传输请求",
+      "bits": "1 bit",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "CAN 的远程帧标志；CANopen 中某些对象用 RTR 触发数据请求。",
+      "points": [
+        "0 / 1",
+        "请求标志"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Process Data",
+      "zh": "过程数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "PDO 携带的实际过程值（最多 8 字节），如温度、位置、速度等。",
+      "points": [
+        "≤8 字节",
+        "实时数据"
+      ]
+    },
+    {
+      "key": "sdo",
+      "name": "SDO / NMT",
+      "zh": "服务数据",
+      "bits": "变长",
+      "group": "扩展",
+      "color": "#2f7d5b",
+      "desc": "SDO 用多帧读写对象字典；NMT 报文控制节点启动、停止与复位状态。",
+      "points": [
+        "字典访问",
+        "配置管理"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "od",
+      "num": "03",
+      "title": "对象字典",
+      "en": "Object Dictionary",
+      "intro": [
+        "对象字典是 CANopen 设备的核心，所有参数与数据都以索引组织。"
+      ],
+      "table": {
+        "head": [
+          "索引区",
+          "范围",
+          "内容"
+        ],
+        "rows": [
+          [
+            "通用",
+            "0x0000–0x0FFF",
+            "数据类型、制造商信息"
+          ],
+          [
+            "通信行规",
+            "0x1000–0x1FFF",
+            "SDO/PDO 参数、心跳"
+          ],
+          [
+            "制造商",
+            "0x2000–0x5FFF",
+            "厂商自定义"
+          ],
+          [
+            "设备行规",
+            "0x6000–0x9FFF",
+            " standardized 设备参数"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "objects",
+      "num": "04",
+      "title": "通信对象",
+      "en": "Communication Objects",
+      "intro": [
+        "CANopen 用不同的通信对象完成不同任务。"
+      ],
+      "table": {
+        "head": [
+          "对象",
+          "全称",
+          "用途"
+        ],
+        "rows": [
+          [
+            "PDO",
+            "Process Data Object",
+            "实时传输过程数据，无应答开销小"
+          ],
+          [
+            "SDO",
+            "Service Data Object",
+            "读写对象字典，确认式访问"
+          ],
+          [
+            "NMT",
+            "Network Management",
+            "启动/停止/复位节点"
+          ],
+          [
+            "SYNC",
+            "Synchronous",
+            "同步多节点采样"
+          ],
+          [
+            "EMCY",
+            "Emergency",
+            "设备错误上报"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "state",
+      "num": "05",
+      "title": "节点状态机",
+      "en": "Node State Machine",
+      "intro": [
+        "NMT 控制节点在几种状态间切换。"
+      ],
+      "stack": [
+        {
+          "label": "初始化",
+          "names": "Initialization"
+        },
+        {
+          "label": "预操作",
+          "names": "Pre-operational · 可 SDO 配置"
+        },
+        {
+          "label": "操作",
+          "names": "Operational · PDO 生效",
+          "focus": true
+        },
+        {
+          "label": "停止",
+          "names": "Stopped · 仅 NMT"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 DeviceNet 对比",
+      "en": "vs DeviceNet",
+      "intro": [
+        "CANopen 与 DeviceNet 是 CAN 之上两个独立的高层协议。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "CANopen",
+          "DeviceNet"
+        ],
+        "rows": [
+          [
+            "组织",
+            "CiA",
+            "ODVA"
+          ],
+          [
+            "寻址",
+            "节点号 + COB-ID",
+            "MAC ID + 连接"
+          ],
+          [
+            "配置",
+            "对象字典 + EDS",
+            "对象模型"
+          ],
+          [
+            "区域",
+            "欧洲/通用",
+            "北美/工业"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "CAN",
+      "label": "CAN · 底层总线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DeviceNet",
+      "label": "DeviceNet · 另一种 CAN 高层协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "PROFIBUS",
+      "label": "PROFIBUS · 另一种现场总线",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 工业以太网",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "CiA 301 · CANopen Specification · ISO 11898"
+}

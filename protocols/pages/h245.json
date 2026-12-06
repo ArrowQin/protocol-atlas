@@ -1,0 +1,326 @@
+{
+  "file": "h245.html",
+  "abbr": "H.245",
+  "titleCn": "H.245 控制协议",
+  "eyebrow": "ITU-T H.245 · Media Control",
+  "crumb": "VoIP / LAYER 5 / H.245",
+  "tagline": "在 H.323 体系中负责能力交换与媒体信道控制，用消息协商双方编解码与逻辑通道。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP · H.323 体系"
+    ],
+    [
+      "OSI 层次",
+      "第 5 层"
+    ],
+    [
+      "标准",
+      "ITU-T H.245"
+    ],
+    [
+      "承载",
+      "TCP 逻辑通道"
+    ],
+    [
+      "编码",
+      "ASN.1 PER"
+    ],
+    [
+      "职能",
+      "能力交换 / 信道控制"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "H.245 是 H.323 多媒体通信体系中的控制协议，运行在与 H.225 呼叫信令不同的 TCP 逻辑通道上。它通过一系列请求/响应消息完成能力交换（TerminalCapabilitySet）、主从决定、逻辑通道（LogicalChannel）的建立与关闭，以及流量控制与模式选择。",
+      "能力交换让双方了解各自支持的音视频编解码；逻辑通道用 openLogicalChannel/closeLogicalChannel 管理 RTP 媒体流。消息用 ASN.1 PER 编码，保证紧凑。H.245 与 H.225（呼叫建立）配合，共同构成 H.323 的控制面。"
+    ],
+    "callout": {
+      "title": "为什么从 H.225 页拆出",
+      "text": "H.225 负责呼叫建立（Q.931 信令）与 RAS 注册，走的是呼叫信令通道；H.245 负责能力交换与逻辑通道控制，走独立的控制通道，消息体系完全不同。两者是 H.323 体系内并列的两个协议，不是版本关系。"
+    }
+  },
+  "format": {
+    "title": "H.245 消息结构",
+    "en": "H.245 Message",
+    "intro": [
+      "H.245 消息用 ASN.1 PER 编码，以选择子（choice）标识消息类型，后接该类型的参数体。"
+    ],
+    "diagramTitle": "H.245 MESSAGE · MESSAGE-TYPE / SEQUENCE-NUMBER / PARAMETERS (CAPABILITY / CHANNEL)",
+    "diagramSub": "消息类型 · 序号 · 参数体",
+    "maxBits": 24,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "消息类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "序号"
+      },
+      {
+        "color": "#74569c",
+        "label": "能力"
+      },
+      {
+        "color": "#a57322",
+        "label": "逻辑通道"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "响应"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "msgType",
+          "name": "Message Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "seqNum",
+          "name": "Sequence Number",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "request",
+          "name": "Request",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "response",
+          "name": "Response",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "params",
+          "name": "Parameters",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "msgType",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "选择子，标识消息种类，如 terminalCapabilitySet、openLogicalChannel、masterSlaveDetermination。",
+      "points": [
+        "ASN.1 choice",
+        "消息标识"
+      ]
+    },
+    {
+      "key": "seqNum",
+      "name": "Sequence Number",
+      "zh": "序号",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "消息序号，用于匹配请求与响应，并检测重复或乱序。",
+      "points": [
+        "递增",
+        "请求配对"
+      ]
+    },
+    {
+      "key": "request",
+      "name": "Request",
+      "zh": "请求",
+      "bits": "8 bit",
+      "group": "控制",
+      "color": "#74569c",
+      "desc": "请求类消息体，如能力集通告、打开/关闭逻辑通道、模式选择等。",
+      "points": [
+        "能力/通道请求",
+        "控制指令"
+      ]
+    },
+    {
+      "key": "response",
+      "name": "Response",
+      "zh": "响应",
+      "bits": "变长",
+      "group": "控制",
+      "color": "#2f7d5b",
+      "desc": "对请求的回应，携带 accept/reject 及所需参数。",
+      "points": [
+        "accept/reject",
+        "请求应答"
+      ]
+    },
+    {
+      "key": "params",
+      "name": "Parameters",
+      "zh": "参数",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "消息携带的具体参数，如编解码能力集、RTP 会话地址与端口等。",
+      "points": [
+        "ASN.1 参数",
+        "协商内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "capability",
+      "num": "03",
+      "title": "能力交换",
+      "en": "Capability Exchange",
+      "intro": [
+        "双方先交换能力集，确定共同支持的编解码组合。"
+      ],
+      "table": {
+        "head": [
+          "消息",
+          "作用",
+          "结果"
+        ],
+        "rows": [
+          [
+            "TerminalCapabilitySet",
+            "通告本地收发能力",
+            "对方了解可用编解码"
+          ],
+          [
+            "TerminalCapabilitySetAck",
+            "确认收到能力集",
+            "完成一轮交换"
+          ],
+          [
+            "TerminalCapabilitySetReject",
+            "拒绝能力集",
+            "需重新协商"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "channel",
+      "num": "04",
+      "title": "逻辑通道管理",
+      "en": "Logical Channels",
+      "intro": [
+        "每条媒体流对应一个逻辑通道，用 H.245 打开与关闭。"
+      ],
+      "table": {
+        "head": [
+          "消息",
+          "作用",
+          "携带信息"
+        ],
+        "rows": [
+          [
+            "openLogicalChannel",
+            "请求打开通道",
+            "媒体类型、RTP 地址端口"
+          ],
+          [
+            "openLogicalChannelAck",
+            "确认打开",
+            "分配的通道号"
+          ],
+          [
+            "closeLogicalChannel",
+            "关闭通道",
+            "通道号"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "H.323 控制面分工",
+      "en": "H.323 Control Plane",
+      "intro": [
+        "H.225 与 H.245 在 H.323 中各司其职。"
+      ],
+      "stack": [
+        {
+          "label": "呼叫",
+          "names": "H.225 / Q.931 · 建立与拆除"
+        },
+        {
+          "label": "注册",
+          "names": "H.225 RAS · 网守交互"
+        },
+        {
+          "label": "控制",
+          "names": "H.245 · 能力与通道（本页）",
+          "focus": true
+        },
+        {
+          "label": "媒体",
+          "names": "RTP / RTCP · 音视频流"
+        },
+        {
+          "label": "编码",
+          "names": "G.711 / G.729 / H.26x"
+        }
+      ]
+    },
+    {
+      "id": "master",
+      "num": "06",
+      "title": "主从决定",
+      "en": "Master-Slave",
+      "intro": [
+        "H.245 通过主从确定避免双方同时发起冲突操作。"
+      ],
+      "callout": {
+        "title": "为什么需要主从",
+        "text": "在点到点通信中双方地位对等，当同时发起同一操作时可能冲突。H.245 用 masterSlaveDetermination 交换随机数与终端类型，确定一方为主、一方为从，由主方主导后续决策，保证控制流程有序。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 所属框架",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "H.225",
+      "label": "H.225 · 呼叫信令",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 被控制的媒体流",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 消息编码",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T H.245 · ITU-T H.323 · ASN.1 PER"
+}

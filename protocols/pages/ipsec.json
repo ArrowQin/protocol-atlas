@@ -437,7 +437,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "IPsec 是一套协议族而非单个协议：ESP 负责加密认证，AH 只做认证，IKEv2 协商密钥，NAT-T 解决穿越问题。本节把四个组件放在同一张图里对照。"
+      "IPsec 是一套协议族：ESP 负责加密认证，AH 只做认证，IKEv2 协商密钥。三者各有独立报文格式，已拆分为详情页。"
     ],
     "head": [
       "协议",
@@ -449,37 +449,31 @@
       [
         "ESP",
         "封装安全载荷",
-        "IPsec 的加密与认证载荷。",
+        "加密 · 认证 · 防重放 → <a href=\"esp.html\">查看报文</a>",
         "RFC 4303"
       ],
       [
         "AH",
         "认证头",
-        "IPsec 的认证载荷，不提供加密。",
+        "仅认证 · 覆盖整个 IP 包 → <a href=\"ah.html\">查看报文</a>",
         "RFC 4302"
       ],
       [
         "IKEv2",
         "互联网密钥交换 v2",
-        "IPsec 的密钥协商协议。",
+        "SA 协商 · 密钥交换 → <a href=\"ikev2.html\">查看报文</a>",
         "RFC 7296"
       ],
       [
         "ISAKMP",
         "安全关联密钥管理",
-        "协商安全关联与密钥管理。",
+        "IKE 的框架（归入 IKEv2 页）",
         "RFC 2408"
       ],
       [
         "NAT-T",
         "NAT 穿越",
-        "IPsec 在 NAT 环境下的封装机制。",
-        "RFC 3947"
-      ],
-      [
-        "IPsec NAT-T",
-        "IPsec + NAT-T",
-        "IPsec 与 NAT-T 的典型组合。",
+        "UDP 4500 封装（归入 ESP 页） → <a href=\"nat-t.html\">查看帧格式</a>",
         "RFC 3947"
       ]
     ]

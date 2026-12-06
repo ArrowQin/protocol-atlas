@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RPL · 低功耗有损网络路由 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IoT / LAYER 4 / RPL</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Routing Protocol for Low-Power and Lossy Networks · RFC 6550</div>
+      <h1>RPL <span>低功耗有损网络路由</span></h1>
+      <p class="hero-tagline">为低功耗有损网络设计的距离矢量路由协议，用目标函数与有向无环图构建节能多跳路由。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IoT / 路由</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层（路由）</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6550</dd></div><div class="fact-row"><dt>承载</dt><dd>ICMPv6 类型 155–158</dd></div><div class="fact-row"><dt>拓扑</dt><dd>DODAG（有向无环图）</dd></div><div class="fact-row"><dt>指标</dt><dd>OF 目标函数 + 路由度量</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RPL 是 IETF 为低功耗有损网络（LLN）设计的路由协议，适用于由资源受限节点组成、链路不稳定、丢包率高的 IoT 场景，如智能电表、工业传感与楼宇自动化。</p><p>RPL 构建一棵或多棵面向根的目标有向无环图（DODAG），节点按“等级（Rank）”向根汇聚。它用目标函数（OF）结合链路度量（跳数、链路质量、能耗）计算最优父节点，并通过 DIO/DAO 消息自底向上建图、自顶向下下发路由。</p></div><div class="callout"><b>为什么从 6LoWPAN 页拆出：</b>6LoWPAN 是 IPv6  over IEEE 802.15.4 的适配层（负责包头压缩与分片），RPL 是网络层的路由协议（负责选路与拓扑维护）。RPL 有自己的 DIO/DAO/DIS 报文与状态机，是独立协议，只是常与 6LoWPAN 一起部署。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RPL 控制报文</h2><span class="section-en">RPL Control Message</span></div>
+    <div class="prose"><p>RPL 控制报文封装在 ICMPv6 中，由基础头部加类型特定的选项组成；DIO 用于建图，DAO 用于上报路由。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RPL DIO · ICMPv6 / TYPE / CODE / RANK / DODAGID / OPTIONS</div>
+          <div class="diagram-sub">类型 · 码 · 等级 · DODAG 标识 · 选项</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="icmp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="ICMPv6 Type">ICMPv6 Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Code">Code</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="rank" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Rank">Rank</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Flags">Flags</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="dodagid" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="DODAG ID">DODAG ID</span><span class="fbits" title="128 bit">128 bit</span></div><div class="bit" data-field="options" role="button" tabindex="0" aria-pressed="false" style="--span:18;--c:#2f7d5b"><span class="fname" title="Options">Options</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>ICMPv6</span><span style="--c:#25808e"><i></i>类型/码</span><span style="--c:#74569c"><i></i>等级</span><span style="--c:#a57322"><i></i>DODAG</span><span style="--c:#2f7d5b"><i></i>选项</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "icmp",
+      "name": "ICMPv6 Type",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "ICMPv6",
+      "color": "#1f639e",
+      "desc": "RPL 控制报文类型：155 DIO、156 DAO、157 DAO-ACK、158 DIS。",
+      "points": [
+        "155 / 156 / 157 / 158",
+        "报文类型"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "ICMPv6",
+      "color": "#25808e",
+      "desc": "类型内的代码值，区分具体操作。",
+      "points": [
+        "代码值",
+        "操作细分"
+      ]
+    },
+    {
+      "key": "rank",
+      "name": "Rank",
+      "zh": "等级",
+      "bits": "16 bit",
+      "group": "RPL",
+      "color": "#74569c",
+      "desc": "节点在 DODAG 中的等级，数值越小越靠近根节点；子节点 Rank 必须大于父节点，避免环路。",
+      "points": [
+        "16 bit",
+        "防环与选路"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "8 bit",
+      "group": "RPL",
+      "color": "#a57322",
+      "desc": "控制标志，如 Grounded（连接到根）、Mode 等。",
+      "points": [
+        "Grounded / Mode",
+        "拓扑状态"
+      ]
+    },
+    {
+      "key": "dodagid",
+      "name": "DODAG ID",
+      "zh": "DODAG 标识",
+      "bits": "128 bit",
+      "group": "RPL",
+      "color": "#a57322",
+      "desc": "DODAG 的唯一标识，通常为根节点的 IPv6 地址。",
+      "points": [
+        "IPv6 地址",
+        "标识拓扑实例"
+      ]
+    },
+    {
+      "key": "options",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "变长",
+      "group": "RPL",
+      "color": "#2f7d5b",
+      "desc": "携带目标函数、度量、前缀信息、源路由等 TLV 选项，随报文类型不同而异。",
+      "points": [
+        "TLV 选项",
+        "扩展信息"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="dodag">
+      <div class="section-head"><span class="section-num">03</span><h2>DODAG 拓扑</h2><span class="section-en">DODAG</span></div><div class="prose"><p>RPL 用有向无环图组织网络，避免环路并支持多父节点冗余。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>说明</th></tr></thead><tbody><tr><td>DODAG</td><td>面向根的有向无环图，是 RPL 的拓扑结构</td></tr><tr><td>Rank</td><td>节点等级，越靠近根越小</td></tr><tr><td>Parent</td><td>父节点，指向根方向的下一跳</td></tr><tr><td>Objective Function</td><td>目标函数，用度量计算最优父节点</td></tr></tbody></table></section>
+  <section class="section" id="msg">
+      <div class="section-head"><span class="section-num">04</span><h2>控制报文</h2><span class="section-en">Control Messages</span></div><div class="prose"><p>RPL 用少量 ICMPv6 报文完成建图与维护。</p></div><table class="addr-table"><thead><tr><th>报文</th><th>方向</th><th>作用</th></tr></thead><tbody><tr><td>DIO</td><td>根→节点（广播）</td><td>发布 DODAG 信息，建图与维护</td></tr><tr><td>DAO</td><td>节点→根</td><td>上报父节点，构建上行路由</td></tr><tr><td>DAO-ACK</td><td>根→节点</td><td>确认 DAO</td></tr><tr><td>DIS</td><td>节点→邻居</td><td>请求邻居发送 DIO</td></tr></tbody></table></section>
+  <section class="section" id="of">
+      <div class="section-head"><span class="section-num">05</span><h2>目标函数与度量</h2><span class="section-en">Objective Function</span></div><div class="prose"><p>OF 决定节点如何根据度量选父节点。</p></div><div class="callout"><b>为有损链路而生：</b>LLN 链路质量波动大，RPL 用目标函数综合跳数、期望传输次数（ETX）、能耗等度量选择父节点，并维护候选父节点集合。父节点失效时可快速切换，提升网络鲁棒性。</div><table class="addr-table"><thead><tr><th>度量</th><th>含义</th></tr></thead><tbody><tr><td>Hop Count</td><td>跳数</td></tr><tr><td>ETX</td><td>期望传输次数，反映链路质量</td></tr><tr><td>Energy</td><td>节点剩余能量</td></tr><tr><td>Latency</td><td>链路时延</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · 底层适配</a><a class="rel-chip" style="--c:#25808e" href="../#p=ICMPv6"><span class="rdot"></span>ICMPv6 · 报文承载</a><a class="rel-chip" style="--c:#74569c" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 网络层</a><a class="rel-chip" style="--c:#a57322" href="../#p=CoAP"><span class="rdot"></span>CoAP · 同场景应用层</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6550 · RFC 6551 (Metrics) · RFC 6552 (OF0)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

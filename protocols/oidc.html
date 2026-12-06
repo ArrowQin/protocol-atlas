@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OIDC · OpenID Connect — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / OIDC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">OpenID Connect · Identity Layer on OAuth 2.0</div>
+      <h1>OIDC <span>OpenID Connect</span></h1>
+      <p class="hero-tagline">构建在 OAuth 2.0 之上的身份层，用 ID Token 标准化用户登录与身份信息传递。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 身份认证</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>基础</dt><dd>OAuth 2.0</dd></div><div class="fact-row"><dt>令牌</dt><dd>ID Token (JWT)</dd></div><div class="fact-row"><dt>标准</dt><dd>OIDC Core 1.0</dd></div><div class="fact-row"><dt>用途</dt><dd>单点登录</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>OIDC（OpenID Connect）是建立在 OAuth 2.0 之上的身份认证协议。OAuth 2.0 只解决授权（拿 access token 访问资源），不定义"用户是谁"；OIDC 增加 id_token（JWT 格式），让客户端能验证用户身份并获取基本用户信息。</p><p>OIDC 复用 OAuth 2.0 的授权码、隐式与混合流程，并规定 UserInfo 端点、发现文档（/.well-known/openid-configuration）与 JWKS 公钥发布。它已成为互联网单点登录（SSO）与第三方登录的主流标准。</p></div><div class="callout"><b>为什么从 OAuth 2.0 页拆出：</b>OAuth 2.0 是授权框架（access token、scope、授权流程），不规定身份语义；OIDC 在其上增加 id_token 声明集、UserInfo、发现与注销等一整套身份协议。前者回答"能访问什么"，后者回答"用户是谁"，是目标不同的两层标准。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ID Token 结构</h2><span class="section-en">ID Token (JWT)</span></div>
+    <div class="prose"><p>OIDC 的 ID Token 是签名的 JWT，由 Header、Payload 与 Signature 三段组成。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ID TOKEN JWT · HEADER / PAYLOAD (ISS / SUB / AUD / EXP) / SIGNATURE</div>
+          <div class="diagram-sub">头部 · 声明载荷 · 签名</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="header" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Header">Header</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="iss" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="iss">iss</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="sub" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="sub">sub</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="aud" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="aud">aud</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="exp" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="exp / iat">exp / iat</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="signature" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Signature">Signature</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>头部</span><span style="--c:#25808e"><i></i>身份声明</span><span style="--c:#74569c"><i></i>时间声明</span><span style="--c:#a57322"><i></i>签名</span><span style="--c:#2f7d5b"><i></i>客户端</span><span style="--c:#8396a9"><i></i>扩展</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "header",
+      "name": "Header",
+      "zh": "JWT 头部",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "声明算法（alg）与密钥 ID（kid），如 RS256；验证时用 kid 从 JWKS 取公钥。",
+      "points": [
+        "RS256",
+        "算法声明"
+      ]
+    },
+    {
+      "key": "iss",
+      "name": "iss",
+      "zh": "签发者",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#25808e",
+      "desc": "Issuer，签发 ID Token 的认证服务器标识，必须是 HTTPS URL。",
+      "points": [
+        "URL",
+        "签发方"
+      ]
+    },
+    {
+      "key": "sub",
+      "name": "sub",
+      "zh": "主体",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#25808e",
+      "desc": "Subject，用户的唯一标识，在同一签发者内稳定且不可变。",
+      "points": [
+        "用户 ID",
+        "用户标识"
+      ]
+    },
+    {
+      "key": "aud",
+      "name": "aud",
+      "zh": "受众",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#2f7d5b",
+      "desc": "Audience，ID Token 的目标客户端 client_id，客户端须校验与之匹配。",
+      "points": [
+        "client_id",
+        "目标客户端"
+      ]
+    },
+    {
+      "key": "exp",
+      "name": "exp / iat",
+      "zh": "过期/签发时间",
+      "bits": "16 bit",
+      "group": "声明",
+      "color": "#74569c",
+      "desc": "exp 为过期时间、iat 为签发时间（Unix 时间戳），客户端据此判断令牌有效性。",
+      "points": [
+        "Unix 时间",
+        "时效校验"
+      ]
+    },
+    {
+      "key": "signature",
+      "name": "Signature",
+      "zh": "签名",
+      "bits": "16 bit",
+      "group": "签名",
+      "color": "#a57322",
+      "desc": "对 header.payload 用签发者私钥的签名，客户端用 JWKS 公钥验证完整性。",
+      "points": [
+        "RS256 签名",
+        "防篡改"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">03</span><h2>授权码流程</h2><span class="section-en">Authorization Code Flow</span></div><div class="prose"><p>OIDC 最常用的流程是授权码 + PKCE，兼顾安全与兼容。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>交互</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td>客户端重定向到授权端点</td><td>用户 authenticate</td></tr><tr><td>2</td><td>回调带 authorization code</td><td>客户端用 code 换令牌</td></tr><tr><td>3</td><td>token 端点返回令牌</td><td>access_token + id_token</td></tr><tr><td>4</td><td>客户端校验 id_token</td><td>验签、iss/aud/exp</td></tr><tr><td>5</td><td>调用 UserInfo（可选）</td><td>获取更多用户信息</td></tr></tbody></table></section>
+  <section class="section" id="claims">
+      <div class="section-head"><span class="section-num">04</span><h2>标准声明集</h2><span class="section-en">Standard Claims</span></div><div class="prose"><p>ID Token 除 JWT 标准声明外还携带用户信息。</p></div><table class="addr-table"><thead><tr><th>声明</th><th>含义</th><th>类别</th></tr></thead><tbody><tr><td>iss / sub / aud / exp</td><td>签发者/主体/受众/过期</td><td>必需</td></tr><tr><td>name / email / picture</td><td>姓名/邮箱/头像</td><td>可选身份信息</td></tr><tr><td>auth_time / acr / amr</td><td>认证时间/等级/方法</td><td>认证上下文</td></tr><tr><td>nonce</td><td>防重放随机值</td><td>安全</td></tr></tbody></table></section>
+  <section class="section" id="discovery">
+      <div class="section-head"><span class="section-num">05</span><h2>发现与密钥分发</h2><span class="section-en">Discovery &amp; JWKS</span></div><div class="prose"><p>OIDC 通过标准端点让客户端自动配置。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">发现</span><span class="snames">/.well-known/openid-configuration</span></div><div class="stack-layer"><span class="slabel">端点</span><span class="snames">authorization / token / userinfo / end_session</span></div><div class="stack-layer is-focus"><span class="slabel">密钥</span><span class="snames">JWKS · 验签公钥集</span></div><div class="stack-layer"><span class="slabel">令牌</span><span class="snames">ID Token (JWT) + Access Token</span></div><div class="stack-layer"><span class="slabel">基础</span><span class="snames">OAuth 2.0 授权框架</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 OAuth 2.0 的分工</h2><span class="section-en">vs OAuth 2.0</span></div><div class="prose"><p>两者互补而非竞争。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>OAuth 2.0</th><th>OIDC</th></tr></thead><tbody><tr><td>目的</td><td>授权访问资源</td><td>认证用户身份</td></tr><tr><td>令牌</td><td>access_token</td><td>额外 id_token</td></tr><tr><td>格式</td><td>不规定 token 格式</td><td>id_token 为 JWT</td></tr><tr><td>端点</td><td>authorize / token</td><td>额外 UserInfo / 发现 / 注销</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=OAuth%202.0"><span class="rdot"></span>OAuth 2.0 · 授权基础</a><a class="rel-chip" style="--c:#25808e" href="../#p=HTTP"><span class="rdot"></span>HTTP · 传输载体</a><a class="rel-chip" style="--c:#74569c" href="../#p=TLS"><span class="rdot"></span>TLS · 通道安全</a><a class="rel-chip" style="--c:#a57322" href="../#p=X.509"><span class="rdot"></span>X.509 · 证书基础</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：OIDC Core 1.0 · RFC 7519 (JWT) · RFC 6749 (OAuth 2.0)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

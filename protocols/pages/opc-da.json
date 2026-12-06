@@ -1,0 +1,319 @@
+{
+  "file": "opc-da.html",
+  "abbr": "OPC DA",
+  "titleCn": "OPC 数据访问",
+  "eyebrow": "OPC Data Access · OPC Foundation",
+  "crumb": "ICS / LAYER 7 / OPC DA",
+  "tagline": "基于 Windows COM/DCOM 的经典工业数据访问规范，让上位机统一读取 PLC 与仪表的过程数据。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制 / OPC"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "OPC DA 3.0"
+    ],
+    [
+      "底层",
+      "COM / DCOM（RPC）"
+    ],
+    [
+      "数据模型",
+      "Server → Group → Item"
+    ],
+    [
+      "平台",
+      "Windows"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "OPC DA（Data Access）是 OPC 基金会早期制定的工业数据访问规范，用统一的 COM 接口屏蔽不同厂商 PLC、DCS 与仪表的差异，让 SCADA/HMI 软件以一致方式读取实时过程数据。",
+      "它把数据组织成三级对象：OPCServer 代表设备连接，OPCGroup 组织一批相关点位并设置采集周期，OPCItem 对应一个具体的过程变量（如温度、压力）。客户端通过同步或异步读写接口访问这些点位。"
+    ],
+    "callout": {
+      "title": "为什么从 OPC UA 页拆出",
+      "text": "OPC DA 基于微软 COM/DCOM，只能在 Windows 上、依赖 DCOM 配置，是上一代技术；OPC UA 是跨平台、面向服务、自带安全模型的新架构。两者是两代不同协议，不是版本关系。"
+    }
+  },
+  "format": {
+    "title": "OPC DA 对象模型与数据项",
+    "en": "OPC DA Object Model",
+    "intro": [
+      "OPC DA 用 Server / Group / Item 三级对象组织数据，每个 Item 带有值、质量与时间戳。"
+    ],
+    "diagramTitle": "OPC DA ITEM · VALUE / QUALITY / TIMESTAMP / ITEMID",
+    "diagramSub": "值 · 质量戳 · 时间戳 · 点位标识",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "点位标识"
+      },
+      {
+        "color": "#25808e",
+        "label": "值"
+      },
+      {
+        "color": "#74569c",
+        "label": "质量"
+      },
+      {
+        "color": "#a57322",
+        "label": "时间戳"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "itemid",
+          "name": "ItemID",
+          "bits": "字符串",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "value",
+          "name": "Value",
+          "bits": "VARIANT",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "quality",
+          "name": "Quality",
+          "bits": "16 bit",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "timestamp",
+          "name": "Timestamp",
+          "bits": "FILETIME",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "access",
+          "name": "Access Rights",
+          "bits": "枚举",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "itemid",
+      "name": "ItemID",
+      "zh": "点位标识",
+      "bits": "字符串",
+      "group": "对象模型",
+      "color": "#1f639e",
+      "desc": "点位ID，标识一个具体过程变量，语法由服务器定义（如 Channel1.Device1.Tag1）。",
+      "points": [
+        "服务器定义的路径",
+        "唯一点位"
+      ]
+    },
+    {
+      "key": "value",
+      "name": "Value",
+      "zh": "值",
+      "bits": "VARIANT",
+      "group": "数据",
+      "color": "#25808e",
+      "desc": "点位的当前值，用 COM VARIANT 类型表示，可为数值、字符串、布尔等。",
+      "points": [
+        "VARIANT",
+        "实际数据"
+      ]
+    },
+    {
+      "key": "quality",
+      "name": "Quality",
+      "zh": "质量戳",
+      "bits": "16 bit",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "值的质量状态：GOOD / BAD / UNCERTAIN 及子状态，告诉客户端这个值和时间戳质量如何。",
+      "points": [
+        "GOOD / BAD",
+        "数据可信度"
+      ]
+    },
+    {
+      "key": "timestamp",
+      "name": "Timestamp",
+      "zh": "时间戳",
+      "bits": "FILETIME",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "值的采集时间（FILETIME），用于历史数据与趋势分析。",
+      "points": [
+        "FILETIME",
+        "采集时刻"
+      ]
+    },
+    {
+      "key": "access",
+      "name": "Access Rights",
+      "zh": "访问权限",
+      "bits": "枚举",
+      "group": "对象模型",
+      "color": "#25808e",
+      "desc": "点位访问权限：读 / 写 / 读写。",
+      "points": [
+        "读 / 写 / 读写",
+        "操作权限"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "三级对象模型",
+      "en": "Object Model",
+      "intro": [
+        "OPC DA 用 Server / Group / Item 组织过程数据。"
+      ],
+      "table": {
+        "head": [
+          "对象",
+          "说明"
+        ],
+        "rows": [
+          [
+            "OPCServer",
+            "代表一个 OPC 服务器（通常对应一台设备/系统）"
+          ],
+          [
+            "OPCGroup",
+            "点位分组，设置采集周期、Deadband 与激活状态"
+          ],
+          [
+            "OPCItem",
+            "具体过程变量，是读写的最小单位"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "io",
+      "num": "04",
+      "title": "读写方式",
+      "en": "Read / Write",
+      "intro": [
+        "OPC DA 提供同步与异步两种访问模式。"
+      ],
+      "table": {
+        "head": [
+          "方式",
+          "特点",
+          "适用"
+        ],
+        "rows": [
+          [
+            "同步读写",
+            "调用阻塞直到返回",
+            "简单、低频访问"
+          ],
+          [
+            "异步读写",
+            "回调返回结果，不阻塞",
+            "大量点位、高性能场景"
+          ],
+          [
+            "订阅（Advise）",
+            "数据变化时主动回调",
+            "实时监控"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 OPC UA 对比",
+      "en": "vs OPC UA",
+      "intro": [
+        "OPC DA 是过去，OPC UA 是未来。"
+      ],
+      "callout": {
+        "title": "为什么被 OPC UA 取代",
+        "text": "OPC DA 依赖 COM/DCOM，受限于 Windows 平台，DCOM 的跨网段配置与防火墙穿透出了名地难搞，且缺少内建的安全模型。OPC UA 用面向服务的架构，跨平台、自带加密与认证、支持复杂信息模型，成为工业通信的新标准。"
+      },
+      "table": {
+        "head": [
+          "维度",
+          "OPC DA",
+          "OPC UA"
+        ],
+        "rows": [
+          [
+            "底层",
+            "COM / DCOM",
+            "TCP / HTTPS / WebSocket"
+          ],
+          [
+            "平台",
+            "仅 Windows",
+            "跨平台"
+          ],
+          [
+            "安全",
+            "依赖 Windows",
+            "内建加密认证"
+          ],
+          [
+            "信息模型",
+            "简单点位",
+            "面向对象，丰富"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "OPC UA",
+      "label": "OPC UA · 新一代架构",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 工业以太网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EtherNet/IP",
+      "label": "EtherNet/IP · 工业协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MSRPC",
+      "label": "MSRPC · DCOM 底层",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "OPC Data Access 3.0 Specification · OPC Foundation"
+}

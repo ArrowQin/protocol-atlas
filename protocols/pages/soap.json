@@ -1,0 +1,376 @@
+{
+  "file": "soap.html",
+  "abbr": "SOAP",
+  "titleCn": "简单对象访问协议",
+  "eyebrow": "Simple Object Access Protocol · W3C",
+  "crumb": "TCP/IP / LAYER 7 / SOAP",
+  "tagline": "以 XML 封装消息的 Web Service 协议，用严格的 Envelope 结构实现跨平台的服务调用。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · Web Service"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "W3C SOAP 1.2"
+    ],
+    [
+      "编码",
+      "XML"
+    ],
+    [
+      "承载",
+      "HTTP / SMTP"
+    ],
+    [
+      "描述",
+      "WSDL"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SOAP 是基于 XML 的消息交换协议，用于 Web Service 中结构化的服务调用。一条 SOAP 消息是一个 XML 文档：根元素 Envelope 包含可选的 Header 与必需的 Body，Body 里放调用参数或返回结果。",
+      "SOAP 与传输无关，最常绑定 HTTP（SOAP over HTTP），也可用 SMTP 等。配合 WSDL 描述服务接口、WS-Security 提供消息级安全，SOAP 曾是企业级系统集成的主流，如今多被 REST/gRPC 取代，但在金融、电信等遗留系统中仍广泛使用。"
+    ],
+    "callout": {
+      "title": "为什么从 HTTP 页拆出",
+      "text": "SOAP 定义了独立的 XML 消息结构（Envelope/Header/Body/Fault）、编码规则与错误处理，HTTP 只是其传输绑定之一。与已拆出的 gRPC、GraphQL、WebSocket 一致，SOAP 作为独立的应用层协议应单独成页。"
+    }
+  },
+  "format": {
+    "title": "SOAP 消息结构",
+    "en": "SOAP Envelope",
+    "intro": [
+      "SOAP 消息以 Envelope 为根，内含可选的 Header 与必需的 Body；出错时 Body 中是 Fault 元素。"
+    ],
+    "diagramTitle": "SOAP ENVELOPE · HEADER (OPT) + BODY + FAULT (ON ERROR)",
+    "diagramSub": "信封 · 头部 · 主体 · 错误",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "信封"
+      },
+      {
+        "color": "#25808e",
+        "label": "头部"
+      },
+      {
+        "color": "#74569c",
+        "label": "主体"
+      },
+      {
+        "color": "#a57322",
+        "label": "错误"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "传输"
+      },
+      {
+        "color": "#8396a9",
+        "label": "附件"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "envelope",
+          "name": "Envelope",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "header",
+          "name": "Header (可选)",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "body",
+          "name": "Body",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "transport",
+          "name": "HTTP",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "fault",
+          "name": "Fault (出错时)",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "attachment",
+          "name": "Attachment (可选)",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "envelope",
+      "name": "Envelope",
+      "zh": "信封",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "SOAP 消息的根元素，声明 SOAP 命名空间，包裹整条消息。",
+      "points": [
+        "根元素",
+        "消息边界"
+      ]
+    },
+    {
+      "key": "header",
+      "name": "Header",
+      "zh": "头部",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#25808e",
+      "desc": "可选，携带认证、事务、路由等控制信息，由中间节点按需处理。",
+      "points": [
+        "可选",
+        "控制信息"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Body",
+      "zh": "主体",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#74569c",
+      "desc": "必需，包含实际调用的方法与参数（请求），或返回值（响应）。",
+      "points": [
+        "必需",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "transport",
+      "name": "HTTP",
+      "zh": "传输绑定",
+      "bits": "8 bit",
+      "group": "传输",
+      "color": "#2f7d5b",
+      "desc": "SOAP 常绑定 HTTP POST，Content-Type 为 application/soap+xml。",
+      "points": [
+        "HTTP POST",
+        "承载方式"
+      ]
+    },
+    {
+      "key": "fault",
+      "name": "Fault",
+      "zh": "错误",
+      "bits": "16 bit",
+      "group": "错误",
+      "color": "#a57322",
+      "desc": "出错时 Body 内放 Fault 元素，含 faultcode、faultstring 与 detail。",
+      "points": [
+        "faultcode",
+        "错误描述"
+      ]
+    },
+    {
+      "key": "attachment",
+      "name": "Attachment",
+      "zh": "附件",
+      "bits": "16 bit",
+      "group": "扩展",
+      "color": "#8396a9",
+      "desc": "通过 MTOM 等机制携带二进制附件，避免把大数据内联进 XML。",
+      "points": [
+        "MTOM",
+        "二进制扩展"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "struct",
+      "num": "03",
+      "title": "消息组成",
+      "en": "Message Structure",
+      "intro": [
+        "SOAP 消息的所有元素都放在 SOAP 命名空间下，结构严格。"
+      ],
+      "table": {
+        "head": [
+          "元素",
+          "必需",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Envelope",
+            "是",
+            "根元素，标识 SOAP 消息"
+          ],
+          [
+            "Header",
+            "否",
+            "可插拔的控制与上下文信息"
+          ],
+          [
+            "Body",
+            "是",
+            "调用/响应的实际内容"
+          ],
+          [
+            "Fault",
+            "条件",
+            "Body 内的错误描述"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "04",
+      "title": "Web Service 协议栈",
+      "en": "WS Stack",
+      "intro": [
+        "SOAP 与 WSDL、UDDI 共同构成传统 Web Service 体系。"
+      ],
+      "stack": [
+        {
+          "label": "服务发现",
+          "names": "UDDI"
+        },
+        {
+          "label": "接口描述",
+          "names": "WSDL · 定义操作与消息"
+        },
+        {
+          "label": "消息",
+          "names": "SOAP · XML Envelope",
+          "focus": true
+        },
+        {
+          "label": "安全",
+          "names": "WS-Security · 消息级签名加密"
+        },
+        {
+          "label": "传输",
+          "names": "HTTP / SMTP"
+        }
+      ]
+    },
+    {
+      "id": "fault",
+      "num": "05",
+      "title": "错误处理",
+      "en": "Fault",
+      "intro": [
+        "SOAP 用 Fault 元素统一表达调用错误。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "含义",
+          "示例"
+        ],
+        "rows": [
+          [
+            "faultcode",
+            "错误类别",
+            "Client / Server / VersionMismatch"
+          ],
+          [
+            "faultstring",
+            "可读描述",
+            "Invalid argument"
+          ],
+          [
+            "detail",
+            "应用细节",
+            "具体错误信息"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 REST 的对比",
+      "en": "vs REST",
+      "intro": [
+        "SOAP 严格契约化，REST 更轻量灵活。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "SOAP",
+          "REST"
+        ],
+        "rows": [
+          [
+            "消息格式",
+            "XML Envelope 强制",
+            "JSON/XML 任选"
+          ],
+          [
+            "契约",
+            "WSDL 强契约",
+            "OpenAPI 可选"
+          ],
+          [
+            "传输",
+            "HTTP/SMTP 等",
+            "主要 HTTP"
+          ],
+          [
+            "消息级安全",
+            "WS-Security",
+            "依赖 TLS"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 常用传输",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 结构化编码对照",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "gRPC",
+      "label": "gRPC · 现代 RPC",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "GraphQL",
+      "label": "GraphQL · 现代 API 查询",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "W3C SOAP 1.2 · WS-Security · WSDL 2.0"
+}

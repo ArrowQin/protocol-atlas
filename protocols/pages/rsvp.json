@@ -1,0 +1,367 @@
+{
+  "file": "rsvp.html",
+  "abbr": "RSVP",
+  "titleCn": "资源预留协议",
+  "eyebrow": "Resource Reservation Protocol · RFC 2205",
+  "crumb": "TCP/IP SUITE / LAYER 4 / RSVP",
+  "tagline": "在 IP 网络上为特定业务流预留带宽，用 PATH/RESV 消息逐跳建立 QoS 状态。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层"
+    ],
+    [
+      "标准",
+      "RFC 2205"
+    ],
+    [
+      "传输",
+      "IP 协议号 46"
+    ],
+    [
+      "消息",
+      "PATH / RESV"
+    ],
+    [
+      "状态",
+      "软状态，周期性刷新"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RSVP 是 QoS 信令协议：发送端发 PATH 消息沿路收集路径信息，接收端沿反向路径发 RESV 消息请求资源预留。沿途路由器据此为这条流建立状态，分配带宽与队列。",
+      "RSVP 使用<strong>软状态</strong>——预留状态需要被周期性刷新，若超时未收到刷新消息就自动过期释放。这让网络能自适应拓扑变化，也简化了错误处理。"
+    ],
+    "callout": {
+      "title": "集成服务模型",
+      "text": "RSVP 属于 IntServ（集成服务）模型，能为每条流精确预留资源。但每条流都要在每台路由器维护状态，扩展性差——这促使了后来 DiffServ（区分服务）的流行。"
+    }
+  },
+  "format": {
+    "title": "RSVP 通用头",
+    "en": "RSVP Common Header",
+    "intro": [
+      "所有 RSVP 消息共享 8 字节通用头，后跟若干变长对象（Object）。"
+    ],
+    "diagramTitle": "RSVP COMMON HEADER · 8 OCTETS",
+    "diagramSub": "Ver · Flags · Msg Type · Checksum · Length · TTL",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本与标志"
+      },
+      {
+        "color": "#25808e",
+        "label": "消息类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "校验和"
+      },
+      {
+        "color": "#a57322",
+        "label": "长度"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "TTL"
+      },
+      {
+        "color": "#8396a9",
+        "label": "对象"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Ver",
+          "bits": "4 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "4 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "Msg Type",
+          "bits": "8 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "cksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "ttl",
+          "name": "TTL",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "obj",
+          "name": "Objects",
+          "bits": "变长",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Ver",
+      "zh": "版本",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "RSVP 版本号，当前为 1。",
+      "points": [
+        "当前值 1",
+        "协议版本标识"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "保留标志位，当前未定义具体用途，全置 0。",
+      "points": [
+        "保留",
+        "未来扩展"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Msg Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#25808e",
+      "desc": "消息类型：1=PATH、2=RESV、3=PathErr、4=ResvErr、5=PathTear、6=ResvTear、7=ResvConf。",
+      "points": [
+        "1 PATH / 2 RESV",
+        "决定消息语义"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#74569c",
+      "desc": "标准 Internet 校验和，覆盖整个 RSVP 消息。",
+      "points": [
+        "16 bit",
+        "检测传输错误"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#a57322",
+      "desc": "整个 RSVP 消息的字节数，含通用头与所有对象。",
+      "points": [
+        "单位：字节",
+        "定位消息边界"
+      ]
+    },
+    {
+      "key": "ttl",
+      "name": "TTL",
+      "zh": "生存时间",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#2f7d5b",
+      "desc": "IP TTL 的副本。RSVP 消息按 TTL 逐跳传送，路由器转发时递减。",
+      "points": [
+        "逐跳递减",
+        "限制传播范围"
+      ]
+    },
+    {
+      "key": "obj",
+      "name": "Objects",
+      "zh": "对象",
+      "bits": "变长",
+      "group": "消息体",
+      "color": "#8396a9",
+      "desc": "RSVP 消息体由若干对象构成，每个对象是 TLV 结构：Session、Sender Template、Tspec、Filter Spec、Flow Spec 等。",
+      "points": [
+        "TLV 编码的对象序列",
+        "承载具体预留参数"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pathresv",
+      "num": "03",
+      "title": "PATH 与 RESV 流程",
+      "en": "PATH / RESV",
+      "intro": [
+        "RSVP 的预留过程由接收端驱动——发送端先探路，接收端再决定预留多少资源。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "消息",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "PATH",
+            "发送端沿路下发，携带 Tspec 描述流量特征"
+          ],
+          [
+            "2",
+            "状态建立",
+            "每跳记录 Path State，保存上游地址"
+          ],
+          [
+            "3",
+            "RESV",
+            "接收端沿反向路径发送，携带 Flow Spec"
+          ],
+          [
+            "4",
+            "预留确认",
+            "每跳按 Flow Spec 分配资源，向下游转发 RESV"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "soft",
+      "num": "04",
+      "title": "软状态与刷新",
+      "en": "Soft State",
+      "intro": [
+        "RSVP 状态不是永久的，需要周期性刷新。这是它与传统虚电路信令的关键区别。"
+      ],
+      "callout": {
+        "title": "软状态的好处",
+        "text": "路由变化时，旧的预留状态会在刷新超时后自动清除，新的 PATH 消息会沿新路径建立状态。无需复杂的显式拆除流程，网络自愈更简单。"
+      },
+      "table": {
+        "head": [
+          "参数",
+          "含义",
+          "默认"
+        ],
+        "rows": [
+          [
+            "Refresh Interval",
+            "刷新周期",
+            "30 秒"
+          ],
+          [
+            "Refresh Timeout",
+            "状态过期时间",
+            "约 90 秒"
+          ],
+          [
+            "Tear",
+            "显式拆除消息",
+            "立即删除状态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qos",
+      "num": "05",
+      "title": "QoS 模型对比",
+      "en": "IntServ vs DiffServ",
+      "intro": [
+        "RSVP 代表 IntServ 思路，而现代网络更多用 DiffServ，两者在扩展性上差异明显。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "IntServ (RSVP)",
+          "DiffServ"
+        ],
+        "rows": [
+          [
+            "粒度",
+            "每条流",
+            "按类别聚合"
+          ],
+          [
+            "状态量",
+            "每跳每流",
+            "每跳少量类别"
+          ],
+          [
+            "精确性",
+            "高 · 精确预留",
+            "中 · 相对优先级"
+          ],
+          [
+            "扩展性",
+            "差 · 核心网难部署",
+            "好 · 互联网主流"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "IP",
+      "label": "IP · 承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 另一种 QoS 思路",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "MPLS",
+      "label": "MPLS · 流量工程",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "DCCP",
+      "label": "DCCP · 拥塞控制",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 2205 · RFC 2210 · RFC 3936"
+}

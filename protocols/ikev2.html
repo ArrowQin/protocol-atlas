@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IKEv2 · 互联网密钥交换 v2 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 5 / IKEV2</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Internet Key Exchange v2 · RFC 7296</div>
+      <h1>IKEv2 <span>互联网密钥交换 v2</span></h1>
+      <p class="hero-tagline">IPsec 的协商大脑。自动建立安全关联、交换密钥，让 VPN 不用手工配置密钥。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IPsec</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 7296</dd></div><div class="fact-row"><dt>发布</dt><dd>2014 年</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP 端口 500 / 4500</dd></div><div class="fact-row"><dt>交换</dt><dd>IKE_SA + CREATE_CHILD_SA</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IKEv2 负责在 IPsec 通信双方之间自动协商安全关联（SA）：认证对端身份、协商加密算法、通过 DH 交换生成会话密钥。没有 IKE，IPsec 的密钥就得手工配置，无法大规模部署。</p><p>IKEv2 相比 v1 大幅简化：初始交换只需两个往返（4 条报文）就能建立 IKE SA 和第一个 Child SA，而 IKEv1 需要 6–9 条报文。它还内建 NAT 穿越（UDP 4500）、死对端检测（DPD）与完整性检查，更适合移动场景。</p></div><div class="callout"><b>MOBIKE 让移动更顺畅：</b>IKEv2 的 MOBIKE 扩展允许 VPN 客户端在 IP 地址变化时（如 Wi-Fi 切蜂窝）保持隧道不中断，只需更新 IKE SA 的地址信息，无需重新协商——这是手机 VPN 体验好的关键。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IKEv2 报文头格式</h2><span class="section-en">IKEv2 Message Header</span></div>
+    <div class="prose"><p>IKEv2 报文由固定头部与若干载荷（Payload）组成。头部含 SPI、版本、交换类型与消息 ID。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IKEV2 HEADER</div>
+          <div class="diagram-sub">UDP 500 · NAT-T 时 4500</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="ispi" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Initiator SPI">Initiator SPI</span><span class="fbits" title="8 B">8 B</span></div><div class="bit" data-field="rspi" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Responder SPI">Responder SPI</span><span class="fbits" title="8 B">8 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit bit-tiny" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="Version">Version</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#8396a9"><span class="fname" title="Flags">Flags</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="exchange" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#a57322"><span class="fname" title="Exchange Type">Exchange Type</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="reserved" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#8396a9"><span class="fname" title="Reserved">Reserved</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#2f7d5b"><span class="fname" title="Message ID">Message ID</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#74569c"><span class="fname" title="Length">Length</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payloads" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a04444"><span class="fname" title="Payloads">Payloads</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>发起方 SPI</span><span style="--c:#25808e"><i></i>响应方 SPI</span><span style="--c:#74569c"><i></i>版本与长度</span><span style="--c:#a57322"><i></i>交换类型</span><span style="--c:#2f7d5b"><i></i>消息 ID</span><span style="--c:#8396a9"><i></i>标志与保留</span><span style="--c:#a04444"><i></i>协商载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ispi",
+      "name": "Initiator SPI",
+      "zh": "发起方 SPI",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "发起方生成的 64 位 Cookie，标识 IKE SA。与响应方 SPI 一起唯一确定一条 IKE 安全关联。",
+      "points": [
+        "64 位 · IKE SA 标识",
+        "与响应 SPI 配对"
+      ]
+    },
+    {
+      "key": "rspi",
+      "name": "Responder SPI",
+      "zh": "响应方 SPI",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "响应方生成的 64 位 Cookie。初始请求中此字段为 0，响应方回复后填入。",
+      "points": [
+        "初始请求为 0",
+        "响应后确定"
+      ]
+    },
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "高 4 位主版本、低 4 位次版本，IKEv2 为 2.0。",
+      "points": [
+        "2.0",
+        "IKEv1 不兼容"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "最高位 I=1 表示发起方（Initiator），最低位 V=1 表示版本协商响应。",
+      "points": [
+        "I 位标识发起方",
+        "V 位用于版本协商"
+      ]
+    },
+    {
+      "key": "exchange",
+      "name": "Exchange Type",
+      "zh": "交换类型",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "33=IKE_SA_INIT、34=IKE_AUTH、35=CREATE_CHILD_SA、36=INFORMATIONAL。不同交换完成 SA 建立、认证、密钥更新与状态维护。",
+      "points": [
+        "33–36 四种交换",
+        "两往返完成初始建立"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "Message ID",
+      "zh": "消息 ID",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "标识同一 IKE SA 内的消息序号，用于匹配请求与响应、检测重放。",
+      "points": [
+        "请求响应配对",
+        "防重放检测"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "整个 IKE 报文的长度，含头与所有载荷。",
+      "points": [
+        "总字节长度",
+        "载荷边界依据"
+      ]
+    },
+    {
+      "key": "payloads",
+      "name": "Payloads",
+      "zh": "协商载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a04444",
+      "desc": "串接的载荷链：SA（安全关联提议）、KE（DH 密钥交换）、N（Nonce）、ID（身份）、AUTH（认证）、TS（流量选择子）等。每个载荷有 Next Payload 字段串成链。",
+      "points": [
+        "SA/KE/Nonce/ID/AUTH/TS",
+        "载荷链式组织"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "IKEv2 头中的保留字段，必须置 0。接收端忽略。",
+      "points": [
+        "恒为 0",
+        "协议扩展预留"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="exchange">
+      <div class="section-head"><span class="section-num">03</span><h2>初始交换流程</h2><span class="section-en">Initial Exchanges</span></div><div class="prose"><p>IKEv2 建立隧道只需两个往返：第一个往返 IKE_SA_INIT 协商加密算法、做 DH 交换生成共享密钥；第二个往返 IKE_AUTH 认证对端身份并建立第一个 Child SA（承载 ESP/AH）。之后用 CREATE_CHILD_SA 增删 SA、用 INFORMATIONAL 做 DPD 与通知。</p></div><table class="addr-table"><thead><tr><th>往返</th><th>交换</th><th>完成内容</th></tr></thead><tbody><tr><td>1</td><td>IKE_SA_INIT</td><td>算法协商、DH 交换、Nonce</td></tr><tr><td>2</td><td>IKE_AUTH</td><td>身份认证、建立 Child SA</td></tr><tr><td>后续</td><td>CREATE_CHILD_SA</td><td>新增/更新 SA 与密钥</td></tr><tr><td>后续</td><td>INFORMATIONAL</td><td>DPD、删除 SA、通知</td></tr></tbody></table></section>
+  <section class="section" id="auth">
+      <div class="section-head"><span class="section-num">04</span><h2>认证方式</h2><span class="section-en">Authentication</span></div><div class="prose"><p>IKEv2 支持预共享密钥（PSK）、数字证书（RSA/ECDSA）与 EAP 认证。认证用 AUTH 载荷中的签名或 MAC 证明身份，同时验证整个初始交换的完整性——防止中间人篡改 DH 公钥。</p></div><div class="callout"><b>NAT-T 用 UDP 4500：</b>检测到路径上有 NAT 时，IKE 从 UDP 500 切到 UDP 4500，并给 ESP 包加一层 UDP 封装。这样 NAT 能正常做端口映射，ESP 流量得以穿越。IKEv2 还用 UDP 封装的 keepalive 维持 NAT 映射。</div></section>
+  <section class="section" id="rekey">
+      <div class="section-head"><span class="section-num">05</span><h2>密钥更新与 MOBIKE</h2><span class="section-en">Rekey &amp; MOBIKE</span></div><div class="prose"><p>SA 有生存期（时间或流量），到期前用 CREATE_CHILD_SA 重新协商密钥（rekey），保证前向保密。MOBIKE 扩展让客户端 IP 变化时无需重建隧道，只更新 IKE SA 的地址与端口。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>作用</th></tr></thead><tbody><tr><td>PFS 完美前向保密</td><td>每次 rekey 做新 DH 交换</td></tr><tr><td>DPD 死对端检测</td><td>通过 INFORMATIONAL 探活</td></tr><tr><td>MOBIKE</td><td>IP 变化时保持隧道</td></tr><tr><td>NAT-T</td><td>UDP 4500 封装穿透 NAT</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>IKEv2 用 UDP 承载。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · IKEv2</span><span class="snames">IKEv2 报文 ← 当前协议 · UDP 500</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP · 500 / 4500 (NAT-T)</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4/IPv6 · 协商 ESP SA</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPsec"><span class="rdot"></span>IPsec · 协议族</a><a class="rel-chip" style="--c:#25808e" href="../#p=ESP"><span class="rdot"></span>ESP · 被协商的数据协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=AH"><span class="rdot"></span>AH · 被协商的认证协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=NAT"><span class="rdot"></span>NAT · NAT-T 穿越场景</a><a class="rel-chip" style="--c:#2f7d5b" href="../#p=TLS"><span class="rdot"></span>TLS · 另一密钥协商体系</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 7296 · RFC 4555 (MOBIKE) · RFC 3947 (NAT-T)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

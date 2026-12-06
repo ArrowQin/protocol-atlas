@@ -1,0 +1,351 @@
+{
+  "file": "devicenet.html",
+  "abbr": "DeviceNet",
+  "titleCn": "设备网",
+  "eyebrow": "DeviceNet · ODVA",
+  "crumb": "ICS / LAYER 7 / DeviceNet",
+  "tagline": "基于 CAN 与 CIP 的工业现场总线，用连接与对象模型把传感器和执行器接入网络。",
+  "facts": [
+    [
+      "协议族",
+      "ICS · 工业现场总线"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层（应用层）"
+    ],
+    [
+      "标准",
+      "ODVA DeviceNet"
+    ],
+    [
+      "底层",
+      "CAN"
+    ],
+    [
+      "核心",
+      "CIP 对象模型"
+    ],
+    [
+      "拓扑",
+      "干线/支线"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DeviceNet 是由 ODVA 制定的工业现场总线，基于 CAN 物理层与数据链路层，并采用 CIP（Common Industrial Protocol）的对象模型与面向连接通信。它用 MAC ID 标识节点，通过显式报文与 I/O 报文交换配置与实时数据。",
+      "DeviceNet 支持主从与对等通信、设备级诊断与热插拔，采用干线—支线拓扑并可向设备供电，广泛用于工厂自动化的传感器、阀岛与驱动器连接。它与 EtherNet/IP、ControlNet 同属 CIP 家族，共享对象库与行规。"
+    ],
+    "callout": {
+      "title": "为什么从 CAN 页拆出",
+      "text": "CAN 只提供帧、仲裁与差错控制；DeviceNet 在其上定义 CIP 对象模型、连接建立（显式/I/O 报文）、MAC ID 管理、设备行规与供电的干线拓扑。它是完整的应用层网络协议，与 CANopen 是并列的两种 CAN 上层方案。"
+    }
+  },
+  "format": {
+    "title": "DeviceNet 报文组",
+    "en": "DeviceNet Message Group",
+    "intro": [
+      "DeviceNet 把 11 位 CAN 标识符划分为四个报文组，区分不同通信类型。"
+    ],
+    "diagramTitle": "DEVICENET · MESSAGE GROUP ID + MAC ID + DATA (EXPLICIT / I/O)",
+    "diagramSub": "报文组 · MAC ID · 数据",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文组"
+      },
+      {
+        "color": "#25808e",
+        "label": "MAC ID"
+      },
+      {
+        "color": "#74569c",
+        "label": "数据"
+      },
+      {
+        "color": "#a57322",
+        "label": "显式报文"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "I/O 报文"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "group",
+          "name": "Message Group",
+          "bits": "3 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "mac",
+          "name": "MAC ID",
+          "bits": "6 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "type",
+          "name": "Message ID",
+          "bits": "变长",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "io",
+          "name": "I/O Data",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "group",
+      "name": "Message Group",
+      "zh": "报文组",
+      "bits": "3 bit",
+      "group": "标识",
+      "color": "#1f639e",
+      "desc": "CAN 标识符的高位，划分四组：Group 1 显式报文、Group 2 I/O 报文、Group 3/4 其他。",
+      "points": [
+        "1 / 2 / 3 / 4",
+        "通信类型"
+      ]
+    },
+    {
+      "key": "mac",
+      "name": "MAC ID",
+      "zh": "MAC 标识",
+      "bits": "6 bit",
+      "group": "标识",
+      "color": "#25808e",
+      "desc": "节点地址（0–63），在 DeviceNet 网络中唯一标识一个设备。",
+      "points": [
+        "0–63",
+        "设备寻址"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Message ID",
+      "zh": "报文标识",
+      "bits": "变长",
+      "group": "标识",
+      "color": "#74569c",
+      "desc": "在报文组内进一步区分具体服务或连接，构成完整 CAN 标识符。",
+      "points": [
+        "服务/连接",
+        "服务区分"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "显式报文携带服务请求/响应（≤8 字节），用于配置与诊断。",
+      "points": [
+        "≤8 字节",
+        "显式信息"
+      ]
+    },
+    {
+      "key": "io",
+      "name": "I/O Data",
+      "zh": "I/O 数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#2f7d5b",
+      "desc": "I/O 报文承载实时过程数据，配合 CIP 连接实现周期性或状态变化传输。",
+      "points": [
+        "过程数据",
+        "实时数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "cip",
+      "num": "03",
+      "title": "CIP 对象模型",
+      "en": "CIP Object Model",
+      "intro": [
+        "DeviceNet 用 CIP 的对象与连接模型统一设备访问。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "作用",
+          "示例"
+        ],
+        "rows": [
+          [
+            "对象",
+            "设备功能的抽象",
+            "Identity / Connection / I/O"
+          ],
+          [
+            "实例",
+            "对象的具体项",
+            "多个 I/O 对象实例"
+          ],
+          [
+            "属性",
+            "对象的参数",
+            "状态、版本号"
+          ],
+          [
+            "服务",
+            "对对象的操作",
+            "Get / Set / Reset"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "msg",
+      "num": "04",
+      "title": "显式与 I/O 报文",
+      "en": "Messaging",
+      "intro": [
+        "两类报文分别承担配置与实时传输。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "用途",
+          "特点"
+        ],
+        "rows": [
+          [
+            "显式报文",
+            "配置、诊断、对象访问",
+            "请求/响应，开销较大"
+          ],
+          [
+            "I/O 报文",
+            "实时过程数据",
+            "面向连接，开销小"
+          ],
+          [
+            "轮询/状态变化",
+            "I/O 触发方式",
+            "按应用选择"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "phys",
+      "num": "05",
+      "title": "物理层与拓扑",
+      "en": "Physical & Topology",
+      "intro": [
+        "DeviceNet 沿 CAN 电气特性并定义专用布线。"
+      ],
+      "stack": [
+        {
+          "label": "应用",
+          "names": "CIP 对象与服务"
+        },
+        {
+          "label": "网络",
+          "names": "DeviceNet 报文组 / 连接"
+        },
+        {
+          "label": "链路",
+          "names": "CAN · 帧与仲裁",
+          "focus": true
+        },
+        {
+          "label": "物理",
+          "names": "干线—支线，差分信号"
+        },
+        {
+          "label": "供电",
+          "names": "总线同时给设备供电"
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "num": "06",
+      "title": "CIP 家族",
+      "en": "CIP Family",
+      "intro": [
+        "DeviceNet 与 EtherNet/IP、ControlNet 共享 CIP。"
+      ],
+      "table": {
+        "head": [
+          "网络",
+          "物理层",
+          "特点"
+        ],
+        "rows": [
+          [
+            "DeviceNet",
+            "CAN",
+            "设备级、供电、低成本"
+          ],
+          [
+            "ControlNet",
+            "同轴/光纤",
+            "确定性、高实时"
+          ],
+          [
+            "EtherNet/IP",
+            "以太网",
+            "高带宽、IT 融合"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "CAN",
+      "label": "CAN · 底层总线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "EtherNet/IP",
+      "label": "EtherNet/IP · CIP 家族",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ControlNet",
+      "label": "ControlNet · CIP 家族",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "CANopen",
+      "label": "CANopen · 另一种 CAN 高层协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ODVA DeviceNet Spec · CIP Specification · ISO 11898"
+}

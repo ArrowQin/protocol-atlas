@@ -6,12 +6,30 @@
   "crumb": "IOT / LAYER 6 / CBOR",
   "tagline": "JSON 的二进制近亲。CBOR 保留了 JSON 的数据模型，却把体积压到更小、解析更快——为受限设备而生。",
   "facts": [
-    ["协议族", "物联网"],
-    ["OSI 层次", "第 6 层 · 表示层"],
-    ["标准", "RFC 8949"],
-    ["数据模型", "与 JSON 等价"],
-    ["编码", "自描述二进制 TLV"],
-    ["典型应用", "COSE · CWT · LwM2M"]
+    [
+      "协议族",
+      "物联网"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层 · 表示层"
+    ],
+    [
+      "标准",
+      "RFC 8949"
+    ],
+    [
+      "数据模型",
+      "与 JSON 等价"
+    ],
+    [
+      "编码",
+      "自描述二进制 TLV"
+    ],
+    [
+      "典型应用",
+      "COSE · CWT · LwM2M"
+    ]
   ],
   "overview": {
     "paras": [
@@ -36,107 +54,299 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "major", "name": "Major Type", "bits": "3 bit", "span": 7, "color": "#1f639e" },
-        { "key": "ai", "name": "Additional Info", "bits": "5 bit", "span": 7, "color": "#1f639e" },
-        { "key": "extra", "name": "Extra Bytes", "bits": "0–8 B", "span": 8, "color": "#25808e" },
-        { "key": "content", "name": "Content", "bits": "变长", "span": 10, "color": "#74569c" }
+        {
+          "key": "major",
+          "name": "Major Type",
+          "bits": "3 bit",
+          "span": 7,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ai",
+          "name": "Additional Info",
+          "bits": "5 bit",
+          "span": 7,
+          "color": "#1f639e"
+        },
+        {
+          "key": "extra",
+          "name": "Extra Bytes",
+          "bits": "0–8 B",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "content",
+          "name": "Content",
+          "bits": "变长",
+          "span": 10,
+          "color": "#74569c"
+        }
       ],
       [
-        { "key": "unsigned", "name": "0 无符号整数", "bits": "Major 0", "span": 8, "color": "#a57322" },
-        { "key": "negative", "name": "1 负整数", "bits": "Major 1", "span": 8, "color": "#a57322" },
-        { "key": "bytes", "name": "2 字节串", "bits": "Major 2", "span": 8, "color": "#8396a9" },
-        { "key": "text", "name": "3 文本串", "bits": "Major 3", "span": 8, "color": "#8396a9" }
+        {
+          "key": "unsigned",
+          "name": "0 无符号整数",
+          "bits": "Major 0",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "negative",
+          "name": "1 负整数",
+          "bits": "Major 1",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "bytes",
+          "name": "2 字节串",
+          "bits": "Major 2",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "text",
+          "name": "3 文本串",
+          "bits": "Major 3",
+          "span": 8,
+          "color": "#8396a9"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "初始字节" },
-      { "color": "#25808e", "label": "附加信息" },
-      { "color": "#74569c", "label": "内容" },
-      { "color": "#a57322", "label": "主要类型示例" }
+      {
+        "color": "#1f639e",
+        "label": "初始字节"
+      },
+      {
+        "color": "#25808e",
+        "label": "附加信息"
+      },
+      {
+        "color": "#74569c",
+        "label": "内容"
+      },
+      {
+        "color": "#a57322",
+        "label": "主要类型示例"
+      }
     ]
   },
   "fields": [
     {
-      "key": "major", "name": "Major Type", "zh": "主要类型", "bits": "3 位", "group": "初始字节", "color": "#1f639e",
+      "key": "major",
+      "name": "Major Type",
+      "zh": "主要类型",
+      "bits": "3 位",
+      "group": "初始字节",
+      "color": "#1f639e",
       "desc": "0=无符号整数，1=负整数，2=字节串，3=文本串，4=数组，5=映射，6=标签，7=简单值与浮点数。共 8 种类型。",
-      "points": ["0–5 对应 JSON 类型", "6 标签 · 7 浮点"]
+      "points": [
+        "0–5 对应 JSON 类型",
+        "6 标签 · 7 浮点"
+      ]
     },
     {
-      "key": "ai", "name": "Additional Information", "bits": "5 位", "group": "初始字节", "color": "#1f639e",
+      "key": "ai",
+      "name": "Additional Information",
+      "bits": "5 位",
+      "group": "初始字节",
+      "color": "#1f639e",
       "desc": "0–23 直接表示值或长度；24/25/26/27 表示后续 1/2/4/8 字节承载；28–30 保留；31 表示不定长容器（仅数组、映射与字符串）。",
-      "points": ["0–23 直接编码", "31 表示不定长"]
+      "points": [
+        "0–23 直接编码",
+        "31 表示不定长"
+      ]
     },
     {
-      "key": "extra", "name": "Additional Bytes", "zh": "附加字节", "bits": "0–8 字节", "group": "附加信息", "color": "#25808e",
+      "key": "extra",
+      "name": "Additional Bytes",
+      "zh": "附加字节",
+      "bits": "0–8 字节",
+      "group": "附加信息",
+      "color": "#25808e",
       "desc": "当附加信息为 24–27 时，跟随的大端整数表示实际值或长度。例如 <code>0x19 0x01 0xF4</code> 表示 500。",
-      "points": ["大端整数", "长度随 ai 值变化"]
+      "points": [
+        "大端整数",
+        "长度随 ai 值变化"
+      ]
     },
     {
-      "key": "content", "name": "Content", "zh": "数据内容", "bits": "0–N 字节", "group": "内容", "color": "#74569c",
+      "key": "content",
+      "name": "Content",
+      "zh": "数据内容",
+      "bits": "0–N 字节",
+      "group": "内容",
+      "color": "#74569c",
       "desc": "字节串与文本串的内容直接跟在头部后；数组与映射的内容是嵌套的 CBOR 数据项，可以递归任意深度。",
-      "points": ["容器可嵌套", "长度由头部指定"]
+      "points": [
+        "容器可嵌套",
+        "长度由头部指定"
+      ]
     },
     {
-      "key": "unsigned", "name": "Unsigned Integer", "zh": "无符号整数", "bits": "Major 0", "group": "主要类型", "color": "#a57322",
+      "key": "unsigned",
+      "name": "Unsigned Integer",
+      "zh": "无符号整数",
+      "bits": "Major 0",
+      "group": "主要类型",
+      "color": "#a57322",
       "desc": "0–23 只需一个字节；更大值用 1/2/4/8 字节承载。例如 <code>0x17</code> 表示 23，<code>0x18 0x18</code> 表示 24。",
-      "points": ["小整数只需 1 字节", "比 JSON 更紧凑"]
+      "points": [
+        "小整数只需 1 字节",
+        "比 JSON 更紧凑"
+      ]
     },
     {
-      "key": "negative", "name": "Negative Integer", "zh": "负整数", "bits": "Major 1", "group": "主要类型", "color": "#a57322",
+      "key": "negative",
+      "name": "Negative Integer",
+      "zh": "负整数",
+      "bits": "Major 1",
+      "group": "主要类型",
+      "color": "#a57322",
       "desc": "值为 -1-n，其中 n 是编码的无符号数。例如 <code>0x20</code> 表示 -1，<code>0x29</code> 表示 -10。",
-      "points": ["-1 编码为 0x20", "无符号编码加一取负"]
+      "points": [
+        "-1 编码为 0x20",
+        "无符号编码加一取负"
+      ]
     },
     {
-      "key": "bytes", "name": "Byte String", "zh": "字节串", "bits": "Major 2", "group": "主要类型", "color": "#8396a9",
+      "key": "bytes",
+      "name": "Byte String",
+      "zh": "字节串",
+      "bits": "Major 2",
+      "group": "主要类型",
+      "color": "#8396a9",
       "desc": "原始二进制数据，长度由附加信息指定。这是 JSON 没有的类型，适合承载密钥、签名、哈希与传感器二进制读数。",
-      "points": ["JSON 无对应类型", "适合密钥与签名"]
+      "points": [
+        "JSON 无对应类型",
+        "适合密钥与签名"
+      ]
     },
     {
-      "key": "text", "name": "Text String", "zh": "文本串", "bits": "Major 3", "group": "主要类型", "color": "#8396a9",
+      "key": "text",
+      "name": "Text String",
+      "zh": "文本串",
+      "bits": "Major 3",
+      "group": "主要类型",
+      "color": "#8396a9",
       "desc": "UTF-8 编码的文本，对应 JSON 字符串。长度是字节数而非字符数，便于直接拷贝。",
-      "points": ["UTF-8 编码", "长度按字节计"]
+      "points": [
+        "UTF-8 编码",
+        "长度按字节计"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "types", "num": "03", "title": "八种主要类型", "en": "Major Types",
+      "id": "types",
+      "num": "03",
+      "title": "八种主要类型",
+      "en": "Major Types",
       "intro": [
         "前六种覆盖常见数据结构，标签为数据附加语义（如日期、IP 地址、bignum），简单值与浮点数容纳布尔、null 与 IEEE 754 浮点。",
         "这种设计让解析器只需看第一个字节就能知道该读多少字节，无需回溯或复杂状态机。"
       ],
       "table": {
-        "head": ["Major", "类型", "对应 JSON"],
+        "head": [
+          "Major",
+          "类型",
+          "对应 JSON"
+        ],
         "rows": [
-          ["0", "无符号整数", "number"],
-          ["1", "负整数", "number"],
-          ["2", "字节串", "无（Base64 模拟）"],
-          ["3", "文本串", "string"],
-          ["4", "数组", "array"],
-          ["5", "映射", "object"],
-          ["6", "标签", "无（语义扩展）"],
-          ["7", "简单值 / 浮点", "true/false/null/number"]
+          [
+            "0",
+            "无符号整数",
+            "number"
+          ],
+          [
+            "1",
+            "负整数",
+            "number"
+          ],
+          [
+            "2",
+            "字节串",
+            "无（Base64 模拟）"
+          ],
+          [
+            "3",
+            "文本串",
+            "string"
+          ],
+          [
+            "4",
+            "数组",
+            "array"
+          ],
+          [
+            "5",
+            "映射",
+            "object"
+          ],
+          [
+            "6",
+            "标签",
+            "无（语义扩展）"
+          ],
+          [
+            "7",
+            "简单值 / 浮点",
+            "true/false/null/number"
+          ]
         ]
       }
     },
     {
-      "id": "compare", "num": "04", "title": "与 JSON 的对比", "en": "CBOR vs JSON",
+      "id": "compare",
+      "num": "04",
+      "title": "与 JSON 的对比",
+      "en": "CBOR vs JSON",
       "intro": [
         "两者表达力接近，但 CBOR 在嵌入式环境有显著优势：无需文本解析、体积更小、原生支持二进制与半精度浮点。代价是不可读——调试时需要专用工具转换为诊断notation。",
         "很多系统同时支持两者：设备间用 CBOR 传输，日志与配置保留 JSON 便于人工查看。"
       ],
       "table": {
-        "head": ["维度", "JSON", "CBOR"],
+        "head": [
+          "维度",
+          "JSON",
+          "CBOR"
+        ],
         "rows": [
-          ["编码", "UTF-8 文本", "二进制"],
-          ["解析", "需词法/语法分析", "一遍扫描"],
-          ["二进制数据", "需 Base64", "原生字节串"],
-          ["可读性", "人类可读", "需工具"],
-          ["典型体积", "较大", "更小"]
+          [
+            "编码",
+            "UTF-8 文本",
+            "二进制"
+          ],
+          [
+            "解析",
+            "需词法/语法分析",
+            "一遍扫描"
+          ],
+          [
+            "二进制数据",
+            "需 Base64",
+            "原生字节串"
+          ],
+          [
+            "可读性",
+            "人类可读",
+            "需工具"
+          ],
+          [
+            "典型体积",
+            "较大",
+            "更小"
+          ]
         ]
       }
     },
     {
-      "id": "tags", "num": "05", "title": "标签与 COSE", "en": "Tags & COSE",
+      "id": "tags",
+      "num": "05",
+      "title": "标签与 COSE",
+      "en": "Tags & COSE",
       "intro": [
         "标签（Major 6）给数据项附加语义而不改变编码。例如标签 0 表示日期字符串，标签 2/3 表示大整数，标签 24 表示内嵌的 CBOR 数据。",
         "COSE（CBOR Object Signing and Encryption）利用标签定义签名与加密结构，比 JSON 的 JWS/JWE 更紧凑，是 IoT 安全与 WebAuthn 的底层格式。"
@@ -147,16 +357,31 @@
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "CBOR 属于表示层：它只管数据如何编码，不管如何传输。CoAP 用它携带传感器数据，LwM2M 1.1 用它替代 TLV，CWT 用它编码安全令牌。",
         "在受限设备上，CBOR 的低解析开销直接转化为更少的 CPU 时间与更低的功耗。"
       ],
       "stack": [
-        { "label": "L7 · 应用", "names": "COSE · CWT · WebAuthn · LwM2M" },
-        { "label": "CBOR", "names": "数据模型 · TLV 编码 ← 当前协议" },
-        { "label": "承载", "names": "CoAP · HTTP · 蓝牙 GATT" },
-        { "label": "底层", "names": "UDP · TCP · 802.15.4" }
+        {
+          "label": "L7 · 应用",
+          "names": "COSE · CWT · WebAuthn · LwM2M"
+        },
+        {
+          "label": "CBOR",
+          "names": "数据模型 · TLV 编码 ← 当前协议"
+        },
+        {
+          "label": "承载",
+          "names": "CoAP · HTTP · 蓝牙 GATT"
+        },
+        {
+          "label": "底层",
+          "names": "UDP · TCP · 802.15.4"
+        }
       ]
     }
   ],
@@ -168,20 +393,59 @@
       "JSON 是 CBOR 的文本对照物，二者数据模型等价。在资源充足的环境里 JSON 仍更易调试；受限设备与签名场景倾向 CBOR。",
       "MessagePack 是另一种二进制序列化格式，与 CBOR 目标相似但编码细节不同。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["JSON", "对象简谱", "人类可读的文本数据交换格式，Web API 的主流选择。", "RFC 8259"],
-      ["MessagePack", "消息打包", "另一种紧凑二进制序列化，与 CBOR 目标相近但编码不同。", "MessagePack"]
+      [
+        "JSON",
+        "对象简谱",
+        "人类可读的文本数据交换格式，Web API 的主流选择。 → <a href=\"json.html\">查看帧格式</a>",
+        "RFC 8259"
+      ],
+      [
+        "MessagePack",
+        "消息打包",
+        "另一种紧凑二进制序列化，与 CBOR 目标相近但编码不同。",
+        "MessagePack"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "JSON", "label": "JSON · 文本对照", "color": "#1f639e" },
-    { "abbr": "CoAP", "label": "CoAP · 常见承载", "color": "#25808e" },
-    { "abbr": "LwM2M", "label": "LwM2M · 设备管理", "color": "#74569c" },
-    { "abbr": "DTLS", "label": "DTLS · COSE 安全基础", "color": "#a57322" },
-    { "abbr": "CBOR", "label": "CBOR · 当前协议", "color": "#1f639e" },
-    { "abbr": "HTTP", "label": "HTTP · 另一种承载", "color": "#25808e" }
+    {
+      "abbr": "JSON",
+      "label": "JSON · 文本对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · 常见承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "LwM2M",
+      "label": "LwM2M · 设备管理",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "DTLS",
+      "label": "DTLS · COSE 安全基础",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "CBOR",
+      "label": "CBOR · 当前协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 另一种承载",
+      "color": "#25808e"
+    }
   ],
   "reference": "RFC 8949 · RFC 8152 · RFC 8392 · RFC 8259"
 }

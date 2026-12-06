@@ -1,0 +1,410 @@
+{
+  "file": "ospf.html",
+  "abbr": "OSPF",
+  "titleCn": "开放最短路径优先",
+  "eyebrow": "Open Shortest Path First · RFC 2328",
+  "crumb": "TCP/IP SUITE / LAYER 3 / OSPF",
+  "tagline": "链路状态路由的标杆。每台路由器画出完整网络地图，用 Dijkstra 算出最短路径，收敛快、无环路。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 2328"
+    ],
+    [
+      "发布",
+      "1998 年"
+    ],
+    [
+      "承载",
+      "IP 协议号 89"
+    ],
+    [
+      "算法",
+      "Dijkstra · SPF"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "OSPF 是典型的<strong>链路状态路由协议</strong>：路由器不交换「路由表」，而是泛洪自己掌握的链路状态（LSA），让区域内每台路由器都拥有一份完全相同的网络拓扑数据库（LSDB）。",
+      "有了完整地图后，每台路由器以自己为根运行 Dijkstra 算法，独立算出到所有网段的最短路径。因为大家看到的是同一张图，所以不容易产生路由环路，收敛也比距离矢量协议快得多。"
+    ],
+    "callout": {
+      "title": "区域划分是 OSPF 的规模化关键",
+      "text": "大型网络被分成骨干区域（Area 0）和非骨干区域，区域边界路由器（ABR）只在区域间通告汇总路由。这样 LSA 泛洪被限制在区域内，LSDB 规模与 SPF 计算开销都大幅下降。"
+    }
+  },
+  "format": {
+    "title": "OSPF 报文头格式",
+    "en": "OSPF Packet Header",
+    "intro": [
+      "所有 OSPF 报文共用一个 24 字节头部。Type 字段决定后面跟的是 Hello、数据库描述、链路状态请求、更新还是确认。"
+    ],
+    "diagramTitle": "OSPF HEADER · 24 OCTETS",
+    "diagramSub": "Type 1–5 · IP 协议号 89",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 1,
+          "color": "#1f639e",
+          "short": "Ver"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 1,
+          "color": "#25808e"
+        },
+        {
+          "key": "len",
+          "name": "Packet Length",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "rid",
+          "name": "Router ID",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "aid",
+          "name": "Area ID",
+          "bits": "4 B",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "sum",
+          "name": "Checksum",
+          "bits": "2 B",
+          "span": 3,
+          "color": "#74569c"
+        },
+        {
+          "key": "auth",
+          "name": "Auth Type",
+          "bits": "2 B",
+          "span": 2,
+          "color": "#2f7d5b",
+          "short": "Auth"
+        },
+        {
+          "key": "data",
+          "name": "Authentication",
+          "bits": "8 B",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本号"
+      },
+      {
+        "color": "#25808e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "长度与校验"
+      },
+      {
+        "color": "#a57322",
+        "label": "路由器与区域标识"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "认证类型"
+      },
+      {
+        "color": "#8396a9",
+        "label": "认证数据"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "OSPF 版本号，当前为 2（OSPFv2，IPv4）；IPv6 版本为 3。版本不匹配时报文被丢弃。",
+      "points": [
+        "OSPFv2 = 2",
+        "OSPFv3 = 3"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "报文类型",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "1=Hello、2=Database Description、3=Link State Request、4=Link State Update、5=Link State Acknowledgment。五种报文完成邻居发现、数据库同步与泛洪确认。",
+      "points": [
+        "1–5 五种报文",
+        "Hello 建邻 · Update 泛洪"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Packet Length",
+      "zh": "报文长度",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "整个 OSPF 报文的字节长度，含头部。用于接收方确认报文边界。",
+      "points": [
+        "含头部的总长度",
+        "IP 分片时据此重组"
+      ]
+    },
+    {
+      "key": "rid",
+      "name": "Router ID",
+      "zh": "路由器标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "发送路由器的 32 位标识，通常取设备上最大的环回口 IP。它在整个 OSPF 域内唯一，是邻居关系与 LSA 的来源标识。",
+      "points": [
+        "域内唯一的 32 位 ID",
+        "常取最大 Loopback 地址"
+      ]
+    },
+    {
+      "key": "aid",
+      "name": "Area ID",
+      "zh": "区域标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "报文所属区域。 backbone 为 0.0.0.0。区域标识决定了 LSA 的泛洪范围，两台路由器区域不匹配无法建立邻接。",
+      "points": [
+        "骨干区域 = 0.0.0.0",
+        "区域不匹配则不建邻"
+      ]
+    },
+    {
+      "key": "sum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "对除认证字段外的整个报文做校验，检测传输损坏。",
+      "points": [
+        "标准 Internet 校验和",
+        "认证字段不参与计算"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Auth Type",
+      "zh": "认证类型",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "0=不认证、1=简单口令、2=MD5。认证防止未授权路由器注入虚假 LSA。",
+      "points": [
+        "0 / 1 / 2 三种",
+        "MD5 认证最常用"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Authentication",
+      "zh": "认证数据",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "认证载荷：简单口令模式下填 8 字节密码，MD5 模式下填 Key ID、摘要长度与序列号。",
+      "points": [
+        "8 字节认证字段",
+        "MD5 模式含序列号防重放"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "neighbor",
+      "num": "03",
+      "title": "邻居建立七状态",
+      "en": "Adjacency States",
+      "intro": [
+        "OSPF 邻居从 Down 到 Full 经历七个状态：Hello 发现（Init）→ 双向通信（2-Way）→ 主从协商（ExStart）→ 数据库描述交换（Exchange）→ 数据库同步（Loading）→ 完全邻接（Full）。只有达到 Full 才算链路状态数据库同步完成。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "关键事件"
+        ],
+        "rows": [
+          [
+            "Down",
+            "未收到邻居 Hello"
+          ],
+          [
+            "Init",
+            "收到 Hello，但对方未列出自己"
+          ],
+          [
+            "2-Way",
+            "双向通信建立，DR/BDR 选举"
+          ],
+          [
+            "ExStart",
+            "协商主从与 DD 序列号"
+          ],
+          [
+            "Exchange",
+            "交换数据库描述摘要"
+          ],
+          [
+            "Loading",
+            "请求并接收缺失的 LSA"
+          ],
+          [
+            "Full",
+            "LSDB 完全同步"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lsa",
+      "num": "04",
+      "title": "常见 LSA 类型",
+      "en": "LSA Types",
+      "intro": [
+        "LSA 是 OSPF 传递链路状态的载体。类型 1、2 在区域内泛洪，类型 3、4 由 ABR 产生用于区域间，类型 5 是外部路由，类型 7 用于 NSSA 区域。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "名称",
+          "泛洪范围"
+        ],
+        "rows": [
+          [
+            "1",
+            "Router LSA",
+            "单个区域"
+          ],
+          [
+            "2",
+            "Network LSA",
+            "单个区域"
+          ],
+          [
+            "3",
+            "Summary LSA",
+            "区域间"
+          ],
+          [
+            "4",
+            "ASBR Summary",
+            "区域间"
+          ],
+          [
+            "5",
+            "External LSA",
+            "整个 AS"
+          ],
+          [
+            "7",
+            "NSSA External",
+            "NSSA 区域"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "area",
+      "num": "05",
+      "title": "区域设计与 DR 选举",
+      "en": "Areas & DR",
+      "intro": [
+        "每台路由器与区域内所有邻居建立邻接会产生 O(n²) 条邻接关系。OSPF 在广播网络（如以太网）上选举 DR（指定路由器）和 BDR（备份），所有路由器只与 DR/BDR 建立邻接，把邻接数降到 O(n)。"
+      ],
+      "callout": {
+        "title": "DR 选举不可抢占",
+        "text": "DR/BDR 通过优先级（默认 1）和 Router ID 选举，优先级 0 表示不参与。选举完成后即使有更高优先级的路由器加入也不会抢占，除非 DR 失效重启选举——这保证了网络稳定性。"
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "OSPF 直接封装在 IP 报文中，不经过 TCP 或 UDP。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · OSPF",
+          "names": "OSPF 报文 ← 当前协议 · IP 协议号 89"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 头部 · Protocol = 89"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 组播 224.0.0.5/6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "BGP",
+      "label": "BGP · 域间路由",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RIP",
+      "label": "RIP · 距离矢量",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EIGRP",
+      "label": "EIGRP · 高级距离矢量",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IS-IS",
+      "label": "IS-IS · 另一链路状态协议",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 承载 OSPF",
+      "color": "#2f7d5b"
+    }
+  ],
+  "reference": "RFC 2328 · RFC 3101 (NSSA)"
+}

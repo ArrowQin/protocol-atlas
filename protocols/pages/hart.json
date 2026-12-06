@@ -1,0 +1,362 @@
+{
+  "file": "hart.html",
+  "abbr": "HART",
+  "titleCn": "可寻址远程传感器高速通道",
+  "eyebrow": "Highway Addressable Remote Transducer · HART Foundation",
+  "crumb": "ICS / FIELDBUS FAMILY / HART",
+  "tagline": "在 4–20mA 模拟信号上叠加数字通信，让老仪表也能\"说话\"。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 仪表"
+    ],
+    [
+      "OSI 层次",
+      "第 1–7 层"
+    ],
+    [
+      "标准",
+      "HART 7 / IEC 61158"
+    ],
+    [
+      "承载",
+      "4–20mA + FSK"
+    ],
+    [
+      "调制",
+      "Bell 202 · 1200/2200 Hz"
+    ],
+    [
+      "应用",
+      "过程自动化仪表"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "HART 是一种混合通信协议：它在传统 4–20mA 模拟电流环上叠加小幅度的 FSK 数字信号（Bell 202，1200Hz 代表 1、2200Hz 代表 0），实现数字通信而不干扰模拟读数。这让大量存量 4–20mA 仪表无需换线就能升级为智能设备。",
+      "HART 支持点对点（模拟 + 数字同时传）和多点（多台设备挂在同一对线上，纯数字）两种模式。主设备（控制系统或手操器）轮询从设备（变送器、执行器），读取测量值、设备参数、诊断信息。"
+    ],
+    "callout": {
+      "title": "数字信号平均值为零",
+      "text": "FSK 信号是叠加在直流电流上的交流分量，其平均值为零，因此不影响 4–20mA 的模拟测量。这正是 HART 能与既有模拟系统共存的关键——老系统读模拟量，新系统读数字量。"
+    }
+  },
+  "format": {
+    "title": "HART 帧格式",
+    "en": "HART Frame Format",
+    "intro": [
+      "HART 帧由前导码、启动字符、地址、命令、字节数、数据与校验和组成。"
+    ],
+    "diagramTitle": "HART FRAME",
+    "diagramSub": "Bell 202 FSK · 1200/2200 Hz",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "前导码",
+          "bits": "变长",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "start",
+          "name": "启动字符",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "addr",
+          "name": "地址",
+          "bits": "1–5 B",
+          "span": 6,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "cmd",
+          "name": "命令",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#a57322"
+        },
+        {
+          "key": "count",
+          "name": "字节数",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "data",
+          "name": "数据",
+          "bits": "变长",
+          "span": 10,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "checksum",
+          "name": "校验和",
+          "bits": "1 B",
+          "span": 16,
+          "color": "#a04444"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "前导同步"
+      },
+      {
+        "color": "#25808e",
+        "label": "帧起始"
+      },
+      {
+        "color": "#74569c",
+        "label": "设备地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "命令码"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "数据长度"
+      },
+      {
+        "color": "#8396a9",
+        "label": "数据"
+      },
+      {
+        "color": "#a04444",
+        "label": "纵向校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "若干 0xFF 字节，用于接收方时钟同步。典型为 5 字节。",
+      "points": [
+        "通常 5 个 0xFF",
+        "时钟同步"
+      ]
+    },
+    {
+      "key": "start",
+      "name": "Start Char",
+      "zh": "启动字符",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "0x02（短帧/突发）或 0x80/0x82（长帧），标识帧格式与地址长度。",
+      "points": [
+        "0x02 / 0x80",
+        "区分长短帧"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "1–5 B",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "短帧 1 字节（含轮询地址 0），长帧 5 字节（含制造商 ID、设备类型、设备号）。",
+      "points": [
+        "短 1 B · 长 5 B",
+        "唯一标识现场设备"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "1 B",
+      "group": "命令",
+      "color": "#a57322",
+      "desc": "命令号：0=读主变量(PV)、1=读 PV 单位、3=读动态变量、6=写轮询地址、9=读设备身份。通用命令所有设备都支持。",
+      "points": [
+        "0=读 PV · 3=读动态变量",
+        "通用/常规/设备专用命令"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Byte Count",
+      "zh": "字节数",
+      "bits": "1 B",
+      "group": "命令",
+      "color": "#2f7d5b",
+      "desc": "数据字段的字节数，接收方据此读取。",
+      "points": [
+        "数据长度",
+        "有符号整数"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "命令的响应或请求数据：测量值、单位、设备状态、参数等。",
+      "points": [
+        "测量值 + 状态",
+        "命令相关"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "1 B",
+      "group": "帧尾",
+      "color": "#a04444",
+      "desc": "纵向奇偶校验（所有字节异或），检测帧传输错误。",
+      "points": [
+        "异或校验",
+        "简单但有效"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "fsk",
+      "num": "03",
+      "title": "FSK 叠加原理",
+      "en": "FSK Overlay",
+      "intro": [
+        "HART 用 Bell 202 调制：1200Hz 表示逻辑 1，2200Hz 表示逻辑 0，幅度约 0.5mA。由于正弦波正负半周抵消，平均值近似为零，不干扰 4–20mA 的直流测量。"
+      ],
+      "table": {
+        "head": [
+          "信号",
+          "频率",
+          "含义"
+        ],
+        "rows": [
+          [
+            "逻辑 1",
+            "1200 Hz",
+            "Mark"
+          ],
+          [
+            "逻辑 0",
+            "2200 Hz",
+            "Space"
+          ],
+          [
+            "模拟量",
+            "DC 4–20 mA",
+            "主测量值"
+          ],
+          [
+            "数字叠加",
+            "±0.5 mA 交流",
+            "平均值≈0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "modes",
+      "num": "04",
+      "title": "两种工作模式",
+      "en": "Operating Modes",
+      "intro": [
+        "点对点模式下，一台设备占用一个回路，4–20mA 传主变量，HART 数字信号传其他参数（如温度、诊断）。多点模式下，多台设备并联在同一回路上，全部用数字通信，回路电流固定 4mA。"
+      ],
+      "callout": {
+        "title": "多点模式牺牲模拟量",
+        "text": "多点模式可挂 15 台（或更多）设备，但回路电流被固定在 4mA 不再代表测量值——所有数据都通过 HART 数字报文传输。这是总线化与模拟兼容的取舍。"
+      }
+    },
+    {
+      "id": "cmd",
+      "num": "05",
+      "title": "命令体系",
+      "en": "Command Set",
+      "intro": [
+        "HART 命令分三类：通用命令（0–30，所有设备支持）、常规命令（31–127，多设备支持）、设备专用命令（128–255，厂商自定义）。主设备按需轮询，实现读测量值、改量程、读诊断等功能。"
+      ],
+      "table": {
+        "head": [
+          "类别",
+          "命令号",
+          "特点"
+        ],
+        "rows": [
+          [
+            "通用命令",
+            "0–30",
+            "所有设备支持"
+          ],
+          [
+            "常规命令",
+            "31–127",
+            "多数设备支持"
+          ],
+          [
+            "设备专用",
+            "128–255",
+            "厂商自定义"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "HART 直接跑在电流环上，也有 HART-IP 版本跑在以太网。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · HART",
+          "names": "命令帧 ← 当前协议"
+        },
+        {
+          "label": "L1–L2",
+          "names": "Bell 202 FSK · 4–20 mA 环路"
+        },
+        {
+          "label": "变体",
+          "names": "HART-IP · UDP TCP/IP"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "PROFIBUS",
+      "label": "PROFIBUS · 现场总线对照",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Foundation Fieldbus",
+      "label": "FF · 全数字总线",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IEC 61850",
+      "label": "IEC 61850 · 变电站自动化",
+      "color": "#74569c"
+    }
+  ],
+  "reference": "HART Specification · IEC 61158"
+}

@@ -1,0 +1,384 @@
+{
+  "file": "vrrp.html",
+  "abbr": "VRRP",
+  "titleCn": "虚拟路由冗余协议",
+  "eyebrow": "Virtual Router Redundancy Protocol · RFC 5798",
+  "crumb": "TCP/IP SUITE / LAYER 3 / VRRP",
+  "tagline": "把多台路由器伪装成一台默认网关。主用故障时备用无缝接管，终端完全无感知。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 5798"
+    ],
+    [
+      "发布",
+      "1998 年"
+    ],
+    [
+      "承载",
+      "IP 协议号 112"
+    ],
+    [
+      "组播地址",
+      "224.0.0.18"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "终端通常只配一个默认网关，网关宕机就会导致整网段断网。VRRP 把一组路由器组成「虚拟路由器」，共享一个虚拟 IP（VIP）和虚拟 MAC。终端把网关指向 VIP，实际由组内的主用路由器（Master）转发。",
+      "Master 周期性发送通告（默认 1 秒）宣告自己还活着。Backup 若连续多个周期收不到通告，就认为 Master 失效，按优先级选举新的 Master 并接管 VIP——切换对终端透明，因为 ARP 中的网关 MAC 没变。"
+    ],
+    "callout": {
+      "title": "虚拟 MAC 让切换更平滑",
+      "text": "虚拟路由器使用固定格式的 MAC（00-00-5E-00-01-{VRID}）。即使 Master 更换，终端 ARP 缓存里的网关 MAC 仍是同一个，无需刷新 ARP 即可继续通信，这就是 VRRP 切换快的关键。"
+    }
+  },
+  "format": {
+    "title": "VRRP 通告报文格式",
+    "en": "VRRP Advertisement",
+    "intro": [
+      "VRRPv3 通告报文简洁紧凑：版本、类型、虚拟路由器 ID、优先级和若干虚拟 IP 地址。"
+    ],
+    "diagramTitle": "VRRP ADVERTISEMENT · V3",
+    "diagramSub": "IP 协议号 112 · 组播 224.0.0.18",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "Version",
+          "bits": "4 bit",
+          "span": 2,
+          "color": "#1f639e"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "4 bit",
+          "span": 2,
+          "color": "#25808e"
+        },
+        {
+          "key": "vrid",
+          "name": "Virtual Rtr ID",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#74569c"
+        },
+        {
+          "key": "prio",
+          "name": "Priority",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "count",
+          "name": "Count IP Addrs",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#74569c",
+          "short": "Count"
+        },
+        {
+          "key": "intv",
+          "name": "Adver Int",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "sum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#8396a9"
+        },
+        {
+          "key": "ips",
+          "name": "IP Addresses",
+          "bits": "变长",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "虚拟路由器与地址数"
+      },
+      {
+        "color": "#a57322",
+        "label": "优先级"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "通告间隔"
+      },
+      {
+        "color": "#8396a9",
+        "label": "校验和"
+      },
+      {
+        "label": "虚拟 IP 列表"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "4 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "VRRP 版本，v2=2（IPv4）、v3=3（可承载 IPv4/IPv6）。",
+      "points": [
+        "v2 / v3",
+        "v3 支持 IPv6"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "4 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "固定为 1，表示通告报文。VRRP 只有一种报文类型。",
+      "points": [
+        "固定为 1",
+        "仅通告一种报文"
+      ]
+    },
+    {
+      "key": "vrid",
+      "name": "Virtual Rtr ID",
+      "zh": "虚拟路由器 ID",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "1–255，标识一个 VRRP 备份组。同一网段上不同备份组用不同 VRID 区分。",
+      "points": [
+        "1–255",
+        "决定虚拟 MAC 末字节"
+      ]
+    },
+    {
+      "key": "prio",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "1–254，值大者优先成为 Master。255 保留给 IP 地址拥有者（VIP 就是接口真实地址时）。优先级 0 表示 Master 退出。",
+      "points": [
+        "1–254 · 255 拥有者",
+        "可追踪接口自动降优先级"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Count IP Addrs",
+      "zh": "IP 地址数量",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "本通告携带的虚拟 IP 地址个数。一个 VRRP 组可映射多个 VIP。",
+      "points": [
+        "携带 VIP 的个数",
+        "支持多 IP 冗余"
+      ]
+    },
+    {
+      "key": "intv",
+      "name": "Adver Int",
+      "zh": "通告间隔",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "发送通告的间隔，单位厘秒（1/100 秒），默认 100 即 1 秒。v2 中单位为秒。",
+      "points": [
+        "默认 100 = 1 秒",
+        "v2 与 v3 单位不同"
+      ]
+    },
+    {
+      "key": "sum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "对 VRRP 报文计算的校验和。",
+      "points": [
+        "标准校验和",
+        "检测报文损坏"
+      ]
+    },
+    {
+      "key": "ips",
+      "name": "IP Addresses",
+      "zh": "虚拟 IP 列表",
+      "bits": "变长",
+      "group": "载荷",
+      "desc": "该备份组对应的一个或多个虚拟 IP 地址，每个 4 字节（IPv4）或 16 字节（IPv6）。终端把这些地址配置为默认网关。",
+      "points": [
+        "终端的默认网关地址",
+        "与虚拟 MAC 绑定"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "elect",
+      "num": "03",
+      "title": "选举与抢占",
+      "en": "Election & Preempt",
+      "intro": [
+        "初始时所有路由器处于 Initialize，按优先级等待选举超时后转为 Backup。优先级最高者成为 Master。默认开启抢占（Preempt）：更高优先级的 Backup 加入后会抢占成为 Master；关闭抢占则可避免频繁切换。"
+      ],
+      "table": {
+        "head": [
+          "因素",
+          "规则"
+        ],
+        "rows": [
+          [
+            "优先级",
+            "1–254，大者优先"
+          ],
+          [
+            "IP 地址拥有者",
+            "优先级 255，必为 Master"
+          ],
+          [
+            "地址比较",
+            "优先级相同时 IP 大者优先"
+          ],
+          [
+            "抢占",
+            "默认开启，可按需关闭"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "track",
+      "num": "04",
+      "title": "接口追踪与联动",
+      "en": "Interface Tracking",
+      "intro": [
+        "VRRP 可追踪上行接口状态：当 Master 的上联链路故障时，自动降低自身优先级（默认减 10），让备用路由器抢占接管。这避免了「网关还活着但已无法转发」的黑洞问题。"
+      ],
+      "callout": {
+        "title": "抢占延迟避免震荡",
+        "text": "接口波动时若立即抢占会造成反复切换。配置抢占延迟（Preempt Delay）让 Backup 等待一段时间再接管，确认故障稳定后才切换。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 HSRP 的对比",
+      "en": "VRRP vs HSRP",
+      "intro": [
+        "VRRP 是 IETF 开放标准（RFC 5798），HSRP 是 Cisco 专有协议。两者机制几乎相同：都用虚拟 IP + 虚拟 MAC、都靠优先级选举、都支持抢占与接口追踪。主要差异在报文格式、组播地址与状态机命名。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "VRRP",
+          "HSRP"
+        ],
+        "rows": [
+          [
+            "标准化",
+            "IETF 开放标准",
+            "Cisco 专有"
+          ],
+          [
+            "组播地址",
+            "224.0.0.18",
+            "224.0.0.2 / 224.0.0.102"
+          ],
+          [
+            "状态",
+            "Initialize/Backup/Master",
+            "Init/Learn/Listen/Speak/Standby/Active"
+          ],
+          [
+            "默认通告",
+            "1 秒",
+            "3 秒"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "VRRP 直接封装在 IP 报文中。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · VRRP",
+          "names": "VRRP 通告 ← 当前协议 · IP 协议号 112"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 组播 224.0.0.18"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 虚拟 MAC 00-00-5E-00-01-XX"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "HSRP",
+      "label": "HSRP · Cisco 同类协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IP",
+      "label": "IP · 承载协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ARP",
+      "label": "ARP · 网关地址解析",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 网关高可用场景",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 5798 · RFC 3768 (v2)"
+}

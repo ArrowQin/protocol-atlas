@@ -1,0 +1,343 @@
+{
+  "file": "rpl.html",
+  "abbr": "RPL",
+  "titleCn": "低功耗有损网络路由",
+  "eyebrow": "Routing Protocol for Low-Power and Lossy Networks · RFC 6550",
+  "crumb": "IoT / LAYER 4 / RPL",
+  "tagline": "为低功耗有损网络设计的距离矢量路由协议，用目标函数与有向无环图构建节能多跳路由。",
+  "facts": [
+    [
+      "协议族",
+      "IoT / 路由"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层（路由）"
+    ],
+    [
+      "标准",
+      "RFC 6550"
+    ],
+    [
+      "承载",
+      "ICMPv6 类型 155–158"
+    ],
+    [
+      "拓扑",
+      "DODAG（有向无环图）"
+    ],
+    [
+      "指标",
+      "OF 目标函数 + 路由度量"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "RPL 是 IETF 为低功耗有损网络（LLN）设计的路由协议，适用于由资源受限节点组成、链路不稳定、丢包率高的 IoT 场景，如智能电表、工业传感与楼宇自动化。",
+      "RPL 构建一棵或多棵面向根的目标有向无环图（DODAG），节点按“等级（Rank）”向根汇聚。它用目标函数（OF）结合链路度量（跳数、链路质量、能耗）计算最优父节点，并通过 DIO/DAO 消息自底向上建图、自顶向下下发路由。"
+    ],
+    "callout": {
+      "title": "为什么从 6LoWPAN 页拆出",
+      "text": "6LoWPAN 是 IPv6  over IEEE 802.15.4 的适配层（负责包头压缩与分片），RPL 是网络层的路由协议（负责选路与拓扑维护）。RPL 有自己的 DIO/DAO/DIS 报文与状态机，是独立协议，只是常与 6LoWPAN 一起部署。"
+    }
+  },
+  "format": {
+    "title": "RPL 控制报文",
+    "en": "RPL Control Message",
+    "intro": [
+      "RPL 控制报文封装在 ICMPv6 中，由基础头部加类型特定的选项组成；DIO 用于建图，DAO 用于上报路由。"
+    ],
+    "diagramTitle": "RPL DIO · ICMPv6 / TYPE / CODE / RANK / DODAGID / OPTIONS",
+    "diagramSub": "类型 · 码 · 等级 · DODAG 标识 · 选项",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "ICMPv6"
+      },
+      {
+        "color": "#25808e",
+        "label": "类型/码"
+      },
+      {
+        "color": "#74569c",
+        "label": "等级"
+      },
+      {
+        "color": "#a57322",
+        "label": "DODAG"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "选项"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "icmp",
+          "name": "ICMPv6 Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "code",
+          "name": "Code",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "rank",
+          "name": "Rank",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "flags",
+          "name": "Flags",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "dodagid",
+          "name": "DODAG ID",
+          "bits": "128 bit",
+          "span": 14,
+          "color": "#a57322"
+        },
+        {
+          "key": "options",
+          "name": "Options",
+          "bits": "变长",
+          "span": 18,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "icmp",
+      "name": "ICMPv6 Type",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "ICMPv6",
+      "color": "#1f639e",
+      "desc": "RPL 控制报文类型：155 DIO、156 DAO、157 DAO-ACK、158 DIS。",
+      "points": [
+        "155 / 156 / 157 / 158",
+        "报文类型"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "ICMPv6",
+      "color": "#25808e",
+      "desc": "类型内的代码值，区分具体操作。",
+      "points": [
+        "代码值",
+        "操作细分"
+      ]
+    },
+    {
+      "key": "rank",
+      "name": "Rank",
+      "zh": "等级",
+      "bits": "16 bit",
+      "group": "RPL",
+      "color": "#74569c",
+      "desc": "节点在 DODAG 中的等级，数值越小越靠近根节点；子节点 Rank 必须大于父节点，避免环路。",
+      "points": [
+        "16 bit",
+        "防环与选路"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "8 bit",
+      "group": "RPL",
+      "color": "#a57322",
+      "desc": "控制标志，如 Grounded（连接到根）、Mode 等。",
+      "points": [
+        "Grounded / Mode",
+        "拓扑状态"
+      ]
+    },
+    {
+      "key": "dodagid",
+      "name": "DODAG ID",
+      "zh": "DODAG 标识",
+      "bits": "128 bit",
+      "group": "RPL",
+      "color": "#a57322",
+      "desc": "DODAG 的唯一标识，通常为根节点的 IPv6 地址。",
+      "points": [
+        "IPv6 地址",
+        "标识拓扑实例"
+      ]
+    },
+    {
+      "key": "options",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "变长",
+      "group": "RPL",
+      "color": "#2f7d5b",
+      "desc": "携带目标函数、度量、前缀信息、源路由等 TLV 选项，随报文类型不同而异。",
+      "points": [
+        "TLV 选项",
+        "扩展信息"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "dodag",
+      "num": "03",
+      "title": "DODAG 拓扑",
+      "en": "DODAG",
+      "intro": [
+        "RPL 用有向无环图组织网络，避免环路并支持多父节点冗余。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "说明"
+        ],
+        "rows": [
+          [
+            "DODAG",
+            "面向根的有向无环图，是 RPL 的拓扑结构"
+          ],
+          [
+            "Rank",
+            "节点等级，越靠近根越小"
+          ],
+          [
+            "Parent",
+            "父节点，指向根方向的下一跳"
+          ],
+          [
+            "Objective Function",
+            "目标函数，用度量计算最优父节点"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "msg",
+      "num": "04",
+      "title": "控制报文",
+      "en": "Control Messages",
+      "intro": [
+        "RPL 用少量 ICMPv6 报文完成建图与维护。"
+      ],
+      "table": {
+        "head": [
+          "报文",
+          "方向",
+          "作用"
+        ],
+        "rows": [
+          [
+            "DIO",
+            "根→节点（广播）",
+            "发布 DODAG 信息，建图与维护"
+          ],
+          [
+            "DAO",
+            "节点→根",
+            "上报父节点，构建上行路由"
+          ],
+          [
+            "DAO-ACK",
+            "根→节点",
+            "确认 DAO"
+          ],
+          [
+            "DIS",
+            "节点→邻居",
+            "请求邻居发送 DIO"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "of",
+      "num": "05",
+      "title": "目标函数与度量",
+      "en": "Objective Function",
+      "intro": [
+        "OF 决定节点如何根据度量选父节点。"
+      ],
+      "callout": {
+        "title": "为有损链路而生",
+        "text": "LLN 链路质量波动大，RPL 用目标函数综合跳数、期望传输次数（ETX）、能耗等度量选择父节点，并维护候选父节点集合。父节点失效时可快速切换，提升网络鲁棒性。"
+      },
+      "table": {
+        "head": [
+          "度量",
+          "含义"
+        ],
+        "rows": [
+          [
+            "Hop Count",
+            "跳数"
+          ],
+          [
+            "ETX",
+            "期望传输次数，反映链路质量"
+          ],
+          [
+            "Energy",
+            "节点剩余能量"
+          ],
+          [
+            "Latency",
+            "链路时延"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "6LoWPAN",
+      "label": "6LoWPAN · 底层适配",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ICMPv6",
+      "label": "ICMPv6 · 报文承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 网络层",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "CoAP",
+      "label": "CoAP · 同场景应用层",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 6550 · RFC 6551 (Metrics) · RFC 6552 (OF0)"
+}

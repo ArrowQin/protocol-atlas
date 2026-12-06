@@ -1,0 +1,370 @@
+{
+  "file": "eap.html",
+  "abbr": "EAP",
+  "titleCn": "可扩展认证协议",
+  "eyebrow": "Extensible Authentication Protocol · RFC 3748",
+  "crumb": "VPN / LAYER 7 / EAP",
+  "tagline": "承载多种认证方法的通用框架，定义请求/响应的统一骨架，把认证机制与底层传输解耦。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 认证"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层（认证框架）"
+    ],
+    [
+      "标准",
+      "RFC 3748"
+    ],
+    [
+      "常见承载",
+      "EAPOL / RADIUS / PPP"
+    ],
+    [
+      "报文",
+      "Code / ID / Length / Type"
+    ],
+    [
+      "典型方法",
+      "EAP-TLS / PEAP / EAP-SIM"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "EAP 本身不规定具体的认证算法，而是提供一个可扩展的请求—响应框架：认证端发 Request，对端回 Response，通过多轮交互完成某种认证方法。具体方法由 Type 字段标识，如 EAP-TLS、PEAP、EAP-SIM 等。",
+      "EAP 消息可以承载在不同链路与协议之上：局域网中用 EAPOL（802.1X）在客户端与交换机/AP 间传递，再经 RADIUS 封装传到后台认证服务器；PPP 链路中则直接把 EAP 作为 LCP 的认证协议。这种解耦让同一套认证方法可用于无线、有线与拨号等多种接入场景。"
+    ],
+    "callout": {
+      "title": "为什么从 802.1X 页拆出",
+      "text": "802.1X 是基于端口的网络访问控制协议，定义了客户端/认证者/认证服务器三角关系与端口状态；EAP 只是它承载的认证报文框架，还能跑在 PPP、RADIUS 等其他地方。把 EAP 当作 802.1X 的别名会掩盖它作为独立认证框架的通用性。"
+    }
+  },
+  "format": {
+    "title": "EAP 数据包格式",
+    "en": "EAP Packet",
+    "intro": [
+      "所有 EAP 报文共享一个四字段头部，Type-Data 的内容由具体认证方法定义。"
+    ],
+    "diagramTitle": "EAP PACKET · CODE / ID / LENGTH / TYPE / DATA",
+    "diagramSub": "代码 · 标识 · 长度 · 类型 · 类型数据",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "代码"
+      },
+      {
+        "color": "#25808e",
+        "label": "标识"
+      },
+      {
+        "color": "#74569c",
+        "label": "长度"
+      },
+      {
+        "color": "#a57322",
+        "label": "类型"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "类型数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "code",
+          "name": "Code",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "id",
+          "name": "Identifier",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Type-Data",
+          "bits": "变长",
+          "span": 32,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "报文类型：1 Request、2 Response、3 Success、4 Failure。",
+      "points": [
+        "1–4",
+        "决定报文角色"
+      ]
+    },
+    {
+      "key": "id",
+      "name": "Identifier",
+      "zh": "标识符",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "用于匹配请求与响应，并检测重传；同一轮交互中请求与其响应使用相同 ID。",
+      "points": [
+        "8 bit",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "整个 EAP 包的字节数，含 Code/ID/Length/Type/Data 全部字段。",
+      "points": [
+        "字节数",
+        "含头部"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "标识认证方法或特殊报文：1 Identity、2 Notification、3 NAK、4 MD5-Challenge、13 EAP-TLS、25 PEAP 等。",
+      "points": [
+        "1 / 4 / 13 / 25 …",
+        "选择认证方法"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Type-Data",
+      "zh": "类型数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "具体认证方法的数据，如身份字符串、挑战值、TLS 握手消息等；NAK 中则列出期望的方法列表。",
+      "points": [
+        "方法相关",
+        "承载方法数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "codes",
+      "num": "03",
+      "title": "四种报文代码",
+      "en": "Packet Codes",
+      "intro": [
+        "EAP 的交互由请求、响应与两种结果报文构成。"
+      ],
+      "table": {
+        "head": [
+          "Code",
+          "名称",
+          "方向",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1",
+            "Request",
+            "认证端 → 对端",
+            "发起一次认证提问"
+          ],
+          [
+            "2",
+            "Response",
+            "对端 → 认证端",
+            "回答提问，携带方法数据"
+          ],
+          [
+            "3",
+            "Success",
+            "认证端 → 对端",
+            "认证通过"
+          ],
+          [
+            "4",
+            "Failure",
+            "认证端 → 对端",
+            "认证失败"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "methods",
+      "num": "04",
+      "title": "常见 EAP 方法",
+      "en": "EAP Methods",
+      "intro": [
+        "Type 字段让 EAP 成为一个可插拔的认证框架。"
+      ],
+      "table": {
+        "head": [
+          "方法",
+          "Type",
+          "特点"
+        ],
+        "rows": [
+          [
+            "EAP-MD5",
+            "4",
+            "口令挑战，已不安全"
+          ],
+          [
+            "EAP-TLS",
+            "13",
+            "双向证书认证，安全性高"
+          ],
+          [
+            "EAP-TTLS / PEAP",
+            "21 / 25",
+            "外层 TLS 隧道内跑 inner 方法"
+          ],
+          [
+            "EAP-SIM / AKA",
+            "18 / 23",
+            "移动网络 SIM 卡认证"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encap",
+      "num": "05",
+      "title": "承载：EAPOL 与 RADIUS",
+      "en": "Encapsulation",
+      "intro": [
+        "EAP 消息在不同网段的实体间传递，需要不同承载协议。"
+      ],
+      "stack": [
+        {
+          "label": "客户端",
+          "names": "EAP · 认证方法实现"
+        },
+        {
+          "label": "本地链路",
+          "names": "EAPOL (802.1X)",
+          "focus": true
+        },
+        {
+          "label": "接入设备",
+          "names": "Authenticator · 端口控制"
+        },
+        {
+          "label": "后台",
+          "names": "RADIUS 封装 EAP (Attribute 79)"
+        },
+        {
+          "label": "认证服务器",
+          "names": "AS · 校验证书/口令"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "num": "06",
+      "title": "一次典型认证流程",
+      "en": "Auth Flow",
+      "intro": [
+        "以 802.1X + EAP-TLS 为例，端口在认证完成前只允许 EAPOL 流量。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "消息",
+          "说明"
+        ],
+        "rows": [
+          [
+            "1",
+            "EAPOL-Start / Identity Request",
+            "客户端触发，认证端索取身份"
+          ],
+          [
+            "2",
+            "Identity Response",
+            "客户端返回用户名"
+          ],
+          [
+            "3",
+            "EAP-TLS 握手（多轮）",
+            "证书双向验证并派生密钥"
+          ],
+          [
+            "4",
+            "EAP Success",
+            "认证通过，端口放行"
+          ],
+          [
+            "5",
+            "密钥安装",
+            "派生 PMK，用于 WPA2 数据加密"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "802.1X",
+      "label": "802.1X · 端口访问控制",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 后台认证承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · EAP-TLS 的证书通道",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "WPA2",
+      "label": "WPA2 · 企业版认证",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3748 · RFC 5247 · IEEE 802.1X"
+}

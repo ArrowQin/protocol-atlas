@@ -1,0 +1,401 @@
+{
+  "file": "h323.html",
+  "abbr": "H.323",
+  "titleCn": "多媒体通信框架",
+  "eyebrow": "H.323 Multimedia Conferencing · ITU-T",
+  "crumb": "VOIP / LAYER 7 / H.323",
+  "tagline": "ITU-T 的可视电话与视频会议完整框架，组合呼叫信令、媒体控制与传输，构建点对点与多点会议系统。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 视频会议"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ITU-T H.323"
+    ],
+    [
+      "呼叫信令",
+      "H.225.0（Q.931 / RAS）"
+    ],
+    [
+      "媒体控制",
+      "H.245"
+    ],
+    [
+      "媒体传输",
+      "RTP / RTCP"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "H.323 是 ITU-T 为局域网上的实时音视频通信定义的框架标准，覆盖终端、网关、网守与多点控制单元（MCU），支持从简单的点对点通话到多方会议。",
+      "它不是单一协议，而是一组协议的组合：H.225.0 负责呼叫建立与登记（RAS），H.245 负责能力协商与逻辑通道控制，RTP/RTCP 承载媒体，编解码遵循 G.7xx / H.26x 系列。"
+    ],
+    "callout": {
+      "title": "为什么从 SIP 页拆出",
+      "text": "H.323 是与 SIP 平行、独立完成的 VoIP 体系，有自己完整的协议族、网守架构与会议控制机制。SIP 是 IETF 的轻量文本信令，两者设计哲学与报文格式完全不同，只是都做 VoIP 呼叫控制。"
+    }
+  },
+  "format": {
+    "title": "H.225.0 RAS 注册报文",
+    "en": "H.225.0 RAS Registration",
+    "intro": [
+      "H.323 终端通过 RAS（注册 / 接纳 / 状态）与网守通信；注册请求 RRQ 与其应答 RCF/RRJ 是典型报文。"
+    ],
+    "diagramTitle": "H.323 RAS · RRQ / RCF / ENDPOINT / CALL SIGNAL",
+    "diagramSub": "请求类型 · 终端标识 · 呼叫信号地址 · 注册状态",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "报文类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "终端标识"
+      },
+      {
+        "color": "#74569c",
+        "label": "地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "能力"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "注册状态"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "msgtype",
+          "name": "Message Type",
+          "bits": "枚举",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "endpoint",
+          "name": "Endpoint ID",
+          "bits": "变长",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "sigaddr",
+          "name": "Signal Address",
+          "bits": "地址",
+          "span": 12,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "capacity",
+          "name": "Capacity",
+          "bits": "整数",
+          "span": 10,
+          "color": "#a57322"
+        },
+        {
+          "key": "answer",
+          "name": "Answer / Status",
+          "bits": "枚举",
+          "span": 10,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "regid",
+          "name": "Reg ID",
+          "bits": "32 bit",
+          "span": 12,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "msgtype",
+      "name": "Message Type",
+      "zh": "报文类型",
+      "bits": "枚举",
+      "group": "RAS",
+      "color": "#1f639e",
+      "desc": "RAS 报文类型：RRQ 注册请求、RCF 注册确认、RRJ 拒绝、ARQ 接纳请求、LRQ 位置请求等。",
+      "points": [
+        "RRQ / RCF / ARQ",
+        "RAS 操作"
+      ]
+    },
+    {
+      "key": "endpoint",
+      "name": "Endpoint ID",
+      "zh": "终端标识",
+      "bits": "变长",
+      "group": "RAS",
+      "color": "#25808e",
+      "desc": "终端的唯一标识，网守据此管理注册终端。",
+      "points": [
+        "唯一 ID",
+        "终端身份"
+      ]
+    },
+    {
+      "key": "sigaddr",
+      "name": "Signal Address",
+      "zh": "呼叫信号地址",
+      "bits": "地址",
+      "group": "RAS",
+      "color": "#74569c",
+      "desc": "终端监听呼叫信令的传输地址（IP + 端口），网守用它把来电路由到终端。",
+      "points": [
+        "IP:Port",
+        "呼叫路由"
+      ]
+    },
+    {
+      "key": "capacity",
+      "name": "Capacity",
+      "zh": "带宽容量",
+      "bits": "整数",
+      "group": "RAS",
+      "color": "#a57322",
+      "desc": "终端或网守请求的带宽容量，用于带宽管理与接纳控制。",
+      "points": [
+        "带宽单位",
+        "带宽管理"
+      ]
+    },
+    {
+      "key": "answer",
+      "name": "Answer / Status",
+      "zh": "应答状态",
+      "bits": "枚举",
+      "group": "RAS",
+      "color": "#2f7d5b",
+      "desc": "RAS 应答的结果码，如确认、拒绝及拒绝原因。",
+      "points": [
+        "确认 / 拒绝",
+        "请求结果"
+      ]
+    },
+    {
+      "key": "regid",
+      "name": "Reg ID",
+      "zh": "注册标识",
+      "bits": "32 bit",
+      "group": "RAS",
+      "color": "#2f7d5b",
+      "desc": "网守分配的注册标识符，终端在后续 RAS 交互中引用。",
+      "points": [
+        "32 bit",
+        "会话关联"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "arch",
+      "num": "03",
+      "title": "组件与架构",
+      "en": "Architecture",
+      "intro": [
+        "H.323 定义了四类网元，组合出完整会议系统。"
+      ],
+      "table": {
+        "head": [
+          "网元",
+          "名称",
+          "职责"
+        ],
+        "rows": [
+          [
+            "Terminal",
+            "终端",
+            "参与实时音视频通信的端点"
+          ],
+          [
+            "Gateway",
+            "网关",
+            "与 PSTN / 其他网络互通，做媒体转换"
+          ],
+          [
+            "Gatekeeper",
+            "网守",
+            "地址解析、带宽管理、接入控制"
+          ],
+          [
+            "MCU",
+            "多点控制单元",
+            "多点会议的音视频混合与切换"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "proto",
+      "num": "04",
+      "title": "协议族分工",
+      "en": "Protocol Suite",
+      "intro": [
+        "H.323 由多个协议协同完成一次通话。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "用途"
+        ],
+        "rows": [
+          [
+            "H.225.0 RAS",
+            "终端与网守的注册、接纳、状态"
+          ],
+          [
+            "H.225.0 Q.931",
+            "呼叫建立与释放信令"
+          ],
+          [
+            "H.245",
+            "能力交换、主从决定、逻辑通道控制"
+          ],
+          [
+            "RTP / RTCP",
+            "媒体传输与质量反馈"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "num": "05",
+      "title": "一次呼叫的建立",
+      "en": "Call Flow",
+      "intro": [
+        "从注册到通话，H.323 有严格的多阶段流程。"
+      ],
+      "callout": {
+        "title": "与 H.225 / H.245 页的关系",
+        "text": "本站的 H.225 页聚焦 Q.931 呼叫控制报文与 H.245 能力交换消息；本页从框架整体视角讲解网元分工与协议族协作。想深入某类报文，可从下方相关协议跳转。"
+      },
+      "table": {
+        "head": [
+          "阶段",
+          "协议",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1 注册",
+            "RAS",
+            "终端向网守 RRQ，取得 RCF"
+          ],
+          [
+            "2 接入",
+            "RAS",
+            "ARQ 请求带宽与接纳"
+          ],
+          [
+            "3 呼叫",
+            "Q.931",
+            "SETUP / CONNECT 建立呼叫"
+          ],
+          [
+            "4 协商",
+            "H.245",
+            "能力交换、打开逻辑通道"
+          ],
+          [
+            "5 通话",
+            "RTP / RTCP",
+            "传输媒体并监控质量"
+          ],
+          [
+            "6 释放",
+            "H.245 / Q.931",
+            "关闭通道、结束呼叫"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 SIP 的对比",
+      "en": "vs SIP",
+      "intro": [
+        "H.323 与 SIP 是 VoIP 的两大信令体系。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "H.323",
+          "SIP"
+        ],
+        "rows": [
+          [
+            "组织",
+            "ITU-T",
+            "IETF"
+          ],
+          [
+            "报文",
+            "ASN.1 二进制",
+            "文本，类似 HTTP"
+          ],
+          [
+            "架构",
+            "网守集中管理",
+            "分布式，无中心"
+          ],
+          [
+            "复杂度",
+            "高，功能完备",
+            "轻量，易扩展"
+          ],
+          [
+            "现状",
+            "传统视频会议/专网",
+            "互联网 VoIP 主流"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "H.225",
+      "label": "H.225 · 呼叫信令与 H.245",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 另一套 VoIP 信令",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 媒体承载",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SDP",
+      "label": "SDP · 媒体描述",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T H.323 · H.225.0 · H.245"
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">Initial Byte · Additional Info · Payload · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="major" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Major Type">Major Type</span><span class="fbits">3 bit</span></div><div class="bit" data-field="ai" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Additional Info">Additional Info</span><span class="fbits">5 bit</span></div><div class="bit" data-field="extra" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Extra Bytes">Extra Bytes</span><span class="fbits">0–8 B</span></div><div class="bit" data-field="content" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Content">Content</span><span class="fbits">变长</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="unsigned" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="0 无符号整数">0 无符号整数</span><span class="fbits">Major 0</span></div><div class="bit" data-field="negative" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="1 负整数">1 负整数</span><span class="fbits">Major 1</span></div><div class="bit" data-field="bytes" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="2 字节串">2 字节串</span><span class="fbits">Major 2</span></div><div class="bit" data-field="text" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="3 文本串">3 文本串</span><span class="fbits">Major 3</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="major" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Major Type">Major Type</span><span class="fbits" title="3 bit">3 bit</span></div><div class="bit" data-field="ai" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#1f639e"><span class="fname" title="Additional Info">Additional Info</span><span class="fbits" title="5 bit">5 bit</span></div><div class="bit" data-field="extra" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Extra Bytes">Extra Bytes</span><span class="fbits" title="0–8 B">0–8 B</span></div><div class="bit" data-field="content" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Content">Content</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="unsigned" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="0 无符号整数">0 无符号整数</span><span class="fbits" title="Major 0">Major 0</span></div><div class="bit" data-field="negative" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="1 负整数">1 负整数</span><span class="fbits" title="Major 1">Major 1</span></div><div class="bit" data-field="bytes" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="2 字节串">2 字节串</span><span class="fbits" title="Major 2">Major 2</span></div><div class="bit" data-field="text" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="3 文本串">3 文本串</span><span class="fbits" title="Major 3">Major 3</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>初始字节</span><span style="--c:#25808e"><i></i>附加信息</span><span style="--c:#74569c"><i></i>内容</span><span style="--c:#a57322"><i></i>主要类型示例</span></div>
         </div>
@@ -189,8 +189,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>JSON 是 CBOR 的文本对照物，二者数据模型等价。在资源充足的环境里 JSON 仍更易调试；受限设备与签名场景倾向 CBOR。</p><p>MessagePack 是另一种二进制序列化格式，与 CBOR 目标相似但编码细节不同。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>JSON</td><td>对象简谱</td><td>人类可读的文本数据交换格式，Web API 的主流选择。</td><td>RFC 8259</td></tr><tr><td>MessagePack</td><td>消息打包</td><td>另一种紧凑二进制序列化，与 CBOR 目标相近但编码不同。</td><td>MessagePack</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>JSON</td><td>对象简谱</td><td>人类可读的文本数据交换格式，Web API 的主流选择。 → <a href="json.html">查看帧格式</a></td><td>RFC 8259</td></tr><tr><td>MessagePack</td><td>消息打包</td><td>另一种紧凑二进制序列化，与 CBOR 目标相近但编码不同。</td><td>MessagePack</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

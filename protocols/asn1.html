@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">Tag · Length · Value · 自描述编码 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="class" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Class">Class</span><span class="fbits">2 bit</span></div><div class="bit" data-field="pc" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="P/C">P/C</span><span class="fbits">1 bit</span></div><div class="bit" data-field="tag" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Tag Number">Tag Number</span><span class="fbits">5 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits">1+ B</span></div></div>
-            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Value（内容字节）">Value（内容字节）</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(13,1fr)"><div class="bit" data-field="class" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Class">Class</span><span class="fbits" title="2 bit">2 bit</span></div><div class="bit bit-tiny" data-field="pc" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="P/C">P/C</span><span class="fbits" title="1 bit">1 bit</span></div><div class="bit" data-field="tag" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Tag Number">Tag Number</span><span class="fbits" title="5 bit">5 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="1+ B">1+ B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Value（内容字节）">Value（内容字节）</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>Tag 标签</span><span style="--c:#25808e"><i></i>Length 长度</span><span style="--c:#74569c"><i></i>Value 内容</span></div>
         </div>

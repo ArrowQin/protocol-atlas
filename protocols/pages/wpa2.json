@@ -6,12 +6,30 @@
   "crumb": "VPN / SECURITY / LAYER 7 / WPA2",
   "tagline": "让无线局域网真正安全的一代标准。WPA2 用 AES-CCMP 取代薄弱的 RC4，并用四次握手把口令变成会话密钥。",
   "facts": [
-    ["协议族", "VPN / 安全"],
-    ["标准", "IEEE 802.11i"],
-    ["加密", "AES-CCMP"],
-    ["认证", "PSK（个人）/ 802.1X（企业）"],
-    ["发布", "2004 年"],
-    ["后继", "WPA3"]
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "标准",
+      "IEEE 802.11i"
+    ],
+    [
+      "加密",
+      "AES-CCMP"
+    ],
+    [
+      "认证",
+      "PSK（个人）/ 802.1X（企业）"
+    ],
+    [
+      "发布",
+      "2004 年"
+    ],
+    [
+      "后继",
+      "WPA3"
+    ]
   ],
   "overview": {
     "paras": [
@@ -36,102 +54,275 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "macheader", "name": "802.11 Header", "bits": "24–30 B", "span": 10, "color": "#1f639e" },
-        { "key": "ccmphdr", "name": "CCMP Header", "bits": "8 B", "span": 6, "color": "#25808e" },
-        { "key": "data", "name": "Encrypted Data", "bits": "变长", "span": 12, "color": "#74569c" },
-        { "key": "mic", "name": "MIC", "bits": "8 B", "span": 4, "color": "#a57322" }
+        {
+          "key": "macheader",
+          "name": "802.11 Header",
+          "bits": "24–30 B",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ccmphdr",
+          "name": "CCMP Header",
+          "bits": "8 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "data",
+          "name": "Encrypted Data",
+          "bits": "变长",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "mic",
+          "name": "MIC",
+          "bits": "8 B",
+          "span": 4,
+          "color": "#a57322"
+        }
       ],
       [
-        { "key": "pn", "name": "Packet Number", "bits": "6 B", "span": 8, "color": "#25808e" },
-        { "key": "keyid", "name": "Key ID", "bits": "1 B", "span": 5, "color": "#25808e" },
-        { "key": "extiv", "name": "Ext IV", "bits": "标志", "span": 5, "color": "#8396a9" },
-        { "key": "fcs", "name": "FCS", "bits": "4 B", "span": 6, "color": "#8396a9" }
+        {
+          "key": "pn",
+          "name": "Packet Number",
+          "bits": "6 B",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "keyid",
+          "name": "Key ID",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "extiv",
+          "name": "Ext IV",
+          "bits": "标志",
+          "span": 5,
+          "color": "#8396a9"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 6,
+          "color": "#8396a9"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "明文 MAC 头" },
-      { "color": "#25808e", "label": "CCMP 参数" },
-      { "color": "#74569c", "label": "加密载荷" },
-      { "color": "#a57322", "label": "完整性校验" }
+      {
+        "color": "#1f639e",
+        "label": "明文 MAC 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "CCMP 参数"
+      },
+      {
+        "color": "#74569c",
+        "label": "加密载荷"
+      },
+      {
+        "color": "#a57322",
+        "label": "完整性校验"
+      }
     ]
   },
   "fields": [
     {
-      "key": "macheader", "name": "MAC Header", "zh": "802.11 MAC 头", "bits": "24–30 字节", "group": "明文部分", "color": "#1f639e",
+      "key": "macheader",
+      "name": "MAC Header",
+      "zh": "802.11 MAC 头",
+      "bits": "24–30 字节",
+      "group": "明文部分",
+      "color": "#1f639e",
       "desc": "包含地址、帧类型与序列控制。它必须保持明文，否则 AP 与终端无法进行正常的帧转发与应答。",
-      "points": ["明文传输", "供链路层转发使用"]
+      "points": [
+        "明文传输",
+        "供链路层转发使用"
+      ]
     },
     {
-      "key": "ccmphdr", "name": "CCMP Header", "zh": "CCMP 头", "bits": "8 字节", "group": "CCMP 参数", "color": "#25808e",
+      "key": "ccmphdr",
+      "name": "CCMP Header",
+      "zh": "CCMP 头",
+      "bits": "8 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
       "desc": "携带 PN（包序号）、Key ID 与扩展 IV 标志。接收方据此选择密钥、构造 nonce，并做重放检测。",
-      "points": ["含包序号 PN", "用于选择密钥与防重放"]
+      "points": [
+        "含包序号 PN",
+        "用于选择密钥与防重放"
+      ]
     },
     {
-      "key": "data", "name": "Encrypted Data", "zh": "加密数据", "bits": "变长", "group": "加密载荷", "color": "#74569c",
+      "key": "data",
+      "name": "Encrypted Data",
+      "zh": "加密数据",
+      "bits": "变长",
+      "group": "加密载荷",
+      "color": "#74569c",
       "desc": "原本的 LLC/SNAP 封装 IP 包，经 AES-CTR 模式加密。密文长度与明文相同，不添加填充。",
-      "points": ["AES-CTR 加密", "长度与明文一致"]
+      "points": [
+        "AES-CTR 加密",
+        "长度与明文一致"
+      ]
     },
     {
-      "key": "mic", "name": "MIC", "zh": "消息完整性码", "bits": "8 字节", "group": "完整性", "color": "#a57322",
+      "key": "mic",
+      "name": "MIC",
+      "zh": "消息完整性码",
+      "bits": "8 字节",
+      "group": "完整性",
+      "color": "#a57322",
       "desc": "用 CBC-MAC 计算的认证码，覆盖 MAC 头与明文载荷。任何篡改都会导致校验失败，帧被丢弃。",
-      "points": ["CBC-MAC 生成", "校验失败直接丢帧"]
+      "points": [
+        "CBC-MAC 生成",
+        "校验失败直接丢帧"
+      ]
     },
     {
-      "key": "pn", "name": "Packet Number", "zh": "包序号", "bits": "6 字节", "group": "CCMP 参数", "color": "#25808e",
+      "key": "pn",
+      "name": "Packet Number",
+      "zh": "包序号",
+      "bits": "6 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
       "desc": "每发送一帧递增的计数器，与密钥一起构成 nonce。接收方维护已接收 PN 窗口，重复或倒退的序号被视为重放攻击。",
-      "points": ["单调递增", "重放检测的关键"]
+      "points": [
+        "单调递增",
+        "重放检测的关键"
+      ]
     },
     {
-      "key": "keyid", "name": "Key ID", "zh": "密钥标识", "bits": "1 字节", "group": "CCMP 参数", "color": "#25808e",
+      "key": "keyid",
+      "name": "Key ID",
+      "zh": "密钥标识",
+      "bits": "1 字节",
+      "group": "CCMP 参数",
+      "color": "#25808e",
       "desc": "指示使用哪一把 PTK/GTK。组播帧用 GTK，单播帧用 PTK。密钥更新时可通过改变 Key ID 平滑切换。",
-      "points": ["0 为单播 PTK", "组播使用 GTK"]
+      "points": [
+        "0 为单播 PTK",
+        "组播使用 GTK"
+      ]
     },
     {
-      "key": "extiv", "name": "Extended IV", "zh": "扩展 IV 标志", "bits": "标志位", "group": "CCMP 参数", "color": "#8396a9",
+      "key": "extiv",
+      "name": "Extended IV",
+      "zh": "扩展 IV 标志",
+      "bits": "标志位",
+      "group": "CCMP 参数",
+      "color": "#8396a9",
       "desc": "指示 CCMP 头是否包含扩展 IV（用于 WPA 的 TKIP 兼容模式）。纯 CCMP 帧中该标志固定。",
-      "points": ["TKIP 兼容相关", "纯 CCMP 中为固定值"]
+      "points": [
+        "TKIP 兼容相关",
+        "纯 CCMP 中为固定值"
+      ]
     },
     {
-      "key": "fcs", "name": "FCS", "zh": "帧校验序列", "bits": "4 字节", "group": "明文部分", "color": "#8396a9",
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "明文部分",
+      "color": "#8396a9",
       "desc": "802.11 链路层的 CRC 校验，覆盖整个帧。与 MIC 不同，FCS 只检错不防篡改——攻击者可以重算 CRC。",
-      "points": ["CRC 检错", "不提供安全保证"]
+      "points": [
+        "CRC 检错",
+        "不提供安全保证"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "handshake", "num": "03", "title": "四次握手", "en": "4-Way Handshake",
+      "id": "handshake",
+      "num": "03",
+      "title": "四次握手",
+      "en": "4-Way Handshake",
       "intro": [
         "认证通过后，AP 与终端通过四次握手确认双方都持有正确的 PMK，并协商出用于加密数据的 PTK。Private 数据和组播密钥都由此产生。",
         "握手中的随机数（Nonce）保证每次连接生成的密钥都不同——即使口令不变，抓包也无法重放旧会话。"
       ],
       "table": {
-        "head": ["轮次", "方向", "内容"],
+        "head": [
+          "轮次",
+          "方向",
+          "内容"
+        ],
         "rows": [
-          ["1/4", "AP → 终端", "发送 ANonce（AP 随机数）"],
-          ["2/4", "终端 → AP", "发送 SNonce + MIC，证明持有 PMK"],
-          ["3/4", "AP → 终端", "发送安装 PTK 的指令 + GTK + MIC"],
-          ["4/4", "终端 → AP", "确认安装完成，开始加密通信"]
+          [
+            "1/4",
+            "AP → 终端",
+            "发送 ANonce（AP 随机数）"
+          ],
+          [
+            "2/4",
+            "终端 → AP",
+            "发送 SNonce + MIC，证明持有 PMK"
+          ],
+          [
+            "3/4",
+            "AP → 终端",
+            "发送安装 PTK 的指令 + GTK + MIC"
+          ],
+          [
+            "4/4",
+            "终端 → AP",
+            "确认安装完成，开始加密通信"
+          ]
         ]
       }
     },
     {
-      "id": "modes", "num": "04", "title": "个人版与企业版", "en": "PSK vs Enterprise",
+      "id": "modes",
+      "num": "04",
+      "title": "个人版与企业版",
+      "en": "PSK vs Enterprise",
       "intro": [
         "个人版（WPA2-Personal）所有设备共用一个预共享密钥，泄露一人即全网失守。企业版（WPA2-Enterprise）用 802.1X + RADIUS，每人独立账号，可单独撤销。",
         "企业版的额外好处是集中审计与动态密钥：每次会话的 PTK 都不同，员工离职只需禁用其账号。"
       ],
       "table": {
-        "head": ["维度", "WPA2-Personal", "WPA2-Enterprise"],
+        "head": [
+          "维度",
+          "WPA2-Personal",
+          "WPA2-Enterprise"
+        ],
         "rows": [
-          ["凭据", "共享口令（PSK）", "每用户账号 / 证书"],
-          ["认证", "四次握手直接验证", "802.1X + EAP + RADIUS"],
-          ["吊销", "需改全体口令", "禁用单个账号即可"],
-          ["适用场景", "家庭、小办公室", "企业、校园、政府"]
+          [
+            "凭据",
+            "共享口令（PSK）",
+            "每用户账号 / 证书"
+          ],
+          [
+            "认证",
+            "四次握手直接验证",
+            "802.1X + EAP + RADIUS"
+          ],
+          [
+            "吊销",
+            "需改全体口令",
+            "禁用单个账号即可"
+          ],
+          [
+            "适用场景",
+            "家庭、小办公室",
+            "企业、校园、政府"
+          ]
         ]
       }
     },
     {
-      "id": "weakness", "num": "05", "title": "已知弱点与 KRACK", "en": "Known Weaknesses",
+      "id": "weakness",
+      "num": "05",
+      "title": "已知弱点与 KRACK",
+      "en": "Known Weaknesses",
       "intro": [
         "WPA2 最大的实际问题不是算法，而是弱口令——离线字典攻击可暴力破解 PSK。使用 20 位以上随机口令能显著降低风险。",
         "2017 年的 KRACK 攻击利用四次握手第 3 条消息可被重放，强制重复使用已安装的密钥。修复方式是客户端与 AP 都打补丁，拒绝重传的握手消息。"
@@ -142,16 +333,31 @@
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "WPA2 工作在 802.11 链路层，对个人版直接管理密钥；对企业版则与 802.1X、EAP、RADIUS 配合完成认证与授权。",
         "Wi-Fi 上层的应用协议对 WPA2 无感知——它们只看到一条加密的链路。"
       ],
       "stack": [
-        { "label": "L7 · 应用", "names": "HTTP · DNS · 各类应用（无感知）" },
-        { "label": "企业认证", "names": "802.1X · EAP · RADIUS" },
-        { "label": "WPA2", "names": "四次握手 · CCMP 加密 ← 当前协议" },
-        { "label": "L2 · 链路", "names": "IEEE 802.11 MAC 帧" }
+        {
+          "label": "L7 · 应用",
+          "names": "HTTP · DNS · 各类应用（无感知）"
+        },
+        {
+          "label": "企业认证",
+          "names": "802.1X · EAP · RADIUS"
+        },
+        {
+          "label": "WPA2",
+          "names": "四次握手 · CCMP 加密 ← 当前协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "IEEE 802.11 MAC 帧"
+        }
       ]
     }
   ],
@@ -162,20 +368,59 @@
     "intro": [
       "WPA3 是 WPA2 的后继，用 SAE 替代 PSK 抵御离线字典攻击，并为开放网络提供 OWE 加密。WPA-TKIP 是过渡方案，已不推荐使用。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["WPA3", "Wi-Fi 保护访问 3", "SAE 抗字典攻击、OWE 开放网络加密、192 位企业模式。", "Wi-Fi Alliance"],
-      ["WPA", "Wi-Fi 保护访问", "WPA2 之前的过渡标准，使用 RC4 与 TKIP，已不安全。", "IEEE 802.11i 草案"]
+      [
+        "WPA3",
+        "Wi-Fi 保护访问 3",
+        "SAE 抗字典攻击、OWE 开放网络加密、192 位企业模式。 → <a href=\"wpa3.html\">查看帧格式</a>",
+        "Wi-Fi Alliance"
+      ],
+      [
+        "WPA",
+        "Wi-Fi 保护访问",
+        "WPA2 之前的过渡标准，使用 RC4 与 TKIP，已不安全。",
+        "IEEE 802.11i 草案"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "WPA3", "label": "WPA3 · 新一代标准", "color": "#1f639e" },
-    { "abbr": "802.1X", "label": "802.1X · 企业认证", "color": "#25808e" },
-    { "abbr": "EAP", "label": "EAP · 认证方法", "color": "#74569c" },
-    { "abbr": "RADIUS", "label": "RADIUS · 认证服务器", "color": "#a57322" },
-    { "abbr": "Wi-Fi", "label": "Wi-Fi · 承载网络", "color": "#1f639e" },
-    { "abbr": "AES", "label": "AES · 加密算法", "color": "#25808e" }
+    {
+      "abbr": "WPA3",
+      "label": "WPA3 · 新一代标准",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "802.1X",
+      "label": "802.1X · 企业认证",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "EAP",
+      "label": "EAP · 认证方法",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 认证服务器",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 承载网络",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 加密体系对照",
+      "color": "#25808e"
+    }
   ],
   "reference": "IEEE 802.11i · RFC 4017 · Wi-Fi Alliance WPA2"
 }

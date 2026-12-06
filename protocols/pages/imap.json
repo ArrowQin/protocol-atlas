@@ -1,0 +1,326 @@
+{
+  "file": "imap.html",
+  "abbr": "IMAP",
+  "titleCn": "互联网消息访问协议",
+  "eyebrow": "Internet Message Access Protocol v4 · RFC 3501",
+  "crumb": "TCP/IP / LAYER 7 / IMAP",
+  "tagline": "在服务器端管理邮箱并同步状态的邮件访问协议，让多设备看到一致的邮箱视图。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 邮件"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 3501 (IMAP4rev1)"
+    ],
+    [
+      "端口",
+      "TCP 143 / 993(TLS)"
+    ],
+    [
+      "报文",
+      "带标签命令 + 状态响应"
+    ],
+    [
+      "特性",
+      "服务器文件夹 / 标志 / 搜索"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IMAP 是比 POP3 更强大的邮件访问协议。它把邮件保留在服务器上，客户端通过命令查询、读取、标记和管理邮件，服务器维护邮箱状态并同步到所有设备。",
+      "IMAP 命令带一个标签（tag），响应也带相同标签并附带状态（OK/NO/BAD），支持流水线操作。它引入了文件夹层次、邮件标志（已读/已答/标记）、服务器端搜索与部分获取（只取正文片段或附件的一部分），非常适合移动与多设备场景。"
+    ],
+    "callout": {
+      "title": "为什么从 SMTP 页拆出",
+      "text": "SMTP 是邮件传输协议（发送和中继），IMAP 是邮箱访问协议（读取与管理）。IMAP 有独立的命令语法、状态机与邮箱数据模型（RFC 3501），与 SMTP 的信封—数据模型完全不同，只是同属邮件系统。"
+    }
+  },
+  "format": {
+    "title": "IMAP 命令与响应",
+    "en": "IMAP Command & Response",
+    "intro": [
+      "IMAP 命令以标签开头，后跟命令与参数；服务器响应带相同标签、状态与结果数据。"
+    ],
+    "diagramTitle": "IMAP · TAG / COMMAND / ARG / STATUS / DATA",
+    "diagramSub": "标签 · 命令 · 参数 · 状态 · 数据",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "标签"
+      },
+      {
+        "color": "#25808e",
+        "label": "命令"
+      },
+      {
+        "color": "#74569c",
+        "label": "参数"
+      },
+      {
+        "color": "#a57322",
+        "label": "状态"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "tag",
+          "name": "Tag",
+          "bits": "文本",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "文本",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "arg",
+          "name": "Arguments",
+          "bits": "文本",
+          "span": 12,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "status",
+          "name": "OK / NO / BAD",
+          "bits": "状态",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "data",
+          "name": "Untagged Data",
+          "bits": "文本",
+          "span": 20,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "tag",
+      "name": "Tag",
+      "zh": "命令标签",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "每条命令的唯一标签（如 A001），响应携带相同标签以配对；* 开头为未标记响应。",
+      "points": [
+        "A001 等",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#25808e",
+      "desc": "IMAP 命令：LOGIN、SELECT、EXAMINE、FETCH、STORE、SEARCH、COPY、APPEND、EXPUNGE、LIST、LOGOUT。",
+      "points": [
+        "FETCH / STORE / SEARCH",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "arg",
+      "name": "Arguments",
+      "zh": "参数",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#74569c",
+      "desc": "命令参数，如邮箱名、报文序号集、要抓取的字段（BODY[]、FLAGS）等。",
+      "points": [
+        "邮箱 / 序号集",
+        "操作对象"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "OK / NO / BAD",
+      "zh": "完成状态",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#a57322",
+      "desc": "带标签的完成结果：OK 成功、NO 操作失败、BAD 命令语法错误。",
+      "points": [
+        "OK / NO / BAD",
+        "执行结果"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Untagged Data",
+      "zh": "未标记数据",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#2f7d5b",
+      "desc": "以 * 开头的响应，携带邮箱状态、邮件数据等，如 * EXISTS、* FETCH。",
+      "points": [
+        "* EXISTS / FETCH",
+        "服务器数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "邮箱数据模型",
+      "en": "Mailbox Model",
+      "intro": [
+        "IMAP 把邮箱建模为服务器上的邮件集合与状态。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "说明"
+        ],
+        "rows": [
+          [
+            "Mailbox",
+            "邮箱，通常对应一个文件夹，可嵌套"
+          ],
+          [
+            "Message",
+            "邮件，有唯一 UID 与序号"
+          ],
+          [
+            "Flags",
+            "标志：\\Seen、\\Answered、\\Flagged、\\Deleted、\\Draft"
+          ],
+          [
+            "UID",
+            "稳定唯一的邮件标识，跨会话不变"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "states",
+      "num": "04",
+      "title": "会话状态",
+      "en": "Session States",
+      "intro": [
+        "IMAP 连接根据所选邮箱处于不同状态。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "说明"
+        ],
+        "rows": [
+          [
+            "未认证 Not Authenticated",
+            "连接建立，尚未登录"
+          ],
+          [
+            "已认证 Authenticated",
+            "登录成功，未选邮箱"
+          ],
+          [
+            "已选中 Selected",
+            "已 SELECT 某邮箱，可操作邮件"
+          ],
+          [
+            "登出 Logout",
+            "会话结束"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cmd",
+      "num": "05",
+      "title": "核心命令",
+      "en": "Commands",
+      "intro": [
+        "IMAP 的强项在于服务器端的查询与状态管理。"
+      ],
+      "callout": {
+        "title": "部分获取节省带宽",
+        "text": "IMAP 的 FETCH 可以只取邮件的某个部分（如 BODY[HEADER] 或某个 MIME 附件片段），客户端无需下载整封邮件就能显示列表或预览。这对移动网络与大附件场景至关重要。"
+      },
+      "table": {
+        "head": [
+          "命令",
+          "作用"
+        ],
+        "rows": [
+          [
+            "LOGIN / AUTHENTICATE",
+            "认证登录"
+          ],
+          [
+            "SELECT / EXAMINE",
+            "选择邮箱（读写 / 只读）"
+          ],
+          [
+            "FETCH",
+            "按序号或 UID 取邮件或字段"
+          ],
+          [
+            "STORE",
+            "修改邮件标志"
+          ],
+          [
+            "SEARCH",
+            "服务器端按条件搜索"
+          ],
+          [
+            "UID",
+            "以 UID 形式执行命令"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "POP3",
+      "label": "POP3 · 下载式取信",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SMTP",
+      "label": "SMTP · 邮件发送",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · IMAPS 加密",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · Webmail 承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3501 · RFC 9051 (IMAP4rev2)"
+}

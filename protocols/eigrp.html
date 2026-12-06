@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EIGRP · 增强型内部网关路由协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / EIGRP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Enhanced Interior Gateway Routing Protocol · Cisco</div>
+      <h1>EIGRP <span>增强型内部网关路由协议</span></h1>
+      <p class="hero-tagline">Cisco 私有的高级距离矢量协议。用 DUAL 算法保证无环路，收敛速度媲美链路状态协议。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>Cisco 专有（现部分开放）</dd></div><div class="fact-row"><dt>发布</dt><dd>1994 年</dd></div><div class="fact-row"><dt>承载</dt><dd>IP 协议号 88</dd></div><div class="fact-row"><dt>算法</dt><dd>DUAL · 可行后继</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>EIGRP 虽属距离矢量家族，但做了大量增强：它维护邻居的拓扑表而非仅路由表，用复合度量（带宽、延迟、可靠性、负载、MTU）选路，并用 <strong>DUAL 算法</strong>保证无环路。</p><p>DUAL 的核心是「可行条件」：只要备份路径的通告距离小于当前最优距离，就可确保无环。满足条件的备份路径称为可行后继（Feasible Successor），主路径故障时能立即切换，无需重新计算——这是 EIGRP 快速收敛的秘密。</p></div><div class="callout"><b>触发更新只发变化部分：</b>EIGRP 不做周期性整表更新，只在拓扑变化时用触发更新通告受影响的路由，且更新只包含变化条目。这大大降低了带宽消耗，比 RIP 的 30 秒整表广播高效得多。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>EIGRP 报文头格式</h2><span class="section-en">EIGRP Packet Header</span></div>
+    <div class="prose"><p>EIGRP 头部之后是一串 TLV（类型-长度-值）结构，承载路由、参数、认证等信息。这种 TLV 设计让协议易于扩展。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">EIGRP HEADER + TLV</div>
+          <div class="diagram-sub">IP 协议号 88 · 组播 224.0.0.10</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(10,1fr)"><div class="bit bit-tiny" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:1;--c:#1f639e"><span class="fname" title="Version">Ver</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="opcode" role="button" tabindex="0" aria-pressed="false" style="--span:1;--c:#25808e"><span class="fname" title="Opcode">Opcode</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="cksum" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#8396a9"><span class="fname" title="Flags">Flags</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(15,1fr)"><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Sequence">Sequence</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="ack" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Ack">Ack</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="asn" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#2f7d5b"><span class="fname" title="AS Number">AS Number</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="tlv" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="TLV 列表">TLV 列表</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本</span><span style="--c:#25808e"><i></i>操作码</span><span style="--c:#74569c"><i></i>校验与 TLV</span><span style="--c:#a57322"><i></i>序列号</span><span style="--c:#2f7d5b"><i></i>自治系统号</span><span style="--c:#8396a9"><i></i>标志位</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "EIGRP 版本号，经典实现为 4。",
+      "points": [
+        "版本 4",
+        "标识协议版本"
+      ]
+    },
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "1=Update、2=Request、3=Query、4=Reply、5=Hello、6=IPX SAP。不同操作码完成邻居发现、路由更新与查询应答。",
+      "points": [
+        "1–6 六种操作",
+        "Hello 建邻 · Query/Reply 收敛"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "对整个 EIGRP 报文计算校验和。",
+      "points": [
+        "标准校验和",
+        "检测传输损坏"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "0x00000001 表示 initiating（ initiating 新邻居关系），0x00000002 表示条件接收。",
+      "points": [
+        "首包置 initiating",
+        "控制邻居建立流程"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "可靠传输机制使用的序列号，保证更新按序送达。",
+      "points": [
+        "可靠传输序列号",
+        "与 ACK 配对确认"
+      ]
+    },
+    {
+      "key": "ack",
+      "name": "Ack",
+      "zh": "确认号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "对收到的可靠报文的确认号，0 表示本报文不含确认。",
+      "points": [
+        "0 表示无确认",
+        "实现可靠组播"
+      ]
+    },
+    {
+      "key": "asn",
+      "name": "AS Number",
+      "zh": "自治系统号",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "EIGRP 自治系统号，两端必须一致才能建立邻居。",
+      "points": [
+        "邻居必须匹配",
+        "标识路由域"
+      ]
+    },
+    {
+      "key": "tlv",
+      "name": "TLV 列表",
+      "zh": "类型-长度-值",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "一串 TLV 结构：0x0001 EIGRP 参数、0x0002 IP 内部路由、0x0003 IP 外部路由、0x0004 度量、0x0005 认证等。TLV 让协议可以平滑扩展新特性。",
+      "points": [
+        "类型 1–5 等",
+        "扩展性好"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="dual">
+      <div class="section-head"><span class="section-num">03</span><h2>DUAL 算法与可行条件</h2><span class="section-en">DUAL Algorithm</span></div><div class="prose"><p>DUAL（Diffusing Update Algorithm）保证无环路收敛。可行条件是：邻居通告的到某网络的距离（AD，通告距离）必须严格小于本地当前最优距离（FD，可行距离）。满足此条件的邻居成为可行后继（FS），是安全的无环备份。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>含义</th><th>作用</th></tr></thead><tbody><tr><td>FD 可行距离</td><td>当前最优路径总代价</td><td>选路依据</td></tr><tr><td>AD 通告距离</td><td>邻居到目的的距离</td><td>判断可行条件</td></tr><tr><td>Successor 后继</td><td>最优下一跳</td><td>实际转发</td></tr><tr><td>Feasible Successor</td><td>满足可行条件的备份</td><td>故障立即接管</td></tr></tbody></table></section>
+  <section class="section" id="metric">
+      <div class="section-head"><span class="section-num">04</span><h2>复合度量计算</h2><span class="section-en">Composite Metric</span></div><div class="prose"><p>EIGRP 默认用带宽和延迟计算度量：metric = 256 × [(10⁷/最小带宽 kbps) + (总延迟 tens of μs)]。可靠性、负载、MTU 也可参与，但默认不启用。</p></div><div class="callout"><b>带宽取路径最小值：</b>公式中的带宽是路径上所有链路的最小带宽（瓶颈），延迟是路径延迟之和。K1–K5 是度量权重系数，默认 K1=K3=1、其余为 0，即只用带宽和延迟。</div></section>
+  <section class="section" id="query">
+      <div class="section-head"><span class="section-num">05</span><h2>查询与应答传播</h2><span class="section-en">Query &amp; Reply</span></div><div class="prose"><p>当失去后继且没有可行后继时，EIGRP 向所有邻居发 Query 询问是否有到该网络的路径，邻居逐级扩散并回 Reply。收到所有 Reply 后重新计算。这个过程叫「扩散计算」，范围受 Stub 区域限制。</p></div><table class="addr-table"><thead><tr><th>场景</th><th>行为</th><th>收敛速度</th></tr></thead><tbody><tr><td>有可行后继</td><td>直接切换到 FS</td><td>瞬间收敛</td></tr><tr><td>无可行后继</td><td>发 Query 扩散计算</td><td>取决于查询范围</td></tr><tr><td>Stub 路由器</td><td>不转发 Query</td><td>限制扩散范围</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>EIGRP 直接封装在 IP 报文中，不经过传输层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · EIGRP</span><span class="snames">EIGRP 报文 ← 当前协议 · IP 协议号 88</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · 组播 224.0.0.10</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · 可靠组播</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=OSPF"><span class="rdot"></span>OSPF · 链路状态路由</a><a class="rel-chip" style="--c:#25808e" href="../#p=RIP"><span class="rdot"></span>RIP · 距离矢量</a><a class="rel-chip" style="--c:#74569c" href="../#p=BGP"><span class="rdot"></span>BGP · 域间路由</a><a class="rel-chip" style="--c:#a57322" href="../#p=IP"><span class="rdot"></span>IP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Cisco EIGRP · RFC 7868</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

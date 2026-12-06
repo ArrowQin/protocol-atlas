@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCCP · Skinny 客户端控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 7 / SCCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Skinny Client Control Protocol · Cisco</div>
+      <h1>SCCP <span>Skinny 客户端控制协议</span></h1>
+      <p class="hero-tagline">Cisco IP 电话与 CallManager 之间的瘦客户端信令，用二进制消息完成注册、摘机与按键上报。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 信令</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>厂商</dt><dd>Cisco</dd></div><div class="fact-row"><dt>默认端口</dt><dd>TCP 2000</dd></div><div class="fact-row"><dt>消息格式</dt><dd>长度 + 保留 + 消息 ID</dd></div><div class="fact-row"><dt>加密版本</dt><dd>SCCPS（TLS）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SCCP（常称 Skinny）是 Cisco 专有的 IP 电话控制协议。电话机作为"瘦客户端"只负责媒体编解码和用户交互，所有呼叫控制逻辑都集中在 CallManager 上。</p><p>消息用固定头加可变长字段组成：4 字节长度、1 字节保留、4 字节消息 ID，后面是各消息特有的参数。CallManager 通过下发 RegisterAck、SetLine、OpenReceiveChannel 等消息指挥电话机完成呼叫。</p></div><div class="callout"><b>为什么从 IAX2 页拆出：</b>IAX2 是 Asterisk 的开源压缩信令协议，SCCP 是 Cisco 的二进制瘦客户端协议，两者报文结构、消息集和实现生态完全不同。把它们放在同一页会掩盖各自的协议细节。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SCCP 消息头 + Register 消息</h2><span class="section-en">SCCP Header &amp; Register Message</span></div>
+    <div class="prose"><p>所有 SCCP 消息共享固定头；Register 消息在其后携带设备名、IP 地址与设备类型，用于向 CallManager 注册。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SCCP MESSAGE · HEADER + REGISTER</div>
+          <div class="diagram-sub">Length · Reserved · MessageID · DeviceName · DeviceIP · DeviceType</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="rsv" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Reserved">Reserved</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="MessageID">MessageID</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="rsv2" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="Reserved">Reserved</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="devname" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="DeviceName">DeviceName</span><span class="fbits" title="16 B">16 B</span></div><div class="bit" data-field="devip" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="DeviceIP">DeviceIP</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="devtype" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="DeviceType">DeviceType</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息长度</span><span style="--c:#25808e"><i></i>保留字段</span><span style="--c:#74569c"><i></i>消息类型</span><span style="--c:#a57322"><i></i>设备名称</span><span style="--c:#2f7d5b"><i></i>设备地址</span><span style="--c:#8396a9"><i></i>设备类型</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "消息长度",
+      "bits": "32 bit",
+      "group": "固定头",
+      "color": "#1f639e",
+      "desc": "整个消息的长度，小端序。接收端据此读取完整消息，也用于分包重组。",
+      "points": [
+        "小端 32 bit",
+        "决定了消息边界"
+      ]
+    },
+    {
+      "key": "rsv",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "固定头",
+      "color": "#25808e",
+      "desc": "保留字段，通常为 0。部分版本用作校验或扩展标记。",
+      "points": [
+        "通常 0",
+        "兼容性占位"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "MessageID",
+      "zh": "消息标识",
+      "bits": "32 bit",
+      "group": "固定头",
+      "color": "#74569c",
+      "desc": "消息类型编号，如 0x0009 Register、0x000A RegisterAck、0x0011 KeepAlive、0x001D KeypadButton。",
+      "points": [
+        "小端 32 bit",
+        "决定后续字段结构"
+      ]
+    },
+    {
+      "key": "rsv2",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "固定头",
+      "color": "#25808e",
+      "desc": "头部的第二个保留字节，与前一个保留字段连续。",
+      "points": [
+        "通常 0",
+        "保持头对齐"
+      ]
+    },
+    {
+      "key": "devname",
+      "name": "DeviceName",
+      "zh": "设备名称",
+      "bits": "16 B",
+      "group": "注册参数",
+      "color": "#a57322",
+      "desc": "电话机的 MAC 地址格式标识，如 SEP001122334455。CallManager 用它匹配设备配置。",
+      "points": [
+        "SEP + MAC",
+        "设备身份"
+      ]
+    },
+    {
+      "key": "devip",
+      "name": "DeviceIP",
+      "zh": "设备 IP",
+      "bits": "4 B",
+      "group": "注册参数",
+      "color": "#2f7d5b",
+      "desc": "电话机当前的 IPv4 地址，作为媒体流的目的地址与 RTP 端点。",
+      "points": [
+        "IPv4 地址",
+        "媒体寻址"
+      ]
+    },
+    {
+      "key": "devtype",
+      "name": "DeviceType",
+      "zh": "设备类型",
+      "bits": "32 bit",
+      "group": "注册参数",
+      "color": "#8396a9",
+      "desc": "设备型号编号，用于 CallManager 下发对应的按钮布局与功能集。",
+      "points": [
+        "型号编号",
+        "决定功能集"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="register">
+      <div class="section-head"><span class="section-num">03</span><h2>注册流程</h2><span class="section-en">Registration</span></div><div class="prose"><p>电话机开机后先注册到 CallManager，随后才能接收线路配置与呼叫指令。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>消息</th><th>方向</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>Register</td><td>电话 → CallManager</td><td>上报设备名、IP、型号</td></tr><tr><td>2</td><td>RegisterAck</td><td>CallManager → 电话</td><td>确认注册并下发 KeepAlive 间隔</td></tr><tr><td>3</td><td>SetLine</td><td>CallManager → 电话</td><td>配置线路号码与标签</td></tr><tr><td>4</td><td>KeepAlive</td><td>双向</td><td>周期保活，检测设备在线状态</td></tr></tbody></table></section>
+  <section class="section" id="call">
+      <div class="section-head"><span class="section-num">04</span><h2>呼叫控制消息</h2><span class="section-en">Call Control</span></div><div class="prose"><p>呼叫过程由一组短小的二进制消息驱动，电话机只执行指令并上报用户动作。</p></div><table class="addr-table"><thead><tr><th>MessageID</th><th>消息</th><th>触发场景</th></tr></thead><tbody><tr><td>0x0142</td><td>OpenReceiveChannel</td><td>准备接收 RTP 媒体流</td></tr><tr><td>0x018A</td><td>StartMediaTransmission</td><td>开始发送 RTP 媒体流</td></tr><tr><td>0x001D</td><td>KeypadButton</td><td>用户按键（DTMF）上报</td></tr><tr><td>0x0009</td><td>OffHook / OnHook</td><td>摘机与挂机状态变化</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与其他信令对比</h2><span class="section-en">Comparison</span></div><div class="prose"><p>SCCP 走二进制紧凑编码，SIP 走文本行，IAX2 主打压缩与 NAT 穿透。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>SCCP</th><th>SIP</th><th>IAX2</th></tr></thead><tbody><tr><td>编码</td><td>二进制</td><td>文本</td><td>二进制压缩</td></tr><tr><td>控制方式</td><td>集中式 CallManager</td><td>分布式</td><td>对等 / Asterisk</td></tr><tr><td>可读性</td><td>差</td><td>好</td><td>中</td></tr><tr><td>典型设备</td><td>Cisco IP 电话</td><td>通用软电话 / 网关</td><td>Asterisk 生态</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">06</span><h2>SCCPS 与加密</h2><span class="section-en">SCCPS</span></div><div class="prose"><p>明文 SCCP 容易被嗅探和伪造，生产环境应使用 TLS 封装的 SCCPS。</p></div><div class="callout"><b>媒体加密需要另配：</b>SCCPS 只保护信令通道。RTP 媒体流仍要依靠 SRTP 加密。只启用 SCCPS 而不启用 SRTP，通话内容依然可能被窃听。</div><table class="addr-table"><thead><tr><th>项目</th><th>SCCP</th><th>SCCPS</th></tr></thead><tbody><tr><td>信令传输</td><td>TCP 2000 明文</td><td>TCP 2748 + TLS</td></tr><tr><td>设备认证</td><td>仅设备名</td><td>证书</td></tr><tr><td>抓包可见性</td><td>消息内容明文</td><td>仅 TLS 记录</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IAX2"><span class="rdot"></span>IAX2 · 另一种电话信令</a><a class="rel-chip" style="--c:#25808e" href="../#p=SIP"><span class="rdot"></span>SIP · 文本信令</a><a class="rel-chip" style="--c:#74569c" href="../#p=H.225"><span class="rdot"></span>H.225 · H.323 控制面</a><a class="rel-chip" style="--c:#a57322" href="../#p=RTP"><span class="rdot"></span>RTP · 媒体承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Cisco Skinny Client Control Protocol Specification</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

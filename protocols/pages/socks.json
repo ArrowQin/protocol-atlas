@@ -1,0 +1,400 @@
+{
+  "file": "socks.html",
+  "abbr": "SOCKS",
+  "titleCn": "套接字安全协议",
+  "eyebrow": "SOCKS Protocol Version 5 · RFC 1928",
+  "crumb": "VPN / LAYER 4 / SOCKS",
+  "tagline": "在客户端与目标之间建立代理隧道，把连接请求转发给代理服务器，隐藏客户端真实地址。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 代理"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层"
+    ],
+    [
+      "标准",
+      "RFC 1928"
+    ],
+    [
+      "默认端口",
+      "TCP 1080"
+    ],
+    [
+      "认证方式",
+      "无 / 用户名口令 / GSSAPI"
+    ],
+    [
+      "地址类型",
+      "IPv4 / 域名 / IPv6"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SOCKS5 是一种会话层代理协议。客户端不直接连接目标服务器，而是先连代理服务器，再由代理代为建立连接。目标看到的是代理的地址，客户端的源地址被隐藏。",
+      "协议分四个阶段：问候（交换支持的认证方法）、方法选择与认证、连接请求、请求应答。握手完成后进入数据中继，代理在客户端与目标之间双向转发字节流。SOCKS5 相比 SOCKS4 增加了 IPv6、域名解析代理和 UDP 转发。"
+    ],
+    "callout": {
+      "title": "为什么归到 UDP 页不合适",
+      "text": "SOCKS5 用 TCP 1080 建立控制会话，UDP ASSOCIATE 只是它的一个命令，用来为 UDP 流量建立中继。它是独立的会话层协议，有自己的握手报文体系，不是 UDP 的附属封装。"
+    }
+  },
+  "format": {
+    "title": "SOCKS5 连接请求报文",
+    "en": "SOCKS5 CONNECT Request",
+    "intro": [
+      "客户端完成认证后发送连接请求，指定目标地址与端口；代理服务器用同样结构的应答报文返回结果。"
+    ],
+    "diagramTitle": "SOCKS5 REQUEST · VER / CMD / RSV / ATYP / DST / PORT",
+    "diagramSub": "版本号 · 命令 · 保留 · 地址类型 · 目标地址 · 目标端口",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "命令"
+      },
+      {
+        "color": "#74569c",
+        "label": "保留字段"
+      },
+      {
+        "color": "#a57322",
+        "label": "地址类型"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "目标地址"
+      },
+      {
+        "color": "#8396a9",
+        "label": "目标端口"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "VER",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "CMD",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "rsv",
+          "name": "RSV",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "atyp",
+          "name": "ATYP",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "dstaddr",
+          "name": "DST.ADDR",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "dstport",
+          "name": "DST.PORT",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "VER",
+      "zh": "版本号",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#1f639e",
+      "desc": "SOCKS 协议版本，SOCKS5 固定为 0x05。",
+      "points": [
+        "0x05",
+        "版本不匹配直接断开"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "CMD",
+      "zh": "命令",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#25808e",
+      "desc": "请求类型：0x01 CONNECT 建立 TCP 连接、0x02 BIND 绑定监听、0x03 UDP ASSOCIATE 建立 UDP 中继。",
+      "points": [
+        "0x01 / 0x02 / 0x03",
+        "决定代理后续行为"
+      ]
+    },
+    {
+      "key": "rsv",
+      "name": "RSV",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#74569c",
+      "desc": "保留字段，固定为 0x00。",
+      "points": [
+        "0x00",
+        "必须为 0"
+      ]
+    },
+    {
+      "key": "atyp",
+      "name": "ATYP",
+      "zh": "地址类型",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "目标地址格式：0x01 IPv4（4 字节）、0x03 域名（1 字节长度 + 域名）、0x04 IPv6（16 字节）。",
+      "points": [
+        "0x01 / 0x03 / 0x04",
+        "决定 DST.ADDR 长度"
+      ]
+    },
+    {
+      "key": "dstaddr",
+      "name": "DST.ADDR",
+      "zh": "目标地址",
+      "bits": "变长",
+      "group": "地址",
+      "color": "#2f7d5b",
+      "desc": "目标主机地址，长度由 ATYP 决定。域名形式由代理侧做 DNS 解析，可隐藏客户端的 DNS 查询。",
+      "points": [
+        "4 B / 1+N B / 16 B",
+        "支持远端 DNS 解析"
+      ]
+    },
+    {
+      "key": "dstport",
+      "name": "DST.PORT",
+      "zh": "目标端口",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#8396a9",
+      "desc": "目标服务端口，网络字节序。与地址一起构成完整的连接终点。",
+      "points": [
+        "0–65535",
+        "与地址配对"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "handshake",
+      "num": "03",
+      "title": "四阶段握手",
+      "en": "Handshake",
+      "intro": [
+        "SOCKS5 的连接建立是严格有序的四步，任何一步失败都会终止会话。"
+      ],
+      "table": {
+        "head": [
+          "阶段",
+          "客户端 → 代理",
+          "代理 → 客户端"
+        ],
+        "rows": [
+          [
+            "1 问候",
+            "VER=5, NMETHODS, METHODS",
+            "VER=5, METHOD（选定方法）"
+          ],
+          [
+            "2 认证",
+            "用户名 / 口令或 GSSAPI 令牌",
+            "认证结果（0x00 成功）"
+          ],
+          [
+            "3 请求",
+            "CONNECT / BIND / UDP ASSOCIATE",
+            "REP + BND.ADDR + BND.PORT"
+          ],
+          [
+            "4 中继",
+            "双向转发字节流",
+            "双向转发字节流"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cmd",
+      "num": "04",
+      "title": "三种命令",
+      "en": "Commands",
+      "intro": [
+        "CONNECT 是最常用的命令；UDP ASSOCIATE 让无连接的 UDP 流量也能穿过代理。"
+      ],
+      "table": {
+        "head": [
+          "CMD",
+          "名称",
+          "用途"
+        ],
+        "rows": [
+          [
+            "0x01",
+            "CONNECT",
+            "代理代替客户端连接目标 TCP 服务"
+          ],
+          [
+            "0x02",
+            "BIND",
+            "代理监听端口等待目标回连，用于 FTP 被动模式"
+          ],
+          [
+            "0x03",
+            "UDP ASSOCIATE",
+            "建立 UDP 中继，后续 UDP 包经代理转发"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "udp",
+      "num": "05",
+      "title": "UDP 中继报文",
+      "en": "UDP Datagram",
+      "intro": [
+        "UDP ASSOCIATE 建立后，客户端发往代理的 UDP 包要加上一层 SOCKS 头。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "长度",
+          "含义"
+        ],
+        "rows": [
+          [
+            "RSV",
+            "2 B",
+            "保留，必须为 0"
+          ],
+          [
+            "FRAG",
+            "1 B",
+            "分片编号，0 表示独立包"
+          ],
+          [
+            "ATYP",
+            "1 B",
+            "地址类型"
+          ],
+          [
+            "DST.ADDR",
+            "变长",
+            "最终目标地址"
+          ],
+          [
+            "DST.PORT",
+            "2 B",
+            "最终目标端口"
+          ],
+          [
+            "DATA",
+            "变长",
+            "原始 UDP 载荷"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rep",
+      "num": "06",
+      "title": "应答状态码",
+      "en": "Reply Codes",
+      "intro": [
+        "代理用 REP 字段告知连接结果，客户端据此决定是否重试或报错。"
+      ],
+      "callout": {
+        "title": "域名解析放在代理侧",
+        "text": "当 ATYP=0x03 时，客户端发送域名而不是解析后的 IP。DNS 查询由代理服务器发出，目标网络和本地 DNS 都看不到客户端的真实解析行为——这是 SOCKS5 代理常用于隐私场景的原因。"
+      },
+      "table": {
+        "head": [
+          "REP",
+          "含义",
+          "REP",
+          "含义"
+        ],
+        "rows": [
+          [
+            "0x00",
+            "成功",
+            "0x04",
+            "主机不可达"
+          ],
+          [
+            "0x01",
+            "通用失败",
+            "0x05",
+            "连接被拒绝"
+          ],
+          [
+            "0x02",
+            "规则不允许",
+            "0x06",
+            "TTL 超时"
+          ],
+          [
+            "0x03",
+            "网络不可达",
+            "0x07",
+            "命令不支持"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "UDP",
+      "label": "UDP · 中继的承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 加密通道",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SSH",
+      "label": "SSH · 另一种代理隧道",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "WireGuard",
+      "label": "WireGuard · VPN 对比",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 1928 · RFC 1929 · RFC 1961"
+}

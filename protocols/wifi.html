@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">主题页 · 以 802.11 帧为例 · 方块为视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Frame Control">Frame Control</span><span class="fbits">2 B</span></div><div class="bit" data-field="dur" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Duration">Duration</span><span class="fbits">2 B</span></div><div class="bit" data-field="addr1" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 1">Addr 1</span><span class="fbits">6 B</span></div><div class="bit" data-field="addr2" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 2">Addr 2</span><span class="fbits">6 B</span></div><div class="bit" data-field="addr3" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 3">Addr 3</span><span class="fbits">6 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Seq Ctrl">Seq Ctrl</span><span class="fbits">2 B</span></div></div>
-            <div class="bit-row" style="grid-template-columns:repeat(36,1fr)"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Frame Body">Frame Body</span><span class="fbits">0–2312 B</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Frame Control">Frame Control</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="dur" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Duration">Duration</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="addr1" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 1">Addr 1</span><span class="fbits" title="6 B">6 B</span></div><div class="bit" data-field="addr2" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 2">Addr 2</span><span class="fbits" title="6 B">6 B</span></div><div class="bit" data-field="addr3" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Addr 3">Addr 3</span><span class="fbits" title="6 B">6 B</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Seq Ctrl">Seq Ctrl</span><span class="fbits" title="2 B">2 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(36,1fr)"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Frame Body">Frame Body</span><span class="fbits" title="0–2312 B">0–2312 B</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits" title="4 B">4 B</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧控制与时长</span><span style="--c:#25808e"><i></i>地址字段</span><span style="--c:#74569c"><i></i>序列控制</span><span style="--c:#a84270"><i></i>帧载荷</span><span style="--c:#8396a9"><i></i>校验</span></div>
         </div>
@@ -189,8 +189,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>本页覆盖的无线节点</h2><span class="section-en">Covered Nodes</span></div>
       <div class="prose"><p>Wi-Fi、Bluetooth 与 NFC 都是无线接入技术，共享共享介质与频段规划的主题，统一在本页对照。点击全景图中的节点会跳转到这里。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Wi-Fi</td><td>无线保真</td><td>基于 802.11 的无线局域网，跨 L1/L2。</td><td>IEEE 802.11</td></tr><tr><td>Bluetooth</td><td>蓝牙</td><td>短距离无线通信技术。</td><td>IEEE 802.15.1</td></tr><tr><td>NFC</td><td>近场通信</td><td>极短距离高频无线通信。</td><td>ISO 14443</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Wi-Fi</td><td>无线保真</td><td>基于 802.11 的无线局域网，跨 L1/L2。</td><td>IEEE 802.11</td></tr><tr><td>Bluetooth</td><td>蓝牙</td><td>短距离无线通信技术。 → <a href="bluetooth.html">查看帧格式</a></td><td>IEEE 802.15.1</td></tr><tr><td>NFC</td><td>近场通信</td><td>极短距离高频无线通信。 → <a href="nfc.html">查看帧格式</a></td><td>ISO 14443</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

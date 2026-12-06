@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VRRP · 虚拟路由冗余协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / VRRP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Virtual Router Redundancy Protocol · RFC 5798</div>
+      <h1>VRRP <span>虚拟路由冗余协议</span></h1>
+      <p class="hero-tagline">把多台路由器伪装成一台默认网关。主用故障时备用无缝接管，终端完全无感知。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5798</dd></div><div class="fact-row"><dt>发布</dt><dd>1998 年</dd></div><div class="fact-row"><dt>承载</dt><dd>IP 协议号 112</dd></div><div class="fact-row"><dt>组播地址</dt><dd>224.0.0.18</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>终端通常只配一个默认网关，网关宕机就会导致整网段断网。VRRP 把一组路由器组成「虚拟路由器」，共享一个虚拟 IP（VIP）和虚拟 MAC。终端把网关指向 VIP，实际由组内的主用路由器（Master）转发。</p><p>Master 周期性发送通告（默认 1 秒）宣告自己还活着。Backup 若连续多个周期收不到通告，就认为 Master 失效，按优先级选举新的 Master 并接管 VIP——切换对终端透明，因为 ARP 中的网关 MAC 没变。</p></div><div class="callout"><b>虚拟 MAC 让切换更平滑：</b>虚拟路由器使用固定格式的 MAC（00-00-5E-00-01-{VRID}）。即使 Master 更换，终端 ARP 缓存里的网关 MAC 仍是同一个，无需刷新 ARP 即可继续通信，这就是 VRRP 切换快的关键。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>VRRP 通告报文格式</h2><span class="section-en">VRRP Advertisement</span></div>
+    <div class="prose"><p>VRRPv3 通告报文简洁紧凑：版本、类型、虚拟路由器 ID、优先级和若干虚拟 IP 地址。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">VRRP ADVERTISEMENT · V3</div>
+          <div class="diagram-sub">IP 协议号 112 · 组播 224.0.0.18</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit bit-tiny" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit bit-tiny" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#25808e"><span class="fname" title="Type">Type</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="vrid" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Virtual Rtr ID">Virtual Rtr ID</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="prio" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="Priority">Priority</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(26,1fr)"><div class="bit" data-field="count" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#74569c"><span class="fname" title="Count IP Addrs">Count</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="intv" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="Adver Int">Adver Int</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="sum" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="ips" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="IP Addresses">IP Addresses</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本</span><span style="--c:#25808e"><i></i>报文类型</span><span style="--c:#74569c"><i></i>虚拟路由器与地址数</span><span style="--c:#a57322"><i></i>优先级</span><span style="--c:#2f7d5b"><i></i>通告间隔</span><span style="--c:#8396a9"><i></i>校验和</span><span style="--c:"><i></i>虚拟 IP 列表</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "4 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "VRRP 版本，v2=2（IPv4）、v3=3（可承载 IPv4/IPv6）。",
+      "points": [
+        "v2 / v3",
+        "v3 支持 IPv6"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "4 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "固定为 1，表示通告报文。VRRP 只有一种报文类型。",
+      "points": [
+        "固定为 1",
+        "仅通告一种报文"
+      ]
+    },
+    {
+      "key": "vrid",
+      "name": "Virtual Rtr ID",
+      "zh": "虚拟路由器 ID",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "1–255，标识一个 VRRP 备份组。同一网段上不同备份组用不同 VRID 区分。",
+      "points": [
+        "1–255",
+        "决定虚拟 MAC 末字节"
+      ]
+    },
+    {
+      "key": "prio",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "1–254，值大者优先成为 Master。255 保留给 IP 地址拥有者（VIP 就是接口真实地址时）。优先级 0 表示 Master 退出。",
+      "points": [
+        "1–254 · 255 拥有者",
+        "可追踪接口自动降优先级"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Count IP Addrs",
+      "zh": "IP 地址数量",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "本通告携带的虚拟 IP 地址个数。一个 VRRP 组可映射多个 VIP。",
+      "points": [
+        "携带 VIP 的个数",
+        "支持多 IP 冗余"
+      ]
+    },
+    {
+      "key": "intv",
+      "name": "Adver Int",
+      "zh": "通告间隔",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "发送通告的间隔，单位厘秒（1/100 秒），默认 100 即 1 秒。v2 中单位为秒。",
+      "points": [
+        "默认 100 = 1 秒",
+        "v2 与 v3 单位不同"
+      ]
+    },
+    {
+      "key": "sum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "对 VRRP 报文计算的校验和。",
+      "points": [
+        "标准校验和",
+        "检测报文损坏"
+      ]
+    },
+    {
+      "key": "ips",
+      "name": "IP Addresses",
+      "zh": "虚拟 IP 列表",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#1f639e",
+      "desc": "该备份组对应的一个或多个虚拟 IP 地址，每个 4 字节（IPv4）或 16 字节（IPv6）。终端把这些地址配置为默认网关。",
+      "points": [
+        "终端的默认网关地址",
+        "与虚拟 MAC 绑定"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="elect">
+      <div class="section-head"><span class="section-num">03</span><h2>选举与抢占</h2><span class="section-en">Election &amp; Preempt</span></div><div class="prose"><p>初始时所有路由器处于 Initialize，按优先级等待选举超时后转为 Backup。优先级最高者成为 Master。默认开启抢占（Preempt）：更高优先级的 Backup 加入后会抢占成为 Master；关闭抢占则可避免频繁切换。</p></div><table class="addr-table"><thead><tr><th>因素</th><th>规则</th></tr></thead><tbody><tr><td>优先级</td><td>1–254，大者优先</td></tr><tr><td>IP 地址拥有者</td><td>优先级 255，必为 Master</td></tr><tr><td>地址比较</td><td>优先级相同时 IP 大者优先</td></tr><tr><td>抢占</td><td>默认开启，可按需关闭</td></tr></tbody></table></section>
+  <section class="section" id="track">
+      <div class="section-head"><span class="section-num">04</span><h2>接口追踪与联动</h2><span class="section-en">Interface Tracking</span></div><div class="prose"><p>VRRP 可追踪上行接口状态：当 Master 的上联链路故障时，自动降低自身优先级（默认减 10），让备用路由器抢占接管。这避免了「网关还活着但已无法转发」的黑洞问题。</p></div><div class="callout"><b>抢占延迟避免震荡：</b>接口波动时若立即抢占会造成反复切换。配置抢占延迟（Preempt Delay）让 Backup 等待一段时间再接管，确认故障稳定后才切换。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 HSRP 的对比</h2><span class="section-en">VRRP vs HSRP</span></div><div class="prose"><p>VRRP 是 IETF 开放标准（RFC 5798），HSRP 是 Cisco 专有协议。两者机制几乎相同：都用虚拟 IP + 虚拟 MAC、都靠优先级选举、都支持抢占与接口追踪。主要差异在报文格式、组播地址与状态机命名。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>VRRP</th><th>HSRP</th></tr></thead><tbody><tr><td>标准化</td><td>IETF 开放标准</td><td>Cisco 专有</td></tr><tr><td>组播地址</td><td>224.0.0.18</td><td>224.0.0.2 / 224.0.0.102</td></tr><tr><td>状态</td><td>Initialize/Backup/Master</td><td>Init/Learn/Listen/Speak/Standby/Active</td></tr><tr><td>默认通告</td><td>1 秒</td><td>3 秒</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>VRRP 直接封装在 IP 报文中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · VRRP</span><span class="snames">VRRP 通告 ← 当前协议 · IP 协议号 112</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · 组播 224.0.0.18</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · 虚拟 MAC 00-00-5E-00-01-XX</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=HSRP"><span class="rdot"></span>HSRP · Cisco 同类协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=IP"><span class="rdot"></span>IP · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=ARP"><span class="rdot"></span>ARP · 网关地址解析</a><a class="rel-chip" style="--c:#a57322" href="../#p=BGP"><span class="rdot"></span>BGP · 网关高可用场景</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5798 · RFC 3768 (v2)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

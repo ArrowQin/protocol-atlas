@@ -1,0 +1,391 @@
+{
+  "file": "ethernet-ip.html",
+  "abbr": "EtherNet/IP",
+  "titleCn": "工业以太网协议",
+  "eyebrow": "EtherNet/IP · Common Industrial Protocol · ODVA",
+  "crumb": "ICS / LAYER 7 / ETHERNET-IP",
+  "tagline": "把 CIP 应用层协议封装在 TCP/UDP 之上，让工业控制器与上位机用标准以太网通信。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制 / ODVA"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "应用层",
+      "CIP"
+    ],
+    [
+      "显式报文",
+      "TCP 44818"
+    ],
+    [
+      "隐式报文",
+      "UDP 2222"
+    ],
+    [
+      "组织",
+      "ODVA"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "EtherNet/IP 名字里的 IP 指的是 Industrial Protocol（CIP），不是互联网协议。它把 CIP 服务对象模型搬到标准以太网和 TCP/IP 上，用封装头（Encapsulation Header）承载 CIP 消息。",
+      "通信分两类：显式报文用 TCP 44818，按需请求—应答，适合配置与数据采集；隐式报文（I/O 报文）用 UDP 2222，周期性强、开销低，适合控制器与远程 IO 之间的实时数据交换。"
+    ],
+    "callout": {
+      "title": "为什么从 EtherCAT 页拆出",
+      "text": "EtherNet/IP 与 EtherCAT 虽都叫\"工业以太网\"，但一个是 ODVA 的 CIP 体系、用标准 TCP/UDP 栈，另一个是 Beckhoff 的专用实时以太网、用特定以太类型帧。两者报文格式完全不同。"
+    }
+  },
+  "format": {
+    "title": "CIP 封装头 · 24 字节",
+    "en": "CIP Encapsulation Header",
+    "intro": [
+      "所有显式报文都以 24 字节封装头开始，后面跟 CIP 服务消息与数据。"
+    ],
+    "diagramTitle": "ENCAPSULATION HEADER · 24 BYTES",
+    "diagramSub": "Command · Length · Session Handle · Status · Sender Context · Options",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "命令"
+      },
+      {
+        "color": "#25808e",
+        "label": "数据长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "会话句柄"
+      },
+      {
+        "color": "#a57322",
+        "label": "状态"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "发送方上下文"
+      },
+      {
+        "color": "#8396a9",
+        "label": "选项"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "sess",
+          "name": "Session Handle",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "status",
+          "name": "Status",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "ctx",
+          "name": "Sender Context",
+          "bits": "64 bit",
+          "span": 32,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "opts",
+          "name": "Options",
+          "bits": "32 bit",
+          "span": 32,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "16 bit",
+      "group": "封装头",
+      "color": "#1f639e",
+      "desc": "报文类型：0x0065 RegisterSession、0x0066 UnRegisterSession、0x006F ListIdentity、0x0070 SendRRData。",
+      "points": [
+        "0x0065 / 0x0070",
+        "决定后续数据结构"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据长度",
+      "bits": "16 bit",
+      "group": "封装头",
+      "color": "#25808e",
+      "desc": "封装头之后的数据长度（字节）。接收端据此读取完整的 CIP 消息。",
+      "points": [
+        "字节数",
+        "报文边界"
+      ]
+    },
+    {
+      "key": "sess",
+      "name": "Session Handle",
+      "zh": "会话句柄",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#74569c",
+      "desc": "RegisterSession 成功后由服务器返回，后续请求必须携带。类似会话令牌。",
+      "points": [
+        "服务器分配",
+        "会话复用"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "状态",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#a57322",
+      "desc": "请求中为 0；应答中非 0 表示错误，如 0x0001 无效命令、0x0003 无效会话。",
+      "points": [
+        "0 表示成功",
+        "差错诊断"
+      ]
+    },
+    {
+      "key": "ctx",
+      "name": "Sender Context",
+      "zh": "发送方上下文",
+      "bits": "64 bit",
+      "group": "封装头",
+      "color": "#2f7d5b",
+      "desc": "客户端填入的任意值，服务器原样回传，用于匹配异步请求与应答。",
+      "points": [
+        "8 字节不透明值",
+        "请求—应答配对"
+      ]
+    },
+    {
+      "key": "opts",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#8396a9",
+      "desc": "保留给协议扩展，当前必须为 0。",
+      "points": [
+        "0",
+        "扩展保留"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "cip",
+      "num": "03",
+      "title": "CIP 对象模型",
+      "en": "CIP Object Model",
+      "intro": [
+        "CIP 把设备能力抽象成对象、实例与属性，上位机通过服务码读写它们。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "含义",
+          "例子"
+        ],
+        "rows": [
+          [
+            "对象 Object",
+            "一类设备功能",
+            "Identity (0x01)、Assembly (0x04)"
+          ],
+          [
+            "实例 Instance",
+            "该对象的具体条目",
+            "第 1 组装配数据"
+          ],
+          [
+            "属性 Attribute",
+            "实例的可读写项",
+            "供应商 ID、序列号"
+          ],
+          [
+            "服务 Service",
+            "对属性执行的操作",
+            "Get_Attribute_Single (0x0E)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "msg",
+      "num": "04",
+      "title": "显式与隐式报文",
+      "en": "Explicit & Implicit",
+      "intro": [
+        "两种报文走不同传输层，分别服务配置采集与实时 IO。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "显式报文",
+          "隐式报文"
+        ],
+        "rows": [
+          [
+            "传输层",
+            "TCP 44818",
+            "UDP 2222"
+          ],
+          [
+            "触发方式",
+            "请求—应答",
+            "周期 / 事件触发"
+          ],
+          [
+            "典型用途",
+            "读标签、下载配置",
+            "控制器与 IO 交换数据"
+          ],
+          [
+            "开销",
+            "较大",
+            "小，可预配置连接"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "session",
+      "num": "05",
+      "title": "会话建立流程",
+      "en": "Session Flow",
+      "intro": [
+        "显式通信前必须先注册会话，拿到会话句柄后才能发送 CIP 服务请求。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "命令",
+          "说明"
+        ],
+        "rows": [
+          [
+            "1",
+            "ListIdentity",
+            "发现网络中可用的 EtherNet/IP 设备"
+          ],
+          [
+            "2",
+            "RegisterSession",
+            "请求建立会话，返回 Session Handle"
+          ],
+          [
+            "3",
+            "SendRRData",
+            "携带 CIP 服务消息读写对象属性"
+          ],
+          [
+            "4",
+            "UnRegisterSession",
+            "关闭会话，释放资源"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "num": "06",
+      "title": "CIP 家族",
+      "en": "CIP Family",
+      "intro": [
+        "同一套 CIP 应用层可以跑在不同物理网络上，EtherNet/IP 只是其中一种承载。"
+      ],
+      "callout": {
+        "title": "同名不同物",
+        "text": "EtherNet/IP 与 EtherCAT 名字相似但协议栈完全不同。前者用标准以太网帧 + TCP/UDP + CIP，后者用专用以太类型帧 0x88A4 与过程数据对象。ControlNet 和 DeviceNet 才是与 EtherNet/IP 共用 CIP 的兄弟协议。"
+      },
+      "table": {
+        "head": [
+          "承载网络",
+          "协议",
+          "特点"
+        ],
+        "rows": [
+          [
+            "以太网 + TCP/UDP",
+            "EtherNet/IP",
+            "标准以太网，通用性强"
+          ],
+          [
+            "令牌总线",
+            "ControlNet",
+            "确定性调度，同轴介质"
+          ],
+          [
+            "CAN 总线",
+            "DeviceNet",
+            "低成本，设备级连接"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "ControlNet",
+      "label": "ControlNet · CIP 同族",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 实时以太网对比",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 西门子方案",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 承载网络",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ODVA CIP Specification Vol.1 · RFC 44818"
+}

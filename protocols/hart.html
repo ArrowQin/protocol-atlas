@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HART · 可寻址远程传感器高速通道 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / FIELDBUS FAMILY / HART</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Highway Addressable Remote Transducer · HART Foundation</div>
+      <h1>HART <span>可寻址远程传感器高速通道</span></h1>
+      <p class="hero-tagline">在 4–20mA 模拟信号上叠加数字通信，让老仪表也能"说话"。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 仪表</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1–7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>HART 7 / IEC 61158</dd></div><div class="fact-row"><dt>承载</dt><dd>4–20mA + FSK</dd></div><div class="fact-row"><dt>调制</dt><dd>Bell 202 · 1200/2200 Hz</dd></div><div class="fact-row"><dt>应用</dt><dd>过程自动化仪表</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>HART 是一种混合通信协议：它在传统 4–20mA 模拟电流环上叠加小幅度的 FSK 数字信号（Bell 202，1200Hz 代表 1、2200Hz 代表 0），实现数字通信而不干扰模拟读数。这让大量存量 4–20mA 仪表无需换线就能升级为智能设备。</p><p>HART 支持点对点（模拟 + 数字同时传）和多点（多台设备挂在同一对线上，纯数字）两种模式。主设备（控制系统或手操器）轮询从设备（变送器、执行器），读取测量值、设备参数、诊断信息。</p></div><div class="callout"><b>数字信号平均值为零：</b>FSK 信号是叠加在直流电流上的交流分量，其平均值为零，因此不影响 4–20mA 的模拟测量。这正是 HART 能与既有模拟系统共存的关键——老系统读模拟量，新系统读数字量。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HART 帧格式</h2><span class="section-en">HART Frame Format</span></div>
+    <div class="prose"><p>HART 帧由前导码、启动字符、地址、命令、字节数、数据与校验和组成。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HART FRAME</div>
+          <div class="diagram-sub">Bell 202 FSK · 1200/2200 Hz</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="前导码">前导码</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="start" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="启动字符">启动字符</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="addr" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="地址">地址</span><span class="fbits" title="1–5 B">1–5 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="命令">命令</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="count" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="字节数">字节数</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#8396a9"><span class="fname" title="数据">数据</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a04444"><span class="fname" title="校验和">校验和</span><span class="fbits" title="1 B">1 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>前导同步</span><span style="--c:#25808e"><i></i>帧起始</span><span style="--c:#74569c"><i></i>设备地址</span><span style="--c:#a57322"><i></i>命令码</span><span style="--c:#2f7d5b"><i></i>数据长度</span><span style="--c:#8396a9"><i></i>数据</span><span style="--c:#a04444"><i></i>纵向校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "若干 0xFF 字节，用于接收方时钟同步。典型为 5 字节。",
+      "points": [
+        "通常 5 个 0xFF",
+        "时钟同步"
+      ]
+    },
+    {
+      "key": "start",
+      "name": "Start Char",
+      "zh": "启动字符",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "0x02（短帧/突发）或 0x80/0x82（长帧），标识帧格式与地址长度。",
+      "points": [
+        "0x02 / 0x80",
+        "区分长短帧"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "1–5 B",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "短帧 1 字节（含轮询地址 0），长帧 5 字节（含制造商 ID、设备类型、设备号）。",
+      "points": [
+        "短 1 B · 长 5 B",
+        "唯一标识现场设备"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "1 B",
+      "group": "命令",
+      "color": "#a57322",
+      "desc": "命令号：0=读主变量(PV)、1=读 PV 单位、3=读动态变量、6=写轮询地址、9=读设备身份。通用命令所有设备都支持。",
+      "points": [
+        "0=读 PV · 3=读动态变量",
+        "通用/常规/设备专用命令"
+      ]
+    },
+    {
+      "key": "count",
+      "name": "Byte Count",
+      "zh": "字节数",
+      "bits": "1 B",
+      "group": "命令",
+      "color": "#2f7d5b",
+      "desc": "数据字段的字节数，接收方据此读取。",
+      "points": [
+        "数据长度",
+        "有符号整数"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "命令的响应或请求数据：测量值、单位、设备状态、参数等。",
+      "points": [
+        "测量值 + 状态",
+        "命令相关"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "1 B",
+      "group": "帧尾",
+      "color": "#a04444",
+      "desc": "纵向奇偶校验（所有字节异或），检测帧传输错误。",
+      "points": [
+        "异或校验",
+        "简单但有效"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="fsk">
+      <div class="section-head"><span class="section-num">03</span><h2>FSK 叠加原理</h2><span class="section-en">FSK Overlay</span></div><div class="prose"><p>HART 用 Bell 202 调制：1200Hz 表示逻辑 1，2200Hz 表示逻辑 0，幅度约 0.5mA。由于正弦波正负半周抵消，平均值近似为零，不干扰 4–20mA 的直流测量。</p></div><table class="addr-table"><thead><tr><th>信号</th><th>频率</th><th>含义</th></tr></thead><tbody><tr><td>逻辑 1</td><td>1200 Hz</td><td>Mark</td></tr><tr><td>逻辑 0</td><td>2200 Hz</td><td>Space</td></tr><tr><td>模拟量</td><td>DC 4–20 mA</td><td>主测量值</td></tr><tr><td>数字叠加</td><td>±0.5 mA 交流</td><td>平均值≈0</td></tr></tbody></table></section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">04</span><h2>两种工作模式</h2><span class="section-en">Operating Modes</span></div><div class="prose"><p>点对点模式下，一台设备占用一个回路，4–20mA 传主变量，HART 数字信号传其他参数（如温度、诊断）。多点模式下，多台设备并联在同一回路上，全部用数字通信，回路电流固定 4mA。</p></div><div class="callout"><b>多点模式牺牲模拟量：</b>多点模式可挂 15 台（或更多）设备，但回路电流被固定在 4mA 不再代表测量值——所有数据都通过 HART 数字报文传输。这是总线化与模拟兼容的取舍。</div></section>
+  <section class="section" id="cmd">
+      <div class="section-head"><span class="section-num">05</span><h2>命令体系</h2><span class="section-en">Command Set</span></div><div class="prose"><p>HART 命令分三类：通用命令（0–30，所有设备支持）、常规命令（31–127，多设备支持）、设备专用命令（128–255，厂商自定义）。主设备按需轮询，实现读测量值、改量程、读诊断等功能。</p></div><table class="addr-table"><thead><tr><th>类别</th><th>命令号</th><th>特点</th></tr></thead><tbody><tr><td>通用命令</td><td>0–30</td><td>所有设备支持</td></tr><tr><td>常规命令</td><td>31–127</td><td>多数设备支持</td></tr><tr><td>设备专用</td><td>128–255</td><td>厂商自定义</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>HART 直接跑在电流环上，也有 HART-IP 版本跑在以太网。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · HART</span><span class="snames">命令帧 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L1–L2</span><span class="snames">Bell 202 FSK · 4–20 mA 环路</span></div><div class="stack-layer"><span class="slabel">变体</span><span class="snames">HART-IP · UDP TCP/IP</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PROFIBUS"><span class="rdot"></span>PROFIBUS · 现场总线对照</a><a class="rel-chip" style="--c:#25808e" href="../#p=Foundation%20Fieldbus"><span class="rdot"></span>FF · 全数字总线</a><a class="rel-chip" style="--c:#74569c" href="../#p=IEC%2061850"><span class="rdot"></span>IEC 61850 · 变电站自动化</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：HART Specification · IEC 61158</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

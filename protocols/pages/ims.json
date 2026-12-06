@@ -1,0 +1,326 @@
+{
+  "file": "ims.html",
+  "abbr": "IMS",
+  "titleCn": "信息管理系统",
+  "eyebrow": "IMS · Information Management System · IBM",
+  "crumb": "IBM / LAYER 7 / IMS",
+  "tagline": "IBM 的大型机层次数据库与事务处理系统，用 DL/I 语言在高可靠环境下管理核心业务数据。",
+  "facts": [
+    [
+      "协议族",
+      "IBM / 大型机"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层（应用平台）"
+    ],
+    [
+      "产品",
+      "IBM IMS"
+    ],
+    [
+      "数据模型",
+      "层次（树）模型"
+    ],
+    [
+      "接口",
+      "DL/I 调用"
+    ],
+    [
+      "特点",
+      "高事务吞吐、强一致性"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IMS 是 IBM 于 1960 年代推出的层次数据库与事务管理系统，至今仍在银行、保险等核心业务系统中运行。它把数据组织成树状结构，用 DL/I（Data Language Interface）语言进行查询与更新。",
+      "IMS 同时是强大的事务处理器（IMS TM），能以极高的吞吐量处理联机交易，保证 ACID 特性。它与 DB2 关系数据库、CICS 事务服务器共同构成 IBM 大型机的核心软件栈。"
+    ],
+    "callout": {
+      "title": "为什么从 CICS 页拆出",
+      "text": "CICS 是 IBM 的联机事务处理监控器，IMS 是层次数据库 + 事务管理器，二者是独立的产品与体系：CICS 常搭配 DB2，IMS 有自己的 DL/I 数据库。仅因同属 IBM 大型机事务生态曾被合并。"
+    }
+  },
+  "format": {
+    "title": "IMS 层次数据记录",
+    "en": "IMS Hierarchical Record",
+    "intro": [
+      "IMS 数据以树状段（Segment）组织，一条记录由根段到子段构成；DL/I 调用按键值定位。"
+    ],
+    "diagramTitle": "IMS RECORD · ROOT / CHILD / KEY / FIELD / SSA",
+    "diagramSub": "根段 · 子段 · 键 · 字段 · 检索参数",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "段结构"
+      },
+      {
+        "color": "#25808e",
+        "label": "键"
+      },
+      {
+        "color": "#74569c",
+        "label": "字段"
+      },
+      {
+        "color": "#a57322",
+        "label": "检索参数"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "root",
+          "name": "Root Segment",
+          "bits": "变长",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "child",
+          "name": "Child Segment",
+          "bits": "变长",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "key",
+          "name": "Key Field",
+          "bits": "变长",
+          "span": 10,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data Fields",
+          "bits": "变长",
+          "span": 20,
+          "color": "#74569c"
+        },
+        {
+          "key": "ssa",
+          "name": "SSA",
+          "bits": "文本",
+          "span": 12,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "root",
+      "name": "Root Segment",
+      "zh": "根段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "层次记录的顶层段，一个数据库记录只有一个根段，是访问的起点。",
+      "points": [
+        "记录起点",
+        "树根"
+      ]
+    },
+    {
+      "key": "child",
+      "name": "Child Segment",
+      "zh": "子段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "根段之下的子段，可有多层，体现一对多的数据关系。",
+      "points": [
+        "一对多",
+        "层次嵌套"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "Key Field",
+      "zh": "键字段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#25808e",
+      "desc": "段中的键值，DL/I 用键值定位与检索段，支持顺序与随机访问。",
+      "points": [
+        "检索键",
+        "定位段"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Fields",
+      "zh": "数据字段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#74569c",
+      "desc": "段中承载的实际业务数据字段。",
+      "points": [
+        "变长",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "ssa",
+      "name": "SSA",
+      "zh": "检索语句",
+      "bits": "文本",
+      "group": "访问",
+      "color": "#a57322",
+      "desc": "段搜索参数（Segment Search Argument），在 DL/I 调用中指定要访问的段路径与限定条件。",
+      "points": [
+        "GU / GN / SSA",
+        "路径检索"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "层次数据模型",
+      "en": "Hierarchical Model",
+      "intro": [
+        "IMS 用树结构表达数据，适合一对多的层级关系。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "说明"
+        ],
+        "rows": [
+          [
+            "Segment",
+            "段，层次数据的基本单位，类似树的节点"
+          ],
+          [
+            "Root",
+            "根段，每条记录唯一的顶层"
+          ],
+          [
+            "Child",
+            "子段，隶属于父段，可多层"
+          ],
+          [
+            "Key",
+            "键字段，用于定位与检索段"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dli",
+      "num": "04",
+      "title": "DL/I 语言",
+      "en": "DL/I",
+      "intro": [
+        "DL/I 是 IMS 的数据操作语言，通过调用访问数据库。"
+      ],
+      "table": {
+        "head": [
+          "调用",
+          "含义"
+        ],
+        "rows": [
+          [
+            "GU",
+            "Get Unique，取满足条件的唯一段"
+          ],
+          [
+            "GN",
+            "Get Next，取下一个段"
+          ],
+          [
+            "GNP",
+            "Get Next within Parent，在父段内取下一个"
+          ],
+          [
+            "ISRT",
+            "插入段"
+          ],
+          [
+            "REPL",
+            "替换段"
+          ],
+          [
+            "DLTE",
+            "删除段"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tm",
+      "num": "05",
+      "title": "事务处理与地位",
+      "en": "Transaction Manager",
+      "intro": [
+        "IMS 也是高可靠的事务处理平台。"
+      ],
+      "callout": {
+        "title": "至今仍在核心系统服役",
+        "text": "IMS 以极高的可用性与事务吞吐著称，全球大量银行与保险的核心交易仍跑在 IMS 上。它的层次模型虽不如关系模型灵活，但在特定高吞吐场景下效率极高，且系统极其稳定。"
+      },
+      "table": {
+        "head": [
+          "能力",
+          "说明"
+        ],
+        "rows": [
+          [
+            "ACID",
+            "强事务一致性"
+          ],
+          [
+            "高并发",
+            "每秒处理上万笔交易"
+          ],
+          [
+            "恢复",
+            "日志与检查点机制"
+          ],
+          [
+            "生态",
+            "与 CICS / DB2 / z/OS 协同"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "CICS",
+      "label": "CICS · IBM 事务监控器",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TN3270",
+      "label": "TN3270 · 大型机终端接入",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SNA",
+      "label": "SNA · IBM 网络体系",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 现代消息中间件对比",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IBM IMS Documentation · DL/I Reference"
+}

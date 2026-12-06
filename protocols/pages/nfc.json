@@ -1,0 +1,343 @@
+{
+  "file": "nfc.html",
+  "abbr": "NFC",
+  "titleCn": "近场通信",
+  "eyebrow": "Near Field Communication · ISO/IEC 14443",
+  "crumb": "TCP/IP / LAYER 1 / NFC",
+  "tagline": "工作在 13.56 MHz 的极短距通信技术，用电磁感应耦合实现刷卡、支付与设备碰一碰。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 短距无线"
+    ],
+    [
+      "OSI 层次",
+      "第 1–2 层"
+    ],
+    [
+      "标准",
+      "ISO/IEC 14443 / NFC Forum"
+    ],
+    [
+      "频段",
+      "13.56 MHz"
+    ],
+    [
+      "距离",
+      "通常 < 10 cm"
+    ],
+    [
+      "模式",
+      "读写 / 点对点 / 卡模拟"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "NFC 是基于 RFID 技术发展起来的极短距离无线通信技术，工作频率 13.56 MHz，通信距离通常在 10 厘米以内。它用电磁感应耦合，天然具有近距离、低速率、高安全性的特点。",
+      "NFC 有三种工作模式：读写器模式（读标签）、点对点模式（两设备交换数据）、卡模拟模式（手机模拟成门禁卡或支付卡）。数据常以 NDEF（NFC Data Exchange Format）格式封装。"
+    ],
+    "callout": {
+      "title": "为什么从 Wi-Fi 页拆出",
+      "text": "NFC 用 13.56 MHz 与负载调制，通信距离厘米级，靠电磁耦合；Wi-Fi 用 2.4/5 GHz 无线电波，距离数十米。两者频段、耦合方式、协议栈与应用场景完全不同，只是都属于无线技术。"
+    }
+  },
+  "format": {
+    "title": "ISO 14443A 帧 / NDEF 记录",
+    "en": "NFC Frame & NDEF",
+    "intro": [
+      "底层用 ISO 14443A 帧传输，应用层数据常封装为 NDEF 记录（头 + 类型 + 长度 + 载荷）。"
+    ],
+    "diagramTitle": "NFC NDEF RECORD · MB/ME/CF/SR/IL/TNF / TYPE / LEN / PAYLOAD",
+    "diagramSub": "标志位 · 类型 · 载荷长度 · 载荷",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "标志"
+      },
+      {
+        "color": "#25808e",
+        "label": "类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "长度"
+      },
+      {
+        "color": "#a57322",
+        "label": "载荷"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "ID"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "flags",
+          "name": "Header Flags",
+          "bits": "位标志",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "tlen",
+          "name": "Type Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "plen",
+          "name": "Payload Length",
+          "bits": "8/32 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "il",
+          "name": "ID Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "变长",
+          "span": 14,
+          "color": "#25808e"
+        },
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 18,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "flags",
+      "name": "Header Flags",
+      "zh": "记录头标志",
+      "bits": "位标志",
+      "group": "NDEF",
+      "color": "#1f639e",
+      "desc": "包含 MB（消息开始）、ME（消息结束）、CF（分块）、SR（短记录）、IL（含 ID）与 TNF（类型名格式）。",
+      "points": [
+        "MB / ME / SR / TNF",
+        "记录结构"
+      ]
+    },
+    {
+      "key": "tlen",
+      "name": "Type Length",
+      "zh": "类型长度",
+      "bits": "8 bit",
+      "group": "NDEF",
+      "color": "#25808e",
+      "desc": "Type 字段的字节数。",
+      "points": [
+        "8 bit",
+        "类型长度"
+      ]
+    },
+    {
+      "key": "plen",
+      "name": "Payload Length",
+      "zh": "载荷长度",
+      "bits": "8/32 bit",
+      "group": "NDEF",
+      "color": "#74569c",
+      "desc": "载荷字节数；SR=1 时用 1 字节，否则用 4 字节。",
+      "points": [
+        "1 或 4 字节",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "il",
+      "name": "ID Length",
+      "zh": "ID 长度",
+      "bits": "8 bit",
+      "group": "NDEF",
+      "color": "#8396a9",
+      "desc": "当 IL=1 时存在，表示 ID 字段长度。",
+      "points": [
+        "8 bit",
+        "可选 ID"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "变长",
+      "group": "NDEF",
+      "color": "#25808e",
+      "desc": "由 TNF 解释的类型字段，如 text/plain、application/vnd.nfc 等 URI 或 MIME 类型。",
+      "points": [
+        "MIME / URI",
+        "载荷语义"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "NDEF",
+      "color": "#a57322",
+      "desc": "实际数据，如文本（含语言码 + UTF-8 文本）、URL、vCard 等。",
+      "points": [
+        "变长",
+        "实际内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "modes",
+      "num": "03",
+      "title": "三种工作模式",
+      "en": "Operating Modes",
+      "intro": [
+        "NFC 按设备角色分为三种模式。"
+      ],
+      "table": {
+        "head": [
+          "模式",
+          "说明",
+          "典型应用"
+        ],
+        "rows": [
+          [
+            "读写器模式",
+            "主动读取/写入 NFC 标签",
+            "扫标签、读取海报"
+          ],
+          [
+            "点对点模式",
+            "两设备交换 NDEF 消息",
+            "Android Beam、碰一碰"
+          ],
+          [
+            "卡模拟模式",
+            "设备模拟成非接触卡",
+            "移动支付、门禁卡"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ndef",
+      "num": "04",
+      "title": "NDEF 数据格式",
+      "en": "NDEF",
+      "intro": [
+        "NDEF 是 NFC 应用层的标准数据格式，由若干记录组成消息。"
+      ],
+      "callout": {
+        "title": "短记录的优化",
+        "text": "NDEF 用 SR 标志区分短记录：载荷小于 256 字节时长度字段只用 1 字节，否则用 4 字节。这种细节体现了 NFC 对传输效率与标签容量的精打细算。"
+      },
+      "table": {
+        "head": [
+          "记录类型",
+          "TNF",
+          "用途"
+        ],
+        "rows": [
+          [
+            "well-known",
+            "0x01",
+            "文本、URI 等常见类型"
+          ],
+          [
+            "media",
+            "0x02",
+            "MIME 类型数据"
+          ],
+          [
+            "absolute URI",
+            "0x03",
+            "绝对 URI"
+          ],
+          [
+            "unknown",
+            "0x05",
+            "未知类型"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "secure",
+      "num": "05",
+      "title": "安全特性",
+      "en": "Security",
+      "intro": [
+        "极短距离本身就带来天然的安全优势。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "意义"
+        ],
+        "rows": [
+          [
+            "距离限制",
+            "<10 cm，难以远距离窃听"
+          ],
+          [
+            "电磁耦合",
+            "需要靠近才能建立链路"
+          ],
+          [
+            "卡模拟 + SE",
+            "配合安全元件存储支付凭证"
+          ],
+          [
+            "支付标准",
+            "Apple Pay / 银联云闪付等基于 NFC"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "Bluetooth",
+      "label": "Bluetooth · 短距无线对比",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 无线局域网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Zigbee",
+      "label": "Zigbee · IoT 无线对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "USB",
+      "label": "USB · 有线外设对比",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ISO/IEC 14443 · NFC Forum NDEF Specification"
+}

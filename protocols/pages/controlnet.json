@@ -1,0 +1,394 @@
+{
+  "file": "controlnet.html",
+  "abbr": "ControlNet",
+  "titleCn": "控制网",
+  "eyebrow": "ControlNet · Deterministic Token Bus · ODVA",
+  "crumb": "ICS / LAYER 2 / CONTROLNET",
+  "tagline": "用确定性令牌总线调度通信，让控制器与远程 IO 在共享同轴介质上获得可预测的响应时间。",
+  "facts": [
+    [
+      "协议族",
+      "工业控制 / ODVA"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "应用层",
+      "CIP"
+    ],
+    [
+      "速率",
+      "5 Mbps"
+    ],
+    [
+      "介质",
+      "同轴电缆 / 光纤"
+    ],
+    [
+      "调度",
+      "令牌 + 周期扫描"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "ControlNet 是 Rockwell 提出的工业现场总线，采用确定性令牌传递介质访问控制。令牌在网络中按逻辑环传递，只有持令牌的节点才能发送数据，因此不会发生以太网那样的冲突与退避。",
+      "它把通信时间划分为固定的网络更新时间（NUT），每个周期内的时间片预先分配给调度型数据（如 IO 刷新）和非调度型数据（如组态、诊断）。这种设计让控制循环的响应时间可预测。"
+    ],
+    "callout": {
+      "title": "为什么从 EtherCAT 页拆出",
+      "text": "ControlNet 是令牌总线，用同轴电缆、5 Mbps、确定性时隙调度；EtherCAT 是以太网型协议，用\"飞过读取\"机制在主站与从站间传递帧。两者介质、MAC 方式和帧格式都不同，只是都属于工业网络。"
+    }
+  },
+  "format": {
+    "title": "ControlNet 帧结构",
+    "en": "ControlNet Frame",
+    "intro": [
+      "帧由前导码、帧控制、地址、链路 CRC 与数据区组成，数据区承载 CIP 报文或过程数据。"
+    ],
+    "diagramTitle": "CONTROLNET FRAME · TOKEN BUS",
+    "diagramSub": "Preamble · Frame Control · Dest · Source · LCRC · Data · CRC",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "前导码"
+      },
+      {
+        "color": "#25808e",
+        "label": "帧控制"
+      },
+      {
+        "color": "#74569c",
+        "label": "目的地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "源地址"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "链路 CRC"
+      },
+      {
+        "color": "#8396a9",
+        "label": "数据区"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "Preamble",
+          "bits": "变长",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "fc",
+          "name": "Frame Control",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "da",
+          "name": "Dest Addr",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "sa",
+          "name": "Src Addr",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "lcrc",
+          "name": "LCRC",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data / CIP",
+          "bits": "变长",
+          "span": 18,
+          "color": "#8396a9"
+        },
+        {
+          "key": "crc",
+          "name": "CRC",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "用于接收端时钟同步与帧边界识别，长度随物理层实现变化。",
+      "points": [
+        "物理层相关",
+        "位同步"
+      ]
+    },
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "16 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "标识帧类型与调度属性：调度型 / 非调度型 / 令牌帧，并携带序列号用于重复检测。",
+      "points": [
+        "帧类型 + 序号",
+        "区分调度数据"
+      ]
+    },
+    {
+      "key": "da",
+      "name": "Dest Addr",
+      "zh": "目的地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "目的节点地址。ControlNet 使用 8 位地址，支持广播与组播寻址。",
+      "points": [
+        "0–255",
+        "节点寻址"
+      ]
+    },
+    {
+      "key": "sa",
+      "name": "Src Addr",
+      "zh": "源地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "发送节点地址，接收端据此确认数据来源并做重复帧过滤。",
+      "points": [
+        "0–255",
+        "来源标识"
+      ]
+    },
+    {
+      "key": "lcrc",
+      "name": "LCRC",
+      "zh": "链路 CRC",
+      "bits": "16 bit",
+      "group": "帧头",
+      "color": "#2f7d5b",
+      "desc": "覆盖帧头部分的循环冗余校验，在地址字段出错时快速丢弃，避免误投。",
+      "points": [
+        "16 bit CRC",
+        "头部完整性"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data / CIP",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "承载 CIP 报文或周期过程数据。长度受 NUT 时间片限制，保证最坏情况下的确定性。",
+      "points": [
+        "CIP 消息 / IO 数据",
+        "业务载荷"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "帧校验",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "覆盖整个数据区的 CRC，检测到错误时丢弃该帧，由上层决定是否重传。",
+      "points": [
+        "16 bit CRC",
+        "差错检测"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "token",
+      "num": "03",
+      "title": "令牌传递",
+      "en": "Token Passing",
+      "intro": [
+        "只有持有令牌的节点可以发送，令牌按逻辑环依次传递，从根本上避免冲突。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "说明",
+          "效果"
+        ],
+        "rows": [
+          [
+            "逻辑环",
+            "节点按地址排列成环，令牌单向传递",
+            "无碰撞"
+          ],
+          [
+            "令牌持有时间",
+            "每个节点发送数据的时间上限",
+            "防止单节点独占"
+          ],
+          [
+            "令牌超时",
+            "令牌丢失后由监视节点重新生成",
+            "故障恢复"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nut",
+      "num": "04",
+      "title": "网络更新时间",
+      "en": "Network Update Time",
+      "intro": [
+        "NUT 是 ControlNet 确定性的核心：把时间切成固定周期，周期性数据占用预留时隙。"
+      ],
+      "callout": {
+        "title": "确定性来自时间表",
+        "text": "调度型数据（如控制器输出到 IO 模块）在每个 NUT 的固定时刻发送，延迟上限可计算。非调度型数据（如上位机读诊断）只使用剩余带宽，不影响控制循环的时序。"
+      },
+      "table": {
+        "head": [
+          "项目",
+          "说明",
+          "典型值"
+        ],
+        "rows": [
+          [
+            "NUT",
+            "网络更新周期",
+            "2–100 ms 可配"
+          ],
+          [
+            "调度时隙",
+            "预留给实时 IO",
+            "按配置分配"
+          ],
+          [
+            "非调度时隙",
+            "组态与诊断流量",
+            "剩余带宽"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "num": "05",
+      "title": "CIP 家族定位",
+      "en": "CIP Family",
+      "intro": [
+        "ControlNet、EtherNet/IP 与 DeviceNet 共用 CIP 应用层，差异在底层承载。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "物理层",
+          "速率",
+          "定位"
+        ],
+        "rows": [
+          [
+            "ControlNet",
+            "同轴 / 光纤",
+            "5 Mbps",
+            "确定性控制层"
+          ],
+          [
+            "EtherNet/IP",
+            "以太网",
+            "100 Mbps+",
+            "通用工业以太网"
+          ],
+          [
+            "DeviceNet",
+            "CAN 总线",
+            "125–500 kbps",
+            "低成本设备层"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "media",
+      "num": "06",
+      "title": "介质与拓扑",
+      "en": "Media & Topology",
+      "intro": [
+        "同轴总线与光纤介质可混用，通过中继器扩展距离与节点数。"
+      ],
+      "table": {
+        "head": [
+          "介质",
+          "特点",
+          "典型距离"
+        ],
+        "rows": [
+          [
+            "同轴 RG-6",
+            "总线型，成本低",
+            "段长 1000 m 以内"
+          ],
+          [
+            "光纤",
+            "抗干扰，适合强电环境",
+            "可达数公里"
+          ],
+          [
+            "中继器",
+            "延长距离并隔离故障段",
+            "按产品而定"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "EtherNet/IP",
+      "label": "EtherNet/IP · CIP 同族",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 实时以太网",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "CAN",
+      "label": "CAN · DeviceNet 底层",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "PROFINET",
+      "label": "PROFINET · 西门子方案",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ControlNet Specification · ODVA CIP Specification"
+}

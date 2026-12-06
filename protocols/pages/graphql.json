@@ -1,0 +1,376 @@
+{
+  "file": "graphql.html",
+  "abbr": "GraphQL",
+  "titleCn": "API 查询语言",
+  "eyebrow": "GraphQL · Query Language & Runtime",
+  "crumb": "TCP/IP / LAYER 7 / GraphQL",
+  "tagline": "让客户端按需声明所需数据的 API 查询语言，一次请求即可精确取到嵌套资源。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · API 查询"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "GraphQL 规范"
+    ],
+    [
+      "传输",
+      "通常 HTTP POST"
+    ],
+    [
+      "格式",
+      "JSON"
+    ],
+    [
+      "类型系统",
+      "Schema 强类型"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "GraphQL 是一种 API 查询语言与运行时：客户端在请求里写明想要哪些字段、嵌套关系与参数，服务端按 Schema 解析并返回结构完全对应的 JSON。它解决了 REST 中常见的过度获取与获取不足问题。",
+      "GraphQL 定义三类操作：query（读取）、mutation（写入）与 subscription（订阅推送）。它自带强类型 Schema 与自省机制，客户端可查询服务端支持的类型与字段，配合工具链生成类型安全的代码。"
+    ],
+    "callout": {
+      "title": "为什么从 HTTP 页拆出",
+      "text": "GraphQL 有自己的查询语法、Schema 类型系统、操作语义与响应结构，是一套独立的应用层协议；HTTP 只是它的传输载体之一（也可用 WebSocket）。与已拆出的 gRPC、WebSocket 保持一致，GraphQL 也应作为独立页呈现。"
+    }
+  },
+  "format": {
+    "title": "GraphQL 请求与响应",
+    "en": "GraphQL Request & Response",
+    "intro": [
+      "一次 GraphQL 交互由查询文档、变量与操作名组成，返回与查询结构对应的 JSON 数据。"
+    ],
+    "diagramTitle": "GRAPHQL REQUEST · QUERY / OPERATION-NAME / VARIABLES · RESPONSE { data, errors }",
+    "diagramSub": "查询文档 · 操作名 · 变量 · 数据与错误",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "查询"
+      },
+      {
+        "color": "#25808e",
+        "label": "操作名"
+      },
+      {
+        "color": "#74569c",
+        "label": "变量"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "错误"
+      },
+      {
+        "color": "#8396a9",
+        "label": "传输"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "query",
+          "name": "query",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "opName",
+          "name": "operationName",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "variables",
+          "name": "variables",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "transport",
+          "name": "HTTP POST",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "data",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "errors",
+          "name": "errors",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "query",
+      "name": "query",
+      "zh": "查询文档",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#1f639e",
+      "desc": "GraphQL 查询字符串，声明操作类型、字段、参数与片段；是请求的核心。",
+      "points": [
+        "query / mutation",
+        "声明所需数据"
+      ]
+    },
+    {
+      "key": "opName",
+      "name": "operationName",
+      "zh": "操作名",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#25808e",
+      "desc": "当文档含多个操作时，用操作名指明要执行哪一个，便于复用与缓存。",
+      "points": [
+        "可选",
+        "选择操作"
+      ]
+    },
+    {
+      "key": "variables",
+      "name": "variables",
+      "zh": "变量",
+      "bits": "8 bit",
+      "group": "查询",
+      "color": "#74569c",
+      "desc": "以 JSON 对象传入的动态参数，避免字符串拼接，配合 $var 在查询中引用。",
+      "points": [
+        "JSON 对象",
+        "动态参数"
+      ]
+    },
+    {
+      "key": "transport",
+      "name": "HTTP POST",
+      "zh": "传输",
+      "bits": "8 bit",
+      "group": "传输",
+      "color": "#8396a9",
+      "desc": "最常用 HTTP POST 把请求以 JSON 发送；也可用 GET 或 WebSocket 订阅。",
+      "points": [
+        "POST / WS",
+        "承载方式"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "data",
+      "zh": "数据",
+      "bits": "16 bit",
+      "group": "响应",
+      "color": "#a57322",
+      "desc": "响应中的 data 字段，结构与查询字段一一对应，缺失字段为 null。",
+      "points": [
+        "JSON 对象",
+        "查询结果"
+      ]
+    },
+    {
+      "key": "errors",
+      "name": "errors",
+      "zh": "错误",
+      "bits": "16 bit",
+      "group": "响应",
+      "color": "#2f7d5b",
+      "desc": "可选的错误数组，含 message、locations 与 path，可与部分成功的 data 并存。",
+      "points": [
+        "错误数组",
+        "部分成功"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "ops",
+      "num": "03",
+      "title": "三类操作",
+      "en": "Operations",
+      "intro": [
+        "GraphQL 用不同的操作类型表达读写与订阅。"
+      ],
+      "table": {
+        "head": [
+          "操作",
+          "关键字",
+          "用途"
+        ],
+        "rows": [
+          [
+            "查询",
+            "query",
+            "读取数据，可并行取多个字段"
+          ],
+          [
+            "变更",
+            "mutation",
+            "写入数据，按序执行"
+          ],
+          [
+            "订阅",
+            "subscription",
+            "长连接上推送事件流"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "schema",
+      "num": "04",
+      "title": "Schema 与类型系统",
+      "en": "Type System",
+      "intro": [
+        "Schema 定义服务端能提供的类型与字段，是查询的契约。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "说明",
+          "示例"
+        ],
+        "rows": [
+          [
+            "Scalar",
+            "标量基础类型",
+            "Int / String / ID / Boolean"
+          ],
+          [
+            "Object",
+            "对象由字段组成",
+            "type User { id name }"
+          ],
+          [
+            "Query/Mutation",
+            "操作入口类型",
+            "定义可查询/变更字段"
+          ],
+          [
+            "Introspection",
+            "自省查询",
+            "__schema 查询可用类型"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "num": "05",
+      "title": "一次查询的执行",
+      "en": "Execution",
+      "intro": [
+        "服务端把查询逐字段解析，再组装成与查询同构的响应。"
+      ],
+      "stack": [
+        {
+          "label": "客户端",
+          "names": "构造 query + variables"
+        },
+        {
+          "label": "传输",
+          "names": "HTTP POST JSON（或 WS）",
+          "focus": true
+        },
+        {
+          "label": "解析",
+          "names": "校验 against Schema，逐字段 resolver"
+        },
+        {
+          "label": "组装",
+          "names": "生成与查询同构的 data"
+        },
+        {
+          "label": "返回",
+          "names": "data + 可选 errors"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 REST 的差异",
+      "en": "vs REST",
+      "intro": [
+        "GraphQL 把数据形状的决定权交给客户端，REST 由服务端端点固定。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "GraphQL",
+          "REST"
+        ],
+        "rows": [
+          [
+            "端点",
+            "单一入口",
+            "多个资源端点"
+          ],
+          [
+            "数据形状",
+            "客户端按需声明",
+            "服务端预定义"
+          ],
+          [
+            "过度获取",
+            "按需字段避免",
+            "常见"
+          ],
+          [
+            "类型契约",
+            "Schema 强类型 + 自省",
+            "OpenAPI 等可选"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 常用传输",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "JSON",
+      "label": "JSON · 请求响应格式",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "gRPC",
+      "label": "gRPC · 另一种 API 风格",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "WebSocket",
+      "label": "WebSocket · 订阅承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "GraphQL Specification (2021) · RFC 8259"
+}

@@ -1,0 +1,415 @@
+{
+  "file": "directaccess.html",
+  "abbr": "DirectAccess",
+  "titleCn": "DirectAccess 无缝远程接入",
+  "eyebrow": "Windows DirectAccess · IPv6 + IPsec",
+  "crumb": "MS / LAYER 7 / DIRECTACCESS",
+  "tagline": "让域内客户端无需手动拨 VPN，只要能上网就自动建立到企业内网的 IPsec 隧道。",
+  "facts": [
+    [
+      "协议族",
+      "Microsoft / 远程接入"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "承载",
+      "IPv6 + IPsec ESP"
+    ],
+    [
+      "连接触发",
+      "开机即连 · 自动"
+    ],
+    [
+      "关键组件",
+      "NLS / GSLB / DA 服务器"
+    ],
+    [
+      "认证",
+      "证书 + 计算机凭据"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DirectAccess 是 Windows 企业版的远程接入技术。客户端开机后自动探测网络，通过 NAT64/DNS64 或 6to4、Teredo 等过渡机制获得 IPv6 连通性，再与企业的 DirectAccess 服务器建立 IPsec 隧道。",
+      "用户体验上它像\"永远在线的内网连接\"：员工访问内网资源不需要点连接按钮，内网应用也可以通过强制隧道或应用服务器名解析自动走隧道回来。"
+    ],
+    "callout": {
+      "title": "为什么从 RDP 页拆出",
+      "text": "RDP 是远程桌面显示协议，DirectAccess 是网络层远程接入框架。前者传输键盘鼠标与屏幕图像，后者建立 IPsec 隧道承载任意流量。唯一的共同点只是\"远程办公\"这个使用场景。"
+    }
+  },
+  "format": {
+    "title": "DirectAccess 隧道封装结构",
+    "en": "DirectAccess IPsec Tunnel Encapsulation",
+    "intro": [
+      "客户端与 DA 服务器之间用 IPsec ESP 隧道承载内层 IPv6 流量；外层地址由过渡机制决定。"
+    ],
+    "diagramTitle": "DIRECTACCESS · IPSEC TUNNEL ENCAPSULATION",
+    "diagramSub": "外层 IPv6 · ESP SPI · 序列号 · IV · 内层数据包 · 加密载荷 · ICV",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "外层 IPv6 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "ESP 安全参数"
+      },
+      {
+        "color": "#74569c",
+        "label": "序列号"
+      },
+      {
+        "color": "#a57322",
+        "label": "初始化向量"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "内层原始数据报"
+      },
+      {
+        "color": "#8396a9",
+        "label": "加密载荷"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "outhdr",
+          "name": "Outer IPv6",
+          "bits": "40 B",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "spi",
+          "name": "ESP SPI",
+          "bits": "32 bit",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "seq",
+          "name": "Seq Number",
+          "bits": "32 bit",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "iv",
+          "name": "IV",
+          "bits": "变长",
+          "span": 10,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "inhdr",
+          "name": "Inner IPv6",
+          "bits": "40 B",
+          "span": 10,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "payload",
+          "name": "Encrypted Payload",
+          "bits": "变长",
+          "span": 12,
+          "color": "#8396a9"
+        },
+        {
+          "key": "icv",
+          "name": "ESP ICV",
+          "bits": "变长",
+          "span": 6,
+          "color": "#25808e"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "outhdr",
+      "name": "Outer IPv6",
+      "zh": "外层 IPv6 头",
+      "bits": "40 B",
+      "group": "隧道封装",
+      "color": "#1f639e",
+      "desc": "外层地址用于在公网或 IPv4 网络上传输。根据网络环境可能是原生 IPv6、6to4 或 Teredo 地址。",
+      "points": [
+        "过渡机制决定",
+        "承载可达性"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "ESP SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "与目的地址、安全协议一起唯一标识一条 SA。接收端据此选择解密密钥与算法。",
+      "points": [
+        "32 bit",
+        "定位安全关联"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Seq Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "ESP 序列号，用于防重放。接收端维护滑动窗口，拒绝重复或过旧的包。",
+      "points": [
+        "单调递增",
+        "防重放保护"
+      ]
+    },
+    {
+      "key": "iv",
+      "name": "IV",
+      "zh": "初始化向量",
+      "bits": "变长",
+      "group": "隧道封装",
+      "color": "#a57322",
+      "desc": "加密算法的初始化向量，确保相同明文加密出不同密文。长度取决于所选算法。",
+      "points": [
+        "算法相关",
+        "保证语义安全"
+      ]
+    },
+    {
+      "key": "inhdr",
+      "name": "Inner IPv6",
+      "zh": "内层 IPv6 头",
+      "bits": "40 B",
+      "group": "隧道内容",
+      "color": "#2f7d5b",
+      "desc": "被隧道封装的原始 IPv6 数据包。目标是企业内网资源，源是客户端的内网 IPv6 地址。",
+      "points": [
+        "内网 IPv6",
+        "真正的通信终点"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Encrypted Payload",
+      "zh": "加密载荷",
+      "bits": "变长",
+      "group": "隧道内容",
+      "color": "#8396a9",
+      "desc": "内层数据包的载荷部分被 AES 等算法加密，中间网络设备无法读取应用层内容。",
+      "points": [
+        "AES-128 / AES-256",
+        "机密性保护"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "ESP ICV",
+      "zh": "完整性校验值",
+      "bits": "变长",
+      "group": "隧道封装",
+      "color": "#25808e",
+      "desc": "认证标签，覆盖 ESP 头与密文。篡改检测失败的包会被直接丢弃。",
+      "points": [
+        "HMAC / GCM 标签",
+        "完整性校验"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "components",
+      "num": "03",
+      "title": "核心组件",
+      "en": "Components",
+      "intro": [
+        "DirectAccess 由若干 Windows 组件协同完成自动连接与内网访问。"
+      ],
+      "table": {
+        "head": [
+          "组件",
+          "作用",
+          "部署位置"
+        ],
+        "rows": [
+          [
+            "NLS",
+            "网络位置服务器，判断客户端在内网还是外网",
+            "内网 HTTPS 站点"
+          ],
+          [
+            "GSLB",
+            "全局服务器负载均衡，返回距离最近的 DA 服务器",
+            "DMZ / 公网"
+          ],
+          [
+            "DA Server",
+            "终止 IPsec 隧道，转发内网流量",
+            "DMZ 双网卡"
+          ],
+          [
+            "DNS64 / NAT64",
+            "让 IPv6 客户端访问仅支持 IPv4 的内网资源",
+            "内网"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "num": "04",
+      "title": "连接建立流程",
+      "en": "Connection Flow",
+      "intro": [
+        "从开机到可访问内网资源，客户端自动完成探测、寻址隧道建立三步。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "动作",
+          "关键点"
+        ],
+        "rows": [
+          [
+            "1",
+            "探测 NLS",
+            "能访问即判定在内网，不建立隧道"
+          ],
+          [
+            "2",
+            "获取 IPv6",
+            "原生 IPv6 / 6to4 / Teredo 过渡"
+          ],
+          [
+            "3",
+            "解析 DA 服务器",
+            "GSLB 返回最优入口地址"
+          ],
+          [
+            "4",
+            "IPsec 握手",
+            "计算机证书认证，建立 ESP SA"
+          ],
+          [
+            "5",
+            "访问内网",
+            "强制隧道或应用服务器名分流"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tunnel",
+      "num": "05",
+      "title": "隧道模式选择",
+      "en": "Tunnel Modes",
+      "intro": [
+        "DirectAccess 支持强制隧道与拆分隧道两种流量策略，取舍在安全与带宽之间。"
+      ],
+      "callout": {
+        "title": "强制隧道的代价",
+        "text": "强制隧道把所有流量回传企业内网，便于统一审计与过滤，但客户端的上网流量都要绕行，延迟和带宽消耗明显。拆分隧道只让内网地址走隧道，体验更好但需要严格的应用服务器名管理。"
+      },
+      "table": {
+        "head": [
+          "模式",
+          "流量走向",
+          "适用场景"
+        ],
+        "rows": [
+          [
+            "强制隧道",
+            "全部流量经 DA 服务器",
+            "强合规、统一出口审计"
+          ],
+          [
+            "拆分隧道",
+            "仅内网地址走隧道",
+            "普通办公、节省带宽"
+          ],
+          [
+            "应用服务器名",
+            "按名称列表分流",
+            "精细控制、混合云"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与传统 VPN 对比",
+      "en": "VPN Comparison",
+      "intro": [
+        "DirectAccess 解决的是\"免操作、始终在线\"，传统 VPN 胜在兼容性与部署简单。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "DirectAccess",
+          "传统 VPN"
+        ],
+        "rows": [
+          [
+            "连接动作",
+            "开机自动",
+            "用户手动拨号"
+          ],
+          [
+            "认证凭据",
+            "计算机 + 用户证书",
+            "用户名口令 / MFA"
+          ],
+          [
+            "客户端",
+            "Windows 企业版内置",
+            "厂商客户端"
+          ],
+          [
+            "部署复杂度",
+            "高（IPv6 + PKI）",
+            "中"
+          ],
+          [
+            "网络要求",
+            "需要 IPv6 过渡",
+            "任意网络"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 隧道基础",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ESP",
+      "label": "ESP · 封装载荷",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IKEv2",
+      "label": "IKEv2 · 密钥协商",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 承载网络",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Microsoft DirectAccess 部署指南 · RFC 4303"
+}

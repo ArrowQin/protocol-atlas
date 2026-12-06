@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +47,7 @@
           <div class="diagram-sub">前导码 · MAC · VLAN · 以太类型 · Frame ID · IO 数据 · FCS</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="Preamble">Preamble</span><span class="fbits">7 B</span></div><div class="bit" data-field="dst" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Dest MAC">Dest MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Src MAC">Src MAC</span><span class="fbits">6 B</span></div><div class="bit" data-field="vlan" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="VLAN Tag">VLAN Tag</span><span class="fbits">4 B</span></div><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EtherType">EtherType</span><span class="fbits">0x8892</span></div><div class="bit" data-field="frameid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Frame ID">Frame ID</span><span class="fbits">2 B</span></div><div class="bit" data-field="iodata" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="IO Data">IO Data</span><span class="fbits">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits">4 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="Preamble">Pream</span><span class="fbits" title="7 B">7 B</span></div><div class="bit" data-field="dst" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Dest MAC">Dest MAC</span><span class="fbits" title="6 B">6 B</span></div><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#1f639e"><span class="fname" title="Src MAC">Src MAC</span><span class="fbits" title="6 B">6 B</span></div><div class="bit" data-field="vlan" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="VLAN Tag">VLAN Tag</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="etype" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="EtherType">EtherType</span><span class="fbits" title="0x8892">0x8892</span></div><div class="bit" data-field="frameid" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Frame ID">Frame ID</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="iodata" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="IO Data">IO Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits" title="4 B">4 B</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>以太网寻址</span><span style="--c:#25808e"><i></i>优先级与类型</span><span style="--c:#74569c"><i></i>PROFINET 标识</span><span style="--c:#a57322"><i></i>过程数据</span><span style="--c:#8396a9"><i></i>物理层开销</span></div>
         </div>
@@ -188,8 +188,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>PROFIBUS 是 PROFINET 之前的西门子主力现场总线，至今仍在大量存量产线运行。两者共用 GSD 工程概念，但物理层与实时机制完全不同。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>PROFIBUS</td><td>过程现场总线</td><td>基于 RS-485 的串行现场总线，DP 用于控制器与 IO，PA 用于过程自动化。</td><td>IEC 61158</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>PROFIBUS</td><td>过程现场总线</td><td>基于 RS-485 的串行现场总线，DP 用于控制器与 IO，PA 用于过程自动化。 → <a href="profibus.html">查看帧格式</a></td><td>IEC 61158</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

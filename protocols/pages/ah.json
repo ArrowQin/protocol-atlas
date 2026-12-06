@@ -1,0 +1,348 @@
+{
+  "file": "ah.html",
+  "abbr": "AH",
+  "titleCn": "认证头",
+  "eyebrow": "Authentication Header · RFC 4302",
+  "crumb": "TCP/IP SUITE / LAYER 3 / AH",
+  "tagline": "IPsec 的认证组件。不加密数据，但确保数据来源可信、未被篡改。",
+  "facts": [
+    [
+      "协议族",
+      "IPsec"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 4302"
+    ],
+    [
+      "发布",
+      "2005 年"
+    ],
+    [
+      "承载",
+      "IP 协议号 51"
+    ],
+    [
+      "服务",
+      "完整性 · 来源认证 · 防重放"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "AH 为 IP 数据报提供无连接完整性、数据来源认证与防重放保护，但<strong>不提供机密性</strong>——数据以明文传输。它用 HMAC 对整个 IP 包（包括 IP 头中不变的字段）计算认证值，任何篡改都会被发现。",
+      "AH 与 ESP 的区别在于认证范围：ESP 只认证 ESP 头之后的载荷，AH 的认证范围覆盖整个 IP 包（含源/目的地址等头部字段）。这使 AH 能防止 IP 头被篡改，但也导致它与 NAT 冲突——NAT 修改 IP 地址会使 AH 校验失败。"
+    ],
+    "callout": {
+      "title": "为什么 AH 很少用",
+      "text": "现实网络中 NAT 无处不在，而 AH 认证覆盖 IP 地址字段，经过 NAT 后校验必然失败。加上 ESP 也能提供认证，AH 的独立价值有限，现代 IPsec 部署几乎都用 ESP（可加 NULL 加密实现纯认证）。"
+    }
+  },
+  "format": {
+    "title": "AH 报文格式",
+    "en": "Authentication Header",
+    "intro": [
+      "AH 头结构紧凑：下一头部、载荷长度、保留、SPI、序列号与认证数据。"
+    ],
+    "diagramTitle": "AH HEADER",
+    "diagramSub": "IP 协议号 51 · 认证覆盖整个 IP 包",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "next",
+          "name": "Next Header",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Payload Len",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "reserved",
+          "name": "Reserved",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "spi",
+          "name": "SPI",
+          "bits": "32 bit",
+          "span": 10,
+          "color": "#74569c"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence Number",
+          "bits": "32 bit",
+          "span": 10,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "icv",
+          "name": "Authentication Data",
+          "bits": "变长",
+          "span": 32,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "下一头部"
+      },
+      {
+        "color": "#25808e",
+        "label": "载荷长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "安全参数索引"
+      },
+      {
+        "color": "#a57322",
+        "label": "序列号"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "认证数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "next",
+      "name": "Next Header",
+      "zh": "下一头部",
+      "bits": "8 bit",
+      "group": "AH 头",
+      "color": "#1f639e",
+      "desc": "标识 AH 之后的协议类型：传输模式下是 TCP/UDP，隧道模式下是 IPv4/IPv6。",
+      "points": [
+        "TCP/UDP/IP",
+        "紧跟 AH 头的协议"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Payload Len",
+      "zh": "载荷长度",
+      "bits": "8 bit",
+      "group": "AH 头",
+      "color": "#25808e",
+      "desc": "AH 头长度，以 32 位字为单位减 2。认证数据长度可变，因此头长也可变。",
+      "points": [
+        "以 4 字节字计",
+        "认证数据变长"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "16 bit",
+      "group": "AH 头",
+      "color": "#8396a9",
+      "desc": "认证头中的保留字段，发送方必须填 0，接收方忽略。为协议未来扩展预留空间，不参与认证计算之外的语义处理。",
+      "points": [
+        "固定为 0",
+        "预留扩展"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "AH 头",
+      "color": "#74569c",
+      "desc": "与目的 IP、协议号 51 一起标识 SA。接收方据此选择认证算法与密钥。",
+      "points": [
+        "定位 AH 安全关联",
+        "与 ESP 的 SPI 空间独立"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "AH 头",
+      "color": "#a57322",
+      "desc": "递增计数器，用于防重放检测，机制与 ESP 相同。",
+      "points": [
+        "递增 · 防重放",
+        "滑动窗口查重"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "Authentication Data",
+      "zh": "认证数据",
+      "bits": "变长",
+      "group": "认证尾",
+      "color": "#2f7d5b",
+      "desc": "HMAC 计算出的完整性校验值（ICV / MAC）。AH 的认证范围覆盖整个 IP 包，包括 IP 头中传输时不改变的字段。",
+      "points": [
+        "覆盖整个 IP 包",
+        "含源目的地址等头字段"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "scope",
+      "num": "03",
+      "title": "认证范围",
+      "en": "Authentication Scope",
+      "intro": [
+        "AH 的 ICV 覆盖整个 IP 数据报，包括 IP 头。但 IP 头中会在传输中改变的字段（TTL、校验和、分片标志、选项）被置零后再计算，否则正常路由就会被误判为篡改。这叫\"可变字段置零\"规则。"
+      ],
+      "table": {
+        "head": [
+          "IP 头字段",
+          "认证时处理"
+        ],
+        "rows": [
+          [
+            "版本、长度、源/目的地址",
+            "参与认证"
+          ],
+          [
+            "TTL、Hop Limit",
+            "置零"
+          ],
+          [
+            "头校验和",
+            "置零"
+          ],
+          [
+            "分片标志与偏移",
+            "置零"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nat",
+      "num": "04",
+      "title": "与 NAT 的冲突",
+      "en": "AH & NAT",
+      "intro": [
+        "NAT 会修改 IP 源/目的地址与端口，而 AH 认证覆盖这些字段。经过 NAT 后，接收方计算的 ICV 与发送方不符，认证失败。这是 AH 在 NAT 环境下无法工作的根本原因，也是它被 ESP 取代的主要理由。"
+      ],
+      "callout": {
+        "title": "ESP 不受此限",
+        "text": "ESP 的认证只覆盖 ESP 头之后的载荷，不认证外层 IP 头，因此能穿过 NAT（配合 NAT-T 的 UDP 封装更是彻底解决端口映射问题）。这就是实际部署几乎全用 ESP 的原因。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "AH 与 ESP 对比",
+      "en": "AH vs ESP",
+      "intro": [
+        "AH 提供认证但不加密，认证范围含 IP 头；ESP 提供加密与认证，认证范围不含外层 IP 头。两者可单独使用，也可嵌套组合，但现代实践基本只用 ESP。"
+      ],
+      "table": {
+        "head": [
+          "能力",
+          "AH",
+          "ESP"
+        ],
+        "rows": [
+          [
+            "机密性（加密）",
+            "不支持",
+            "支持"
+          ],
+          [
+            "完整性认证",
+            "支持 · 含 IP 头",
+            "支持 · 不含外层头"
+          ],
+          [
+            "防重放",
+            "支持",
+            "支持"
+          ],
+          [
+            "穿透 NAT",
+            "不支持",
+            "支持（NAT-T）"
+          ],
+          [
+            "IP 协议号",
+            "51",
+            "50"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "AH 直接封装在 IP 中。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · AH",
+          "names": "AH 头 ← 当前协议 · IP 协议号 51"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4/IPv6 · IP 头"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "Ethernet · 承载"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 协议族",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "ESP",
+      "label": "ESP · 加密组件",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IKEv2",
+      "label": "IKEv2 · 密钥协商",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · 地址转换冲突",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 4302 · RFC 4301 (IPsec 架构)"
+}

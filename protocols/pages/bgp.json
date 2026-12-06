@@ -553,7 +553,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "OSPF、RIP、EIGRP 是<strong>自治系统内部</strong>的路由协议，BGP 负责自治系统之间；VRRP 与 HSRP 解决的则是网关高可用，与路由计算互补。"
+      "OSPF、RIP、EIGRP 是<strong>自治系统内部</strong>的路由协议，VRRP 与 HSRP 解决网关高可用。它们各有独立的报文格式，已拆分为详情页——点击下方协议名可跳转。"
     ],
     "head": [
       "协议",
@@ -565,31 +565,31 @@
       [
         "OSPF",
         "开放最短路径优先",
-        "基于链路状态的域内路由协议。",
+        "链路状态路由 · LSA 泛洪 → <a href=\"ospf.html\">查看报文</a>",
         "RFC 2328"
       ],
       [
         "RIP",
         "路由信息协议",
-        "基于距离矢量的早期内部网关协议。",
-        "RFC 2453"
+        "距离矢量 · 跳数度量 → <a href=\"rip.html\">查看报文</a>",
+        "RFC 1058"
       ],
       [
         "EIGRP",
         "增强型内部网关路由",
-        "Cisco 的高级距离矢量路由协议。",
+        "DUAL 算法 · 复合度量 → <a href=\"eigrp.html\">查看报文</a>",
         "Cisco"
       ],
       [
         "VRRP",
         "虚拟路由冗余协议",
-        "为默认网关提供高可用。",
+        "虚拟网关 · 主备切换 → <a href=\"vrrp.html\">查看报文</a>",
         "RFC 5798"
       ],
       [
         "HSRP",
         "热备份路由协议",
-        "Cisco 的网关冗余协议。",
+        "Cisco 网关冗余 → <a href=\"hsrp.html\">查看报文</a>",
         "Cisco"
       ]
     ]

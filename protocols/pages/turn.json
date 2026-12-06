@@ -1,0 +1,324 @@
+{
+  "file": "turn.html",
+  "abbr": "TURN",
+  "titleCn": "通过中继穿越 NAT",
+  "eyebrow": "Traversal Using Relays around NAT · RFC 5766",
+  "crumb": "WEBRTC / ICE FAMILY / TURN",
+  "tagline": "打洞失败时的兜底方案。让公网服务器帮忙转发，牺牲效率换连通性。",
+  "facts": [
+    [
+      "协议族",
+      "WebRTC / ICE"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 5766"
+    ],
+    [
+      "承载",
+      "UDP/TCP 3478 (TLS 5349)"
+    ],
+    [
+      "用途",
+      "媒体中继"
+    ],
+    [
+      "特点",
+      "可靠但耗带宽"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "TURN 是 STUN 的扩展：客户端先向 TURN 服务器申请一个中继地址（relayed address），然后把数据发给服务器，由服务器转发给对端。即使双方都在对称型 NAT 后、无法直接打洞，通过中继也能通信。",
+      "TURN 是 ICE 候选中的\"最后手段\"：ICE 优先尝试主机候选和 srflx 候选（直连，延迟低），都失败才用 relay 候选。代价是所有媒体流量都要经过服务器，占用服务器带宽并增加延迟。"
+    ],
+    "callout": {
+      "title": "TURN 是可靠性的保险",
+      "text": "统计上约 5–10% 的 P2P 连接无法直接打通（企业防火墙、对称 NAT 等）。TURN 保证这部分场景仍能通信——对 WebRTC 应用来说，它是\"一定能连上\"的底线保障。"
+    }
+  },
+  "format": {
+    "title": "TURN Allocate 请求格式",
+    "en": "TURN Allocate Request",
+    "intro": [
+      "TURN 复用 STUN 报文格式，通过特定方法（Method）区分操作：Allocate、Refresh、Send、Data、CreatePermission、ChannelBind。"
+    ],
+    "diagramTitle": "TURN MESSAGE (STUN-BASED)",
+    "diagramSub": "STUN 方法 0x003 · relay 地址分配",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "类型",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "cookie",
+          "name": "Magic Cookie",
+          "bits": "4 B",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "tid",
+          "name": "Transaction ID",
+          "bits": "12 B",
+          "span": 14,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "attrs",
+          "name": "属性 TLV",
+          "bits": "变长",
+          "span": 32,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "方法+类别"
+      },
+      {
+        "color": "#25808e",
+        "label": "长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "魔数"
+      },
+      {
+        "color": "#a57322",
+        "label": "事务 ID"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "TURN 属性"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "类型",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "STUN 格式的方法字段：0x003=Allocate（分配中继地址）、0x004=Refresh、0x006=Send、0x007=Data、0x008=CreatePermission、0x009=ChannelBind。",
+      "points": [
+        "Allocate 0x003",
+        "复用 STUN 报文头"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "属性长度字段，指示 STUN/TURN 属性部分（不含属性头）的字节数。接收方据此定位下一个属性的起始位置，长度不含 4 字节的属性类型与长度字段。",
+      "points": [
+        "属性总长度",
+        "不含头"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Magic Cookie",
+      "zh": "魔数",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "同 STUN，固定 0x2112A442。",
+      "points": [
+        "固定 0x2112A442",
+        "与 STUN 兼容"
+      ]
+    },
+    {
+      "key": "tid",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "12 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "事务 ID，96 位随机值，用于将请求与响应配对，并防止重放攻击。TURN 沿用了 STUN 头部的事务标识机制，客户端与服务器在事务生命周期内保持一致。",
+      "points": [
+        "请求响应配对",
+        "随机值"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "TURN 特有属性：0x000C XOR-RELAYED-ADDRESS（分配的中继地址）、0x000D CHANNEL-NUMBER、0x0010 LIFETIME、0x0011 BANDWIDTH、0x0012 XOR-PEER-ADDRESS、0x0013 DATA。",
+      "points": [
+        "XOR-RELAYED-ADDRESS 是核心",
+        "中继地址与权限管理"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "allocate",
+      "num": "03",
+      "title": "分配与授权",
+      "en": "Allocate & Permission",
+      "intro": [
+        "客户端发 Allocate 请求，服务器验证身份（长期凭证，用 HMAC-SHA1）后分配一个 relay 地址与端口，返回 XOR-RELAYED-ADDRESS。客户端还需 CreatePermission 授权对端地址，才能接收来自该地址的数据。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "报文",
+          "结果"
+        ],
+        "rows": [
+          [
+            "1",
+            "Allocate Request",
+            "请求中继地址"
+          ],
+          [
+            "2",
+            "Allocate Response",
+            "返回 relay 地址"
+          ],
+          [
+            "3",
+            "CreatePermission",
+            "授权对端地址"
+          ],
+          [
+            "4",
+            "ChannelBind（可选）",
+            "绑定通道减少开销"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transport",
+      "num": "04",
+      "title": "两种数据通道",
+      "en": "Send/Data vs Channel",
+      "intro": [
+        "TURN 有两种转发方式：Send/Data 指示用 STUN 报文封装数据（每包带 20+ 字节头，开销大）；ChannelBind 把对端地址绑定到一个 16 位通道号，之后用 4 字节通道头发包，大幅降低开销。"
+      ],
+      "callout": {
+        "title": "ChannelBind 节省带宽",
+        "text": "媒体流（RTP）包很小，用 Send/Data 封装的头部开销占比很高。ChannelBind 把每包开销降到 4 字节，对语音等小包场景尤其重要。"
+      }
+    },
+    {
+      "id": "cost",
+      "num": "05",
+      "title": "代价与权衡",
+      "en": "Cost Trade-off",
+      "intro": [
+        "TURN 的可靠性有代价：所有流量走服务器，占用带宽资源（运营商按流量计费），且路径变长增加延迟。因此 ICE 严格按优先级选择——直连优先，TURN 兜底。生产环境常限制 TURN 使用比例以控制成本。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "直连",
+          "TURN 中继"
+        ],
+        "rows": [
+          [
+            "延迟",
+            "低",
+            "较高"
+          ],
+          [
+            "服务器带宽",
+            "不占用",
+            "占用"
+          ],
+          [
+            "成功率",
+            "受 NAT 限制",
+            "几乎 100%"
+          ],
+          [
+            "ICE 优先级",
+            "优先",
+            "最后"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "TURN 基于 STUN 报文格式，可用 UDP/TCP/TLS 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · TURN",
+          "names": "STUN 格式报文 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "UDP/TCP 3478 · TLS 5349"
+        },
+        {
+          "label": "用途",
+          "names": "承载 RTP/数据报中继"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "STUN",
+      "label": "STUN · 地址发现",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "WebRTC",
+      "label": "WebRTC · 使用场景",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ICE",
+      "label": "ICE · 框架",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 被中继的媒体",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 5766 · RFC 6062 (TCP 中继)"
+}

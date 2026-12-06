@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP · 封装安全载荷 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / ESP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Encapsulating Security Payload · RFC 4303</div>
+      <h1>ESP <span>封装安全载荷</span></h1>
+      <p class="hero-tagline">IPsec 的加密主力。把数据装进加密信封，同时提供机密性、完整性与防重放。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IPsec</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4303</dd></div><div class="fact-row"><dt>发布</dt><dd>2005 年</dd></div><div class="fact-row"><dt>承载</dt><dd>IP 协议号 50</dd></div><div class="fact-row"><dt>服务</dt><dd>加密 · 认证 · 防重放</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ESP 是 IPsec 中真正负责数据保护的协议。它把上层数据（或整个 IP 包）加密后封装，附加序列号防重放，并用 HMAC 校验完整性。与只做认证的 AH 不同，ESP 提供<strong>机密性</strong>——这是绝大多数 VPN 场景的核心需求。</p><p>ESP 有传输模式和隧道模式两种：传输模式只加密传输层载荷，IP 头保持明文，适合主机到主机；隧道模式把整个原始 IP 包加密后套上新的 IP 头，适合网关到网关的站点互联。</p></div><div class="callout"><b>SPI 定位安全关联：</b>ESP 头里的 SPI（安全参数索引）与目的 IP、安全协议一起唯一确定一条 SA（Security Association）。接收方靠 SPI 查到对应的加密算法、密钥与序列号窗口，才能正确解密验证。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ESP 报文格式</h2><span class="section-en">ESP Packet Format</span></div>
+    <div class="prose"><p>ESP 由固定头部（SPI + 序列号）、加密载荷和尾部认证数据组成。密文部分覆盖载荷与尾部，认证覆盖从头到尾。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ESP PACKET</div>
+          <div class="diagram-sub">IP 协议号 50 · 传输 / 隧道模式</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="spi" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="SPI">SPI</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Sequence Number">Sequence Number</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(15,1fr)"><div class="bit" data-field="pad" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#2f7d5b"><span class="fname" title="Padding">Padding</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="padlen" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#2f7d5b"><span class="fname" title="Pad Length">Pad Length</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="next" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="Next Header">Next Header</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="icv" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Authentication Data">Authentication Data</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>安全参数索引</span><span style="--c:#25808e"><i></i>防重放序列号</span><span style="--c:#74569c"><i></i>加密载荷</span><span style="--c:#a57322"><i></i>下一头部</span><span style="--c:#2f7d5b"><i></i>填充</span><span style="--c:#8396a9"><i></i>完整性校验值</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "spi",
+      "name": "SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "ESP 头",
+      "color": "#1f639e",
+      "desc": "目的 IP + 安全协议（ESP=50）+ SPI 三元组唯一标识一条 SA。接收方据此找到解密所需的密钥与算法。",
+      "points": [
+        "32 bit · 定位 SA",
+        "唯一标识安全关联"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence Number",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "ESP 头",
+      "color": "#25808e",
+      "desc": "发送方递增的计数器，从 1 开始。接收方维护滑动窗口检测重放攻击：窗口内的包按序列号查重，重复包丢弃。",
+      "points": [
+        "递增计数 · 防重放",
+        "滑动窗口检测重放"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Encrypted Payload",
+      "zh": "加密载荷",
+      "bits": "变长",
+      "group": "密文",
+      "color": "#74569c",
+      "desc": "被加密的上层数据。传输模式下是 TCP/UDP 段，隧道模式下是完整 IP 包。加密算法常用 AES-GCM、AES-CBC、ChaCha20。",
+      "points": [
+        "传输模式=传输段 · 隧道模式=整包",
+        "机密性核心"
+      ]
+    },
+    {
+      "key": "pad",
+      "name": "Padding",
+      "zh": "填充",
+      "bits": "变长",
+      "group": "ESP 尾",
+      "color": "#2f7d5b",
+      "desc": "填充字节让密文长度满足分组密码的块对齐要求（如 AES 的 16 字节），也可隐藏真实载荷长度提供流量分析防护。",
+      "points": [
+        "满足块对齐",
+        "可混淆真实长度"
+      ]
+    },
+    {
+      "key": "padlen",
+      "name": "Pad Length",
+      "zh": "填充长度",
+      "bits": "8 bit",
+      "group": "ESP 尾",
+      "color": "#2f7d5b",
+      "desc": "指示填充字节数，接收方据此去除填充。",
+      "points": [
+        "0–255 字节",
+        "解密后去除填充"
+      ]
+    },
+    {
+      "key": "next",
+      "name": "Next Header",
+      "zh": "下一头部",
+      "bits": "8 bit",
+      "group": "ESP 尾",
+      "color": "#a57322",
+      "desc": "指明被封装的协议类型：传输模式下是 TCP(6)/UDP(17)，隧道模式下是 IPv4(4)/IPv6(41)。",
+      "points": [
+        "TCP/UDP/IPv4/IPv6",
+        "加密但不在明文头里"
+      ]
+    },
+    {
+      "key": "icv",
+      "name": "Authentication Data",
+      "zh": "认证数据",
+      "bits": "变长",
+      "group": "认证尾",
+      "color": "#8396a9",
+      "desc": "HMAC 校验值（ICV），覆盖从 SPI 到 ESP 尾的整个报文。验证数据未被篡改。GCM 等 AEAD 模式下认证与加密一体完成。",
+      "points": [
+        "HMAC / AEAD 标签",
+        "覆盖整个 ESP 报文"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="mode">
+      <div class="section-head"><span class="section-num">03</span><h2>传输模式与隧道模式</h2><span class="section-en">Transport vs Tunnel</span></div><div class="prose"><p>传输模式把 ESP 插在 IP 头与传输层之间，只加密 TCP/UDP 载荷，IP 头明文可见——适合主机间通信。隧道模式把整个原始 IP 包加密后作为载荷，外加新的 IP 头——适合安全网关间建立加密隧道。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>传输模式</th><th>隧道模式</th></tr></thead><tbody><tr><td>加密范围</td><td>仅传输层载荷</td><td>整个原始 IP 包</td></tr><tr><td>IP 头</td><td>原头明文</td><td>新增外层 IP 头</td></tr><tr><td>典型场景</td><td>主机到主机</td><td>网关到网关（站点互联）</td></tr><tr><td>开销</td><td>较小</td><td>较大（多一层 IP 头）</td></tr></tbody></table></section>
+  <section class="section" id="sa">
+      <div class="section-head"><span class="section-num">04</span><h2>安全关联 SA</h2><span class="section-en">Security Association</span></div><div class="prose"><p>SA 是 IPsec 的单向安全"连接"，规定加密算法、密钥、认证算法、序列号与生存期。一条双向通信需要两条 SA。SA 由 IKE 自动协商建立，也可手工配置。SPI 是 SA 在接收方的索引。</p></div><div class="callout"><b>SA 是单向的：</b>A→B 和 B→A 各有独立的 SA，各自的 SPI、密钥与序列号。IKE 协商时一次性建立一对 SA（称为 SA 束），分别保护两个方向的数据流。</div></section>
+  <section class="section" id="replay">
+      <div class="section-head"><span class="section-num">05</span><h2>防重放与 AEAD</h2><span class="section-en">Anti-replay &amp; AEAD</span></div><div class="prose"><p>序列号配合滑动窗口防重放：接收方维护一个窗口，窗口内已收到的序列号记录在 bitmap 中，重复的直接丢弃，超窗的按策略处理。现代 ESP 多用 AES-GCM 等 AEAD 模式，把加密和认证合并，效率更高且避免"先解密后认证"的安全隐患。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>作用</th></tr></thead><tbody><tr><td>序列号 + 滑动窗口</td><td>检测并重放</td></tr><tr><td>HMAC</td><td>独立完整性校验</td></tr><tr><td>AEAD（GCM/ChaCha20）</td><td>加密认证一体</td></tr><tr><td>生命期（时间/字节数）</td><td>触发 SA 重协商</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>ESP 直接封装在 IP 中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · ESP</span><span class="snames">ESP 头 + 密文 ← 当前协议 · IP 50</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4/IPv6 · 外层 IP 头</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · 承载</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPsec"><span class="rdot"></span>IPsec · 协议族</a><a class="rel-chip" style="--c:#25808e" href="../#p=AH"><span class="rdot"></span>AH · 仅认证组件</a><a class="rel-chip" style="--c:#74569c" href="../#p=IKEv2"><span class="rdot"></span>IKEv2 · 密钥协商</a><a class="rel-chip" style="--c:#a57322" href="../#p=WireGuard"><span class="rdot"></span>WireGuard · 现代 VPN</a><a class="rel-chip" style="--c:#2f7d5b" href="../#p=TLS"><span class="rdot"></span>TLS · 传输层加密对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4303 · RFC 8221 (算法)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

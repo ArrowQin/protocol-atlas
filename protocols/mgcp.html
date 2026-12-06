@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MGCP · 媒体网关控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 7 / MGCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Media Gateway Control Protocol · RFC 2705</div>
+      <h1>MGCP <span>媒体网关控制协议</span></h1>
+      <p class="hero-tagline">用瘦客户端模型让呼叫控制与媒体处理分离，媒体网关只做转换，智能集中在呼叫代理上。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 网关控制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 2705</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP 2427</dd></div><div class="fact-row"><dt>报文</dt><dd>文本命令 + 响应码</dd></div><div class="fact-row"><dt>模型</dt><dd>端点 + 连接</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>MGCP 是 IETF 的媒体网关控制协议，采用“瘦网关、胖控制器”的架构：媒体网关（MG）只负责媒体格式的转换与传送，所有呼叫控制逻辑由外部的呼叫代理（CA / MGC）集中处理。</p><p>协议用文本报文：呼叫代理向网关发送命令（如 CRCX 创建连接、MDCX 修改连接、DLCX 删除连接），网关执行后用响应码确认。它用端点（Endpoint）标识物理或逻辑端口，用连接（Connection）把端点关联起来。</p></div><div class="callout"><b>为什么从 SIP 页拆出：</b>MGCP 是控制器—网关之间的主从协议，报文是命令—响应文本；SIP 是对等的用户信令协议，报文是对话式请求—响应。两者在 VoIP 架构中处于不同接口（呼叫控制层 vs 用户接入层），协议角色与格式都不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MGCP 命令报文</h2><span class="section-en">MGCP Command</span></div>
+    <div class="prose"><p>MGCP 报文由命令行与参数行组成，命令指定端点与事务 ID，参数携带连接与媒体信息。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MGCP COMMAND · VERB / ENDPOINT / TXID / PARAMS</div>
+          <div class="diagram-sub">命令 · 端点 · 事务号 · 参数</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="verb" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Verb">Verb</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="endpoint" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Endpoint Name">Endpoint Name</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="txid" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits" title="整数">整数</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="param1" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Parameter Name">Parameter Name</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="param2" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#a57322"><span class="fname" title="Parameter Value">Parameter Value</span><span class="fbits" title="文本">文本</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>命令动词</span><span style="--c:#25808e"><i></i>端点</span><span style="--c:#74569c"><i></i>事务 ID</span><span style="--c:#a57322"><i></i>参数</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "verb",
+      "name": "Verb",
+      "zh": "命令动词",
+      "bits": "文本",
+      "group": "命令行",
+      "color": "#1f639e",
+      "desc": "命令动词：EPCF 端点配置、CRCX 创建连接、MDCX 修改连接、DLCX 删除连接、RQNT 请求通知、NTFY 通知、AUEP 审计端点。",
+      "points": [
+        "CRCX / MDCX / DLCX",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "endpoint",
+      "name": "Endpoint Name",
+      "zh": "端点名",
+      "bits": "文本",
+      "group": "命令行",
+      "color": "#25808e",
+      "desc": "目标端点名称，如 aaln/1@gw.example.com，标识网关上的物理或逻辑端口。",
+      "points": [
+        "端点@网关",
+        "操作对象"
+      ]
+    },
+    {
+      "key": "txid",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "整数",
+      "group": "命令行",
+      "color": "#74569c",
+      "desc": "事务 ID，命令与响应使用相同 ID 配对，并用于检测重复。",
+      "points": [
+        "整数",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "param1",
+      "name": "Parameter Name",
+      "zh": "参数名",
+      "bits": "文本",
+      "group": "参数行",
+      "color": "#a57322",
+      "desc": "参数名，如 C: 连接 ID、M: 媒体描述、R:  ringing 信号、L: 本地连接选项。",
+      "points": [
+        "C / M / R / L",
+        "参数类型"
+      ]
+    },
+    {
+      "key": "param2",
+      "name": "Parameter Value",
+      "zh": "参数值",
+      "bits": "文本",
+      "group": "参数行",
+      "color": "#a57322",
+      "desc": "参数对应的值，例如 SDP 格式的媒体描述或信号列表。",
+      "points": [
+        "文本 / SDP",
+        "参数内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>瘦网关架构</h2><span class="section-en">Thin Gateway</span></div><div class="prose"><p>MGCP 把智能从网关移到控制器，网关只做媒体处理。</p></div><table class="addr-table"><thead><tr><th>组件</th><th>名称</th><th>职责</th></tr></thead><tbody><tr><td>MG</td><td>媒体网关</td><td>终结媒体流、做编解码与 PSTN 接口</td></tr><tr><td>MGC / CA</td><td>媒体网关控制器 / 呼叫代理</td><td>集中处理呼叫控制逻辑</td></tr><tr><td>Endpoint</td><td>端点</td><td>网关上的物理/逻辑媒体端口</td></tr><tr><td>Connection</td><td>连接</td><td>两个端点之间的媒体通道</td></tr></tbody></table></section>
+  <section class="section" id="verbs">
+      <div class="section-head"><span class="section-num">04</span><h2>常用命令</h2><span class="section-en">Commands</span></div><div class="prose"><p>MGCP 用少量命令完成连接生命周期管理。</p></div><table class="addr-table"><thead><tr><th>命令</th><th>含义</th></tr></thead><tbody><tr><td>CRCX</td><td>创建连接并分配连接 ID</td></tr><tr><td>MDCX</td><td>修改已建立连接的参数</td></tr><tr><td>DLCX</td><td>删除连接，释放资源</td></tr><tr><td>RQNT</td><td>请求网关监测事件并通知</td></tr><tr><td>NTFY</td><td>网关上报检测到的事件</td></tr><tr><td>AUEP / AUCX</td><td>审计端点/连接状态</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 H.248 / SIP 的关系</h2><span class="section-en">Comparison</span></div><div class="prose"><p>MGCP 与 H.248 同为网关控制协议，SIP 则是用户信令。</p></div><div class="callout"><b>MGCP 与 H.248 的演进：</b>H.248/Megaco 是 IETF 与 ITU-T 在 MGCP 基础上联合开发的后继协议，模型更通用（用 Context / Termination 取代 Endpoint / Connection），支持文本和二进制两种编码，能力更强。</div><table class="addr-table"><thead><tr><th>维度</th><th>MGCP</th><th>H.248</th><th>SIP</th></tr></thead><tbody><tr><td>定位</td><td>网关控制</td><td>网关控制（更通用）</td><td>用户信令</td></tr><tr><td>模型</td><td>端点 / 连接</td><td>上下文 / 终止点</td><td>对话 / 事务</td></tr><tr><td>编码</td><td>文本</td><td>文本 / ASN.1</td><td>文本</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=H.248"><span class="rdot"></span>H.248 · 后继网关控制协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=H.323"><span class="rdot"></span>H.323 · 另一套 VoIP 体系</a><a class="rel-chip" style="--c:#74569c" href="../#p=SIP"><span class="rdot"></span>SIP · 用户信令</a><a class="rel-chip" style="--c:#a57322" href="../#p=SDP"><span class="rdot"></span>SDP · 媒体描述</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 2705 · RFC 2805</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

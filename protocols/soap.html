@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOAP · 简单对象访问协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / SOAP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Simple Object Access Protocol · W3C</div>
+      <h1>SOAP <span>简单对象访问协议</span></h1>
+      <p class="hero-tagline">以 XML 封装消息的 Web Service 协议，用严格的 Envelope 结构实现跨平台的服务调用。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · Web Service</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>W3C SOAP 1.2</dd></div><div class="fact-row"><dt>编码</dt><dd>XML</dd></div><div class="fact-row"><dt>承载</dt><dd>HTTP / SMTP</dd></div><div class="fact-row"><dt>描述</dt><dd>WSDL</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SOAP 是基于 XML 的消息交换协议，用于 Web Service 中结构化的服务调用。一条 SOAP 消息是一个 XML 文档：根元素 Envelope 包含可选的 Header 与必需的 Body，Body 里放调用参数或返回结果。</p><p>SOAP 与传输无关，最常绑定 HTTP（SOAP over HTTP），也可用 SMTP 等。配合 WSDL 描述服务接口、WS-Security 提供消息级安全，SOAP 曾是企业级系统集成的主流，如今多被 REST/gRPC 取代，但在金融、电信等遗留系统中仍广泛使用。</p></div><div class="callout"><b>为什么从 HTTP 页拆出：</b>SOAP 定义了独立的 XML 消息结构（Envelope/Header/Body/Fault）、编码规则与错误处理，HTTP 只是其传输绑定之一。与已拆出的 gRPC、GraphQL、WebSocket 一致，SOAP 作为独立的应用层协议应单独成页。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SOAP 消息结构</h2><span class="section-en">SOAP Envelope</span></div>
+    <div class="prose"><p>SOAP 消息以 Envelope 为根，内含可选的 Header 与必需的 Body；出错时 Body 中是 Fault 元素。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SOAP ENVELOPE · HEADER (OPT) + BODY + FAULT (ON ERROR)</div>
+          <div class="diagram-sub">信封 · 头部 · 主体 · 错误</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="envelope" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Envelope">Envelope</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="header" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Header (可选)">Header (可选)</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Body">Body</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="transport" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#2f7d5b"><span class="fname" title="HTTP">HTTP</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="fault" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Fault (出错时)">Fault (出错时)</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="attachment" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Attachment (可选)">Attachment (可选)</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>信封</span><span style="--c:#25808e"><i></i>头部</span><span style="--c:#74569c"><i></i>主体</span><span style="--c:#a57322"><i></i>错误</span><span style="--c:#2f7d5b"><i></i>传输</span><span style="--c:#8396a9"><i></i>附件</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "envelope",
+      "name": "Envelope",
+      "zh": "信封",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "SOAP 消息的根元素，声明 SOAP 命名空间，包裹整条消息。",
+      "points": [
+        "根元素",
+        "消息边界"
+      ]
+    },
+    {
+      "key": "header",
+      "name": "Header",
+      "zh": "头部",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#25808e",
+      "desc": "可选，携带认证、事务、路由等控制信息，由中间节点按需处理。",
+      "points": [
+        "可选",
+        "控制信息"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Body",
+      "zh": "主体",
+      "bits": "8 bit",
+      "group": "结构",
+      "color": "#74569c",
+      "desc": "必需，包含实际调用的方法与参数（请求），或返回值（响应）。",
+      "points": [
+        "必需",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "transport",
+      "name": "HTTP",
+      "zh": "传输绑定",
+      "bits": "8 bit",
+      "group": "传输",
+      "color": "#2f7d5b",
+      "desc": "SOAP 常绑定 HTTP POST，Content-Type 为 application/soap+xml。",
+      "points": [
+        "HTTP POST",
+        "承载方式"
+      ]
+    },
+    {
+      "key": "fault",
+      "name": "Fault",
+      "zh": "错误",
+      "bits": "16 bit",
+      "group": "错误",
+      "color": "#a57322",
+      "desc": "出错时 Body 内放 Fault 元素，含 faultcode、faultstring 与 detail。",
+      "points": [
+        "faultcode",
+        "错误描述"
+      ]
+    },
+    {
+      "key": "attachment",
+      "name": "Attachment",
+      "zh": "附件",
+      "bits": "16 bit",
+      "group": "扩展",
+      "color": "#8396a9",
+      "desc": "通过 MTOM 等机制携带二进制附件，避免把大数据内联进 XML。",
+      "points": [
+        "MTOM",
+        "二进制扩展"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="struct">
+      <div class="section-head"><span class="section-num">03</span><h2>消息组成</h2><span class="section-en">Message Structure</span></div><div class="prose"><p>SOAP 消息的所有元素都放在 SOAP 命名空间下，结构严格。</p></div><table class="addr-table"><thead><tr><th>元素</th><th>必需</th><th>作用</th></tr></thead><tbody><tr><td>Envelope</td><td>是</td><td>根元素，标识 SOAP 消息</td></tr><tr><td>Header</td><td>否</td><td>可插拔的控制与上下文信息</td></tr><tr><td>Body</td><td>是</td><td>调用/响应的实际内容</td></tr><tr><td>Fault</td><td>条件</td><td>Body 内的错误描述</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">04</span><h2>Web Service 协议栈</h2><span class="section-en">WS Stack</span></div><div class="prose"><p>SOAP 与 WSDL、UDDI 共同构成传统 Web Service 体系。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">服务发现</span><span class="snames">UDDI</span></div><div class="stack-layer"><span class="slabel">接口描述</span><span class="snames">WSDL · 定义操作与消息</span></div><div class="stack-layer is-focus"><span class="slabel">消息</span><span class="snames">SOAP · XML Envelope</span></div><div class="stack-layer"><span class="slabel">安全</span><span class="snames">WS-Security · 消息级签名加密</span></div><div class="stack-layer"><span class="slabel">传输</span><span class="snames">HTTP / SMTP</span></div></div></section>
+  <section class="section" id="fault">
+      <div class="section-head"><span class="section-num">05</span><h2>错误处理</h2><span class="section-en">Fault</span></div><div class="prose"><p>SOAP 用 Fault 元素统一表达调用错误。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>faultcode</td><td>错误类别</td><td>Client / Server / VersionMismatch</td></tr><tr><td>faultstring</td><td>可读描述</td><td>Invalid argument</td></tr><tr><td>detail</td><td>应用细节</td><td>具体错误信息</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 REST 的对比</h2><span class="section-en">vs REST</span></div><div class="prose"><p>SOAP 严格契约化，REST 更轻量灵活。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>SOAP</th><th>REST</th></tr></thead><tbody><tr><td>消息格式</td><td>XML Envelope 强制</td><td>JSON/XML 任选</td></tr><tr><td>契约</td><td>WSDL 强契约</td><td>OpenAPI 可选</td></tr><tr><td>传输</td><td>HTTP/SMTP 等</td><td>主要 HTTP</td></tr><tr><td>消息级安全</td><td>WS-Security</td><td>依赖 TLS</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=HTTP"><span class="rdot"></span>HTTP · 常用传输</a><a class="rel-chip" style="--c:#25808e" href="../#p=ASN.1"><span class="rdot"></span>ASN.1 · 结构化编码对照</a><a class="rel-chip" style="--c:#74569c" href="../#p=gRPC"><span class="rdot"></span>gRPC · 现代 RPC</a><a class="rel-chip" style="--c:#a57322" href="../#p=GraphQL"><span class="rdot"></span>GraphQL · 现代 API 查询</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：W3C SOAP 1.2 · WS-Security · WSDL 2.0</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

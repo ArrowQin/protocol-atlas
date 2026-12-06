@@ -1,0 +1,377 @@
+{
+  "file": "dccp.html",
+  "abbr": "DCCP",
+  "titleCn": "数据报拥塞控制协议",
+  "eyebrow": "Datagram Congestion Control Protocol · RFC 4340",
+  "crumb": "TCP/IP SUITE / LAYER 4 / DCCP",
+  "tagline": "在 UDP 的报文语义上加上 TCP 式的拥塞控制，为实时应用提供「可靠建连、不可靠传输」的中间道路。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 4 层"
+    ],
+    [
+      "标准",
+      "RFC 4340"
+    ],
+    [
+      "传输",
+      "UDP 风格数据报"
+    ],
+    [
+      "拥塞控制",
+      "TFRC / CCID"
+    ],
+    [
+      "连接",
+      "面向连接但不可靠"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "DCCP 填补了 TCP 与 UDP 之间的空白：它像 TCP 一样建立连接、做拥塞控制，但像 UDP 一样不保证可靠交付与顺序。这对实时媒体很理想——重传旧视频帧没有意义，但必须对新流量做拥塞控制以免压垮网络。",
+      "DCCP 的拥塞控制是可插拔的，通过 CCID（Congestion Control ID）选择算法。默认 CCID-2 使用 TFRC（TCP-Friendly Rate Control），速率波动比 TCP 平缓，更适合流媒体。"
+    ],
+    "callout": {
+      "title": "为什么不用 UDP 自己实现",
+      "text": "UDP 没有拥塞控制，大量使用会不公平地挤占 TCP 流量。DCCP 把拥塞控制做进传输层，应用既保留数据报语义，又不会对网络造成破坏性负载。"
+    }
+  },
+  "format": {
+    "title": "DCCP 通用头",
+    "en": "DCCP Generic Header",
+    "intro": [
+      "DCCP 所有包以 16 字节通用头开始。短头部用于数据包的快速路径，长头部另含序列号与 ACK 号。"
+    ],
+    "diagramTitle": "DCCP GENERIC HEADER · 16 OCTETS",
+    "diagramSub": "Src Port · Dst Port · Data Offset · CCVal · CsCov · Checksum",
+    "maxBits": 64,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "端口"
+      },
+      {
+        "color": "#25808e",
+        "label": "数据偏移"
+      },
+      {
+        "color": "#74569c",
+        "label": "CCVal"
+      },
+      {
+        "color": "#a57322",
+        "label": "校验和覆盖"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "校验和"
+      },
+      {
+        "color": "#8396a9",
+        "label": "选项与负载"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "sport",
+          "name": "Src Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dport",
+          "name": "Dst Port",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dataoff",
+          "name": "Data Offset",
+          "bits": "8 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "ccval",
+          "name": "CCVal",
+          "bits": "4 bit",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "cscov",
+          "name": "CsCov",
+          "bits": "4 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "cksum",
+          "name": "Checksum",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "opts",
+          "name": "Options",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "sport",
+      "name": "Src Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "发送方端口号，与目的端口一起标识连接。",
+      "points": [
+        "16 bit",
+        "与 TCP/UDP 端口语义一致"
+      ]
+    },
+    {
+      "key": "dport",
+      "name": "Dst Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "目的端口号，16 位，标识接收端上运行的应用服务。与源端口共同构成 DCCP 连接的四元组，用于区分同一主机上的不同会话。",
+      "points": [
+        "16 bit",
+        "标识服务"
+      ]
+    },
+    {
+      "key": "dataoff",
+      "name": "Data Offset",
+      "zh": "数据偏移",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#25808e",
+      "desc": "以 4 字节为单位的 DCCP 头长度（含通用头、附加头与选项）。接收端据此定位 Payload。",
+      "points": [
+        "单位：32 bit 字",
+        "决定 Payload 起点"
+      ]
+    },
+    {
+      "key": "ccval",
+      "name": "CCVal",
+      "zh": "拥塞控制值",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#74569c",
+      "desc": "向拥塞控制算法传递的提示信息，具体含义由 CCID 定义。",
+      "points": [
+        "4 bit · CCID 相关",
+        "辅助拥塞控制"
+      ]
+    },
+    {
+      "key": "cscov",
+      "name": "CsCov",
+      "zh": "校验和覆盖",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#a57322",
+      "desc": "指示校验和覆盖的范围：0=覆盖整个包，1–15=只覆盖前若干字节。部分覆盖用于提高性能。",
+      "points": [
+        "0 表示全包覆盖",
+        "可裁剪校验范围"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#2f7d5b",
+      "desc": "覆盖伪首部与 DCCP 包的校验和，算法与 UDP 相同（可选为 0 表示未计算）。",
+      "points": [
+        "16 bit · 可关闭",
+        "检测传输错误"
+      ]
+    },
+    {
+      "key": "opts",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "变长",
+      "group": "通用头",
+      "color": "#8396a9",
+      "desc": "DCCP 选项区，用于协商特性（Feature Negotiation）、时间戳、ACK 等。选项以 TLV 格式编码。",
+      "points": [
+        "TLV 编码",
+        "承载连接控制信息"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "ccid",
+      "num": "03",
+      "title": "拥塞控制 ID",
+      "en": "CCID",
+      "intro": [
+        "DCCP 把拥塞控制算法抽象成 CCID，连接建立时双方协商使用哪种。"
+      ],
+      "table": {
+        "head": [
+          "CCID",
+          "算法",
+          "特点"
+        ],
+        "rows": [
+          [
+            "2",
+            "TFRC",
+            "TCP 友好速率控制，波动平缓"
+          ],
+          [
+            "3",
+            "TCP-Reno",
+            "类似 TCP 的 AIMD 行为"
+          ],
+          [
+            "4",
+            "TFRC-SP",
+            "小包场景优化（ VoIP 适用）"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "packet",
+      "num": "04",
+      "title": "包类型",
+      "en": "Packet Types",
+      "intro": [
+        "DCCP 用不同的包类型完成连接建立、数据传输与关闭。"
+      ],
+      "callout": {
+        "title": "数据包不重传",
+        "text": "DCCP 的数据包丢了就是丢了，协议不会重传。它只在 ACK 中反馈收到的包号，让发送端知道丢包情况以调整速率——这正是实时应用需要的语义。"
+      },
+      "table": {
+        "head": [
+          "类型",
+          "名称",
+          "作用"
+        ],
+        "rows": [
+          [
+            "REQUEST",
+            "连接请求",
+            "发起方协商 CCID 与特性"
+          ],
+          [
+            "RESPONSE",
+            "连接响应",
+            "接收方确认参数"
+          ],
+          [
+            "DATA",
+            "数据",
+            "承载上层数据报，不保证送达"
+          ],
+          [
+            "ACK",
+            "确认",
+            "反馈收到的包号与丢包信息"
+          ],
+          [
+            "CLOSE",
+            "关闭",
+            "正常终止连接"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 TCP/UDP 对比",
+      "en": "TCP vs UDP vs DCCP",
+      "intro": [
+        "DCCP 的定位是「有拥塞控制的数据报」，理解它与两端的差异有助于选型。"
+      ],
+      "table": {
+        "head": [
+          "特性",
+          "TCP",
+          "UDP",
+          "DCCP"
+        ],
+        "rows": [
+          [
+            "可靠交付",
+            "是",
+            "否",
+            "否"
+          ],
+          [
+            "拥塞控制",
+            "是",
+            "否",
+            "是"
+          ],
+          [
+            "连接建立",
+            "是",
+            "否",
+            "是"
+          ],
+          [
+            "保序",
+            "是",
+            "否",
+            "否"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "TCP",
+      "label": "TCP · 可靠传输端",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 数据报端",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SCTP",
+      "label": "SCTP · 另一中间方案",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 典型应用场景",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 4340 · RFC 4342 (TFRC CCID)"
+}

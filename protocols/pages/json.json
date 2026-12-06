@@ -1,0 +1,387 @@
+{
+  "file": "json.html",
+  "abbr": "JSON",
+  "titleCn": "对象简谱",
+  "eyebrow": "JavaScript Object Notation · RFC 8259",
+  "crumb": "IoT / LAYER 6 / JSON",
+  "tagline": "人类可读、机器可解析的轻量数据交换格式，是 Web API 与配置文件的事实标准。",
+  "facts": [
+    [
+      "协议族",
+      "IoT / 数据表示"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层（表示）"
+    ],
+    [
+      "标准",
+      "RFC 8259"
+    ],
+    [
+      "数据类型",
+      "对象 / 数组 / 字符串 / 数字 / 布尔 / null"
+    ],
+    [
+      "编码",
+      "UTF-8"
+    ],
+    [
+      "特点",
+      "文本、自描述、语言无关"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "JSON 是一种轻量级的数据交换格式，源自 JavaScript 对象字面量，但已成为与语言无关的独立标准（RFC 8259）。它用键值对对象与有序数组表达结构化数据，语法简洁、可读性好。",
+      "JSON 只有六种基本类型：对象、数组、字符串、数字、布尔值与 null。它比 XML 更紧凑、解析更快，因此成为 Web API、配置文件与消息 payload 的主流选择。"
+    ],
+    "callout": {
+      "title": "为什么从 CBOR 页拆出",
+      "text": "CBOR 是紧凑的二进制序列化格式，JSON 是文本数据格式，二者编码方式、语法规则、适用场景完全不同——只是目标相近（都是数据交换）。文本与二进制是两条路线，JSON 不应作为 CBOR 的别名。"
+    }
+  },
+  "format": {
+    "title": "JSON 值类型结构",
+    "en": "JSON Value Types",
+    "intro": [
+      "一个 JSON 文档就是一个值，值可以是对象、数组或六种基本类型之一；对象与数组可嵌套。"
+    ],
+    "diagramTitle": "JSON VALUE · OBJECT / ARRAY / STRING / NUMBER / BOOL / NULL",
+    "diagramSub": "对象 · 数组 · 字符串 · 数字 · 布尔 · 空值",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "结构类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "标量类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "键"
+      },
+      {
+        "color": "#a57322",
+        "label": "值"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "object",
+          "name": "Object {}",
+          "bits": "结构",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "array",
+          "name": "Array []",
+          "bits": "结构",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "string",
+          "name": "String \"\"",
+          "bits": "标量",
+          "span": 12,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "number",
+          "name": "Number",
+          "bits": "标量",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "bool",
+          "name": "true/false",
+          "bits": "标量",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "null",
+          "name": "null",
+          "bits": "标量",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "key",
+          "name": "Key",
+          "bits": "文本",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "object",
+      "name": "Object",
+      "zh": "对象",
+      "bits": "结构",
+      "group": "容器",
+      "color": "#1f639e",
+      "desc": "无序的键值对集合，用花括号 {} 包裹；键为字符串，值可为任意 JSON 类型。",
+      "points": [
+        "{\"k\": v}",
+        "键值对容器"
+      ]
+    },
+    {
+      "key": "array",
+      "name": "Array",
+      "zh": "数组",
+      "bits": "结构",
+      "group": "容器",
+      "color": "#1f639e",
+      "desc": "有序的值序列，用方括号 [] 包裹，元素可为任意类型。",
+      "points": [
+        "[v1, v2]",
+        "有序序列"
+      ]
+    },
+    {
+      "key": "string",
+      "name": "String",
+      "zh": "字符串",
+      "bits": "标量",
+      "group": "值类型",
+      "color": "#25808e",
+      "desc": "双引号包裹的 Unicode 字符序列，支持转义（\\n、\\uXXXX 等）。",
+      "points": [
+        "\"text\"",
+        "文本值"
+      ]
+    },
+    {
+      "key": "number",
+      "name": "Number",
+      "zh": "数字",
+      "bits": "标量",
+      "group": "值类型",
+      "color": "#25808e",
+      "desc": "十进制数字，可含小数与指数，遵循 IEEE 754 双精度范围。",
+      "points": [
+        "12.5e3",
+        "数值"
+      ]
+    },
+    {
+      "key": "bool",
+      "name": "Boolean",
+      "zh": "布尔值",
+      "bits": "标量",
+      "group": "值类型",
+      "color": "#25808e",
+      "desc": "只有 true 与 false 两个值。",
+      "points": [
+        "true / false",
+        "真假"
+      ]
+    },
+    {
+      "key": "null",
+      "name": "Null",
+      "zh": "空值",
+      "bits": "标量",
+      "group": "值类型",
+      "color": "#25808e",
+      "desc": "表示空或无值，与 undefined 不同，是合法的值类型。",
+      "points": [
+        "null",
+        "空值"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "Key",
+      "zh": "键",
+      "bits": "文本",
+      "group": "容器",
+      "color": "#74569c",
+      "desc": "对象的键必须是字符串，用双引号包裹。",
+      "points": [
+        "\"key\"",
+        "必须为字符串"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "types",
+      "num": "03",
+      "title": "数据类型",
+      "en": "Data Types",
+      "intro": [
+        "JSON 的类型系统刻意保持最小，便于跨语言映射。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "表示",
+          "说明"
+        ],
+        "rows": [
+          [
+            "对象",
+            "{...}",
+            "键值对集合"
+          ],
+          [
+            "数组",
+            "[...]",
+            "有序值列表"
+          ],
+          [
+            "字符串",
+            "\"...\"",
+            "Unicode 文本"
+          ],
+          [
+            "数字",
+            "12 / 1.2e3",
+            "双精度数值"
+          ],
+          [
+            "布尔",
+            "true / false",
+            "逻辑值"
+          ],
+          [
+            "null",
+            "null",
+            "空值"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "04",
+      "title": "与 XML / CBOR 对比",
+      "en": "vs XML & CBOR",
+      "intro": [
+        "JSON 在可读性与紧凑性之间取得平衡。"
+      ],
+      "callout": {
+        "title": "文本 vs 二进制",
+        "text": "JSON 是人类可读的文本，调试方便、生态最广，但体积与解析开销大于二进制格式。CBOR/MessagePack 用二进制编码更紧凑，适合带宽与算力受限的 IoT 场景。两者是按需求取舍的两条路线，不是版本关系。"
+      },
+      "table": {
+        "head": [
+          "维度",
+          "JSON",
+          "XML",
+          "CBOR"
+        ],
+        "rows": [
+          [
+            "形式",
+            "文本",
+            "文本",
+            "二进制"
+          ],
+          [
+            "可读性",
+            "好",
+            "一般",
+            "差"
+          ],
+          [
+            "体积",
+            "中等",
+            "大",
+            "小"
+          ],
+          [
+            "类型",
+            "6 种",
+            "需 Schema",
+            "丰富"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "use",
+      "num": "05",
+      "title": "典型应用",
+      "en": "Use Cases",
+      "intro": [
+        "JSON 几乎无处不在。"
+      ],
+      "table": {
+        "head": [
+          "场景",
+          "用法"
+        ],
+        "rows": [
+          [
+            "Web API",
+            "REST 请求/响应 payload"
+          ],
+          [
+            "配置",
+            "package.json、tsconfig.json"
+          ],
+          [
+            "NoSQL",
+            "MongoDB BSON 文档"
+          ],
+          [
+            "JWT",
+            "Claims 用 JSON 编码"
+          ],
+          [
+            "IoT",
+            "设备遥测（轻量场景）"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "CBOR",
+      "label": "CBOR · 二进制编码路线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · JSON 主要承载",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "MessagePack",
+      "label": "MessagePack · 同类二进制格式",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 另一种数据描述体系",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 8259 · ECMA-404"
+}

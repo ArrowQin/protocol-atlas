@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POP3 · 邮局协议第 3 版 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / POP3</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Post Office Protocol v3 · RFC 1935</div>
+      <h1>POP3 <span>邮局协议第 3 版</span></h1>
+      <p class="hero-tagline">把邮件从服务器拉取到本地客户端的简单协议，用三个状态阶段完成取信，设计追求极简。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 邮件</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1935</dd></div><div class="fact-row"><dt>端口</dt><dd>TCP 110 / 995(TLS)</dd></div><div class="fact-row"><dt>报文</dt><dd>命令行 + +OK/-ERR</dd></div><div class="fact-row"><dt>模式</dt><dd>下载并删除 / 保留</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>POP3 是邮件获取协议，让客户端从服务器把邮件取到本地。它基于 TCP，采用简单的请求—响应模型：客户端发命令，服务器用 +OK 或 -ERR 应答。</p><p>POP3 会话经历三个状态：授权（USER/PASS 登录）、事务（LIST/RETR/DELE 等操作邮件）、更新（QUIT 时提交删除）。它的设计目标是尽可能简单，因此不保存服务器端状态、不支持在服务器上管理文件夹。</p></div><div class="callout"><b>为什么从 SMTP 页拆出：</b>SMTP 负责“发送”邮件（推），POP3 负责“收取”邮件（拉），方向相反、报文体系完全不同。SMTP 用状态码 + 邮件信封，POP3 用命令 + +OK/-ERR。两者只是同属邮件生态，不是同一协议的不同模式。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>POP3 命令与响应</h2><span class="section-en">POP3 Command &amp; Response</span></div>
+    <div class="prose"><p>POP3 报文是单行文本命令与单行状态响应；RETR 等命令后可跟多行邮件内容。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">POP3 SESSION · COMMAND / ARG / STATUS / INFO</div>
+          <div class="diagram-sub">命令 · 参数 · 状态 · 响应信息</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Command">Command</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="arg" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Argument">Argument</span><span class="fbits" title="文本">文本</span></div><div class="bit" data-field="crlf" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="CRLF">CRLF</span><span class="fbits" title="2 B">2 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="+OK / -ERR">+OK / -ERR</span><span class="fbits" title="状态">状态</span></div><div class="bit" data-field="info" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#a57322"><span class="fname" title="Info / Data">Info / Data</span><span class="fbits" title="文本">文本</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>命令</span><span style="--c:#25808e"><i></i>参数</span><span style="--c:#74569c"><i></i>状态</span><span style="--c:#a57322"><i></i>信息</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "POP3 命令：USER、PASS、STAT、LIST、RETR、DELE、NOOP、RSET、QUIT、APOP、TOP、UIDL。",
+      "points": [
+        "RETR / DELE / QUIT",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "arg",
+      "name": "Argument",
+      "zh": "参数",
+      "bits": "文本",
+      "group": "命令",
+      "color": "#25808e",
+      "desc": "命令参数，如报文编号或用户名；部分命令无参数。",
+      "points": [
+        "报文号 / 用户名",
+        "可选参数"
+      ]
+    },
+    {
+      "key": "crlf",
+      "name": "CRLF",
+      "zh": "行结束",
+      "bits": "2 B",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "命令行以 CRLF（回车换行）结束。",
+      "points": [
+        "\\r\\n",
+        "行结束符"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "+OK / -ERR",
+      "zh": "状态指示",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#74569c",
+      "desc": "响应首字符：+OK 表示成功，-ERR 表示失败，其后可跟说明文本。",
+      "points": [
+        "+OK / -ERR",
+        "成功或失败"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Info / Data",
+      "zh": "响应信息",
+      "bits": "文本",
+      "group": "响应",
+      "color": "#a57322",
+      "desc": "状态后的说明信息；STAT/LIST 返回统计，RETR 后跟多行邮件内容，以单行句点结束。",
+      "points": [
+        "统计 / 邮件正文",
+        "响应内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="states">
+      <div class="section-head"><span class="section-num">03</span><h2>三个会话状态</h2><span class="section-en">Session States</span></div><div class="prose"><p>POP3 会话严格按授权—事务—更新三阶段推进。</p></div><table class="addr-table"><thead><tr><th>状态</th><th>可用命令</th><th>说明</th></tr></thead><tbody><tr><td>授权 AUTHORIZATION</td><td>USER / PASS / APOP / QUIT</td><td>验证用户身份</td></tr><tr><td>事务 TRANSACTION</td><td>STAT / LIST / RETR / DELE / NOOP / RSET / UIDL / TOP</td><td>查询与操作邮件</td></tr><tr><td>更新 UPDATE</td><td>QUIT</td><td>提交删除，结束会话</td></tr></tbody></table></section>
+  <section class="section" id="cmd">
+      <div class="section-head"><span class="section-num">04</span><h2>核心命令</h2><span class="section-en">Commands</span></div><div class="prose"><p>POP3 用少量命令完成取信。</p></div><table class="addr-table"><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td>USER / PASS</td><td>提交用户名与口令</td></tr><tr><td>STAT</td><td>查询邮件数量与总大小</td></tr><tr><td>LIST [n]</td><td>列出邮件或某封的大小</td></tr><tr><td>RETR n</td><td>取回第 n 封邮件全文</td></tr><tr><td>DELE n</td><td>标记第 n 封待删除</td></tr><tr><td>UIDL</td><td>取邮件唯一标识，支持本地去重</td></tr></tbody></table></section>
+  <section class="section" id="mode">
+      <div class="section-head"><span class="section-num">05</span><h2>下载模式与安全</h2><span class="section-en">Modes &amp; Security</span></div><div class="prose"><p>POP3 默认下载后删除，也可配置为保留副本。</p></div><div class="callout"><b>POP3 与 IMAP 的差异：</b>POP3 把邮件下载到本地，通常不保留服务器状态，适合单设备访问；IMAP 在服务器端管理邮箱并同步状态，适合多设备。POP3 原版明文传输口令，应配合 SSL/TLS（POP3S，端口 995）或 STLS 使用。</div><table class="addr-table"><thead><tr><th>方面</th><th>POP3</th><th>IMAP</th></tr></thead><tbody><tr><td>邮件存放</td><td>下载到本地</td><td>保留在服务器</td></tr><tr><td>多设备同步</td><td>弱</td><td>强</td></tr><tr><td>服务器 folders</td><td>不支持</td><td>支持</td></tr><tr><td>典型端口</td><td>110 / 995</td><td>143 / 993</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IMAP"><span class="rdot"></span>IMAP · 服务器端邮箱管理</a><a class="rel-chip" style="--c:#25808e" href="../#p=SMTP"><span class="rdot"></span>SMTP · 邮件发送</a><a class="rel-chip" style="--c:#74569c" href="../#p=TLS"><span class="rdot"></span>TLS · POP3S 加密</a><a class="rel-chip" style="--c:#a57322" href="../#p=DNS"><span class="rdot"></span>DNS · MX 邮件路由</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1935 · RFC 2595 (STLS)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

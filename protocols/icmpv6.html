@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICMPv6 · 互联网控制报文协议 v6 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / ICMPV6</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Internet Control Message Protocol for IPv6 · RFC 4443</div>
+      <h1>ICMPv6 <span>互联网控制报文协议 v6</span></h1>
+      <p class="hero-tagline">IPv6 的控制台。邻居发现、路径 MTU、错误报告全靠它——它是 IPv6 能自动组网的关键。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4443</dd></div><div class="fact-row"><dt>发布</dt><dd>2006 年</dd></div><div class="fact-row"><dt>承载</dt><dd>IPv6 Next Header = 58</dd></div><div class="fact-row"><dt>核心用途</dt><dd>NDP · 错误报告 · PMTUD</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ICMPv6 是 IPv6 体系中不可或缺的组成部分，功能远超 IPv4 的 ICMP。它承载错误报告（目的不可达、超时、参数问题）、诊断（Ping），以及<strong>邻居发现协议（NDP）</strong>——IPv6 无状态自动配置、地址解析、重复地址检测全靠 NDP 实现。</p><p>NDP 用五种 ICMPv6 报文取代了 IPv4 的 ARP、DHCP 部分功能和路由器发现：RS（路由请求）、RA（路由通告）、NS（邻居请求）、NA（邻居通告）、Redirect（重定向）。它跑在组播上，比 ARP 广播更高效。</p></div><div class="callout"><b>ICMPv6 不是可选组件：</b>IPv6 主机必须完整实现 ICMPv6。没有它就无法做地址解析（无 ARP）、无法获得默认网关（无 DHCP 也能通过 RA 自动配置）、无法发现路径 MTU。IPv6 的即插即用正是建立在 ICMPv6 之上。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ICMPv6 通用报文头</h2><span class="section-en">ICMPv6 Message Header</span></div>
+    <div class="prose"><p>所有 ICMPv6 报文共享 4 字节头部：Type 决定报文类别，Code 细化原因，Checksum 覆盖整个报文。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ICMPV6 HEADER · 32 BIT</div>
+          <div class="diagram-sub">IPv6 Next Header = 58</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="code" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Code">Code</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="cksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文类型</span><span style="--c:#25808e"><i></i>类型细化码</span><span style="--c:#74569c"><i></i>校验和</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "报文类型。最高位为 0 表示错误报文（1=目的不可达、2=包过大、3=超时、4=参数问题），为 1 表示信息报文（128=回显请求、129=回显应答、133–137=NDP 系列）。",
+      "points": [
+        "错误类 0–127 · 信息类 128–255",
+        "NDP 报文在 133–137"
+      ]
+    },
+    {
+      "key": "code",
+      "name": "Code",
+      "zh": "代码",
+      "bits": "8 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "对 Type 的细化。如目的不可达（Type=1）的 Code 0=无路由、1=管理禁止、3=地址不可达、4=端口不可达。错误报文的 Code 语义由 Type 决定。",
+      "points": [
+        "细化错误原因",
+        "不同 Type 下含义不同"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "对 ICMPv6 头与载荷计算的校验和，伪首部包含 IPv6 源/目的地址、载荷长度与 Next Header。",
+      "points": [
+        "含 IPv6 伪首部",
+        "检测报文损坏"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="ndp">
+      <div class="section-head"><span class="section-num">03</span><h2>邻居发现协议 NDP</h2><span class="section-en">Neighbor Discovery</span></div><div class="prose"><p>NDP 是 ICMPv6 最重要的应用。它通过五种报文完成地址解析（取代 ARP）、路由器发现（取代 DHCP 默认网关）、地址自动配置（SLAAC）与重复地址检测（DAD）。NDP 使用链路本地组播地址，避免 ARP 的广播风暴问题。</p></div><table class="addr-table"><thead><tr><th>报文</th><th>Type</th><th>用途</th></tr></thead><tbody><tr><td>RS 路由请求</td><td>133</td><td>主机请求路由器通告</td></tr><tr><td>RA 路由通告</td><td>134</td><td>路由器通告前缀与默认网关</td></tr><tr><td>NS 邻居请求</td><td>135</td><td>解析邻居链路层地址</td></tr><tr><td>NA 邻居通告</td><td>136</td><td>回应 NS 或主动通告</td></tr><tr><td>Redirect 重定向</td><td>137</td><td>告知更优下一跳</td></tr></tbody></table></section>
+  <section class="section" id="errors">
+      <div class="section-head"><span class="section-num">04</span><h2>错误报文</h2><span class="section-en">Error Messages</span></div><div class="prose"><p>ICMPv6 定义四类错误报文：目的不可达（Type 1）、包过大（Type 2，PMTUD 的核心）、超时（Type 3，TTL 耗尽）、参数问题（Type 4）。错误报文载荷中包含触发错误的原始 IPv6 报文的前若干字节，便于发送方定位。</p></div><div class="callout"><b>PTB 支撑路径 MTU 发现：</b>当包超过链路 MTU 时，路由器回 Type=2「包过大」并携带可用 MTU 值。发送方据此调整包大小，避免分片——IPv6 中间路由器不分片，PMTUD 完全依赖 ICMPv6。</div></section>
+  <section class="section" id="slaac">
+      <div class="section-head"><span class="section-num">05</span><h2>无状态地址自动配置</h2><span class="section-en">SLAAC</span></div><div class="prose"><p>主机收到 RA 后，取其中的网络前缀，结合自己的接口标识（EUI-64 或随机值）自动生成全球单播地址。地址生成后先做 DAD：发 NS 询问是否有人使用，无应答才启用。整个过程无需 DHCP 服务器。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>动作</th></tr></thead><tbody><tr><td>1</td><td>主机发 RS 请求配置</td></tr><tr><td>2</td><td>路由器发 RA 携带前缀</td></tr><tr><td>3</td><td>主机组合前缀 + 接口标识</td></tr><tr><td>4</td><td>DAD 检测地址冲突</td></tr><tr><td>5</td><td>无冲突则启用地址</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>ICMPv6 直接封装在 IPv6 报文中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L3 · ICMPv6</span><span class="snames">ICMPv6 报文 ← 当前协议 · Next Header 58</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv6 · 组播 ff02::1/2</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">Ethernet · 邻居发现</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 承载协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=MLD"><span class="rdot"></span>MLD · 组播成员管理</a><a class="rel-chip" style="--c:#74569c" href="../#p=ICMP"><span class="rdot"></span>ICMP · IPv4 对应协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 承载网络</a><a class="rel-chip" style="--c:#2f7d5b" href="../#p=DHCP"><span class="rdot"></span>DHCP · 有地址分配对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4443 · RFC 4861 (NDP) · RFC 4862 (SLAAC)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

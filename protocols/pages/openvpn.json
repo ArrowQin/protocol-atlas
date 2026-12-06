@@ -1,0 +1,321 @@
+{
+  "file": "openvpn.html",
+  "abbr": "OpenVPN",
+  "titleCn": "开放 VPN",
+  "eyebrow": "OpenVPN · SSL/TLS VPN",
+  "crumb": "VPN / LAYER 4 / OpenVPN",
+  "tagline": "基于 TLS 的开源 VPN，可在 TCP/UDP 上运行，以灵活的认证与配置成为应用最广泛的 SSL VPN。",
+  "facts": [
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "OSI 层次",
+      "第 2–4 层"
+    ],
+    [
+      "传输",
+      "UDP 1194 / TCP 443"
+    ],
+    [
+      "加密",
+      "TLS + 对称密码"
+    ],
+    [
+      "认证",
+      "证书 / 用户名口令 / 双因素"
+    ],
+    [
+      "模式",
+      "TUN（三层）/ TAP（二层）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "OpenVPN 是开源的 SSL/TLS VPN 实现，用 TLS 完成密钥交换与身份认证，用对称加密保护数据通道。它可在 UDP 或 TCP 上运行，能伪装成 HTTPS 流量（TCP 443），穿透防火墙能力强。",
+      "OpenVPN 支持两种隧道模式：TUN 工作在网络层（路由 IP 包），TAP 工作在数据链路层（桥接以太网帧）。认证方式灵活，可用 PKI 证书、用户名口令、OTP 等多种组合。"
+    ],
+    "callout": {
+      "title": "为什么从 WireGuard 页拆出",
+      "text": "WireGuard 是极简的现代 VPN 协议，用 Noise 框架与固定密码套件，代码量小；OpenVPN 是基于 TLS 的成熟方案，认证方式丰富、配置灵活、可跑 TCP。两者的握手协议、数据包格式与设计哲学完全不同。"
+    }
+  },
+  "format": {
+    "title": "OpenVPN 数据包头",
+    "en": "OpenVPN Packet",
+    "intro": [
+      "OpenVPN 数据通道包以操作码与密钥 ID 开头，后跟时间戳/IV、加密载荷与 HMAC。"
+    ],
+    "diagramTitle": "OPENVPN DATA · OPCODE / KEY-ID / IV / CIPHERTEXT / HMAC",
+    "diagramSub": "操作码 · 密钥号 · IV · 密文 · 认证码",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "操作码"
+      },
+      {
+        "color": "#25808e",
+        "label": "密钥 ID"
+      },
+      {
+        "color": "#74569c",
+        "label": "IV"
+      },
+      {
+        "color": "#a57322",
+        "label": "密文"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "HMAC"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "opcode",
+          "name": "Opcode",
+          "bits": "5 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "keyid",
+          "name": "Key ID",
+          "bits": "3 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "iv",
+          "name": "IV / Time",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "cipher",
+          "name": "Ciphertext",
+          "bits": "变长",
+          "span": 20,
+          "color": "#a57322"
+        },
+        {
+          "key": "hmac",
+          "name": "HMAC",
+          "bits": "变长",
+          "span": 12,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "5 bit",
+      "group": "包头",
+      "color": "#1f639e",
+      "desc": "数据包类型：P_DATA_V1/V2 数据、P_CONTROL 控制消息等，占首字节高 5 位。",
+      "points": [
+        "P_DATA / P_CONTROL",
+        "包类型"
+      ]
+    },
+    {
+      "key": "keyid",
+      "name": "Key ID",
+      "zh": "密钥编号",
+      "bits": "3 bit",
+      "group": "包头",
+      "color": "#25808e",
+      "desc": "密钥 ID，占首字节低 3 位，支持多个密钥（如重协商期间的新旧密钥）。",
+      "points": [
+        "0–7",
+        "密钥选择"
+      ]
+    },
+    {
+      "key": "iv",
+      "name": "IV / Time",
+      "zh": "初始化向量",
+      "bits": "变长",
+      "group": "包头",
+      "color": "#74569c",
+      "desc": "加密用的初始化向量；部分模式含时间戳与包序号，用于抗重放。",
+      "points": [
+        "IV + 序号",
+        "加密与抗重放"
+      ]
+    },
+    {
+      "key": "cipher",
+      "name": "Ciphertext",
+      "zh": "密文",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "加密后的隧道数据（IP 包或以太网帧），加密算法由 TLS 协商决定。",
+      "points": [
+        "加密载荷",
+        "实际数据"
+      ]
+    },
+    {
+      "key": "hmac",
+      "name": "HMAC",
+      "zh": "消息认证码",
+      "bits": "变长",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "HMAC 校验密文完整性，防止篡改与伪造。",
+      "points": [
+        "HMAC-SHA",
+        "完整性校验"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "tls",
+      "num": "03",
+      "title": "控制通道与数据通道",
+      "en": "Control & Data Channel",
+      "intro": [
+        "OpenVPN 分离控制面与数据面。"
+      ],
+      "table": {
+        "head": [
+          "通道",
+          "作用",
+          "加密"
+        ],
+        "rows": [
+          [
+            "控制通道",
+            "TLS 握手、认证、密钥协商",
+            "TLS（证书）"
+          ],
+          [
+            "数据通道",
+            "封装实际隧道流量",
+            "对称加密（AES 等）+ HMAC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mode",
+      "num": "04",
+      "title": "TUN 与 TAP",
+      "en": "TUN vs TAP",
+      "intro": [
+        "两种模式决定 VPN 工作在哪一层。"
+      ],
+      "callout": {
+        "title": "选 TUN 还是 TAP",
+        "text": "TUN（路由模式）只传 IP 包，效率高、适合大多数远程访问；TAP（桥接模式）传完整以太网帧，能支持广播与二层协议（如 DHCP、NetBIOS），适合需要“像在本地局域网”的场景，但开销更大。"
+      },
+      "table": {
+        "head": [
+          "模式",
+          "层次",
+          "承载",
+          "特点"
+        ],
+        "rows": [
+          [
+            "TUN",
+            "第 3 层",
+            "IP 包",
+            "路由，效率高"
+          ],
+          [
+            "TAP",
+            "第 2 层",
+            "以太网帧",
+            "桥接，支持广播"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 WireGuard 对比",
+      "en": "vs WireGuard",
+      "intro": [
+        "OpenVPN 成熟灵活，WireGuard 简洁高效。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "OpenVPN",
+          "WireGuard"
+        ],
+        "rows": [
+          [
+            "握手",
+            "TLS",
+            "Noise 框架"
+          ],
+          [
+            "密码套件",
+            "可协商、丰富",
+            "固定、现代"
+          ],
+          [
+            "代码量",
+            "大",
+            "小（易审计）"
+          ],
+          [
+            "传输",
+            "TCP / UDP",
+            "仅 UDP"
+          ],
+          [
+            "认证",
+            "证书 / 口令 / OTP",
+            "公密钥"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "WireGuard",
+      "label": "WireGuard · 现代 VPN 对比",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 控制通道加密",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IPsec",
+      "label": "IPsec · 另一种 VPN 体系",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 数据承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "OpenVPN Protocol Specification · RFC 8446"
+}

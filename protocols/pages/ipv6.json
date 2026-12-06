@@ -413,7 +413,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "ICMPv6 承载邻居发现，MLD 管理组播成员，6to4 与 Teredo 是过渡期隧道技术——它们都是 IPv6 部署中<strong>离不开的配套机制</strong>。"
+      "ICMPv6 承载邻居发现，MLD 管理组播成员，6to4 与 Teredo 是过渡隧道。ICMPv6 与 MLD 有独立报文格式，已拆分为详情页。"
     ],
     "head": [
       "协议",
@@ -425,25 +425,25 @@
       [
         "ICMPv6",
         "互联网控制报文 v6",
-        "IPv6 的控制报文，承载邻居发现。",
+        "NDP · 错误报告 · PMTUD → <a href=\"icmpv6.html\">查看报文</a>",
         "RFC 4443"
       ],
       [
         "MLD",
         "组播监听发现",
-        "IPv6 组播成员管理。",
+        "IPv6 组播成员管理 → <a href=\"mld.html\">查看报文</a>",
         "RFC 3810"
       ],
       [
         "6to4",
         "IPv6 过渡机制",
-        "通过 IPv4 网络传输 IPv6 流量。",
+        "通过 IPv4 网络传输 IPv6 流量 → <a href=\"6to4.html\">查看帧格式</a>",
         "RFC 3056"
       ],
       [
         "Teredo",
         "Teredo 隧道",
-        "通过 UDP 穿越 NAT 的 IPv6 过渡隧道。",
+        "通过 UDP 穿越 NAT 的 IPv6 过渡隧道 → <a href=\"teredo.html\">查看帧格式</a>",
         "RFC 4380"
       ]
     ]

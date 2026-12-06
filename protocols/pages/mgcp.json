@@ -1,0 +1,335 @@
+{
+  "file": "mgcp.html",
+  "abbr": "MGCP",
+  "titleCn": "媒体网关控制协议",
+  "eyebrow": "Media Gateway Control Protocol · RFC 2705",
+  "crumb": "VOIP / LAYER 7 / MGCP",
+  "tagline": "用瘦客户端模型让呼叫控制与媒体处理分离，媒体网关只做转换，智能集中在呼叫代理上。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 网关控制"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 2705"
+    ],
+    [
+      "传输",
+      "UDP 2427"
+    ],
+    [
+      "报文",
+      "文本命令 + 响应码"
+    ],
+    [
+      "模型",
+      "端点 + 连接"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "MGCP 是 IETF 的媒体网关控制协议，采用“瘦网关、胖控制器”的架构：媒体网关（MG）只负责媒体格式的转换与传送，所有呼叫控制逻辑由外部的呼叫代理（CA / MGC）集中处理。",
+      "协议用文本报文：呼叫代理向网关发送命令（如 CRCX 创建连接、MDCX 修改连接、DLCX 删除连接），网关执行后用响应码确认。它用端点（Endpoint）标识物理或逻辑端口，用连接（Connection）把端点关联起来。"
+    ],
+    "callout": {
+      "title": "为什么从 SIP 页拆出",
+      "text": "MGCP 是控制器—网关之间的主从协议，报文是命令—响应文本；SIP 是对等的用户信令协议，报文是对话式请求—响应。两者在 VoIP 架构中处于不同接口（呼叫控制层 vs 用户接入层），协议角色与格式都不同。"
+    }
+  },
+  "format": {
+    "title": "MGCP 命令报文",
+    "en": "MGCP Command",
+    "intro": [
+      "MGCP 报文由命令行与参数行组成，命令指定端点与事务 ID，参数携带连接与媒体信息。"
+    ],
+    "diagramTitle": "MGCP COMMAND · VERB / ENDPOINT / TXID / PARAMS",
+    "diagramSub": "命令 · 端点 · 事务号 · 参数",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "命令动词"
+      },
+      {
+        "color": "#25808e",
+        "label": "端点"
+      },
+      {
+        "color": "#74569c",
+        "label": "事务 ID"
+      },
+      {
+        "color": "#a57322",
+        "label": "参数"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "verb",
+          "name": "Verb",
+          "bits": "文本",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "endpoint",
+          "name": "Endpoint Name",
+          "bits": "文本",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "txid",
+          "name": "Transaction ID",
+          "bits": "整数",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "param1",
+          "name": "Parameter Name",
+          "bits": "文本",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "param2",
+          "name": "Parameter Value",
+          "bits": "文本",
+          "span": 20,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "verb",
+      "name": "Verb",
+      "zh": "命令动词",
+      "bits": "文本",
+      "group": "命令行",
+      "color": "#1f639e",
+      "desc": "命令动词：EPCF 端点配置、CRCX 创建连接、MDCX 修改连接、DLCX 删除连接、RQNT 请求通知、NTFY 通知、AUEP 审计端点。",
+      "points": [
+        "CRCX / MDCX / DLCX",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "endpoint",
+      "name": "Endpoint Name",
+      "zh": "端点名",
+      "bits": "文本",
+      "group": "命令行",
+      "color": "#25808e",
+      "desc": "目标端点名称，如 aaln/1@gw.example.com，标识网关上的物理或逻辑端口。",
+      "points": [
+        "端点@网关",
+        "操作对象"
+      ]
+    },
+    {
+      "key": "txid",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "整数",
+      "group": "命令行",
+      "color": "#74569c",
+      "desc": "事务 ID，命令与响应使用相同 ID 配对，并用于检测重复。",
+      "points": [
+        "整数",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "param1",
+      "name": "Parameter Name",
+      "zh": "参数名",
+      "bits": "文本",
+      "group": "参数行",
+      "color": "#a57322",
+      "desc": "参数名，如 C: 连接 ID、M: 媒体描述、R:  ringing 信号、L: 本地连接选项。",
+      "points": [
+        "C / M / R / L",
+        "参数类型"
+      ]
+    },
+    {
+      "key": "param2",
+      "name": "Parameter Value",
+      "zh": "参数值",
+      "bits": "文本",
+      "group": "参数行",
+      "color": "#a57322",
+      "desc": "参数对应的值，例如 SDP 格式的媒体描述或信号列表。",
+      "points": [
+        "文本 / SDP",
+        "参数内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "瘦网关架构",
+      "en": "Thin Gateway",
+      "intro": [
+        "MGCP 把智能从网关移到控制器，网关只做媒体处理。"
+      ],
+      "table": {
+        "head": [
+          "组件",
+          "名称",
+          "职责"
+        ],
+        "rows": [
+          [
+            "MG",
+            "媒体网关",
+            "终结媒体流、做编解码与 PSTN 接口"
+          ],
+          [
+            "MGC / CA",
+            "媒体网关控制器 / 呼叫代理",
+            "集中处理呼叫控制逻辑"
+          ],
+          [
+            "Endpoint",
+            "端点",
+            "网关上的物理/逻辑媒体端口"
+          ],
+          [
+            "Connection",
+            "连接",
+            "两个端点之间的媒体通道"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "verbs",
+      "num": "04",
+      "title": "常用命令",
+      "en": "Commands",
+      "intro": [
+        "MGCP 用少量命令完成连接生命周期管理。"
+      ],
+      "table": {
+        "head": [
+          "命令",
+          "含义"
+        ],
+        "rows": [
+          [
+            "CRCX",
+            "创建连接并分配连接 ID"
+          ],
+          [
+            "MDCX",
+            "修改已建立连接的参数"
+          ],
+          [
+            "DLCX",
+            "删除连接，释放资源"
+          ],
+          [
+            "RQNT",
+            "请求网关监测事件并通知"
+          ],
+          [
+            "NTFY",
+            "网关上报检测到的事件"
+          ],
+          [
+            "AUEP / AUCX",
+            "审计端点/连接状态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与 H.248 / SIP 的关系",
+      "en": "Comparison",
+      "intro": [
+        "MGCP 与 H.248 同为网关控制协议，SIP 则是用户信令。"
+      ],
+      "callout": {
+        "title": "MGCP 与 H.248 的演进",
+        "text": "H.248/Megaco 是 IETF 与 ITU-T 在 MGCP 基础上联合开发的后继协议，模型更通用（用 Context / Termination 取代 Endpoint / Connection），支持文本和二进制两种编码，能力更强。"
+      },
+      "table": {
+        "head": [
+          "维度",
+          "MGCP",
+          "H.248",
+          "SIP"
+        ],
+        "rows": [
+          [
+            "定位",
+            "网关控制",
+            "网关控制（更通用）",
+            "用户信令"
+          ],
+          [
+            "模型",
+            "端点 / 连接",
+            "上下文 / 终止点",
+            "对话 / 事务"
+          ],
+          [
+            "编码",
+            "文本",
+            "文本 / ASN.1",
+            "文本"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "H.248",
+      "label": "H.248 · 后继网关控制协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 另一套 VoIP 体系",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 用户信令",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SDP",
+      "label": "SDP · 媒体描述",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 2705 · RFC 2805"
+}

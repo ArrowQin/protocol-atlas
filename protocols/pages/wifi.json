@@ -6,12 +6,30 @@
   "crumb": "TCP/IP SUITE / LAYER 1 / WIRELESS",
   "tagline": "从 Wi-Fi 到蓝牙再到 NFC，三种无线技术覆盖了两米到一百米的不同距离。它们共享 2.4GHz 频段，却用完全不同的方式共存。",
   "facts": [
-    ["协议族", "TCP/IP"],
-    ["OSI 层次", "第 1 / 2 层"],
-    ["覆盖", "Wi-Fi · 蓝牙 · NFC"],
-    ["常见频段", "2.4 / 5 / 6 GHz"],
-    ["典型距离", "厘米 · 10 m · 数十 m"],
-    ["字数说明", "本页为无线接入主题页，非单一协议"]
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 1 / 2 层"
+    ],
+    [
+      "覆盖",
+      "Wi-Fi · 蓝牙 · NFC"
+    ],
+    [
+      "常见频段",
+      "2.4 / 5 / 6 GHz"
+    ],
+    [
+      "典型距离",
+      "厘米 · 10 m · 数十 m"
+    ],
+    [
+      "字数说明",
+      "本页为无线接入主题页，非单一协议"
+    ]
   ],
   "overview": {
     "paras": [
@@ -35,86 +53,244 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "fc", "name": "Frame Control", "bits": "2 B", "span": 6, "color": "#1f639e" },
-        { "key": "dur", "name": "Duration", "bits": "2 B", "span": 4, "color": "#1f639e" },
-        { "key": "addr1", "name": "Addr 1", "bits": "6 B", "span": 6, "color": "#25808e" },
-        { "key": "addr2", "name": "Addr 2", "bits": "6 B", "span": 6, "color": "#25808e" },
-        { "key": "addr3", "name": "Addr 3", "bits": "6 B", "span": 6, "color": "#25808e" },
-        { "key": "seq", "name": "Seq Ctrl", "bits": "2 B", "span": 4, "color": "#74569c" }
+        {
+          "key": "fc",
+          "name": "Frame Control",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "dur",
+          "name": "Duration",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "addr1",
+          "name": "Addr 1",
+          "bits": "6 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "addr2",
+          "name": "Addr 2",
+          "bits": "6 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "addr3",
+          "name": "Addr 3",
+          "bits": "6 B",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "seq",
+          "name": "Seq Ctrl",
+          "bits": "2 B",
+          "span": 4,
+          "color": "#74569c"
+        }
       ],
       [
-        { "key": "body", "name": "Frame Body", "bits": "0–2312 B", "span": 32, "color": "#a84270" },
-        { "key": "fcs", "name": "FCS", "bits": "4 B", "span": 4, "color": "#8396a9" }
+        {
+          "key": "body",
+          "name": "Frame Body",
+          "bits": "0–2312 B",
+          "span": 32,
+          "color": "#a84270"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#8396a9"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "帧控制与时长" },
-      { "color": "#25808e", "label": "地址字段" },
-      { "color": "#74569c", "label": "序列控制" },
-      { "color": "#a84270", "label": "帧载荷" },
-      { "color": "#8396a9", "label": "校验" }
+      {
+        "color": "#1f639e",
+        "label": "帧控制与时长"
+      },
+      {
+        "color": "#25808e",
+        "label": "地址字段"
+      },
+      {
+        "color": "#74569c",
+        "label": "序列控制"
+      },
+      {
+        "color": "#a84270",
+        "label": "帧载荷"
+      },
+      {
+        "color": "#8396a9",
+        "label": "校验"
+      }
     ]
   },
   "fields": [
     {
-      "key": "fc", "name": "Frame Control", "zh": "帧控制", "bits": "2 字节", "group": "帧头", "color": "#1f639e",
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#1f639e",
       "desc": "包含协议版本、帧类型（管理/控制/数据）、子类型、To DS / From DS 标志与加密标志。接收方据此判断该如何处理这一帧。",
-      "points": ["管理 / 控制 / 数据三类", "携带加密与功耗标志"]
+      "points": [
+        "管理 / 控制 / 数据三类",
+        "携带加密与功耗标志"
+      ]
     },
     {
-      "key": "dur", "name": "Duration", "zh": "时长", "bits": "2 字节", "group": "帧头", "color": "#1f639e",
+      "key": "dur",
+      "name": "Duration",
+      "zh": "时长",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#1f639e",
       "desc": "声明本次传输将占用介质多长时间，用于<strong>虚拟载波侦听</strong>。其他站点读取该值后设置 NAV 计时器，在期间不发送，从而避免冲突。",
-      "points": ["用于 NAV 虚拟载波侦听", "单位微秒"]
+      "points": [
+        "用于 NAV 虚拟载波侦听",
+        "单位微秒"
+      ]
     },
     {
-      "key": "addr1", "name": "Address 1", "zh": "接收地址", "bits": "6 字节", "group": "地址", "color": "#25808e",
+      "key": "addr1",
+      "name": "Address 1",
+      "zh": "接收地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
       "desc": "通常是直接接收方（RA）。在基础架构模式下，数据帧的 Addr1 是 AP 的 MAC；在 ad-hoc 模式下则是目标站点。",
-      "points": ["直接接收方 MAC", "基础架构模式下多为 AP"]
+      "points": [
+        "直接接收方 MAC",
+        "基础架构模式下多为 AP"
+      ]
     },
     {
-      "key": "addr2", "name": "Address 2", "zh": "发送地址", "bits": "6 字节", "group": "地址", "color": "#25808e",
+      "key": "addr2",
+      "name": "Address 2",
+      "zh": "发送地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
       "desc": "通常是发送方（TA）。与以太网只有收发两个地址不同，802.11 最多可用四个地址字段来支持无线分布式系统（WDS）。",
-      "points": ["直接发送方 MAC", "WDS 场景需要四个地址"]
+      "points": [
+        "直接发送方 MAC",
+        "WDS 场景需要四个地址"
+      ]
     },
     {
-      "key": "addr3", "name": "Address 3", "zh": "目的地址", "bits": "6 字节", "group": "地址", "color": "#25808e",
+      "key": "addr3",
+      "name": "Address 3",
+      "zh": "目的地址",
+      "bits": "6 字节",
+      "group": "地址",
+      "color": "#25808e",
       "desc": "通常是最终目的（DA）或源地址，取决于 To DS / From DS 标志。通过这三个地址的配合，AP 能在无线与有线之间桥接。",
-      "points": ["最终目的或源地址", "配合 DS 标志解释"]
+      "points": [
+        "最终目的或源地址",
+        "配合 DS 标志解释"
+      ]
     },
     {
-      "key": "seq", "name": "Sequence Control", "zh": "序列控制", "bits": "2 字节", "group": "帧头", "color": "#74569c",
+      "key": "seq",
+      "name": "Sequence Control",
+      "zh": "序列控制",
+      "bits": "2 字节",
+      "group": "帧头",
+      "color": "#74569c",
       "desc": "包含分片号与序列号，用于<strong>去重与重组分片</strong>。无线链路误码率高，分片与重传机制比以太网更重要。",
-      "points": ["分片号 + 序列号", "接收端据此去重"]
+      "points": [
+        "分片号 + 序列号",
+        "接收端据此去重"
+      ]
     },
     {
-      "key": "body", "name": "Frame Body", "zh": "帧载荷", "bits": "0–2312 字节", "group": "载荷", "color": "#a84270",
+      "key": "body",
+      "name": "Frame Body",
+      "zh": "帧载荷",
+      "bits": "0–2312 字节",
+      "group": "载荷",
+      "color": "#a84270",
       "desc": "承载上层数据，通常是 LLC/SNAP 封装的 IP 包。管理帧的载荷则是信息元素（IE），如 SSID、支持的速率与加密套件。",
-      "points": ["数据帧承载 IP", "管理帧承载信息元素"]
+      "points": [
+        "数据帧承载 IP",
+        "管理帧承载信息元素"
+      ]
     },
     {
-      "key": "fcs", "name": "FCS", "zh": "帧校验", "bits": "4 字节", "group": "校验", "color": "#8396a9",
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "4 字节",
+      "group": "校验",
+      "color": "#8396a9",
       "desc": "32 位 CRC，比以太网的 16 位更强——无线链路干扰多，需要更强的错误检测。校验失败即丢弃，由上层或重传机制恢复。",
-      "points": ["32 位 CRC", "无线误码率高于有线"]
+      "points": [
+        "32 位 CRC",
+        "无线误码率高于有线"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "compare", "num": "03", "title": "三种无线技术对照", "en": "Comparison",
+      "id": "compare",
+      "num": "03",
+      "title": "三种无线技术对照",
+      "en": "Comparison",
       "intro": [
         "把这三者按距离排开，差异就非常直观：它们不是竞争关系，而是各自占据不同的场景。"
       ],
       "table": {
-        "head": ["技术", "典型距离", "速率量级", "典型场景"],
+        "head": [
+          "技术",
+          "典型距离",
+          "速率量级",
+          "典型场景"
+        ],
         "rows": [
-          ["NFC", "< 10 cm", "106–424 kbps", "刷卡、移动支付、配对"],
-          ["Bluetooth", "10 m（Class 2）", "1–3 Mbps", "耳机、音箱、外设"],
-          ["Bluetooth LE", "10–100 m", "125 kbps–2 Mbps", "传感器、信标、穿戴"],
-          ["Wi-Fi 5 / 6", "数十米", "数百 Mbps–数 Gbps", "局域网、互联网接入"]
+          [
+            "NFC",
+            "< 10 cm",
+            "106–424 kbps",
+            "刷卡、移动支付、配对"
+          ],
+          [
+            "Bluetooth",
+            "10 m（Class 2）",
+            "1–3 Mbps",
+            "耳机、音箱、外设"
+          ],
+          [
+            "Bluetooth LE",
+            "10–100 m",
+            "125 kbps–2 Mbps",
+            "传感器、信标、穿戴"
+          ],
+          [
+            "Wi-Fi 5 / 6",
+            "数十米",
+            "数百 Mbps–数 Gbps",
+            "局域网、互联网接入"
+          ]
         ]
       }
     },
     {
-      "id": "wifi-mech", "num": "04", "title": "Wi-Fi 的介质争用", "en": "CSMA/CA",
+      "id": "wifi-mech",
+      "num": "04",
+      "title": "Wi-Fi 的介质争用",
+      "en": "CSMA/CA",
       "intro": [
         "以太网用 CSMA/CD 检测冲突；无线设备无法在发送时可靠监听自身周围的冲突，因此 802.11 采用 <strong>CSMA/CA</strong>：发送前先侦听，空闲则等待随机退避时间再发，并可用 RTS/CTS 预约介质。"
       ],
@@ -124,30 +300,68 @@
       }
     },
     {
-      "id": "security", "num": "05", "title": "安全演进", "en": "Security",
+      "id": "security",
+      "num": "05",
+      "title": "安全演进",
+      "en": "Security",
       "intro": [
         "Wi-Fi 的安全机制从 WEP（已完全破解）到 WPA、WPA2（AES-CCMP），再到 WPA3（SAE 增强开放网络与弱口令防护）。蓝牙与 NFC 因距离短，安全模型侧重配对与近距离物理接触。"
       ],
       "table": {
-        "head": ["机制", "状态", "关键点"],
+        "head": [
+          "机制",
+          "状态",
+          "关键点"
+        ],
         "rows": [
-          ["WEP", "弃用", "RC4 实现缺陷，几分钟可破解"],
-          ["WPA / WPA2", "主流", "AES-CCMP，WPA2 曾受 KRACK 攻击"],
-          ["WPA3", "推荐", "SAE 抵御离线字典攻击"],
-          ["蓝牙 LE Secure", "现代", "ECDH 配对，防被动窃听"]
+          [
+            "WEP",
+            "弃用",
+            "RC4 实现缺陷，几分钟可破解"
+          ],
+          [
+            "WPA / WPA2",
+            "主流",
+            "AES-CCMP，WPA2 曾受 KRACK 攻击"
+          ],
+          [
+            "WPA3",
+            "推荐",
+            "SAE 抵御离线字典攻击"
+          ],
+          [
+            "蓝牙 LE Secure",
+            "现代",
+            "ECDH 配对，防被动窃听"
+          ]
         ]
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "三种技术都横跨 L1/L2，但向上呈现的接口不同：Wi-Fi 表现得像以太网链路，蓝牙常以 HCI 暴露给主机，NFC 则多作为卡模拟或读卡器。"
       ],
       "stack": [
-        { "label": "L3 · 网络", "names": "IPv4 · IPv6" },
-        { "label": "L2 · 链路", "names": "802.11 MAC ← Wi-Fi · L2CAP ← 蓝牙" },
-        { "label": "L1 · 物理", "names": "2.4/5/6 GHz · 跳频 · 13.56 MHz" },
-        { "label": "介质", "names": "空气 · 近场耦合" }
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · IPv6"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "802.11 MAC ← Wi-Fi · L2CAP ← 蓝牙"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "2.4/5/6 GHz · 跳频 · 13.56 MHz"
+        },
+        {
+          "label": "介质",
+          "names": "空气 · 近场耦合"
+        }
       ]
     }
   ],
@@ -158,20 +372,60 @@
     "intro": [
       "Wi-Fi、Bluetooth 与 NFC 都是无线接入技术，共享共享介质与频段规划的主题，统一在本页对照。点击全景图中的节点会跳转到这里。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["Wi-Fi", "无线保真", "基于 802.11 的无线局域网，跨 L1/L2。", "IEEE 802.11"],
-      ["Bluetooth", "蓝牙", "短距离无线通信技术。", "IEEE 802.15.1"],
-      ["NFC", "近场通信", "极短距离高频无线通信。", "ISO 14443"]
+      [
+        "Wi-Fi",
+        "无线保真",
+        "基于 802.11 的无线局域网，跨 L1/L2。",
+        "IEEE 802.11"
+      ],
+      [
+        "Bluetooth",
+        "蓝牙",
+        "短距离无线通信技术。 → <a href=\"bluetooth.html\">查看帧格式</a>",
+        "IEEE 802.15.1"
+      ],
+      [
+        "NFC",
+        "近场通信",
+        "极短距离高频无线通信。 → <a href=\"nfc.html\">查看帧格式</a>",
+        "ISO 14443"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "Wi-Fi", "label": "Wi-Fi · 无线局域网", "color": "#1f639e" },
-    { "abbr": "Bluetooth", "label": "Bluetooth · 短距通信", "color": "#25808e" },
-    { "abbr": "NFC", "label": "NFC · 近场通信", "color": "#74569c" },
-    { "abbr": "Ethernet", "label": "Ethernet · 有线对照", "color": "#a57322" },
-    { "abbr": "IEEE 802.15.4", "label": "802.15.4 · 低功耗无线", "color": "#a84270" }
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 无线局域网",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Bluetooth",
+      "label": "Bluetooth · 短距通信",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "NFC",
+      "label": "NFC · 近场通信",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 有线对照",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "IEEE 802.15.4",
+      "label": "802.15.4 · 低功耗无线",
+      "color": "#a84270"
+    }
   ],
   "reference": "IEEE 802.11 · IEEE 802.15.1 · ISO/IEC 14443"
 }

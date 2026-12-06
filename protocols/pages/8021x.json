@@ -6,12 +6,30 @@
   "crumb": "VPN / SECURITY / LAYER 7 / 802.1X",
   "tagline": "网线插上不等于能上网。802.1X 在端口处设了一道闸：认证通过前只放行认证流量，通过后端口才真正打开。",
   "facts": [
-    ["协议族", "VPN / 安全"],
-    ["标准", "IEEE 802.1X-2020"],
-    ["默认端口", "EAPOL（链路层）"],
-    ["承载", "RADIUS → EAP 方法"],
-    ["角色", "申请者 / 认证者 / 认证服务器"],
-    ["典型场景", "企业 Wi-Fi · 交换机端口"]
+    [
+      "协议族",
+      "VPN / 安全"
+    ],
+    [
+      "标准",
+      "IEEE 802.1X-2020"
+    ],
+    [
+      "默认端口",
+      "EAPOL（链路层）"
+    ],
+    [
+      "承载",
+      "RADIUS → EAP 方法"
+    ],
+    [
+      "角色",
+      "申请者 / 认证者 / 认证服务器"
+    ],
+    [
+      "典型场景",
+      "企业 Wi-Fi · 交换机端口"
+    ]
   ],
   "overview": {
     "paras": [
@@ -36,108 +54,299 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "version", "name": "Version", "bits": "1 B", "span": 5, "color": "#1f639e" },
-        { "key": "ptype", "name": "Packet Type", "bits": "1 B", "span": 6, "color": "#1f639e" },
-        { "key": "plen", "name": "Length", "bits": "2 B", "span": 6, "color": "#1f639e" },
-        { "key": "eapcode", "name": "EAP Code", "bits": "1 B", "span": 5, "color": "#25808e" },
-        { "key": "eapid", "name": "EAP ID", "bits": "1 B", "span": 4, "color": "#25808e" },
-        { "key": "eaplen", "name": "EAP Length", "bits": "2 B", "span": 6, "color": "#25808e" }
+        {
+          "key": "version",
+          "name": "Version",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ptype",
+          "name": "Packet Type",
+          "bits": "1 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "plen",
+          "name": "Length",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#1f639e"
+        },
+        {
+          "key": "eapcode",
+          "name": "EAP Code",
+          "bits": "1 B",
+          "span": 5,
+          "color": "#25808e"
+        },
+        {
+          "key": "eapid",
+          "name": "EAP ID",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "eaplen",
+          "name": "EAP Length",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#25808e"
+        }
       ],
       [
-        { "key": "etype", "name": "EAP Type", "bits": "1 B", "span": 6, "color": "#74569c" },
-        { "key": "edata", "name": "EAP Data", "bits": "变长", "span": 14, "color": "#a57322" },
-        { "key": "mka", "name": "Key / MKA", "bits": "可选", "span": 12, "color": "#8396a9" }
+        {
+          "key": "etype",
+          "name": "EAP Type",
+          "bits": "1 B",
+          "span": 6,
+          "color": "#74569c"
+        },
+        {
+          "key": "edata",
+          "name": "EAP Data",
+          "bits": "变长",
+          "span": 14,
+          "color": "#a57322"
+        },
+        {
+          "key": "mka",
+          "name": "Key / MKA",
+          "bits": "可选",
+          "span": 12,
+          "color": "#8396a9"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "EAPOL 头" },
-      { "color": "#25808e", "label": "EAP 头" },
-      { "color": "#74569c", "label": "认证方法" },
-      { "color": "#a57322", "label": "方法数据" }
+      {
+        "color": "#1f639e",
+        "label": "EAPOL 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "EAP 头"
+      },
+      {
+        "color": "#74569c",
+        "label": "认证方法"
+      },
+      {
+        "color": "#a57322",
+        "label": "方法数据"
+      }
     ]
   },
   "fields": [
     {
-      "key": "version", "name": "Version", "zh": "协议版本", "bits": "1 字节", "group": "EAPOL 头", "color": "#1f639e",
+      "key": "version",
+      "name": "Version",
+      "zh": "协议版本",
+      "bits": "1 字节",
+      "group": "EAPOL 头",
+      "color": "#1f639e",
       "desc": "EAPOL 协议版本号，当前为 3（802.1X-2004 及以后）。版本不匹配时双方无法解析报文。",
-      "points": ["当前版本为 3", "版本不匹配直接丢弃"]
+      "points": [
+        "当前版本为 3",
+        "版本不匹配直接丢弃"
+      ]
     },
     {
-      "key": "ptype", "name": "Packet Type", "zh": "报文类型", "bits": "1 字节", "group": "EAPOL 头", "color": "#1f639e",
+      "key": "ptype",
+      "name": "Packet Type",
+      "zh": "报文类型",
+      "bits": "1 字节",
+      "group": "EAPOL 头",
+      "color": "#1f639e",
       "desc": "0=EAP-Packet（承载认证数据），1=EAPOL-Start，2=EAPOL-Logoff，3=EAPOL-Key，4=EAPOL-Encapsulated-ASF-Alert。",
-      "points": ["0 承载 EAP 报文", "2 用于主动登出"]
+      "points": [
+        "0 承载 EAP 报文",
+        "2 用于主动登出"
+      ]
     },
     {
-      "key": "plen", "name": "Packet Length", "zh": "报文长度", "bits": "2 字节", "group": "EAPOL 头", "color": "#1f639e",
+      "key": "plen",
+      "name": "Packet Length",
+      "zh": "报文长度",
+      "bits": "2 字节",
+      "group": "EAPOL 头",
+      "color": "#1f639e",
       "desc": "EAPOL 载荷的字节数，不含版本、类型与长度这三个头部字段。接收方据此确定 EAP 数据的边界。",
-      "points": ["不含头部 4 字节", "用于定位载荷结束"]
+      "points": [
+        "不含头部 4 字节",
+        "用于定位载荷结束"
+      ]
     },
     {
-      "key": "eapcode", "name": "EAP Code", "zh": "EAP 报文码", "bits": "1 字节", "group": "EAP 头", "color": "#25808e",
+      "key": "eapcode",
+      "name": "EAP Code",
+      "zh": "EAP 报文码",
+      "bits": "1 字节",
+      "group": "EAP 头",
+      "color": "#25808e",
       "desc": "1=Request（请求），2=Response（响应），3=Success（成功），4=Failure（失败）。认证过程就是请求与响应的多轮交替。",
-      "points": ["1 请求 · 2 响应", "3 成功 · 4 失败"]
+      "points": [
+        "1 请求 · 2 响应",
+        "3 成功 · 4 失败"
+      ]
     },
     {
-      "key": "eapid", "name": "EAP Identifier", "zh": "EAP 标识", "bits": "1 字节", "group": "EAP 头", "color": "#25808e",
+      "key": "eapid",
+      "name": "EAP Identifier",
+      "zh": "EAP 标识",
+      "bits": "1 字节",
+      "group": "EAP 头",
+      "color": "#25808e",
       "desc": "配对的请求与响应使用相同标识。认证者重传请求时保持标识不变，申请者据此识别重复报文并去重。",
-      "points": ["请求响应配对", "重传时标识不变"]
+      "points": [
+        "请求响应配对",
+        "重传时标识不变"
+      ]
     },
     {
-      "key": "eaplen", "name": "EAP Length", "zh": "EAP 长度", "bits": "2 字节", "group": "EAP 头", "color": "#25808e",
+      "key": "eaplen",
+      "name": "EAP Length",
+      "zh": "EAP 长度",
+      "bits": "2 字节",
+      "group": "EAP 头",
+      "color": "#25808e",
       "desc": "整个 EAP 报文长度，含 Code、Identifier、Length、Type 与 Type-Data。用于区分多个连续 EAP 报文。",
-      "points": ["含 EAP 头与数据", "用于报文分帧"]
+      "points": [
+        "含 EAP 头与数据",
+        "用于报文分帧"
+      ]
     },
     {
-      "key": "etype", "name": "EAP Type", "zh": "认证方法类型", "bits": "1 字节", "group": "认证方法", "color": "#74569c",
+      "key": "etype",
+      "name": "EAP Type",
+      "zh": "认证方法类型",
+      "bits": "1 字节",
+      "group": "认证方法",
+      "color": "#74569c",
       "desc": "指明具体认证方法：4=MD5-Challenge，13=EAP-TLS，25=PEAP，26=EAP-TTLS，43=EAP-FAST。类型号由 IANA 统一分配。",
-      "points": ["13=EAP-TLS · 25=PEAP", "不同类型对应不同安全强度"]
+      "points": [
+        "13=EAP-TLS · 25=PEAP",
+        "不同类型对应不同安全强度"
+      ]
     },
     {
-      "key": "edata", "name": "EAP Type-Data", "zh": "方法数据", "bits": "变长", "group": "认证方法", "color": "#a57322",
+      "key": "edata",
+      "name": "EAP Type-Data",
+      "zh": "方法数据",
+      "bits": "变长",
+      "group": "认证方法",
+      "color": "#a57322",
       "desc": "认证方法的具体内容：证书、挑战值、用户名或隧道内的加密数据。EAP 的扩展性正体现在这里——新方法可以定义自己的数据格式。",
-      "points": ["内容依方法而定", "承载证书与挑战值"]
+      "points": [
+        "内容依方法而定",
+        "承载证书与挑战值"
+      ]
     },
     {
-      "key": "mka", "name": "Key / MKA", "zh": "密钥与 MACsec", "bits": "可选", "group": "扩展", "color": "#8396a9",
+      "key": "mka",
+      "name": "Key / MKA",
+      "zh": "密钥与 MACsec",
+      "bits": "可选",
+      "group": "扩展",
+      "color": "#8396a9",
       "desc": "EAPOL-Key 用于 Wi-Fi 的四次握手；802.1X-2020 还引入 MKA（MACsec Key Agreement），为有线链路提供逐跳加密。",
-      "points": ["Wi-Fi 四次握手用 EAPOL-Key", "MKA 支撑 MACsec"]
+      "points": [
+        "Wi-Fi 四次握手用 EAPOL-Key",
+        "MKA 支撑 MACsec"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "roles", "num": "03", "title": "三个角色与端口状态", "en": "Roles & Port States",
+      "id": "roles",
+      "num": "03",
+      "title": "三个角色与端口状态",
+      "en": "Roles & Port States",
       "intro": [
         "申请者运行客户端软件（如 Windows 或 wpa_supplicant），认证者控制端口开闭，认证服务器验证凭据。认证者本身不判断身份真伪，只转发 EAP 消息。",
         "端口有受控与非受控两个逻辑通道：未认证时只有 EAPOL 能通过，认证通过后受控通道打开。"
       ],
       "table": {
-        "head": ["角色", "典型设备", "职责"],
+        "head": [
+          "角色",
+          "典型设备",
+          "职责"
+        ],
         "rows": [
-          ["申请者 Supplicant", "笔记本、手机、IoT 设备", "响应认证请求，提供凭据"],
-          ["认证者 Authenticator", "交换机、无线 AP", "控制端口状态，转发 EAPOL 与 RADIUS"],
-          ["认证服务器", "RADIUS 服务器 + AD/LDAP", "验证身份，下发授权属性"]
+          [
+            "申请者 Supplicant",
+            "笔记本、手机、IoT 设备",
+            "响应认证请求，提供凭据"
+          ],
+          [
+            "认证者 Authenticator",
+            "交换机、无线 AP",
+            "控制端口状态，转发 EAPOL 与 RADIUS"
+          ],
+          [
+            "认证服务器",
+            "RADIUS 服务器 + AD/LDAP",
+            "验证身份，下发授权属性"
+          ]
         ]
       }
     },
     {
-      "id": "flow", "num": "04", "title": "认证流程", "en": "Authentication Flow",
+      "id": "flow",
+      "num": "04",
+      "title": "认证流程",
+      "en": "Authentication Flow",
       "intro": [
         "认证由申请者主动发起（EAPOL-Start）或由认证者触发（EAP-Request/Identity）。中间是多轮挑战—响应，最终结果以 EAP Success/Failure 通知，随后打开或保持端口关闭。"
       ],
       "table": {
-        "head": ["步骤", "报文", "动作"],
+        "head": [
+          "步骤",
+          "报文",
+          "动作"
+        ],
         "rows": [
-          ["1", "EAPOL-Start / Identity Request", "开始认证，询问身份"],
-          ["2", "EAP-Response/Identity", "申请者报告用户名"],
-          ["3", "Access-Request（封装 EAP）", "认证者转发给 RADIUS"],
-          ["4", "多轮 Access-Challenge", "完成选定 EAP 方法的协商"],
-          ["5", "Access-Accept + EAP Success", "认证成功，端口打开"],
-          ["6", "EAPOL-Key（四次握手）", "协商并下发会话密钥"]
+          [
+            "1",
+            "EAPOL-Start / Identity Request",
+            "开始认证，询问身份"
+          ],
+          [
+            "2",
+            "EAP-Response/Identity",
+            "申请者报告用户名"
+          ],
+          [
+            "3",
+            "Access-Request（封装 EAP）",
+            "认证者转发给 RADIUS"
+          ],
+          [
+            "4",
+            "多轮 Access-Challenge",
+            "完成选定 EAP 方法的协商"
+          ],
+          [
+            "5",
+            "Access-Accept + EAP Success",
+            "认证成功，端口打开"
+          ],
+          [
+            "6",
+            "EAPOL-Key（四次握手）",
+            "协商并下发会话密钥"
+          ]
         ]
       }
     },
     {
-      "id": "eap", "num": "05", "title": "EAP：承载方法的框架", "en": "EAP Framework",
+      "id": "eap",
+      "num": "05",
+      "title": "EAP：承载方法的框架",
+      "en": "EAP Framework",
       "intro": [
         "EAP 只定义请求/响应的消息骨架，具体认证算法由 EAP 类型决定。这种设计让 802.1X 不必随每种新方法改版——换方法只需终端与服务器同时支持。",
         "EAP-TLS 用客户端证书，安全性最高但部署复杂；PEAP 与 EAP-TTLS 在外层建立 TLS 隧道，内部再跑较简单的认证，部署更轻量。"
@@ -148,15 +357,30 @@
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "802.1X 横跨链路层与应用层：EAPOL 在链路层承载 EAP，认证者把 EAP 重新封装进 RADIUS 报文送到服务器。理解这段「封装转换」，就能看懂整个企业认证的报文路径。"
       ],
       "stack": [
-        { "label": "L7 · 应用", "names": "RADIUS（认证服务器）· AD/LDAP" },
-        { "label": "EAP", "names": "认证方法与消息骨架 ← 当前协议" },
-        { "label": "L2 · 链路", "names": "EAPOL（申请者 ↔ 认证者）" },
-        { "label": "L1 · 物理", "names": "以太网 · Wi-Fi 802.11" }
+        {
+          "label": "L7 · 应用",
+          "names": "RADIUS（认证服务器）· AD/LDAP"
+        },
+        {
+          "label": "EAP",
+          "names": "认证方法与消息骨架 ← 当前协议"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "EAPOL（申请者 ↔ 认证者）"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "以太网 · Wi-Fi 802.11"
+        }
       ]
     }
   ],
@@ -167,20 +391,59 @@
     "intro": [
       "EAP 是 802.1X 的认证载体，本身不是独立算法。它与 RADIUS、WPA2 企业版共同构成完整的企业无线认证链条。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["EAP", "可扩展认证协议", "承载多种认证方法的通用框架，定义请求与响应骨架。", "RFC 3748"],
-      ["MACsec", "媒体访问控制安全", "802.1X-2020 的逐跳链路加密，用 MKA 协商密钥。", "IEEE 802.1AE"]
+      [
+        "EAP",
+        "可扩展认证协议",
+        "承载多种认证方法的通用框架，定义请求与响应骨架。 → <a href=\"eap.html\">查看帧格式</a>",
+        "RFC 3748"
+      ],
+      [
+        "MACsec",
+        "媒体访问控制安全",
+        "802.1X-2020 的逐跳链路加密，用 MKA 协商密钥。",
+        "IEEE 802.1AE"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "EAP", "label": "EAP · 认证框架", "color": "#1f639e" },
-    { "abbr": "RADIUS", "label": "RADIUS · 认证服务器", "color": "#25808e" },
-    { "abbr": "WPA2", "label": "WPA2 · Wi-Fi 安全", "color": "#74569c" },
-    { "abbr": "LDAP", "label": "LDAP · 账号存储", "color": "#a57322" },
-    { "abbr": "Ethernet", "label": "Ethernet · 链路承载", "color": "#1f639e" },
-    { "abbr": "Wi-Fi", "label": "Wi-Fi · 无线接入", "color": "#25808e" }
+    {
+      "abbr": "EAP",
+      "label": "EAP · 认证框架",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 认证服务器",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "WPA2",
+      "label": "WPA2 · Wi-Fi 安全",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LDAP",
+      "label": "LDAP · 账号存储",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 链路承载",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 无线接入",
+      "color": "#25808e"
+    }
   ],
   "reference": "IEEE 802.1X-2020 · RFC 3748 · RFC 4017 · IEEE 802.1AE"
 }

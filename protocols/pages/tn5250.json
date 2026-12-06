@@ -1,0 +1,361 @@
+{
+  "file": "tn5250.html",
+  "abbr": "TN5250",
+  "titleCn": "Telnet 5250 仿真",
+  "eyebrow": "TN5250 · RFC 2877",
+  "crumb": "IBM / LAYER 7 / TN5250",
+  "tagline": "通过 Telnet 访问 IBM AS/400 的 5250 终端，把字符流映射为 5250 数据流的终端仿真协议。",
+  "facts": [
+    [
+      "协议族",
+      "IBM · 终端仿真"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 2877"
+    ],
+    [
+      "承载",
+      "Telnet (TCP 23)"
+    ],
+    [
+      "目标",
+      "AS/400 · iSeries"
+    ],
+    [
+      "终端类型",
+      "5250"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "TN5250 是访问 IBM AS/400（iSeries）系统的终端仿真协议。它经由 Telnet 建立连接，通过 Telnet 选项协商（如终端类型 TN5250）进入 5250 数据流模式，把本地键盘与屏幕映射为 IBM 5250 终端的字段格式化显示。",
+      "与 TN3270（面向大型机 3270 终端）类似，TN5250 面向 5250 终端，但两者的控制码、数据格式与屏幕模型不同。5250 使用数据流的字段属性与 7 位 EBCDIC 字符，仿真器负责在 ASCII 终端与 EBCDIC 主机之间转换。"
+    ],
+    "callout": {
+      "title": "为什么从 TN3270 页拆出",
+      "text": "TN3270 仿真 3270 终端（大型机 z/OS），TN5250 仿真 5250 终端（AS/400），两者字节序、控制码与屏幕处理模型不同，对应不同的 IBM 平台与 RFC（1041 vs 2877）。只是名字与用途相似，属于两个独立的终端仿真协议。"
+    }
+  },
+  "format": {
+    "title": "TN5250 数据流",
+    "en": "TN5250 Data Stream",
+    "intro": [
+      "TN5250 在 Telnet 连接上传输 5250 数据流，含 EBCDIC 字符与 5250 控制码。"
+    ],
+    "diagramTitle": "TN5250 · TELNET HEADER + 5250 CTRL / FIELD ATTRIBUTE / EBCDIC DATA",
+    "diagramSub": "Telnet 封装 · 控制码 · 字段属性 · EBCDIC 数据",
+    "maxBits": 24,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "Telnet"
+      },
+      {
+        "color": "#25808e",
+        "label": "控制码"
+      },
+      {
+        "color": "#74569c",
+        "label": "字段属性"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "协商"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "iac",
+          "name": "IAC / TN5250",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ctrl",
+          "name": "5250 Control",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "attr",
+          "name": "Field Attribute",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "EBCDIC Data",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "neg",
+          "name": "Telnet 选项协商",
+          "bits": "变长",
+          "span": 8,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "iac",
+      "name": "IAC / TN5250",
+      "zh": "转义封装",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "通过 Telnet 的 IAC 机制协商终端类型 TN5250，进入 5250 数据流模式。",
+      "points": [
+        "IAC 0xFF",
+        "模式切换"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "5250 Control",
+      "zh": "控制码",
+      "bits": "8 bit",
+      "group": "控制",
+      "color": "#25808e",
+      "desc": "5250 数据流控制字符，如写屏幕、清屏、光标定位与字段格式化命令。",
+      "points": [
+        "W / NL 等",
+        "屏幕控制"
+      ]
+    },
+    {
+      "key": "attr",
+      "name": "Field Attribute",
+      "zh": "字段属性",
+      "bits": "8 bit",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "描述屏幕字段的属性：可输入/仅显示、高亮、颜色、校验等。",
+      "points": [
+        "字段属性",
+        "显示格式"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "EBCDIC Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "屏幕字段内容，用 7 位 EBCDIC 编码，仿真器需转换为本地字符集。",
+      "points": [
+        "EBCDIC",
+        "屏幕内容"
+      ]
+    },
+    {
+      "key": "neg",
+      "name": "Telnet 选项协商",
+      "zh": "选项协商",
+      "bits": "变长",
+      "group": "协商",
+      "color": "#2f7d5b",
+      "desc": "协商终端类型（TERMINAL-TYPE = TN5250）、二进制模式等参数。",
+      "points": [
+        "终端类型",
+        "会话协商"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow",
+      "num": "03",
+      "title": "连接与协商",
+      "en": "Connection Flow",
+      "intro": [
+        "TN5250 先建立 Telnet 连接，再协商进入 5250 模式。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "交互",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1",
+            "TCP 连接到端口 23",
+            "建立 Telnet 会话"
+          ],
+          [
+            "2",
+            "协商 TERMINAL-TYPE=TN5250",
+            "告知对端终端类型"
+          ],
+          [
+            "3",
+            "协商二进制/ suppression",
+            "避免数据被 Telnet 改写"
+          ],
+          [
+            "4",
+            "开始 5250 数据流",
+            "屏幕与键盘交互"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "data",
+      "num": "04",
+      "title": "5250 数据流与 EBCDIC",
+      "en": "Data Stream",
+      "intro": [
+        "5250 用字段化屏幕与 EBCDIC 字符，与 ASCII 终端不同。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "TN5250",
+          "普通终端"
+        ],
+        "rows": [
+          [
+            "字符编码",
+            "7 位 EBCDIC",
+            "ASCII / UTF-8"
+          ],
+          [
+            "屏幕模型",
+            "字段属性 + 格式化",
+            "裸字符流"
+          ],
+          [
+            "主机",
+            "AS/400 iSeries",
+            "Unix / Linux"
+          ],
+          [
+            "仿真",
+            "需 5250 仿真器",
+            "通用终端即可"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "协议栈",
+      "en": "Protocol Stack",
+      "intro": [
+        "TN5250 是承载在 Telnet 之上的应用层仿真。"
+      ],
+      "stack": [
+        {
+          "label": "应用",
+          "names": "5250 屏幕仿真 / EBCDIC 转换"
+        },
+        {
+          "label": "仿真",
+          "names": "TN5250 数据流（本页）",
+          "focus": true
+        },
+        {
+          "label": "承载",
+          "names": "Telnet · 选项协商 + 字节流"
+        },
+        {
+          "label": "传输",
+          "names": "TCP · 端口 23"
+        },
+        {
+          "label": "主机",
+          "names": "IBM AS/400 · iSeries"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 TN3270 对比",
+      "en": "vs TN3270",
+      "intro": [
+        "两种终端仿真面向不同 IBM 平台。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "TN3270",
+          "TN5250"
+        ],
+        "rows": [
+          [
+            "目标主机",
+            "z/OS 大型机",
+            "AS/400 / iSeries"
+          ],
+          [
+            "终端类型",
+            "3270",
+            "5250"
+          ],
+          [
+            "标准",
+            "RFC 1041 / 1576",
+            "RFC 2877"
+          ],
+          [
+            "屏幕模型",
+            "3270 字段",
+            "5250 字段"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "TN3270",
+      "label": "TN3270 · 另一种 IBM 终端仿真",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Telnet",
+      "label": "Telnet · 承载协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SSH",
+      "label": "SSH · 安全远程登录",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SNA",
+      "label": "SNA · IBM 网络体系",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 2877 · RFC 1041 · TN5250 Emulation"
+}

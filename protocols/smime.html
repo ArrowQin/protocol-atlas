@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S/MIME · 安全多用途邮件扩展 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / S/MIME</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Secure/Multipurpose Internet Mail Extensions · RFC 8551</div>
+      <h1>S/MIME <span>安全多用途邮件扩展</span></h1>
+      <p class="hero-tagline">用 CMS 对邮件做数字签名与加密，让邮件内容保密、完整且可验证发件人身份。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 邮件安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 8551</dd></div><div class="fact-row"><dt>核心格式</dt><dd>CMS (RFC 5652)</dd></div><div class="fact-row"><dt>依赖</dt><dd>X.509 证书</dd></div><div class="fact-row"><dt>保护</dt><dd>签名 + 加密</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>S/MIME 是邮件的安全扩展，在 MIME 邮件之上增加数字签名与加密能力。签名提供完整性、来源认证与不可否认，加密保证只有收件人能读取正文。它使用 CMS（Cryptographic Message Syntax）封装密码学数据，并以 X.509 证书承载公钥。</p><p>它支持签名、加密或两者叠加：签名用发件人私钥对摘要签名，收件人用证书公钥验证；加密用收件人公钥封装内容加密密钥。S/MIME 与传输无关，通常经由 SMTP 投递、POP3/IMAP 收取。</p></div><div class="callout"><b>为什么从 TLS 页拆出：</b>TLS 保护的是传输通道（ hop-by-hop 的字节流），连接结束保护即终止；S/MIME 保护的是邮件消息本身（end-to-end 的 CMS 对象），消息存在哪里都保持签名与加密。两者只是都用到 X.509 证书，报文格式、作用位置与信任模型完全不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CMS SignedData 结构</h2><span class="section-en">CMS SignedData</span></div>
+    <div class="prose"><p>S/MIME 签名的核心是 CMS SignedData：它把待签内容、签名值、证书链与算法标识打包成一个 ASN.1 对象。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">CMS SIGNEDDATA · VERSION / DIGEST-ALGS / ENCAP-CONTENT / CERTS / SIGNER-INFOS</div>
+          <div class="diagram-sub">版本 · 摘要算法 · 封装内容 · 证书 · 签名者信息</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="version">version</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="digestAlgs" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="digestAlgorithms">digestAlgorithms</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="encap" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="encapContentInfo">encapContentInfo</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="certs" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="certificates">certificates</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="signerInfos" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="signerInfos">signerInfos</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="crls" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="crls (可选)">crls (可选)</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本</span><span style="--c:#25808e"><i></i>算法</span><span style="--c:#74569c"><i></i>内容</span><span style="--c:#a57322"><i></i>证书</span><span style="--c:#2f7d5b"><i></i>签名者</span><span style="--c:#8396a9"><i></i>可选</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "version",
+      "name": "version",
+      "zh": "版本",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "CMS 语法版本号，SignedData 通常为 1。",
+      "points": [
+        "1",
+        "语法版本"
+      ]
+    },
+    {
+      "key": "digestAlgs",
+      "name": "digestAlgorithms",
+      "zh": "摘要算法",
+      "bits": "变长",
+      "group": "算法",
+      "color": "#25808e",
+      "desc": "列出签名者使用的消息摘要算法标识，如 SHA-256。",
+      "points": [
+        "SHA-256 等",
+        "摘要算法集"
+      ]
+    },
+    {
+      "key": "encap",
+      "name": "encapContentInfo",
+      "zh": "封装内容",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "被签名的原始内容（eContent）及其类型标识；分离签名时 eContent 可省略。",
+      "points": [
+        "邮件正文",
+        "被保护数据"
+      ]
+    },
+    {
+      "key": "certs",
+      "name": "certificates",
+      "zh": "证书集",
+      "bits": "变长",
+      "group": "证书",
+      "color": "#a57322",
+      "desc": "随签名附上发件人证书链，便于收件人验证签名而无需预先取得证书。",
+      "points": [
+        "X.509 链",
+        "验证材料"
+      ]
+    },
+    {
+      "key": "signerInfos",
+      "name": "signerInfos",
+      "zh": "签名者信息",
+      "bits": "变长",
+      "group": "签名",
+      "color": "#2f7d5b",
+      "desc": "每个签名者一项，含签发者序列号、摘要算法、签名算法与signature 值。",
+      "points": [
+        "签名值",
+        "核心签名"
+      ]
+    },
+    {
+      "key": "crls",
+      "name": "crls",
+      "zh": "吊销列表",
+      "bits": "变长",
+      "group": "可选",
+      "color": "#8396a9",
+      "desc": "可选携带证书吊销列表或 OCSP 响应，供收件人检查证书有效性。",
+      "points": [
+        "可选",
+        "吊销状态"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="services">
+      <div class="section-head"><span class="section-num">03</span><h2>四类安全服务</h2><span class="section-en">Security Services</span></div><div class="prose"><p>S/MIME 通过 CMS 的不同内容类型组合出多种保护。</p></div><table class="addr-table"><thead><tr><th>能力</th><th>CMS 类型</th><th>作用</th></tr></thead><tbody><tr><td>数字签名</td><td>SignedData</td><td>完整性、来源认证、不可否认</td></tr><tr><td>加密</td><td>EnvelopedData</td><td>只有指定收件人能解密</td></tr><tr><td>签名并加密</td><td>Signed + Enveloped</td><td>同时提供认证与保密</td></tr><tr><td>摘要</td><td>DigestedData</td><td>仅完整性校验，较少使用</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>签名与验证流程</h2><span class="section-en">Sign &amp; Verify</span></div><div class="prose"><p>签名在发送端生成，验证在收件端完成，全程不依赖传输通道。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>发送方</th><th>接收方</th></tr></thead><tbody><tr><td>摘要</td><td>对规范化的正文计算摘要</td><td>对收到的正文重算摘要</td></tr><tr><td>签名</td><td>用私钥加密摘要得签名值</td><td>用证书公钥解密签名值</td></tr><tr><td>比对</td><td>打包 SignedData 随邮件发送</td><td>两个摘要一致则签名有效</td></tr><tr><td>证书</td><td>附带 X.509 证书链</td><td>验证链并查吊销状态</td></tr></tbody></table></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">05</span><h2>与邮件体系的配合</h2><span class="section-en">Mail Integration</span></div><div class="prose"><p>S/MIME 内容作为 MIME 部件嵌入邮件，与传输协议解耦。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">应用层</span><span class="snames">S/MIME · CMS 签名/加密对象</span></div><div class="stack-layer"><span class="slabel">邮件格式</span><span class="snames">MIME · multipart/signed、application/pkcs7-mime</span></div><div class="stack-layer"><span class="slabel">投递</span><span class="snames">SMTP · 发送</span></div><div class="stack-layer"><span class="slabel">收取</span><span class="snames">POP3 / IMAP · 收取</span></div><div class="stack-layer"><span class="slabel">信任</span><span class="snames">X.509 CA · 证书链与吊销</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 PGP 的对比</h2><span class="section-en">vs PGP</span></div><div class="prose"><p>S/MIME 与 OpenPGP 是两套并列的邮件加密体系。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>S/MIME</th><th>OpenPGP</th></tr></thead><tbody><tr><td>信任模型</td><td>集中式 X.509 CA 层级</td><td>分布式信任网 Web of Trust</td></tr><tr><td>证书格式</td><td>X.509</td><td>PGP 公钥</td></tr><tr><td>标准化</td><td>IETF RFC 8551</td><td>IETF RFC 4880 (OpenPGP)</td></tr><tr><td>集成</td><td>内置于主流邮件客户端</td><td>常需插件或额外工具</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=TLS"><span class="rdot"></span>TLS · 通道安全的对照</a><a class="rel-chip" style="--c:#25808e" href="../#p=X.509"><span class="rdot"></span>X.509 · 证书基础</a><a class="rel-chip" style="--c:#74569c" href="../#p=SMTP"><span class="rdot"></span>SMTP · 邮件投递</a><a class="rel-chip" style="--c:#a57322" href="../#p=ASN.1"><span class="rdot"></span>ASN.1 · CMS 编码</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 8551 · RFC 5652 · RFC 5280</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

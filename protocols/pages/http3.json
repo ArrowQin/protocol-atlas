@@ -1,0 +1,244 @@
+{
+  "file": "http3.html",
+  "abbr": "HTTP/3",
+  "titleCn": "超文本传输协议第 3 版",
+  "eyebrow": "HyperText Transfer Protocol v3 · RFC 9114",
+  "crumb": "TCP/IP SUITE / LAYER 7 / HTTP/3",
+  "tagline": "把 HTTP/2 的语义搬到 QUIC 上，用 UDP 绕开 TCP 队头阻塞，并内置 TLS 1.3 握手。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 9114"
+    ],
+    [
+      "传输",
+      "QUIC over UDP"
+    ],
+    [
+      "握手",
+      "1-RTT / 0-RTT"
+    ],
+    [
+      "头压缩",
+      "QPACK"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "HTTP/3 是 HTTP 的第三代版本，底层不再用 TCP，而是基于 <strong>QUIC</strong>。QUIC 在 UDP 上实现了可靠传输、拥塞控制和多路复用，且每个 Stream 独立——一个流丢包不会阻塞其他流，彻底解决 HTTP/2 在 TCP 上的队头阻塞。",
+      "HTTP/3 使用 QPACK 压缩头部（HPACK 的 QUIC 适配版），允许乱序到达的头部块独立解码。TLS 1.3 被集成进 QUIC 握手，首次连接 1-RTT，复用连接可做到 0-RTT。"
+    ],
+    "callout": {
+      "title": "连接迁移",
+      "text": "QUIC 用 Connection ID 标识连接，而非 TCP 的四元组。当手机从 Wi-Fi 切到 4G、IP 地址变化时，连接不中断——这是 TCP 上做不到的。"
+    }
+  },
+  "format": {
+    "title": "HTTP/3 帧格式",
+    "en": "HTTP/3 Frame",
+    "intro": [
+      "HTTP/3 帧头采用 QUIC 的可变长整数编码：Type 与 Length 用 1/2/4/8 字节表示，短值更省空间。"
+    ],
+    "diagramTitle": "HTTP/3 FRAME · VARINT HEADER",
+    "diagramSub": "Type (varint) · Length (varint) · Payload",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧类型"
+      },
+      {
+        "color": "#25808e",
+        "label": "长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "帧负载"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "变长整数",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "变长整数",
+          "span": 12,
+          "color": "#25808e"
+        },
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "变长整数",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "帧类型用 QUIC 可变长整数编码：0x0=DATA、0x1=HEADERS、0x3=CANCEL_STREAM、0x4=SETTINGS、0x5=PUSH_PROMISE、0x6=GOAWAY、0x7=MAX_PUSH_ID。",
+      "points": [
+        "1/2/4/8 字节编码",
+        "接收端据此解析 Payload"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "变长整数",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "Payload 长度，同为 QUIC 可变长整数编码。高位两 bit 指示实际占用的字节数（00=1B, 01=2B, 10=4B, 11=8B）。",
+      "points": [
+        "1/2/4/8 字节",
+        "决定 Payload 边界"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "负载",
+      "bits": "变长",
+      "group": "帧内容",
+      "color": "#74569c",
+      "desc": "帧的实际内容。DATA 为消息体，HEADERS 为 QPACK 编码的头部块，SETTINGS 为连接参数。",
+      "points": [
+        "长度由 Length 指定",
+        "承载真实数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "num": "03",
+      "title": "为什么换到 QUIC",
+      "en": "From TCP to QUIC",
+      "intro": [
+        "HTTP/2 解决了应用层队头阻塞，但 TCP 层的队头阻塞无法在应用层修复——这是 HTTP/3 换底座的根本原因。"
+      ],
+      "table": {
+        "head": [
+          "问题",
+          "HTTP/2 over TCP",
+          "HTTP/3 over QUIC"
+        ],
+        "rows": [
+          [
+            "队头阻塞",
+            "TCP 丢包阻塞所有流",
+            "每流独立重传，互不影响"
+          ],
+          [
+            "握手延迟",
+            "TCP + TLS 两次握手",
+            "合并为 1-RTT，复用 0-RTT"
+          ],
+          [
+            "连接迁移",
+            "四元组变化即断连",
+            "Connection ID 保持，IP 可变"
+          ],
+          [
+            "丢包恢复",
+            "重传序号歧义",
+            "单调递增包号，无歧义"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qpack",
+      "num": "04",
+      "title": "QPACK 头压缩",
+      "en": "QPACK",
+      "intro": [
+        "QPACK 是 HPACK 的 QUIC 适配版。由于 QUIC 允许帧乱序到达，QPACK 增加了动态表的确认机制，避免解码依赖前面的包。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "说明",
+          "与 HPACK 区别"
+        ],
+        "rows": [
+          [
+            "静态表",
+            "预定义常见 Header",
+            "条目扩展到 98 个"
+          ],
+          [
+            "动态表",
+            "编解码器双向确认",
+            "允许乱序，引入 ack 机制"
+          ],
+          [
+            "阻塞流",
+            "引用未确认条目时阻塞",
+            "用专用流传递表更新"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "deploy",
+      "num": "05",
+      "title": "部署与实践",
+      "en": "Deployment",
+      "intro": [
+        "HTTP/3 用 UDP 443 端口。由于不少中间设备对 UDP 有限制，实际部署通常同时保留 HTTP/2 作为回退。"
+      ],
+      "callout": {
+        "title": "Alt-Svc 协商",
+        "text": "服务端通过 Alt-Svc 响应头告知客户端「我支持 HTTP/3」。客户端先在 HTTP/2 上拿到这个提示，再尝试用 QUIC 连接；失败则继续用 HTTP/2，用户无感知。"
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "QUIC",
+      "label": "QUIC · 传输基础",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP/2",
+      "label": "HTTP/2 · 上一代版本",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS 1.3 · 集成握手",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 底层承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 9114 · RFC 9000 (QUIC) · RFC 9204 (QPACK)"
+}

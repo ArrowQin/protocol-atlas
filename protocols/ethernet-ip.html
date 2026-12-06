@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EtherNet/IP · 工业以太网协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / LAYER 7 / ETHERNET-IP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">EtherNet/IP · Common Industrial Protocol · ODVA</div>
+      <h1>EtherNet/IP <span>工业以太网协议</span></h1>
+      <p class="hero-tagline">把 CIP 应用层协议封装在 TCP/UDP 之上，让工业控制器与上位机用标准以太网通信。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制 / ODVA</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>应用层</dt><dd>CIP</dd></div><div class="fact-row"><dt>显式报文</dt><dd>TCP 44818</dd></div><div class="fact-row"><dt>隐式报文</dt><dd>UDP 2222</dd></div><div class="fact-row"><dt>组织</dt><dd>ODVA</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>EtherNet/IP 名字里的 IP 指的是 Industrial Protocol（CIP），不是互联网协议。它把 CIP 服务对象模型搬到标准以太网和 TCP/IP 上，用封装头（Encapsulation Header）承载 CIP 消息。</p><p>通信分两类：显式报文用 TCP 44818，按需请求—应答，适合配置与数据采集；隐式报文（I/O 报文）用 UDP 2222，周期性强、开销低，适合控制器与远程 IO 之间的实时数据交换。</p></div><div class="callout"><b>为什么从 EtherCAT 页拆出：</b>EtherNet/IP 与 EtherCAT 虽都叫"工业以太网"，但一个是 ODVA 的 CIP 体系、用标准 TCP/UDP 栈，另一个是 Beckhoff 的专用实时以太网、用特定以太类型帧。两者报文格式完全不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>CIP 封装头 · 24 字节</h2><span class="section-en">CIP Encapsulation Header</span></div>
+    <div class="prose"><p>所有显式报文都以 24 字节封装头开始，后面跟 CIP 服务消息与数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">ENCAPSULATION HEADER · 24 BYTES</div>
+          <div class="diagram-sub">Command · Length · Session Handle · Status · Sender Context · Options</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Command">Command</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="sess" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Session Handle">Session Handle</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a57322"><span class="fname" title="Status">Status</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ctx" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#2f7d5b"><span class="fname" title="Sender Context">Sender Context</span><span class="fbits" title="64 bit">64 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="opts" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Options">Options</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>命令</span><span style="--c:#25808e"><i></i>数据长度</span><span style="--c:#74569c"><i></i>会话句柄</span><span style="--c:#a57322"><i></i>状态</span><span style="--c:#2f7d5b"><i></i>发送方上下文</span><span style="--c:#8396a9"><i></i>选项</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "16 bit",
+      "group": "封装头",
+      "color": "#1f639e",
+      "desc": "报文类型：0x0065 RegisterSession、0x0066 UnRegisterSession、0x006F ListIdentity、0x0070 SendRRData。",
+      "points": [
+        "0x0065 / 0x0070",
+        "决定后续数据结构"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据长度",
+      "bits": "16 bit",
+      "group": "封装头",
+      "color": "#25808e",
+      "desc": "封装头之后的数据长度（字节）。接收端据此读取完整的 CIP 消息。",
+      "points": [
+        "字节数",
+        "报文边界"
+      ]
+    },
+    {
+      "key": "sess",
+      "name": "Session Handle",
+      "zh": "会话句柄",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#74569c",
+      "desc": "RegisterSession 成功后由服务器返回，后续请求必须携带。类似会话令牌。",
+      "points": [
+        "服务器分配",
+        "会话复用"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "状态",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#a57322",
+      "desc": "请求中为 0；应答中非 0 表示错误，如 0x0001 无效命令、0x0003 无效会话。",
+      "points": [
+        "0 表示成功",
+        "差错诊断"
+      ]
+    },
+    {
+      "key": "ctx",
+      "name": "Sender Context",
+      "zh": "发送方上下文",
+      "bits": "64 bit",
+      "group": "封装头",
+      "color": "#2f7d5b",
+      "desc": "客户端填入的任意值，服务器原样回传，用于匹配异步请求与应答。",
+      "points": [
+        "8 字节不透明值",
+        "请求—应答配对"
+      ]
+    },
+    {
+      "key": "opts",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "32 bit",
+      "group": "封装头",
+      "color": "#8396a9",
+      "desc": "保留给协议扩展，当前必须为 0。",
+      "points": [
+        "0",
+        "扩展保留"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="cip">
+      <div class="section-head"><span class="section-num">03</span><h2>CIP 对象模型</h2><span class="section-en">CIP Object Model</span></div><div class="prose"><p>CIP 把设备能力抽象成对象、实例与属性，上位机通过服务码读写它们。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td>对象 Object</td><td>一类设备功能</td><td>Identity (0x01)、Assembly (0x04)</td></tr><tr><td>实例 Instance</td><td>该对象的具体条目</td><td>第 1 组装配数据</td></tr><tr><td>属性 Attribute</td><td>实例的可读写项</td><td>供应商 ID、序列号</td></tr><tr><td>服务 Service</td><td>对属性执行的操作</td><td>Get_Attribute_Single (0x0E)</td></tr></tbody></table></section>
+  <section class="section" id="msg">
+      <div class="section-head"><span class="section-num">04</span><h2>显式与隐式报文</h2><span class="section-en">Explicit &amp; Implicit</span></div><div class="prose"><p>两种报文走不同传输层，分别服务配置采集与实时 IO。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>显式报文</th><th>隐式报文</th></tr></thead><tbody><tr><td>传输层</td><td>TCP 44818</td><td>UDP 2222</td></tr><tr><td>触发方式</td><td>请求—应答</td><td>周期 / 事件触发</td></tr><tr><td>典型用途</td><td>读标签、下载配置</td><td>控制器与 IO 交换数据</td></tr><tr><td>开销</td><td>较大</td><td>小，可预配置连接</td></tr></tbody></table></section>
+  <section class="section" id="session">
+      <div class="section-head"><span class="section-num">05</span><h2>会话建立流程</h2><span class="section-en">Session Flow</span></div><div class="prose"><p>显式通信前必须先注册会话，拿到会话句柄后才能发送 CIP 服务请求。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>命令</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td>ListIdentity</td><td>发现网络中可用的 EtherNet/IP 设备</td></tr><tr><td>2</td><td>RegisterSession</td><td>请求建立会话，返回 Session Handle</td></tr><tr><td>3</td><td>SendRRData</td><td>携带 CIP 服务消息读写对象属性</td></tr><tr><td>4</td><td>UnRegisterSession</td><td>关闭会话，释放资源</td></tr></tbody></table></section>
+  <section class="section" id="family">
+      <div class="section-head"><span class="section-num">06</span><h2>CIP 家族</h2><span class="section-en">CIP Family</span></div><div class="prose"><p>同一套 CIP 应用层可以跑在不同物理网络上，EtherNet/IP 只是其中一种承载。</p></div><div class="callout"><b>同名不同物：</b>EtherNet/IP 与 EtherCAT 名字相似但协议栈完全不同。前者用标准以太网帧 + TCP/UDP + CIP，后者用专用以太类型帧 0x88A4 与过程数据对象。ControlNet 和 DeviceNet 才是与 EtherNet/IP 共用 CIP 的兄弟协议。</div><table class="addr-table"><thead><tr><th>承载网络</th><th>协议</th><th>特点</th></tr></thead><tbody><tr><td>以太网 + TCP/UDP</td><td>EtherNet/IP</td><td>标准以太网，通用性强</td></tr><tr><td>令牌总线</td><td>ControlNet</td><td>确定性调度，同轴介质</td></tr><tr><td>CAN 总线</td><td>DeviceNet</td><td>低成本，设备级连接</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=ControlNet"><span class="rdot"></span>ControlNet · CIP 同族</a><a class="rel-chip" style="--c:#25808e" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时以太网对比</a><a class="rel-chip" style="--c:#74569c" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 西门子方案</a><a class="rel-chip" style="--c:#a57322" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 承载网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ODVA CIP Specification Vol.1 · RFC 44818</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

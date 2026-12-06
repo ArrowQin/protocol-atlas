@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,11 +47,11 @@
           <div class="diagram-sub">文本协议 · 方块为视觉跨度 · 头部与正文以空行分隔</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="from" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="From">From</span><span class="fbits">头部</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="To">To</span><span class="fbits">头部</span></div><div class="bit" data-field="subject" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Subject">Subject</span><span class="fbits">头部</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="date" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Date">Date</span><span class="fbits">头部</span></div><div class="bit" data-field="message-id" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Message-ID">Message-ID</span><span class="fbits">头部</span></div><div class="bit" data-field="mime-version" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="MIME-Version">MIME-Version</span><span class="fbits">头部</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="content-type" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits">头部</span></div><div class="bit" data-field="cte" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Content-Transfer-Encoding">Content-Transfer-Encoding</span><span class="fbits">头部</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="blank" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="空行 CRLF">空行 CRLF</span><span class="fbits">2 字节</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Message Body">Message Body</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="from" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="From">From</span><span class="fbits" title="头部">头部</span></div><div class="bit" data-field="to" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="To">To</span><span class="fbits" title="头部">头部</span></div><div class="bit" data-field="subject" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Subject">Subject</span><span class="fbits" title="头部">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="date" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Date">Date</span><span class="fbits" title="头部">头部</span></div><div class="bit" data-field="message-id" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Message-ID">Message-ID</span><span class="fbits" title="头部">头部</span></div><div class="bit" data-field="mime-version" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="MIME-Version">MIME-Version</span><span class="fbits" title="头部">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="content-type" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits" title="头部">头部</span></div><div class="bit" data-field="cte" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Content-Transfer-Encoding">Content-Transfer-Encoding</span><span class="fbits" title="头部">头部</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="blank" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="空行 CRLF">空行 CRLF</span><span class="fbits" title="2 字节">2 字节</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Message Body">Message Body</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>基本头部</span><span style="--c:#25808e"><i></i>标识与版本</span><span style="--c:#74569c"><i></i>内容描述</span><span style="--c:#8396a9"><i></i>分隔符</span><span style="--c:#a84270"><i></i>正文</span></div>
         </div>
@@ -222,8 +222,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">9</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>SMTP 只负责<strong>发送与中继</strong>；POP3 把邮件拉到本地，IMAP 在服务器端管理邮箱并同步状态。三者合起来才构成完整的邮件访问链路。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>POP3</td><td>邮局协议 v3</td><td>将邮件从服务器拉取到本地。</td><td>RFC 1939</td></tr><tr><td>IMAP</td><td>互联网消息访问协议</td><td>在服务器端管理邮箱并同步状态。</td><td>RFC 3501</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>POP3</td><td>邮局协议 v3</td><td>将邮件从服务器拉取到本地。 → <a href="pop3.html">查看帧格式</a></td><td>RFC 1939</td></tr><tr><td>IMAP</td><td>互联网消息访问协议</td><td>在服务器端管理邮箱并同步状态。 → <a href="imap.html">查看帧格式</a></td><td>RFC 3501</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

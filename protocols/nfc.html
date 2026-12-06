@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFC · 近场通信 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 1 / NFC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Near Field Communication · ISO/IEC 14443</div>
+      <h1>NFC <span>近场通信</span></h1>
+      <p class="hero-tagline">工作在 13.56 MHz 的极短距通信技术，用电磁感应耦合实现刷卡、支付与设备碰一碰。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 短距无线</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1–2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ISO/IEC 14443 / NFC Forum</dd></div><div class="fact-row"><dt>频段</dt><dd>13.56 MHz</dd></div><div class="fact-row"><dt>距离</dt><dd>通常 < 10 cm</dd></div><div class="fact-row"><dt>模式</dt><dd>读写 / 点对点 / 卡模拟</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>NFC 是基于 RFID 技术发展起来的极短距离无线通信技术，工作频率 13.56 MHz，通信距离通常在 10 厘米以内。它用电磁感应耦合，天然具有近距离、低速率、高安全性的特点。</p><p>NFC 有三种工作模式：读写器模式（读标签）、点对点模式（两设备交换数据）、卡模拟模式（手机模拟成门禁卡或支付卡）。数据常以 NDEF（NFC Data Exchange Format）格式封装。</p></div><div class="callout"><b>为什么从 Wi-Fi 页拆出：</b>NFC 用 13.56 MHz 与负载调制，通信距离厘米级，靠电磁耦合；Wi-Fi 用 2.4/5 GHz 无线电波，距离数十米。两者频段、耦合方式、协议栈与应用场景完全不同，只是都属于无线技术。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ISO 14443A 帧 / NDEF 记录</h2><span class="section-en">NFC Frame &amp; NDEF</span></div>
+    <div class="prose"><p>底层用 ISO 14443A 帧传输，应用层数据常封装为 NDEF 记录（头 + 类型 + 长度 + 载荷）。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">NFC NDEF RECORD · MB/ME/CF/SR/IL/TNF / TYPE / LEN / PAYLOAD</div>
+          <div class="diagram-sub">标志位 · 类型 · 载荷长度 · 载荷</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Header Flags">Header Flags</span><span class="fbits" title="位标志">位标志</span></div><div class="bit" data-field="tlen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Type Length">Type Length</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="plen" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Payload Length">Payload Length</span><span class="fbits" title="8/32 bit">8/32 bit</span></div><div class="bit" data-field="il" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="ID Length">ID Length</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Type">Type</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:18;--c:#a57322"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>标志</span><span style="--c:#25808e"><i></i>类型</span><span style="--c:#74569c"><i></i>长度</span><span style="--c:#a57322"><i></i>载荷</span><span style="--c:#2f7d5b"><i></i>ID</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flags",
+      "name": "Header Flags",
+      "zh": "记录头标志",
+      "bits": "位标志",
+      "group": "NDEF",
+      "color": "#1f639e",
+      "desc": "包含 MB（消息开始）、ME（消息结束）、CF（分块）、SR（短记录）、IL（含 ID）与 TNF（类型名格式）。",
+      "points": [
+        "MB / ME / SR / TNF",
+        "记录结构"
+      ]
+    },
+    {
+      "key": "tlen",
+      "name": "Type Length",
+      "zh": "类型长度",
+      "bits": "8 bit",
+      "group": "NDEF",
+      "color": "#25808e",
+      "desc": "Type 字段的字节数。",
+      "points": [
+        "8 bit",
+        "类型长度"
+      ]
+    },
+    {
+      "key": "plen",
+      "name": "Payload Length",
+      "zh": "载荷长度",
+      "bits": "8/32 bit",
+      "group": "NDEF",
+      "color": "#74569c",
+      "desc": "载荷字节数；SR=1 时用 1 字节，否则用 4 字节。",
+      "points": [
+        "1 或 4 字节",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "il",
+      "name": "ID Length",
+      "zh": "ID 长度",
+      "bits": "8 bit",
+      "group": "NDEF",
+      "color": "#8396a9",
+      "desc": "当 IL=1 时存在，表示 ID 字段长度。",
+      "points": [
+        "8 bit",
+        "可选 ID"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "变长",
+      "group": "NDEF",
+      "color": "#25808e",
+      "desc": "由 TNF 解释的类型字段，如 text/plain、application/vnd.nfc 等 URI 或 MIME 类型。",
+      "points": [
+        "MIME / URI",
+        "载荷语义"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "NDEF",
+      "color": "#a57322",
+      "desc": "实际数据，如文本（含语言码 + UTF-8 文本）、URL、vCard 等。",
+      "points": [
+        "变长",
+        "实际内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">03</span><h2>三种工作模式</h2><span class="section-en">Operating Modes</span></div><div class="prose"><p>NFC 按设备角色分为三种模式。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>说明</th><th>典型应用</th></tr></thead><tbody><tr><td>读写器模式</td><td>主动读取/写入 NFC 标签</td><td>扫标签、读取海报</td></tr><tr><td>点对点模式</td><td>两设备交换 NDEF 消息</td><td>Android Beam、碰一碰</td></tr><tr><td>卡模拟模式</td><td>设备模拟成非接触卡</td><td>移动支付、门禁卡</td></tr></tbody></table></section>
+  <section class="section" id="ndef">
+      <div class="section-head"><span class="section-num">04</span><h2>NDEF 数据格式</h2><span class="section-en">NDEF</span></div><div class="prose"><p>NDEF 是 NFC 应用层的标准数据格式，由若干记录组成消息。</p></div><div class="callout"><b>短记录的优化：</b>NDEF 用 SR 标志区分短记录：载荷小于 256 字节时长度字段只用 1 字节，否则用 4 字节。这种细节体现了 NFC 对传输效率与标签容量的精打细算。</div><table class="addr-table"><thead><tr><th>记录类型</th><th>TNF</th><th>用途</th></tr></thead><tbody><tr><td>well-known</td><td>0x01</td><td>文本、URI 等常见类型</td></tr><tr><td>media</td><td>0x02</td><td>MIME 类型数据</td></tr><tr><td>absolute URI</td><td>0x03</td><td>绝对 URI</td></tr><tr><td>unknown</td><td>0x05</td><td>未知类型</td></tr></tbody></table></section>
+  <section class="section" id="secure">
+      <div class="section-head"><span class="section-num">05</span><h2>安全特性</h2><span class="section-en">Security</span></div><div class="prose"><p>极短距离本身就带来天然的安全优势。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>意义</th></tr></thead><tbody><tr><td>距离限制</td><td><10 cm，难以远距离窃听</td></tr><tr><td>电磁耦合</td><td>需要靠近才能建立链路</td></tr><tr><td>卡模拟 + SE</td><td>配合安全元件存储支付凭证</td></tr><tr><td>支付标准</td><td>Apple Pay / 银联云闪付等基于 NFC</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=Bluetooth"><span class="rdot"></span>Bluetooth · 短距无线对比</a><a class="rel-chip" style="--c:#25808e" href="../#p=Wi-Fi"><span class="rdot"></span>Wi-Fi · 无线局域网</a><a class="rel-chip" style="--c:#74569c" href="../#p=Zigbee"><span class="rdot"></span>Zigbee · IoT 无线对比</a><a class="rel-chip" style="--c:#a57322" href="../#p=USB"><span class="rdot"></span>USB · 有线外设对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ISO/IEC 14443 · NFC Forum NDEF Specification</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

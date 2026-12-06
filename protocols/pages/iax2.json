@@ -59,7 +59,8 @@
           "name": "Full Flag",
           "bits": "1 bit",
           "span": 4,
-          "color": "#8396a9"
+          "color": "#8396a9",
+          "short": "Full"
         },
         {
           "key": "ftype",
@@ -455,7 +456,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "SCCP 是思科 IP 电话体系里的轻量控制协议，与 IAX2 类似地追求紧凑与单端口，但只在思科生态内使用。"
+      "SCCP 是 Cisco 专有的二进制电话信令，与 IAX2 的报文结构和生态完全不同，已拆分为详情页——点击下方协议名可跳转。"
     ],
     "head": [
       "协议",
@@ -466,8 +467,8 @@
     "rows": [
       [
         "SCCP",
-        "Skinny 客户端控制",
-        "思科 IP 电话与 CallManager 之间的专有控制协议，使用 TCP 2000。",
+        "Skinny 客户端控制协议",
+        "Cisco IP 电话与 CallManager 信令 → <a href=\"sccp.html\">查看报文</a>",
         "Cisco"
       ]
     ]

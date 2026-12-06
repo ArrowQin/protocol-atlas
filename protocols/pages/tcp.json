@@ -98,7 +98,8 @@
           "name": "Reserved",
           "bits": "3 bit",
           "span": 3,
-          "color": "#74569c"
+          "color": "#74569c",
+          "short": "Res"
         },
         {
           "key": "flags",
@@ -467,7 +468,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "DCCP 给不可靠数据报补上拥塞控制，UDP-Lite 允许部分载荷受损仍交付，RSVP 沿路径预留资源。它们都是对<strong>传输层「可靠 vs 高效」权衡</strong>的不同回答。"
+      "DCCP 与 RSVP 有独立头部，已拆分为详情页；UDP-Lite 是 UDP 的小改动变体，保留在本页。"
     ],
     "head": [
       "协议",
@@ -479,19 +480,19 @@
       [
         "DCCP",
         "数据报拥塞控制协议",
-        "为不可靠数据报提供拥塞控制。",
+        "为不可靠数据报提供拥塞控制 → <a href=\"dccp.html\">查看头部</a>",
         "RFC 4340"
       ],
       [
         "UDP-Lite",
         "轻量用户数据报",
-        "允许部分报文受损仍交付，适合多媒体。",
+        "允许部分报文受损仍交付，适合多媒体。 → <a href=\"udp-lite.html\">查看帧格式</a>",
         "RFC 3828"
       ],
       [
         "RSVP",
         "资源预留协议",
-        "沿路径为 QoS 预留网络资源。",
+        "沿路径为 QoS 预留网络资源 → <a href=\"rsvp.html\">查看报文</a>",
         "RFC 2205"
       ]
     ]

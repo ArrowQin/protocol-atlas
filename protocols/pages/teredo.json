@@ -1,0 +1,352 @@
+{
+  "file": "teredo.html",
+  "abbr": "Teredo",
+  "titleCn": "Teredo 隧道",
+  "eyebrow": "Teredo Tunneling · RFC 4380",
+  "crumb": "TCP/IP / LAYER 3 / Teredo",
+  "tagline": "把 IPv6 报文封装在 UDP 中穿越 NAT，让处在 NAT 后的主机也能获得 IPv6 连通性。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 过渡机制"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 4380"
+    ],
+    [
+      "地址前缀",
+      "2001::/32"
+    ],
+    [
+      "封装",
+      "UDP 端口 3544"
+    ],
+    [
+      "状态",
+      "基本停用"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "Teredo 是一种 IPv6 过渡技术，通过把 IPv6 数据报封装在 UDP 报文里（默认端口 3544），使位于 NAT 之后、没有公网 IPv4 的主机也能获得 IPv6 地址并通信。地址使用 2001::/32 前缀，其中嵌入了客户端公网地址、端口与混淆后的私有地址。",
+      "Teredo 由客户端、服务器与中继组成：服务器帮助客户端确定地址并做初始 qualification，中继负责在 IPv4 网络与 IPv6 之间转发封装流量。它作为最后手段的过渡方案，在原生 IPv6 与 6to4 都不可用时才启用，如今多数系统已默认关闭。"
+    ],
+    "callout": {
+      "title": "为什么从 IPv6 页拆出",
+      "text": "Teredo 有独立的地址结构（2001::/32）、UDP 封装头、客户端/服务器/中继角色与 qualification 握手流程。它不是 IPv6 报文格式的变体，而是一整套叠加在 UDP/IPv4 之上的隧道系统，与 6to4 也是两套不同机制。"
+    }
+  },
+  "format": {
+    "title": "Teredo 封装与地址",
+    "en": "Teredo Encapsulation & Address",
+    "intro": [
+      "Teredo 把 IPv6 报文放进 UDP，地址前 64 位编码了公网/私网地址与端口信息。"
+    ],
+    "diagramTitle": "TEREDO · UDP(3544) + IPV6 PACKET · 2001::/32 PREFIX + OBFUSCATED ADDR/PORT",
+    "diagramSub": "UDP 封装 · 前缀 · 地址端口编码 · 载荷",
+    "maxBits": 64,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "UDP 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "前缀"
+      },
+      {
+        "color": "#74569c",
+        "label": "公网地址"
+      },
+      {
+        "color": "#a57322",
+        "label": "混淆端口"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "私网地址"
+      },
+      {
+        "color": "#8396a9",
+        "label": "IPv6 载荷"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "udp",
+          "name": "UDP Header",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "prefix",
+          "name": "2001::/32",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "pub",
+          "name": "Public IPv4",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "port",
+          "name": "Obfuscated Port",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#a57322",
+          "short": "Obf. Port"
+        }
+      ],
+      [
+        {
+          "key": "priv",
+          "name": "Obscured Private IPv4",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "payload",
+          "name": "IPv6 Packet",
+          "bits": "变长",
+          "span": 32,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "udp",
+      "name": "UDP Header",
+      "zh": "UDP 头",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "UDP 头含源/目的端口，Teredo 服务端口固定为 3544；封装使流量能穿越 NAT。",
+      "points": [
+        "端口 3544",
+        "穿越 NAT"
+      ]
+    },
+    {
+      "key": "prefix",
+      "name": "2001::/32",
+      "zh": "Teredo 前缀",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "Teredo 专用前缀 2001::/32，区别于 6to4 的 2002::/16。",
+      "points": [
+        "2001::/32",
+        "固定前缀"
+      ]
+    },
+    {
+      "key": "pub",
+      "name": "Public IPv4",
+      "zh": "公网 IPv4",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#74569c",
+      "desc": "客户端经过 NAT 映射后的公网 IPv4 地址，用于定位对端。",
+      "points": [
+        "公网地址",
+        "NAT 外部地址"
+      ]
+    },
+    {
+      "key": "port",
+      "name": "Obfuscated Port",
+      "zh": "混淆端口",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#a57322",
+      "desc": "UDP 映射端口按位取反后编码进地址，避免被 NAT 或应用误判。",
+      "points": [
+        "取反端口",
+        "端口编码"
+      ]
+    },
+    {
+      "key": "priv",
+      "name": "Obscured Private IPv4",
+      "zh": "混淆私网地址",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#2f7d5b",
+      "desc": "客户端私网 IPv4 地址按位取反后编码，供对端回复时确定映射方向与端口预测。",
+      "points": [
+        "取反私址",
+        "地址编码"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "IPv6 Packet",
+      "zh": "IPv6 报文",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "被封装的原始 IPv6 数据报，在收到端由 Teredo 中继或客户端解封装后转发。",
+      "points": [
+        "IPv6 数据报",
+        "被承载数据"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "roles",
+      "num": "03",
+      "title": "三种角色",
+      "en": "Roles",
+      "intro": [
+        "Teredo 网络由客户端、服务器与中继三类实体协作。"
+      ],
+      "table": {
+        "head": [
+          "角色",
+          "职责",
+          "关键点"
+        ],
+        "rows": [
+          [
+            "Teredo 客户端",
+            "发起 qualification，封装/解封装",
+            "获得 2001:: 地址"
+          ],
+          [
+            "Teredo 服务器",
+            "确定客户端公网地址与端口",
+            "不转发业务流量"
+          ],
+          [
+            "Teredo 中继",
+            "在 IPv4 与 IPv6 间转发封装流量",
+            "有原生 IPv6 连接"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qual",
+      "num": "04",
+      "title": "Qualification 握手",
+      "en": "Qualification",
+      "intro": [
+        "客户端通过请求/响应确定 NAT 类型并构造自己的 Teredo 地址。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "交互",
+          "目的"
+        ],
+        "rows": [
+          [
+            "1",
+            "客户端 → 服务器 Router Solicitation",
+            "发起探测"
+          ],
+          [
+            "2",
+            "服务器 → 客户端 Router Advertisement",
+            "回带观察到的公网地址/端口"
+          ],
+          [
+            "3",
+            "客户端构造 2001:: 地址",
+            "嵌入公网与混淆后的私网信息"
+          ],
+          [
+            "4",
+            "周期性刷新",
+            "维持 NAT 映射与地址有效"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encap",
+      "num": "05",
+      "title": "封装层次",
+      "en": "Encapsulation Stack",
+      "intro": [
+        "Teredo 在 UDP 之上承载 IPv6，形成多层叠加。"
+      ],
+      "stack": [
+        {
+          "label": "应用",
+          "names": "TCP / UDP over IPv6"
+        },
+        {
+          "label": "IPv6",
+          "names": "IPv6 报文（2001:: 地址）"
+        },
+        {
+          "label": "Teredo",
+          "names": "UDP 封装 · 端口 3544",
+          "focus": true
+        },
+        {
+          "label": "IPv4",
+          "names": "外层 IPv4 + NAT 映射"
+        },
+        {
+          "label": "L2",
+          "names": "Ethernet / 接入链路"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "num": "06",
+      "title": "现状与替代",
+      "en": "Current Status",
+      "intro": [
+        "Teredo 已基本退出历史舞台。"
+      ],
+      "callout": {
+        "title": "为什么停用了",
+        "text": "Teredo 依赖中继、对 NAT 类型敏感、地址编码复杂且存在安全顾虑。随着原生 IPv6 普及与双栈成为主流，加上 RFC 6081 等改进未广泛落地，微软等厂商已在新版系统中默认关闭 Teredo。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IPv6",
+      "label": "IPv6 · 目标协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · 穿越对象",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "6to4",
+      "label": "6to4 · 另一种过渡机制",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 4380 · RFC 6081 · RFC 3056"
+}

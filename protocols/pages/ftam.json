@@ -1,0 +1,352 @@
+{
+  "file": "ftam.html",
+  "abbr": "FTAM",
+  "titleCn": "文件传输访问与管理",
+  "eyebrow": "File Transfer Access and Management · ISO 8571",
+  "crumb": "ISO / LAYER 7 / FTAM",
+  "tagline": "ISO 定义的应用层文件服务，用虚拟文件存储抽象屏蔽异构系统差异，支持远端的读写、访问与管理。",
+  "facts": [
+    [
+      "协议族",
+      "ISO / OSI 应用"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ISO/IEC 8571"
+    ],
+    [
+      "核心抽象",
+      "虚拟文件存储 VFS"
+    ],
+    [
+      "能力",
+      "传输 + 访问 + 管理"
+    ],
+    [
+      "编码",
+      "ASN.1 BER"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "FTAM 是 ISO 为 OSI 环境定义的文件传输、访问与管理协议。它不仅能在主机间传整个文件，还支持按记录、按字段访问远端文件，并对文件属性与目录进行管理。",
+      "它的核心思想是“虚拟文件存储”（Virtual File Store）：定义一个统一的文件模型，不同系统的本地文件映射到这个模型，从而屏蔽操作系统间的差异。FTAM 的操作用 ASN.1 描述，走 OSI 表示层与会话层。"
+    ],
+    "callout": {
+      "title": "为什么从 X.509 页拆出",
+      "text": "FTAM 是完整的文件应用协议（有 FSP 原语、虚拟文件模型、状态机），X.509 是证书格式标准。两者只是同属 ISO/OSI 应用套件，编号相近，没有协议层面的联系。"
+    }
+  },
+  "format": {
+    "title": "FTAM 文件结构与 FSP",
+    "en": "Virtual File & FSP",
+    "intro": [
+      "FTAM 把文件建模为属性 + 文件结构 + 数据单元；访问通过文件服务原语（FSP）完成。"
+    ],
+    "diagramTitle": "FTAM VIRTUAL FILE · ATTRIBUTES / STRUCTURE / DATA UNITS",
+    "diagramSub": "文件属性 · 文件结构 · 数据单元",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "文件属性"
+      },
+      {
+        "color": "#25808e",
+        "label": "文件结构"
+      },
+      {
+        "color": "#74569c",
+        "label": "数据单元"
+      },
+      {
+        "color": "#a57322",
+        "label": "FSP 原语"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "attr",
+          "name": "File Attributes",
+          "bits": "属性集",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "structure",
+          "name": "File Structure",
+          "bits": "枚举",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "ftype",
+          "name": "File Type",
+          "bits": "枚举",
+          "span": 10,
+          "color": "#1f639e"
+        }
+      ],
+      [
+        {
+          "key": "fsp",
+          "name": "FSP Primitive",
+          "bits": "ASN.1",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "dataunit",
+          "name": "Data Unit",
+          "bits": "变长",
+          "span": 20,
+          "color": "#74569c"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "attr",
+      "name": "File Attributes",
+      "zh": "文件属性",
+      "bits": "属性集",
+      "group": "文件模型",
+      "color": "#1f639e",
+      "desc": "描述文件的属性，如文件名、大小、创建时间、访问控制、计费信息等。",
+      "points": [
+        "属性集合",
+        "元数据"
+      ]
+    },
+    {
+      "key": "structure",
+      "name": "File Structure",
+      "zh": "文件结构",
+      "bits": "枚举",
+      "group": "文件模型",
+      "color": "#25808e",
+      "desc": "文件结构类型：扁平字节流、记录结构、分层结构等，决定如何组织与访问数据单元。",
+      "points": [
+        "扁平 / 记录 / 分层",
+        "访问方式"
+      ]
+    },
+    {
+      "key": "ftype",
+      "name": "File Type",
+      "zh": "文件类型",
+      "bits": "枚举",
+      "group": "文件模型",
+      "color": "#1f639e",
+      "desc": "文件类型：顺序、随机、索引顺序等，影响定位与读写语义。",
+      "points": [
+        "顺序 / 随机",
+        "读写语义"
+      ]
+    },
+    {
+      "key": "fsp",
+      "name": "FSP Primitive",
+      "zh": "服务原语",
+      "bits": "ASN.1",
+      "group": "操作",
+      "color": "#a57322",
+      "desc": "文件服务原语，如 OPEN、READ、WRITE、CLOSE、DELETE、LOCATE，用 ASN.1 定义请求与响应。",
+      "points": [
+        "OPEN / READ / WRITE",
+        "操作接口"
+      ]
+    },
+    {
+      "key": "dataunit",
+      "name": "Data Unit",
+      "zh": "数据单元",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "文件中的实际数据，按文件结构组织为字节、记录或更粗粒度的单元。",
+      "points": [
+        "变长",
+        "实际内容"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "vfs",
+      "num": "03",
+      "title": "虚拟文件存储",
+      "en": "Virtual File Store",
+      "intro": [
+        "VFS 是 FTAM 屏蔽异构系统的关键抽象。"
+      ],
+      "table": {
+        "head": [
+          "层面",
+          "说明"
+        ],
+        "rows": [
+          [
+            "虚拟文件",
+            "统一的逻辑文件模型，与具体 OS 无关"
+          ],
+          [
+            "属性",
+            "文件名、大小、访问权、计费等元数据"
+          ],
+          [
+            "结构",
+            "字节流 / 记录 / 分层，定义数据单元组织"
+          ],
+          [
+            "映射",
+            "本地系统把虚拟文件映射为实际文件"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fsp",
+      "num": "04",
+      "title": "文件服务原语",
+      "en": "File Service Primitives",
+      "intro": [
+        "FTAM 用一组服务原语完成传输之外的精细访问。"
+      ],
+      "table": {
+        "head": [
+          "类别",
+          "原语",
+          "用途"
+        ],
+        "rows": [
+          [
+            "管理",
+            "OPEN / CLOSE / DELETE",
+            "建立会话、结束、删除文件"
+          ],
+          [
+            "传输",
+            "READ / WRITE",
+            "读写整个文件或数据单元"
+          ],
+          [
+            "访问",
+            "LOCATE / ERASE",
+            "按记录定位与删除"
+          ],
+          [
+            "属性",
+            "READ ATTRIBUTES / CHANGE",
+            "查询与修改文件属性"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "state",
+      "num": "05",
+      "title": "状态模型",
+      "en": "State Model",
+      "intro": [
+        "FTAM 会话有明确的状态机，约束什么操作在什么阶段可用。"
+      ],
+      "callout": {
+        "title": "不只是“传文件”",
+        "text": "与 FTP 简单上传下载不同，FTAM 的完整状态机支持在已打开的文件上反复定位、局部读写、追加与修改。这种“远端文件访问”能力正是它名字里 Access and Management 的由来。"
+      },
+      "table": {
+        "head": [
+          "状态",
+          "说明"
+        ],
+        "rows": [
+          [
+            "未连接",
+            "尚未建立 FTAM 会话"
+          ],
+          [
+            "空闲",
+            "已连接，未选文件"
+          ],
+          [
+            "数据传输",
+            "已打开文件，可读写"
+          ],
+          [
+            "完成",
+            "传输结束，等待关闭"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "legacy",
+      "num": "06",
+      "title": "现状",
+      "en": "Today",
+      "intro": [
+        "FTAM 随 OSI 体系的退潮而淡出，但概念仍有影响。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "情况"
+        ],
+        "rows": [
+          [
+            "部署",
+            "曾在欧洲与政府网络使用，现已少见"
+          ],
+          [
+            "替代",
+            "FTP/SFTP、NFS、SMB 成为主流"
+          ],
+          [
+            "遗产",
+            "虚拟文件模型与属性管理思想被后续系统借鉴"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "X.400",
+      "label": "X.400 · OSI 应用套件",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "X.500",
+      "label": "X.500 · OSI 目录服务",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "ASN.1",
+      "label": "ASN.1 · 描述语法",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "FTP",
+      "label": "FTP · 现代文件传输",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ISO/IEC 8571-1..5 · ISO 10165"
+}

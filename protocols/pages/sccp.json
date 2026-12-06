@@ -1,0 +1,415 @@
+{
+  "file": "sccp.html",
+  "abbr": "SCCP",
+  "titleCn": "Skinny 客户端控制协议",
+  "eyebrow": "Skinny Client Control Protocol · Cisco",
+  "crumb": "VOIP / LAYER 7 / SCCP",
+  "tagline": "Cisco IP 电话与 CallManager 之间的瘦客户端信令，用二进制消息完成注册、摘机与按键上报。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 信令"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "厂商",
+      "Cisco"
+    ],
+    [
+      "默认端口",
+      "TCP 2000"
+    ],
+    [
+      "消息格式",
+      "长度 + 保留 + 消息 ID"
+    ],
+    [
+      "加密版本",
+      "SCCPS（TLS）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SCCP（常称 Skinny）是 Cisco 专有的 IP 电话控制协议。电话机作为\"瘦客户端\"只负责媒体编解码和用户交互，所有呼叫控制逻辑都集中在 CallManager 上。",
+      "消息用固定头加可变长字段组成：4 字节长度、1 字节保留、4 字节消息 ID，后面是各消息特有的参数。CallManager 通过下发 RegisterAck、SetLine、OpenReceiveChannel 等消息指挥电话机完成呼叫。"
+    ],
+    "callout": {
+      "title": "为什么从 IAX2 页拆出",
+      "text": "IAX2 是 Asterisk 的开源压缩信令协议，SCCP 是 Cisco 的二进制瘦客户端协议，两者报文结构、消息集和实现生态完全不同。把它们放在同一页会掩盖各自的协议细节。"
+    }
+  },
+  "format": {
+    "title": "SCCP 消息头 + Register 消息",
+    "en": "SCCP Header & Register Message",
+    "intro": [
+      "所有 SCCP 消息共享固定头；Register 消息在其后携带设备名、IP 地址与设备类型，用于向 CallManager 注册。"
+    ],
+    "diagramTitle": "SCCP MESSAGE · HEADER + REGISTER",
+    "diagramSub": "Length · Reserved · MessageID · DeviceName · DeviceIP · DeviceType",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "消息长度"
+      },
+      {
+        "color": "#25808e",
+        "label": "保留字段"
+      },
+      {
+        "color": "#74569c",
+        "label": "消息类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "设备名称"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "设备地址"
+      },
+      {
+        "color": "#8396a9",
+        "label": "设备类型"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "len",
+          "name": "Length",
+          "bits": "32 bit",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "rsv",
+          "name": "Reserved",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "msgid",
+          "name": "MessageID",
+          "bits": "32 bit",
+          "span": 12,
+          "color": "#74569c"
+        },
+        {
+          "key": "rsv2",
+          "name": "Reserved",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "devname",
+          "name": "DeviceName",
+          "bits": "16 B",
+          "span": 14,
+          "color": "#a57322"
+        },
+        {
+          "key": "devip",
+          "name": "DeviceIP",
+          "bits": "4 B",
+          "span": 10,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "devtype",
+          "name": "DeviceType",
+          "bits": "32 bit",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "消息长度",
+      "bits": "32 bit",
+      "group": "固定头",
+      "color": "#1f639e",
+      "desc": "整个消息的长度，小端序。接收端据此读取完整消息，也用于分包重组。",
+      "points": [
+        "小端 32 bit",
+        "决定了消息边界"
+      ]
+    },
+    {
+      "key": "rsv",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "固定头",
+      "color": "#25808e",
+      "desc": "保留字段，通常为 0。部分版本用作校验或扩展标记。",
+      "points": [
+        "通常 0",
+        "兼容性占位"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "MessageID",
+      "zh": "消息标识",
+      "bits": "32 bit",
+      "group": "固定头",
+      "color": "#74569c",
+      "desc": "消息类型编号，如 0x0009 Register、0x000A RegisterAck、0x0011 KeepAlive、0x001D KeypadButton。",
+      "points": [
+        "小端 32 bit",
+        "决定后续字段结构"
+      ]
+    },
+    {
+      "key": "rsv2",
+      "name": "Reserved",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "固定头",
+      "color": "#25808e",
+      "desc": "头部的第二个保留字节，与前一个保留字段连续。",
+      "points": [
+        "通常 0",
+        "保持头对齐"
+      ]
+    },
+    {
+      "key": "devname",
+      "name": "DeviceName",
+      "zh": "设备名称",
+      "bits": "16 B",
+      "group": "注册参数",
+      "color": "#a57322",
+      "desc": "电话机的 MAC 地址格式标识，如 SEP001122334455。CallManager 用它匹配设备配置。",
+      "points": [
+        "SEP + MAC",
+        "设备身份"
+      ]
+    },
+    {
+      "key": "devip",
+      "name": "DeviceIP",
+      "zh": "设备 IP",
+      "bits": "4 B",
+      "group": "注册参数",
+      "color": "#2f7d5b",
+      "desc": "电话机当前的 IPv4 地址，作为媒体流的目的地址与 RTP 端点。",
+      "points": [
+        "IPv4 地址",
+        "媒体寻址"
+      ]
+    },
+    {
+      "key": "devtype",
+      "name": "DeviceType",
+      "zh": "设备类型",
+      "bits": "32 bit",
+      "group": "注册参数",
+      "color": "#8396a9",
+      "desc": "设备型号编号，用于 CallManager 下发对应的按钮布局与功能集。",
+      "points": [
+        "型号编号",
+        "决定功能集"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "register",
+      "num": "03",
+      "title": "注册流程",
+      "en": "Registration",
+      "intro": [
+        "电话机开机后先注册到 CallManager，随后才能接收线路配置与呼叫指令。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "消息",
+          "方向",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1",
+            "Register",
+            "电话 → CallManager",
+            "上报设备名、IP、型号"
+          ],
+          [
+            "2",
+            "RegisterAck",
+            "CallManager → 电话",
+            "确认注册并下发 KeepAlive 间隔"
+          ],
+          [
+            "3",
+            "SetLine",
+            "CallManager → 电话",
+            "配置线路号码与标签"
+          ],
+          [
+            "4",
+            "KeepAlive",
+            "双向",
+            "周期保活，检测设备在线状态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "call",
+      "num": "04",
+      "title": "呼叫控制消息",
+      "en": "Call Control",
+      "intro": [
+        "呼叫过程由一组短小的二进制消息驱动，电话机只执行指令并上报用户动作。"
+      ],
+      "table": {
+        "head": [
+          "MessageID",
+          "消息",
+          "触发场景"
+        ],
+        "rows": [
+          [
+            "0x0142",
+            "OpenReceiveChannel",
+            "准备接收 RTP 媒体流"
+          ],
+          [
+            "0x018A",
+            "StartMediaTransmission",
+            "开始发送 RTP 媒体流"
+          ],
+          [
+            "0x001D",
+            "KeypadButton",
+            "用户按键（DTMF）上报"
+          ],
+          [
+            "0x0009",
+            "OffHook / OnHook",
+            "摘机与挂机状态变化"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与其他信令对比",
+      "en": "Comparison",
+      "intro": [
+        "SCCP 走二进制紧凑编码，SIP 走文本行，IAX2 主打压缩与 NAT 穿透。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "SCCP",
+          "SIP",
+          "IAX2"
+        ],
+        "rows": [
+          [
+            "编码",
+            "二进制",
+            "文本",
+            "二进制压缩"
+          ],
+          [
+            "控制方式",
+            "集中式 CallManager",
+            "分布式",
+            "对等 / Asterisk"
+          ],
+          [
+            "可读性",
+            "差",
+            "好",
+            "中"
+          ],
+          [
+            "典型设备",
+            "Cisco IP 电话",
+            "通用软电话 / 网关",
+            "Asterisk 生态"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "num": "06",
+      "title": "SCCPS 与加密",
+      "en": "SCCPS",
+      "intro": [
+        "明文 SCCP 容易被嗅探和伪造，生产环境应使用 TLS 封装的 SCCPS。"
+      ],
+      "callout": {
+        "title": "媒体加密需要另配",
+        "text": "SCCPS 只保护信令通道。RTP 媒体流仍要依靠 SRTP 加密。只启用 SCCPS 而不启用 SRTP，通话内容依然可能被窃听。"
+      },
+      "table": {
+        "head": [
+          "项目",
+          "SCCP",
+          "SCCPS"
+        ],
+        "rows": [
+          [
+            "信令传输",
+            "TCP 2000 明文",
+            "TCP 2748 + TLS"
+          ],
+          [
+            "设备认证",
+            "仅设备名",
+            "证书"
+          ],
+          [
+            "抓包可见性",
+            "消息内容明文",
+            "仅 TLS 记录"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IAX2",
+      "label": "IAX2 · 另一种电话信令",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 文本信令",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "H.225",
+      "label": "H.225 · H.323 控制面",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 媒体承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Cisco Skinny Client Control Protocol Specification"
+}

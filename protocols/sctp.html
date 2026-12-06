@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,10 +47,10 @@
           <div class="diagram-sub">每格 1 bit · 每行 32 bit · 其后跟随可变数量的 Chunk</div>
           <div class="bit-grid">
             <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
-            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits">16 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="verification" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="Verification Tag">Verification Tag</span><span class="fbits">32 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Checksum（CRC-32c）">Checksum（CRC-32c）</span><span class="fbits">32 bit</span></div></div>
-            <div class="bit-row"><div class="bit opt" data-field="chunks" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Chunks（数据块，可变）">Chunks（数据块，可变）</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="source-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="dest-port" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="verification" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#25808e"><span class="fname" title="Verification Tag">Verification Tag</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Checksum（CRC-32c）">Checksum（CRC-32c）</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit opt" data-field="chunks" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="Chunks（数据块，可变）">Chunks（数据块，可变）</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>端口寻址</span><span style="--c:#25808e"><i></i>关联标识</span><span style="--c:#a84270"><i></i>校验</span><span style="--c:#8396a9"><i></i>数据块</span></div>
         </div>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTCP XR · RTP 扩展报告 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VoIP / LAYER 4 / RTCP XR</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">RTCP Extension Reports · RFC 3611</div>
+      <h1>RTCP XR <span>RTP 扩展报告</span></h1>
+      <p class="hero-tagline">为 RTP 会话提供更细粒度的质量统计，把丢包、抖动与时延等度量反馈给发送端。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP · 媒体质量</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3611</dd></div><div class="fact-row"><dt>承载</dt><dd>RTCP 扩展报告块</dd></div><div class="fact-row"><dt>报告类型</dt><dd>Loss / Jitter / DLRR</dd></div><div class="fact-row"><dt>用途</dt><dd>QoS 监控</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RTCP XR（RTCP Extended Reports）在标准 RTCP 的发送者/接收者报告之外，定义了一组可扩展的报告块，用于更精确地度量 RTP 媒体质量：丢包率与突发丢包、抖动、往返时延（DLRR）、目的地丢包（VoIP metrics）等。</p><p>XR 报文以 RTCP 报文头（PT=207）开头，后接多个报告块，每个块有自己的 BT（Block Type）与长度。它为网络运营商与应用提供可观测性，支撑 QoS 监控、故障定位与自适应码率决策。</p></div><div class="callout"><b>为什么从 RTCP 页拆出：</b>RTCP 定义基础收发报告（SR/RR）、SDES 与 BYE；RTCP XR 引入独立的报文类型（PT 207）与一整套报告块体系（loss、jitter、DLRR、VoIP metrics 等），是 RFC 3611 单独标准化的扩展协议，内容与基础 RTCP 明显不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RTCP XR 报文</h2><span class="section-en">RTCP XR Packet</span></div>
+    <div class="prose"><p>RTCP XR 用 PT=207 标识，头部之后串联多个报告块，每块以 BT 与长度开头。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RTCP XR · PT=207 / LENGTH / SSRC + REPORT BLOCKS (BT / LENGTH / METRICS)</div>
+          <div class="diagram-sub">报文类型 · 长度 · SSRC · 报告块</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="pt" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="PT (207)">PT (207)</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="ssrc" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="SSRC">SSRC</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="bt" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Block Type">Block Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="blockLen" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Block Length">Block Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="metrics" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#8396a9"><span class="fname" title="Metrics">Metrics</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文头</span><span style="--c:#25808e"><i></i>SSRC</span><span style="--c:#74569c"><i></i>块类型</span><span style="--c:#a57322"><i></i>块长度</span><span style="--c:#2f7d5b"><i></i>度量值</span><span style="--c:#8396a9"><i></i>扩展</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "pt",
+      "name": "PT",
+      "zh": "报文类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "RTCP 报文类型，XR 固定为 207（0xCF），区别于 SR(200)/RR(201)。",
+      "points": [
+        "207",
+        "XR 标识"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "以 32 位字为单位的报文长度减一，指示整个 XR 报文大小。",
+      "points": [
+        "字长-1",
+        "报文长度"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "SSRC",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "报告发送者的同步源标识，指明这份 XR 报告针对哪个媒体源。",
+      "points": [
+        "32 bit",
+        "源标识"
+      ]
+    },
+    {
+      "key": "bt",
+      "name": "Block Type",
+      "zh": "块类型",
+      "bits": "8 bit",
+      "group": "报告块",
+      "color": "#a57322",
+      "desc": "报告块种类：1 丢包、2 突发丢包、3 抖动、4 DLRR、5 VoIP 度量、6 目标比特率等。",
+      "points": [
+        "1 / 2 / 3 / 4",
+        "度量类型"
+      ]
+    },
+    {
+      "key": "blockLen",
+      "name": "Block Length",
+      "zh": "块长度",
+      "bits": "16 bit",
+      "group": "报告块",
+      "color": "#2f7d5b",
+      "desc": "该报告块的长度，用于分隔同一 XR 报文中的多个块。",
+      "points": [
+        "32 位字",
+        "块分隔"
+      ]
+    },
+    {
+      "key": "metrics",
+      "name": "Metrics",
+      "zh": "度量值",
+      "bits": "变长",
+      "group": "报告块",
+      "color": "#8396a9",
+      "desc": "度量数据，如丢包数、抖动值、最后接收 RR 时间（LRRR）与时延（DLRR）等。",
+      "points": [
+        "统计数据",
+        "质量度量"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="blocks">
+      <div class="section-head"><span class="section-num">03</span><h2>主要报告块</h2><span class="section-en">Report Blocks</span></div><div class="prose"><p>XR 用不同 BT 承载各类质量度量。</p></div><table class="addr-table"><thead><tr><th>BT</th><th>名称</th><th>度量的指标</th></tr></thead><tbody><tr><td>1</td><td>Loss RLE</td><td>丢包/接收序列（游程编码）</td></tr><tr><td>2</td><td>Burst Loss/Gap</td><td>突发丢包与间隙分布</td></tr><tr><td>3</td><td>Jitter Buffer</td><td>抖动缓冲配置与丢弃</td></tr><tr><td>4</td><td>DLRR</td><td>往返时延（配合 LRRR）</td></tr><tr><td>5</td><td>VoIP Metrics</td><td>MOS、时延、丢包、抖动</td></tr></tbody></table></section>
+  <section class="section" id="qos">
+      <div class="section-head"><span class="section-num">04</span><h2>QoS 监控价值</h2><span class="section-en">QoS Value</span></div><div class="prose"><p>XR 让质量评估从"能不能收到"细化到"质量如何"。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">媒体</span><span class="snames">RTP 音视频流</span></div><div class="stack-layer"><span class="slabel">基础反馈</span><span class="snames">RTCP SR/RR · 基本丢包抖动</span></div><div class="stack-layer is-focus"><span class="slabel">细粒度</span><span class="snames">RTCP XR · 详细质量块</span></div><div class="stack-layer"><span class="slabel">分析</span><span class="snames"> QoS 监控 / 故障定位</span></div><div class="stack-layer"><span class="slabel">决策</span><span class="snames">码率自适应 / 路由优化</span></div></div></section>
+  <section class="section" id="dlrr">
+      <div class="section-head"><span class="section-num">05</span><h2>往返时延测量</h2><span class="section-en">DLRR</span></div><div class="prose"><p>DLRR 块用成对时间戳测端到端往返时延。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>含义</th><th>作用</th></tr></thead><tbody><tr><td>LRRR</td><td>最近收到 RR 的时间</td><td>基准时间</td></tr><tr><td>DLRR</td><td>自 LRRR 起的时延</td><td>差值反映往返</td></tr><tr><td>SSRC</td><td>目标源</td><td>针对哪个发送端</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与基础 RTCP 对比</h2><span class="section-en">vs RTCP</span></div><div class="prose"><p>XR 是 RTCP 反馈能力的扩展。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>RTCP SR/RR</th><th>RTCP XR</th></tr></thead><tbody><tr><td>报文类型</td><td>PT 200/201</td><td>PT 207</td></tr><tr><td>度量粒度</td><td>基本丢包/抖动</td><td>详细多维度量</td></tr><tr><td>报告块</td><td>固定格式</td><td>可扩展 BT 块</td></tr><tr><td>用途</td><td>基本反馈与同步</td><td>QoS 监控分析</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=RTCP"><span class="rdot"></span>RTCP · 基础报告协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=RTP"><span class="rdot"></span>RTP · 被监控的媒体流</a><a class="rel-chip" style="--c:#74569c" href="../#p=SRTP"><span class="rdot"></span>SRTP · 安全媒体</a><a class="rel-chip" style="--c:#a57322" href="../#p=SIP"><span class="rdot"></span>SIP · 呼叫控制</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3611 · RFC 3550 · RFC 7005</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

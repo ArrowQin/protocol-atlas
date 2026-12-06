@@ -1,0 +1,363 @@
+{
+  "file": "diameter.html",
+  "abbr": "Diameter",
+  "titleCn": "Diameter 认证计费协议",
+  "eyebrow": "Diameter · RFC 6733",
+  "crumb": "AAA / RADIUS FAMILY / DIAMETER",
+  "tagline": "RADIUS 的后继者。为 4G/5G 移动网络打造，更大、更可靠、更安全。",
+  "facts": [
+    [
+      "协议族",
+      "AAA"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 6733"
+    ],
+    [
+      "承载",
+      "TCP 3868 / SCTP 3868"
+    ],
+    [
+      "前身",
+      "RADIUS"
+    ],
+    [
+      "应用",
+      "LTE/5G 移动核心网"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "Diameter 是 IETF 为取代 RADIUS 设计的 AAA 协议。它保留了 RADIUS 的 AVP（Attribute-Value Pair）概念，但在传输可靠性（TCP/SCTP 而非 UDP）、安全性（TLS/IPsec）、能力协商、失败恢复与扩展性上全面增强。",
+      "Diameter 是 3GPP 移动核心网的关键协议：LTE/5G 的鉴权、计费、策略控制（PCRF/PCF）都基于 Diameter 的各种应用接口（如 Cx、Gx、Gy、S6a）。它是支撑现代移动网络用户管理与计费的骨干。"
+    ],
+    "callout": {
+      "title": "为什么叫 Diameter",
+      "text": "名字是双关：RADIUS 是半径，Diameter 是直径（正好是两倍），暗喻它是 RADIUS 的增强升级版。协议设计上确实全面\"加倍\"了能力与可靠性。"
+    }
+  },
+  "format": {
+    "title": "Diameter 报文头",
+    "en": "Diameter Message Header",
+    "intro": [
+      "Diameter 报文由 20 字节固定头 + 若干 AVP 组成。头部含版本、长度、命令码、应用 ID 与端到端标识。"
+    ],
+    "diagramTitle": "DIAMETER HEADER",
+    "diagramSub": "TCP/SCTP 3868 · AVP 扩展",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "ver",
+          "name": "版本",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "3 B",
+          "span": 7,
+          "color": "#25808e"
+        },
+        {
+          "key": "flags",
+          "name": "标志",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "cmd",
+          "name": "命令码",
+          "bits": "3 B",
+          "span": 7,
+          "color": "#a57322"
+        },
+        {
+          "key": "appid",
+          "name": "应用 ID",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "hop",
+          "name": "Hop-by-Hop ID",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#8396a9"
+        },
+        {
+          "key": "e2e",
+          "name": "End-to-End ID",
+          "bits": "4 B",
+          "span": 8,
+          "color": "#8396a9"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "版本"
+      },
+      {
+        "color": "#25808e",
+        "label": "报文长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "标志位"
+      },
+      {
+        "color": "#a57322",
+        "label": "命令码"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "应用标识"
+      },
+      {
+        "color": "#8396a9",
+        "label": "请求匹配标识"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "Diameter 消息头的版本号，当前固定为 1。与 RADIUS 不同，Diameter 不再依靠版本号区分协议演进，而是通过命令码与 AVP 扩展能力。",
+      "points": [
+        "固定为 1",
+        "版本标识"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "3 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "整个 Diameter 报文长度，含头与所有 AVP。24 位可表示 16MB，远超 RADIUS 的 4096 字节限制。",
+      "points": [
+        "24 位 · 大报文支持",
+        "突破 RADIUS 长度限制"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "R（请求）、P（可代理）、E（错误）、T（重传）等位。",
+      "points": [
+        "R/P/E/T 标志",
+        "控制代理与错误处理"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Code",
+      "zh": "命令码",
+      "bits": "3 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "标识命令类型：1=Abort-Session-Request、257=Capabilities-Exchange、271=Accounting、272=Update-Location 等。",
+      "points": [
+        "24 位命令空间",
+        "丰富应用命令"
+      ]
+    },
+    {
+      "key": "appid",
+      "name": "Application ID",
+      "zh": "应用 ID",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "标识 Diameter 应用（如 0=基础协议、16777216=3GPP Cx）。让不同业务在同一连接上复用。",
+      "points": [
+        "标识业务应用",
+        "多应用复用"
+      ]
+    },
+    {
+      "key": "hop",
+      "name": "Hop-by-Hop ID",
+      "zh": "逐跳标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "匹配同一跳上的请求与响应，每经过一跳可能改变（代理转发时）。",
+      "points": [
+        "逐跳匹配",
+        "代理链中可能变化"
+      ]
+    },
+    {
+      "key": "e2e",
+      "name": "End-to-End ID",
+      "zh": "端到端标识",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "端到端唯一标识请求与响应，经过代理时保持不变，用于检测重复请求。",
+      "points": [
+        "端到端不变",
+        "重复请求检测"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "avp",
+      "num": "03",
+      "title": "AVP 结构",
+      "en": "Attribute-Value Pairs",
+      "intro": [
+        "Diameter 用 AVP 承载数据：每个 AVP 有 Code、Flags、Length 与 Value，支持嵌套（Grouped AVP）。相比 RADIUS 的 AVP，Diameter 支持更多数据类型、更长值与嵌套结构。"
+      ],
+      "table": {
+        "head": [
+          "字段",
+          "长度",
+          "含义"
+        ],
+        "rows": [
+          [
+            "AVP Code",
+            "4 B",
+            "属性标识"
+          ],
+          [
+            "Flags",
+            "1 B",
+            "Mandatory/Protected/VS"
+          ],
+          [
+            "Length",
+            "3 B",
+            "AVP 总长度"
+          ],
+          [
+            "Value",
+            "变长",
+            "属性值（可嵌套）"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reliability",
+      "num": "04",
+      "title": "可靠性与安全",
+      "en": "Reliability & Security",
+      "intro": [
+        "Diameter 用 TCP 或 SCTP 传输，提供可靠交付与拥塞控制（RADIUS 的 UDP 无此保障）。安全上强制支持 TLS 或 IPsec，提供机密性、完整性与端到端认证。还定义了看门狗（DWR/DWA）检测对端存活与连接故障恢复机制。"
+      ],
+      "callout": {
+        "title": "SCTP 更适合电信场景",
+        "text": "SCTP 提供多宿主（multi-homing）与消息边界保护，链路切换时连接不中断——这对要求高可用的移动核心网特别有价值。3GPP 网络多用 SCTP 承载 Diameter。"
+      }
+    },
+    {
+      "id": "app",
+      "num": "05",
+      "title": "移动核心网应用",
+      "en": "3GPP Applications",
+      "intro": [
+        "3GPP 定义了大量 Diameter 应用接口：Cx（HSS 与 CSCF 间鉴权）、Gx（PCRF 策略控制）、Gy（在线计费）、S6a（MME 与 HSS 间位置更新与鉴权）。这些接口支撑 LTE/5G 的用户认证、移动性管理与计费。"
+      ],
+      "table": {
+        "head": [
+          "接口",
+          "用途"
+        ],
+        "rows": [
+          [
+            "Cx",
+            "IMS 鉴权与注册"
+          ],
+          [
+            "Gx",
+            "策略与计费控制"
+          ],
+          [
+            "Gy",
+            "在线计费"
+          ],
+          [
+            "S6a",
+            "LTE 位置更新与鉴权"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "Diameter 用 TCP/SCTP 承载，可叠加 TLS。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · Diameter",
+          "names": "Diameter 报文 ← 当前协议"
+        },
+        {
+          "label": "安全",
+          "names": "TLS / IPsec"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP / SCTP · 端口 3868"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "RADIUS",
+      "label": "RADIUS · 前身协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TACACS+",
+      "label": "TACACS+ · AAA 同类",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SCTP",
+      "label": "SCTP · 承载协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 6733 · 3GPP TS 29.329"
+}

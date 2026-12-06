@@ -1,0 +1,363 @@
+{
+  "file": "q931.html",
+  "abbr": "Q.931",
+  "titleCn": "Q.931 呼叫控制",
+  "eyebrow": "ITU-T Q.931 · ISDN Call Control",
+  "crumb": "VoIP / LAYER 3 / Q.931",
+  "tagline": "ISDN 的呼叫控制信令，在 H.323 中被 H.225 复用，负责建立、维护与释放呼叫连接。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP · ISDN"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "ITU-T Q.931"
+    ],
+    [
+      "承载",
+      "H.225 呼叫信令通道"
+    ],
+    [
+      "用途",
+      "呼叫建立/释放"
+    ],
+    [
+      "复用",
+      "H.323 / ISDN"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "Q.931 是 ISDN 用户—网络接口第 3 层的呼叫控制协议，定义 SETUP、CALL PROCEEDING、ALERTING、CONNECT、RELEASE 等消息，用呼叫参考值（call reference）区分多路呼叫。它负责呼叫的建立、维持与释放，以及 II 层链路的配合。",
+      "在 H.323 体系中，Q.931 消息被封装进 H.225 呼叫信令通道，用于 VoIP 呼叫的建立与拆除。消息用 ASN.1 PER 编码，并携带快速连接（fastStart）等 H.323 扩展信息元素。"
+    ],
+    "callout": {
+      "title": "为什么从 H.225 页拆出",
+      "text": "H.225 是承载协议与 RAS 体系，Q.931 是被它承载的独立呼叫控制信令，有自己的消息集（SETUP/CONNECT/RELEASE…）、状态机与呼叫参考机制。Q.931 源自 ISDN，也独立于 H.323 使用，属于可单独成页的协议。"
+    }
+  },
+  "format": {
+    "title": "Q.931 消息结构",
+    "en": "Q.931 Message",
+    "intro": [
+      "Q.931 消息由协议鉴别符、呼叫参考、消息类型与若干信息元素组成。"
+    ],
+    "diagramTitle": "Q.931 · PROTOCOL DISCRIMINATOR / CALL REF / MESSAGE TYPE / INFORMATION ELEMENTS",
+    "diagramSub": "协议鉴别 · 呼叫参考 · 消息类型 · 信息元素",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "协议鉴别"
+      },
+      {
+        "color": "#25808e",
+        "label": "呼叫参考"
+      },
+      {
+        "color": "#74569c",
+        "label": "消息类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "信息元素"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "长度"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "pd",
+          "name": "Protocol Discriminator",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e",
+          "short": "Proto Disc"
+        },
+        {
+          "key": "callRefLen",
+          "name": "Call Ref Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#2f7d5b",
+          "short": "Ref Len"
+        },
+        {
+          "key": "callRef",
+          "name": "Call Reference",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "msgType",
+          "name": "Message Type",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "ie",
+          "name": "Information Elements",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "ieLen",
+          "name": "IE Length",
+          "bits": "8 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "pd",
+      "name": "Protocol Discriminator",
+      "zh": "协议鉴别符",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "标识这是 Q.931 呼叫控制消息，值 0x08。",
+      "points": [
+        "0x08",
+        "消息类别"
+      ]
+    },
+    {
+      "key": "callRefLen",
+      "name": "Call Ref Length",
+      "zh": "呼叫参考长度",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "呼叫参考值字段的长度，通常 1 或 2 字节。",
+      "points": [
+        "1 / 2",
+        "长度指示"
+      ]
+    },
+    {
+      "key": "callRef",
+      "name": "Call Reference",
+      "zh": "呼叫参考",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "在本地接口上唯一标识一路呼叫，区分同一链路上的多个并发呼叫。",
+      "points": [
+        "呼叫标识",
+        "多路呼叫"
+      ]
+    },
+    {
+      "key": "msgType",
+      "name": "Message Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "消息种类，如 SETUP(0x05)、CONNECT(0x07)、RELEASE(0x4D) 等。",
+      "points": [
+        "SETUP / CONNECT",
+        "呼叫动作"
+      ]
+    },
+    {
+      "key": "ie",
+      "name": "Information Elements",
+      "zh": "信息元素",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#2f7d5b",
+      "desc": "携带具体参数：承载能力、主叫/被叫号码、用户—用户信息（含 fastStart）等。",
+      "points": [
+        "号码/能力",
+        "呼叫参数"
+      ]
+    },
+    {
+      "key": "ieLen",
+      "name": "IE Length",
+      "zh": "元素长度",
+      "bits": "8 bit",
+      "group": "数据",
+      "color": "#8396a9",
+      "desc": "每个信息元素的长度字段，用于分隔多个 IE。",
+      "points": [
+        "字节数",
+        "元素分隔"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "messages",
+      "num": "03",
+      "title": "主要呼叫消息",
+      "en": "Call Messages",
+      "intro": [
+        "Q.931 用一组消息完成呼叫的建立与释放。"
+      ],
+      "table": {
+        "head": [
+          "消息",
+          "方向",
+          "作用"
+        ],
+        "rows": [
+          [
+            "SETUP",
+            "主叫→网络",
+            "发起呼叫请求"
+          ],
+          [
+            "CALL PROCEEDING",
+            "网络→主叫",
+            "呼叫正在处理"
+          ],
+          [
+            "ALERTING",
+            "被叫→主叫",
+            "被叫振铃"
+          ],
+          [
+            "CONNECT",
+            "被叫→主叫",
+            "被叫摘机接通"
+          ],
+          [
+            "RELEASE",
+            "任一方",
+            "请求释放呼叫"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "state",
+      "num": "04",
+      "title": "呼叫状态机",
+      "en": "Call State",
+      "intro": [
+        "呼叫在空闲、发起、接通、释放等状态间迁移。"
+      ],
+      "stack": [
+        {
+          "label": "空闲",
+          "names": "Null · 无呼叫"
+        },
+        {
+          "label": "发起",
+          "names": "Initiated → Call Proceeding",
+          "focus": true
+        },
+        {
+          "label": "振铃",
+          "names": "Alerting · 被叫提示"
+        },
+        {
+          "label": "接通",
+          "names": "Active · 媒体传输"
+        },
+        {
+          "label": "释放",
+          "names": "Release → Release Complete"
+        }
+      ]
+    },
+    {
+      "id": "ie",
+      "num": "05",
+      "title": "信息元素",
+      "en": "Information Elements",
+      "intro": [
+        "信息元素为呼叫携带 negotiated 参数。"
+      ],
+      "table": {
+        "head": [
+          "信息元素",
+          "作用",
+          "示例"
+        ],
+        "rows": [
+          [
+            "Bearer Capability",
+            "业务类型",
+            "64k 语音 / 数据"
+          ],
+          [
+            "Called Party Number",
+            "被叫号码",
+            "E.164 号码"
+          ],
+          [
+            "Calling Party Number",
+            "主叫号码",
+            "主叫识别"
+          ],
+          [
+            "User-User IE",
+            "透明扩展",
+            "H.323 fastStart 数据"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "role",
+      "num": "06",
+      "title": "在 H.323 中的角色",
+      "en": "In H.323",
+      "intro": [
+        "Q.931 被 H.225 承载，完成 VoIP 呼叫的信令交互。"
+      ],
+      "callout": {
+        "title": "与 H.225 的关系",
+        "text": "H.225.0 定义了两类信令：RAS（与网守交互）与呼叫信令（承载 Q.931）。Q.931 提供呼叫控制的消息与状态机，H.225 提供其在 IP 网络上的承载方式。把 Q.931 当作 H.225 的别名会掩盖这套源自 ISDN 的完整信令体系。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "H.225",
+      "label": "H.225 · 承载协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 所属框架",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "H.245",
+      "label": "H.245 · 配套控制协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 另一种呼叫信令",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T Q.931 · ITU-T H.225.0 · RFC 4571"
+}

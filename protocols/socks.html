@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOCKS · 套接字安全协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / LAYER 4 / SOCKS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">SOCKS Protocol Version 5 · RFC 1928</div>
+      <h1>SOCKS <span>套接字安全协议</span></h1>
+      <p class="hero-tagline">在客户端与目标之间建立代理隧道，把连接请求转发给代理服务器，隐藏客户端真实地址。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 代理</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1928</dd></div><div class="fact-row"><dt>默认端口</dt><dd>TCP 1080</dd></div><div class="fact-row"><dt>认证方式</dt><dd>无 / 用户名口令 / GSSAPI</dd></div><div class="fact-row"><dt>地址类型</dt><dd>IPv4 / 域名 / IPv6</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SOCKS5 是一种会话层代理协议。客户端不直接连接目标服务器，而是先连代理服务器，再由代理代为建立连接。目标看到的是代理的地址，客户端的源地址被隐藏。</p><p>协议分四个阶段：问候（交换支持的认证方法）、方法选择与认证、连接请求、请求应答。握手完成后进入数据中继，代理在客户端与目标之间双向转发字节流。SOCKS5 相比 SOCKS4 增加了 IPv6、域名解析代理和 UDP 转发。</p></div><div class="callout"><b>为什么归到 UDP 页不合适：</b>SOCKS5 用 TCP 1080 建立控制会话，UDP ASSOCIATE 只是它的一个命令，用来为 UDP 流量建立中继。它是独立的会话层协议，有自己的握手报文体系，不是 UDP 的附属封装。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SOCKS5 连接请求报文</h2><span class="section-en">SOCKS5 CONNECT Request</span></div>
+    <div class="prose"><p>客户端完成认证后发送连接请求，指定目标地址与端口；代理服务器用同样结构的应答报文返回结果。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SOCKS5 REQUEST · VER / CMD / RSV / ATYP / DST / PORT</div>
+          <div class="diagram-sub">版本号 · 命令 · 保留 · 地址类型 · 目标地址 · 目标端口</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="VER">VER</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="CMD">CMD</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="rsv" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="RSV">RSV</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="atyp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="ATYP">ATYP</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="dstaddr" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="DST.ADDR">DST.ADDR</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="dstport" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="DST.PORT">DST.PORT</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>协议版本</span><span style="--c:#25808e"><i></i>命令</span><span style="--c:#74569c"><i></i>保留字段</span><span style="--c:#a57322"><i></i>地址类型</span><span style="--c:#2f7d5b"><i></i>目标地址</span><span style="--c:#8396a9"><i></i>目标端口</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "VER",
+      "zh": "版本号",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#1f639e",
+      "desc": "SOCKS 协议版本，SOCKS5 固定为 0x05。",
+      "points": [
+        "0x05",
+        "版本不匹配直接断开"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "CMD",
+      "zh": "命令",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#25808e",
+      "desc": "请求类型：0x01 CONNECT 建立 TCP 连接、0x02 BIND 绑定监听、0x03 UDP ASSOCIATE 建立 UDP 中继。",
+      "points": [
+        "0x01 / 0x02 / 0x03",
+        "决定代理后续行为"
+      ]
+    },
+    {
+      "key": "rsv",
+      "name": "RSV",
+      "zh": "保留",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#74569c",
+      "desc": "保留字段，固定为 0x00。",
+      "points": [
+        "0x00",
+        "必须为 0"
+      ]
+    },
+    {
+      "key": "atyp",
+      "name": "ATYP",
+      "zh": "地址类型",
+      "bits": "8 bit",
+      "group": "请求头",
+      "color": "#a57322",
+      "desc": "目标地址格式：0x01 IPv4（4 字节）、0x03 域名（1 字节长度 + 域名）、0x04 IPv6（16 字节）。",
+      "points": [
+        "0x01 / 0x03 / 0x04",
+        "决定 DST.ADDR 长度"
+      ]
+    },
+    {
+      "key": "dstaddr",
+      "name": "DST.ADDR",
+      "zh": "目标地址",
+      "bits": "变长",
+      "group": "地址",
+      "color": "#2f7d5b",
+      "desc": "目标主机地址，长度由 ATYP 决定。域名形式由代理侧做 DNS 解析，可隐藏客户端的 DNS 查询。",
+      "points": [
+        "4 B / 1+N B / 16 B",
+        "支持远端 DNS 解析"
+      ]
+    },
+    {
+      "key": "dstport",
+      "name": "DST.PORT",
+      "zh": "目标端口",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#8396a9",
+      "desc": "目标服务端口，网络字节序。与地址一起构成完整的连接终点。",
+      "points": [
+        "0–65535",
+        "与地址配对"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="handshake">
+      <div class="section-head"><span class="section-num">03</span><h2>四阶段握手</h2><span class="section-en">Handshake</span></div><div class="prose"><p>SOCKS5 的连接建立是严格有序的四步，任何一步失败都会终止会话。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>客户端 → 代理</th><th>代理 → 客户端</th></tr></thead><tbody><tr><td>1 问候</td><td>VER=5, NMETHODS, METHODS</td><td>VER=5, METHOD（选定方法）</td></tr><tr><td>2 认证</td><td>用户名 / 口令或 GSSAPI 令牌</td><td>认证结果（0x00 成功）</td></tr><tr><td>3 请求</td><td>CONNECT / BIND / UDP ASSOCIATE</td><td>REP + BND.ADDR + BND.PORT</td></tr><tr><td>4 中继</td><td>双向转发字节流</td><td>双向转发字节流</td></tr></tbody></table></section>
+  <section class="section" id="cmd">
+      <div class="section-head"><span class="section-num">04</span><h2>三种命令</h2><span class="section-en">Commands</span></div><div class="prose"><p>CONNECT 是最常用的命令；UDP ASSOCIATE 让无连接的 UDP 流量也能穿过代理。</p></div><table class="addr-table"><thead><tr><th>CMD</th><th>名称</th><th>用途</th></tr></thead><tbody><tr><td>0x01</td><td>CONNECT</td><td>代理代替客户端连接目标 TCP 服务</td></tr><tr><td>0x02</td><td>BIND</td><td>代理监听端口等待目标回连，用于 FTP 被动模式</td></tr><tr><td>0x03</td><td>UDP ASSOCIATE</td><td>建立 UDP 中继，后续 UDP 包经代理转发</td></tr></tbody></table></section>
+  <section class="section" id="udp">
+      <div class="section-head"><span class="section-num">05</span><h2>UDP 中继报文</h2><span class="section-en">UDP Datagram</span></div><div class="prose"><p>UDP ASSOCIATE 建立后，客户端发往代理的 UDP 包要加上一层 SOCKS 头。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>长度</th><th>含义</th></tr></thead><tbody><tr><td>RSV</td><td>2 B</td><td>保留，必须为 0</td></tr><tr><td>FRAG</td><td>1 B</td><td>分片编号，0 表示独立包</td></tr><tr><td>ATYP</td><td>1 B</td><td>地址类型</td></tr><tr><td>DST.ADDR</td><td>变长</td><td>最终目标地址</td></tr><tr><td>DST.PORT</td><td>2 B</td><td>最终目标端口</td></tr><tr><td>DATA</td><td>变长</td><td>原始 UDP 载荷</td></tr></tbody></table></section>
+  <section class="section" id="rep">
+      <div class="section-head"><span class="section-num">06</span><h2>应答状态码</h2><span class="section-en">Reply Codes</span></div><div class="prose"><p>代理用 REP 字段告知连接结果，客户端据此决定是否重试或报错。</p></div><div class="callout"><b>域名解析放在代理侧：</b>当 ATYP=0x03 时，客户端发送域名而不是解析后的 IP。DNS 查询由代理服务器发出，目标网络和本地 DNS 都看不到客户端的真实解析行为——这是 SOCKS5 代理常用于隐私场景的原因。</div><table class="addr-table"><thead><tr><th>REP</th><th>含义</th><th>REP</th><th>含义</th></tr></thead><tbody><tr><td>0x00</td><td>成功</td><td>0x04</td><td>主机不可达</td></tr><tr><td>0x01</td><td>通用失败</td><td>0x05</td><td>连接被拒绝</td></tr><tr><td>0x02</td><td>规则不允许</td><td>0x06</td><td>TTL 超时</td></tr><tr><td>0x03</td><td>网络不可达</td><td>0x07</td><td>命令不支持</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=UDP"><span class="rdot"></span>UDP · 中继的承载</a><a class="rel-chip" style="--c:#25808e" href="../#p=TLS"><span class="rdot"></span>TLS · 加密通道</a><a class="rel-chip" style="--c:#74569c" href="../#p=SSH"><span class="rdot"></span>SSH · 另一种代理隧道</a><a class="rel-chip" style="--c:#a57322" href="../#p=WireGuard"><span class="rdot"></span>WireGuard · VPN 对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1928 · RFC 1929 · RFC 1961</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

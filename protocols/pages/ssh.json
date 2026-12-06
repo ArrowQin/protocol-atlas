@@ -65,7 +65,8 @@
           "name": "Pad Len",
           "bits": "1 B",
           "span": 3,
-          "color": "#1f639e"
+          "color": "#1f639e",
+          "short": "Pad"
         },
         {
           "key": "payload",
@@ -302,7 +303,7 @@
       [
         "Telnet",
         "远程终端协议",
-        "SSH 的前身，用户名与口令以明文传输。",
+        "SSH 的前身，用户名与口令以明文传输。 → <a href=\"telnet.html\">查看帧格式</a>",
         "RFC 854"
       ],
       [

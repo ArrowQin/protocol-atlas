@@ -1,0 +1,367 @@
+{
+  "file": "grpc.html",
+  "abbr": "gRPC",
+  "titleCn": "高性能 RPC 框架",
+  "eyebrow": "gRPC · HTTP/2 + Protocol Buffers",
+  "crumb": "TCP/IP / LAYER 7 / gRPC",
+  "tagline": "基于 HTTP/2 与 Protocol Buffers 的高性能远程过程调用框架，广泛用于云原生服务间通信。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · RPC"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "传输",
+      "HTTP/2"
+    ],
+    [
+      "序列化",
+      "Protocol Buffers"
+    ],
+    [
+      "默认端口",
+      "TLS 443 / 明文 50051"
+    ],
+    [
+      "标准",
+      "gRPC / CNCF"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "gRPC 是一个语言无关的高性能 RPC 框架：服务接口与消息结构用 Protocol Buffers（protobuf）定义，调用被编码为 HTTP/2 上的二进制消息。它天然支持双向流、流控与多路复用，比基于文本的 REST/JSON 更高效。",
+      "一次 gRPC 调用把 protobuf 消息封装成 length-prefixed 消息帧（5 字节头 + 载荷），再作为 HTTP/2 的 DATA 帧传输。元数据放在 HTTP/2 头部，状态码通过 trailer 返回，因此客户端能拿到细粒度的调用结果与流状态。"
+    ],
+    "callout": {
+      "title": "为什么从 HTTP 页拆出",
+      "text": "HTTP/2 与 HTTP/3 已按各自的分帧格式拆出独立页；gRPC 在其之上定义了自己的 message framing、protobuf 序列化、四种调用模式与状态语义，属于独立的应用层 RPC 协议。若把 gRPC 留在 HTTP 页，就与已拆的 HTTP/2、WebSocket 处理不一致。"
+    }
+  },
+  "format": {
+    "title": "gRPC 消息帧",
+    "en": "gRPC Message Frame",
+    "intro": [
+      "gRPC 在 HTTP/2 DATA 帧里传输 length-prefixed 消息：1 字节压缩标志 + 4 字节长度 + protobuf 载荷。"
+    ],
+    "diagramTitle": "GRPC MESSAGE · COMPRESSED-FLAG + MESSAGE-LENGTH + PROTOBUF PAYLOAD",
+    "diagramSub": "压缩标志 · 消息长度 · 序列化载荷",
+    "maxBits": 40,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "压缩标志"
+      },
+      {
+        "color": "#25808e",
+        "label": "长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "载荷"
+      },
+      {
+        "color": "#a57322",
+        "label": "HTTP/2"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "元数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "状态"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "compressed",
+          "name": "Compressed",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e",
+          "short": "Compr"
+        },
+        {
+          "key": "length",
+          "name": "Length",
+          "bits": "32 bit",
+          "span": 24,
+          "color": "#25808e"
+        },
+        {
+          "key": "message",
+          "name": "Message (protobuf)",
+          "bits": "变长",
+          "span": 32,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "headers",
+          "name": "HTTP/2 HEADERS",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "trailer",
+          "name": "grpc-status Trailer",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "compressed",
+      "name": "Compressed",
+      "zh": "压缩标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "1 字节标志，0 表示未压缩，1 表示载荷用 header 中声明的压缩算法压缩。",
+      "points": [
+        "0 / 1",
+        "是否压缩"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "消息长度",
+      "bits": "32 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "4 字节大端无符号整数，表示随后 protobuf 消息体的字节数。",
+      "points": [
+        "大端 32 bit",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "message",
+      "name": "Message",
+      "zh": "消息体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "由 protobuf 序列化的请求或响应消息，字段按 .proto 定义的 tag 编码。",
+      "points": [
+        "protobuf",
+        "序列化数据"
+      ]
+    },
+    {
+      "key": "headers",
+      "name": "HTTP/2 HEADERS",
+      "zh": "头部",
+      "bits": "变长",
+      "group": "传输",
+      "color": "#a57322",
+      "desc": "携带 content-type、grpc-encoding、grpc-timeout 等元数据，作为 HTTP/2 头部传输。",
+      "points": [
+        "元数据",
+        "调用上下文"
+      ]
+    },
+    {
+      "key": "trailer",
+      "name": "grpc-status",
+      "zh": "状态尾",
+      "bits": "变长",
+      "group": "传输",
+      "color": "#2f7d5b",
+      "desc": "调用状态放在 HTTP/2 trailer 中，grpc-status 为 0 表示成功，其余为错误码。",
+      "points": [
+        "0 = OK",
+        "调用结果"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "modes",
+      "num": "03",
+      "title": "四种调用模式",
+      "en": "RPC Patterns",
+      "intro": [
+        "gRPC 借助 HTTP/2 的流能力支持一元与流式调用。"
+      ],
+      "table": {
+        "head": [
+          "模式",
+          "客户端",
+          "服务端",
+          "典型用途"
+        ],
+        "rows": [
+          [
+            "一元 RPC",
+            "单条",
+            "单条",
+            "普通请求响应"
+          ],
+          [
+            "服务端流",
+            "单条",
+            "多条",
+            "下载、订阅推送"
+          ],
+          [
+            "客户端流",
+            "多条",
+            "单条",
+            "上传、批量提交"
+          ],
+          [
+            "双向流",
+            "多条",
+            "多条",
+            "实时对话、游戏"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "proto",
+      "num": "04",
+      "title": "Protocol Buffers 定义",
+      "en": "Protobuf IDL",
+      "intro": [
+        "接口与消息在 .proto 文件中定义，再由代码生成器生成各语言实现。"
+      ],
+      "stack": [
+        {
+          "label": "契约",
+          "names": ".proto service / message 定义",
+          "focus": true
+        },
+        {
+          "label": "生成",
+          "names": "protoc 生成客户端/服务端桩代码"
+        },
+        {
+          "label": "编码",
+          "names": "protobuf 二进制序列化"
+        },
+        {
+          "label": "承载",
+          "names": "HTTP/2 DATA 帧"
+        },
+        {
+          "label": "安全",
+          "names": "TLS 加密通道"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "num": "05",
+      "title": "状态码与错误",
+      "en": "Status Codes",
+      "intro": [
+        "gRPC 用一套统一状态码表达调用结果，放在 trailer 中。"
+      ],
+      "table": {
+        "head": [
+          "状态",
+          "值",
+          "含义"
+        ],
+        "rows": [
+          [
+            "OK",
+            "0",
+            "调用成功"
+          ],
+          [
+            "INVALID_ARGUMENT",
+            "3",
+            "参数错误"
+          ],
+          [
+            "NOT_FOUND",
+            "5",
+            "资源不存在"
+          ],
+          [
+            "UNAVAILABLE",
+            "14",
+            "服务暂时不可用"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 REST 的对比",
+      "en": "vs REST",
+      "intro": [
+        "gRPC 与 REST 是两种主流的服务间通信风格。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "gRPC",
+          "REST/JSON"
+        ],
+        "rows": [
+          [
+            "传输",
+            "HTTP/2 强制",
+            "HTTP/1.1 或 HTTP/2"
+          ],
+          [
+            "序列化",
+            "protobuf 二进制",
+            "JSON 文本"
+          ],
+          [
+            "契约",
+            ".proto 强类型",
+            "OpenAPI 可选"
+          ],
+          [
+            "流式",
+            "原生双向流",
+            "需 SSE/WebSocket"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "HTTP/2",
+      "label": "HTTP/2 · 底层传输",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "JSON",
+      "label": "JSON · REST 常用格式",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "GraphQL",
+      "label": "GraphQL · 另一种 API 风格",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SOAP",
+      "label": "SOAP · 传统 RPC 风格",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "gRPC Core Spec · RFC 7540 · Protocol Buffers"
+}

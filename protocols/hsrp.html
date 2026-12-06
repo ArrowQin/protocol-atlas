@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HSRP · 热备份路由协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 3 / HSRP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Hot Standby Router Protocol · Cisco</div>
+      <h1>HSRP <span>热备份路由协议</span></h1>
+      <p class="hero-tagline">Cisco 的网关冗余协议。一组路由器共享虚拟网关，主用故障时备份秒级接管。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>Cisco 专有</dd></div><div class="fact-row"><dt>发布</dt><dd>1994 年</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP 端口 1985</dd></div><div class="fact-row"><dt>组播地址</dt><dd>224.0.0.2 / 224.0.0.102</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>HSRP 与 VRRP 目标一致：为终端提供一个永不宕机的默认网关。多个路由器组成 HSRP 组，共享虚拟 IP 和虚拟 MAC（v1 为 00-00-0C-07-AC-{组号}），由一个 Active 路由器负责转发，一个 Standby 待命。</p><p>Active 每 3 秒（默认）发送 Hello 报文。Standby 若 10 秒（默认 Hold 时间）收不到 Hello，就认为 Active 失效，升为 Active 并接管虚拟地址。整个切换过程对终端透明。</p></div><div class="callout"><b>HSRP v1 与 v2：</b>v1 用组播 224.0.0.2、虚拟 MAC 00-00-0C-07-AC-XX、组号 0–255；v2 改用 224.0.0.102、MAC 00-00-0C-09-FC-XX、组号 0–4095，并支持 IPv6 与更短的 Hello 计时器（毫秒级）。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HSRP Hello 报文格式</h2><span class="section-en">HSRP Hello Packet</span></div>
+    <div class="prose"><p>HSRP 通过 UDP 1985 发送 Hello 报文，字段涵盖版本、操作码、状态、计时器、优先级与虚拟 IP。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HSRP HELLO · V1</div>
+          <div class="diagram-sub">UDP 1985 · 组播 224.0.0.2</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit bit-tiny" data-field="ver" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="opcode" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#25808e"><span class="fname" title="Opcode">Opcode</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="state" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="State">State</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="hello" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#a57322"><span class="fname" title="Hellotime">Hellotime</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(8,1fr)"><div class="bit bit-tiny" data-field="hold" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#a57322"><span class="fname" title="Holdtime">Holdtime</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="prio" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#2f7d5b"><span class="fname" title="Priority">Priority</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="group" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#8396a9"><span class="fname" title="Group">Group</span><span class="fbits" title="1 B">1 B</span></div><div class="bit bit-tiny" data-field="reserved" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#8396a9"><span class="fname" title="Reserved">Reserved</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="auth" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Auth Data">Auth Data</span><span class="fbits" title="8 B">8 B</span></div><div class="bit" data-field="vip" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Virtual IP">Virtual IP</span><span class="fbits" title="4 B">4 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本</span><span style="--c:#25808e"><i></i>操作码</span><span style="--c:#74569c"><i></i>状态与虚拟 IP</span><span style="--c:#a57322"><i></i>计时器</span><span style="--c:#2f7d5b"><i></i>优先级</span><span style="--c:#8396a9"><i></i>组号</span><span style="--c:"><i></i>保留</span><span style="--c:"><i></i>认证</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ver",
+      "name": "Version",
+      "zh": "版本号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "HSRP 版本，v1=1、v2=2。",
+      "points": [
+        "v1 / v2",
+        "v2 支持 IPv6 与毫秒计时"
+      ]
+    },
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "0=Hello（通告）、1=Coup（抢占请求）、2=Resign（退出）。",
+      "points": [
+        "Hello / Coup / Resign",
+        "抢占时发 Coup"
+      ]
+    },
+    {
+      "key": "state",
+      "name": "State",
+      "zh": "状态",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "发送方当前状态：6=Active、8=Standby 等。",
+      "points": [
+        "6=Active · 8=Standby",
+        "让邻居知道自己角色"
+      ]
+    },
+    {
+      "key": "hello",
+      "name": "Hellotime",
+      "zh": "Hello 间隔",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "发送 Hello 的间隔，默认 3 秒。v2 可用毫秒级。",
+      "points": [
+        "默认 3 秒",
+        "越小切换越快、开销越大"
+      ]
+    },
+    {
+      "key": "hold",
+      "name": "Holdtime",
+      "zh": "保持时间",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "判定 Active 失效的超时时间，默认 10 秒，通常为 Hello 的 3 倍多。",
+      "points": [
+        "默认 10 秒",
+        "超时未收 Hello 则重选"
+      ]
+    },
+    {
+      "key": "prio",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#2f7d5b",
+      "desc": "0–255，默认 100，大者成为 Active。可追踪接口自动降低。",
+      "points": [
+        "默认 100",
+        "用于选举 Active"
+      ]
+    },
+    {
+      "key": "group",
+      "name": "Group",
+      "zh": "组号",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#8396a9",
+      "desc": "HSRP 组编号，决定虚拟 MAC 末字节。v1 范围 0–255。",
+      "points": [
+        "0–255",
+        "同网段可多组并存"
+      ]
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "zh": "保留字段",
+      "bits": "1 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "HSRP 报文头中的保留字段，发送时必须置 0，接收方忽略。为后续协议扩展预留空间，不参与状态机判定。",
+      "points": [
+        "固定为 0",
+        "预留扩展"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "Auth Data",
+      "zh": "认证数据",
+      "bits": "8 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "明文认证口令（v1 最多 8 字符）。v2 改用 MD5 认证。",
+      "points": [
+        "v1 明文 · v2 MD5",
+        "防止伪造 Hello"
+      ]
+    },
+    {
+      "key": "vip",
+      "name": "Virtual IP",
+      "zh": "虚拟 IP",
+      "bits": "4 B",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "备份组共享的虚拟网关地址，终端默认网关指向它。",
+      "points": [
+        "终端的默认网关",
+        "Active 故障时不变"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="state">
+      <div class="section-head"><span class="section-num">03</span><h2>六种状态机</h2><span class="section-en">State Machine</span></div><div class="prose"><p>HSRP 定义 Init、Learn、Listen、Speak、Standby、Active 六种状态。路由器从 Learn（学习虚拟 IP）开始，经 Listen（监听 Hello）、Speak（参与选举），最终成为 Standby 或 Active。</p></div><table class="addr-table"><thead><tr><th>状态</th><th>行为</th></tr></thead><tbody><tr><td>Init</td><td>接口刚启用，尚未确定虚拟 IP</td></tr><tr><td>Learn</td><td>等待 Active 的 Hello 学习虚拟 IP</td></tr><tr><td>Listen</td><td>监听 Hello，判断是否有 Active/Standby</td></tr><tr><td>Speak</td><td>发送 Hello，参与选举</td></tr><tr><td>Standby</td><td>次优者，监控 Active</td></tr><tr><td>Active</td><td>转发目的为虚拟 MAC 的流量</td></tr></tbody></table></section>
+  <section class="section" id="track">
+      <div class="section-head"><span class="section-num">04</span><h2>抢占与接口追踪</h2><span class="section-en">Preempt &amp; Tracking</span></div><div class="prose"><p>HSRP 默认不抢占（可通过 standby preempt 开启）。接口追踪让 Active 在上联故障时降低优先级，触发 Standby 抢占。配合抢占延迟使用可避免链路抖动导致的频繁切换。</p></div><div class="callout"><b>默认不抢占是历史设计：</b>与 VRRP 默认抢占不同，HSRP 默认关闭抢占：即使 Backup 优先级更高，也不会取代当前 Active。这种设计避免新加入的高优先级路由器引起不必要的切换，但需要时可用 preempt 命令开启。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 VRRP 的对比</h2><span class="section-en">HSRP vs VRRP</span></div><div class="prose"><p>HSRP 是 Cisco 私有协议，VRRP 是 IETF 开放标准。功能几乎等价，但 HSRP 状态机更复杂（六状态 vs 三状态），报文封装不同（UDP vs 直接 IP），默认计时器也不同。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>HSRP</th><th>VRRP</th></tr></thead><tbody><tr><td>标准化</td><td>Cisco 专有</td><td>IETF RFC 5798</td></tr><tr><td>封装</td><td>UDP 1985</td><td>IP 协议号 112</td></tr><tr><td>默认 Hello</td><td>3 秒</td><td>1 秒</td></tr><tr><td>状态数</td><td>6 种</td><td>3 种</td></tr><tr><td>默认抢占</td><td>关闭</td><td>开启</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>HSRP 封装在 UDP 数据报中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · HSRP</span><span class="snames">HSRP Hello ← 当前协议 · UDP 1985</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP · 端口 1985</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · 组播 224.0.0.2</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=VRRP"><span class="rdot"></span>VRRP · 开放标准同类协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=IP"><span class="rdot"></span>IP · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=ARP"><span class="rdot"></span>ARP · 网关地址解析</a><a class="rel-chip" style="--c:#a57322" href="../#p=BGP"><span class="rdot"></span>BGP · 网关冗余场景</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Cisco HSRP · RFC 2281 (历史参考)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

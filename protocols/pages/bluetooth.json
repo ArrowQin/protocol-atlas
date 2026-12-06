@@ -1,0 +1,307 @@
+{
+  "file": "bluetooth.html",
+  "abbr": "Bluetooth",
+  "titleCn": "蓝牙",
+  "eyebrow": "Bluetooth · IEEE 802.15.1",
+  "crumb": "TCP/IP / LAYER 1 / Bluetooth",
+  "tagline": "短距离无线通信技术，用跳频与低功耗设计连接耳机、键鼠与传感器等个人设备。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 短距无线"
+    ],
+    [
+      "OSI 层次",
+      "第 1–2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.15.1"
+    ],
+    [
+      "频段",
+      "2.4 GHz ISM"
+    ],
+    [
+      "版本",
+      "经典 BR/EDR / 低功耗 BLE"
+    ],
+    [
+      "拓扑",
+      "微微网（主/从）"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "蓝牙是工作在 2.4 GHz ISM 频段的短距离无线通信技术，用于个人设备间的连接。它采用跳频扩频（FHSS）抗干扰，以微微网（Piconet）组织设备：一个主设备最多连接七个从设备。",
+      "蓝牙分两条路线：经典蓝牙（BR/EDR）面向音频与较高速率数据传输，协议栈含 L2CAP、RFCOMM、SDP；低功耗蓝牙（BLE）面向传感器与 IoT，用 GAP/GATT 模型，以极低功耗间歇工作。"
+    ],
+    "callout": {
+      "title": "为什么从 Wi-Fi 页拆出",
+      "text": "蓝牙与 Wi-Fi 虽都工作在 2.4 GHz、都属于无线接入，但介质访问控制、协议栈、帧格式与拓扑完全不同：蓝牙用跳频 + 主从时分，Wi-Fi 用 CSMA/CA。蓝牙是独立完整的技术体系，不是 Wi-Fi 的一个变体。"
+    }
+  },
+  "format": {
+    "title": "Bluetooth 基带帧",
+    "en": "Bluetooth Baseband Packet",
+    "intro": [
+      "蓝牙基带包以接入码开头，后跟包头与载荷；不同物理链路类型对应不同包格式。"
+    ],
+    "diagramTitle": "BLUETOOTH PACKET · ACCESS CODE / HEADER / PAYLOAD",
+    "diagramSub": "接入码 · 包头 · 载荷",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "接入码"
+      },
+      {
+        "color": "#25808e",
+        "label": "包头"
+      },
+      {
+        "color": "#74569c",
+        "label": "载荷"
+      },
+      {
+        "color": "#a57322",
+        "label": "校验"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "access",
+          "name": "Access Code",
+          "bits": "72 bit",
+          "span": 12,
+          "color": "#1f639e"
+        },
+        {
+          "key": "header",
+          "name": "Packet Header",
+          "bits": "54 bit",
+          "span": 10,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "crc",
+          "name": "CRC",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "access",
+      "name": "Access Code",
+      "zh": "接入码",
+      "bits": "72 bit",
+      "group": "基带",
+      "color": "#1f639e",
+      "desc": "接入码用于同步与标识微微网，由 64 位训练序列 + 前导/尾码组成；主设备接入码标识该微微网。",
+      "points": [
+        "72 bit",
+        "同步与组网"
+      ]
+    },
+    {
+      "key": "header",
+      "name": "Packet Header",
+      "zh": "包头",
+      "bits": "54 bit",
+      "group": "基带",
+      "color": "#25808e",
+      "desc": "包头含从设备地址（3 bit）、包类型、流控位、确认位与头部纠错（HEC）。",
+      "points": [
+        "地址 + 类型 + 控制",
+        "链路控制"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "基带",
+      "color": "#74569c",
+      "desc": "载荷承载语音或数据，长度随包类型变化，可包含 L2CAP 帧或应用层数据。",
+      "points": [
+        "变长",
+        "实际数据"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "帧校验",
+      "bits": "16 bit",
+      "group": "基带",
+      "color": "#a57322",
+      "desc": "对载荷计算的 CRC，检测传输错误（部分控制包无 CRC）。",
+      "points": [
+        "16 bit",
+        "差错检测"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "stack",
+      "num": "03",
+      "title": "协议栈",
+      "en": "Protocol Stack",
+      "intro": [
+        "蓝牙协议栈从物理层到应用层分层清晰。"
+      ],
+      "stack": [
+        {
+          "label": "物理",
+          "names": "2.4GHz 射频 · 跳频 · GFSK"
+        },
+        {
+          "label": "基带",
+          "names": "链路控制 · 包格式 · 时分双工"
+        },
+        {
+          "label": "L2CAP",
+          "names": "逻辑链路控制与适配"
+        },
+        {
+          "label": "上层",
+          "names": "RFCOMM · SDP · ATT/GATT",
+          "focus": true
+        },
+        {
+          "label": "应用",
+          "names": "A2DP · HID · BLE Profile"
+        }
+      ]
+    },
+    {
+      "id": "classic",
+      "num": "04",
+      "title": "经典蓝牙与 BLE",
+      "en": "BR/EDR vs BLE",
+      "intro": [
+        "两条路线面向不同场景，物理层与协议栈都有差异。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "经典 BR/EDR",
+          "低功耗 BLE"
+        ],
+        "rows": [
+          [
+            "速率",
+            "1–3 Mbps",
+            "125 kbps – 2 Mbps"
+          ],
+          [
+            "功耗",
+            "较高",
+            "极低，纽扣电池可运行数月"
+          ],
+          [
+            "拓扑",
+            "微微网 1:7",
+            "星型，连接数更多"
+          ],
+          [
+            "协议",
+            "RFCOMM / SDP / A2DP",
+            "ATT / GATT"
+          ],
+          [
+            "用途",
+            "音频、文件传输",
+            "传感器、信标、可穿戴"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "app",
+      "num": "05",
+      "title": "典型应用",
+      "en": "Profiles",
+      "intro": [
+        "蓝牙用 Profile 定义具体应用的行为规范。"
+      ],
+      "callout": {
+        "title": "Profile 保证互操作",
+        "text": "蓝牙设备要互通，不仅物理层兼容，还必须支持相同的 Profile（应用规范），如 A2DP 用于立体声音乐、HID 用于键鼠、HFP 用于免提通话。Profile 规定了设备角色、命令流程与数据格式。"
+      },
+      "table": {
+        "head": [
+          "Profile",
+          "用途"
+        ],
+        "rows": [
+          [
+            "A2DP",
+            "高质量立体声音频"
+          ],
+          [
+            "HFP / HSP",
+            "免提与耳机通话"
+          ],
+          [
+            "HID",
+            "键盘、鼠标、游戏手柄"
+          ],
+          [
+            "PAN",
+            "蓝牙个人局域网"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 另一种短距无线",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "NFC",
+      "label": "NFC · 更短距通信",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Zigbee",
+      "label": "Zigbee · IoT 无线对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "USB",
+      "label": "USB · 有线外设对比",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.15.1 · Bluetooth Core Specification"
+}

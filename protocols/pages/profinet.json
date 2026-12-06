@@ -6,12 +6,30 @@
   "crumb": "INDUSTRIAL / LAYER 7 / PROFINET",
   "tagline": "西门子主导的工业以太网标准。它保留标准以太网硬件，用优先级与专用帧类型把确定性带进车间。",
   "facts": [
-    ["协议族", "工业控制"],
-    ["OSI 层次", "第 7 层 · 应用"],
-    ["标准", "IEC 61158 / 61784"],
-    ["以太类型", "0x8892"],
-    ["通信等级", "NRT · RT · IRT"],
-    ["前身", "PROFIBUS DP"]
+    [
+      "协议族",
+      "工业控制"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层 · 应用"
+    ],
+    [
+      "标准",
+      "IEC 61158 / 61784"
+    ],
+    [
+      "以太类型",
+      "0x8892"
+    ],
+    [
+      "通信等级",
+      "NRT · RT · IRT"
+    ],
+    [
+      "前身",
+      "PROFIBUS DP"
+    ]
   ],
   "overview": {
     "paras": [
@@ -36,84 +54,238 @@
     "hideRuler": true,
     "rows": [
       [
-        { "key": "preamble", "name": "Preamble", "bits": "7 B", "span": 3, "color": "#8396a9" },
-        { "key": "dst", "name": "Dest MAC", "bits": "6 B", "span": 4, "color": "#1f639e" },
-        { "key": "src", "name": "Src MAC", "bits": "6 B", "span": 4, "color": "#1f639e" },
-        { "key": "vlan", "name": "VLAN Tag", "bits": "4 B", "span": 4, "color": "#25808e" },
-        { "key": "etype", "name": "EtherType", "bits": "0x8892", "span": 4, "color": "#25808e" },
-        { "key": "frameid", "name": "Frame ID", "bits": "2 B", "span": 5, "color": "#74569c" },
-        { "key": "iodata", "name": "IO Data", "bits": "变长", "span": 5, "color": "#a57322" },
-        { "key": "fcs", "name": "FCS", "bits": "4 B", "span": 3, "color": "#8396a9" }
+        {
+          "key": "preamble",
+          "name": "Preamble",
+          "bits": "7 B",
+          "span": 3,
+          "color": "#8396a9",
+          "short": "Pream"
+        },
+        {
+          "key": "dst",
+          "name": "Dest MAC",
+          "bits": "6 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "src",
+          "name": "Src MAC",
+          "bits": "6 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "vlan",
+          "name": "VLAN Tag",
+          "bits": "4 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "etype",
+          "name": "EtherType",
+          "bits": "0x8892",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "frameid",
+          "name": "Frame ID",
+          "bits": "2 B",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "iodata",
+          "name": "IO Data",
+          "bits": "变长",
+          "span": 5,
+          "color": "#a57322"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 3,
+          "color": "#8396a9"
+        }
       ]
     ],
     "legend": [
-      { "color": "#1f639e", "label": "以太网寻址" },
-      { "color": "#25808e", "label": "优先级与类型" },
-      { "color": "#74569c", "label": "PROFINET 标识" },
-      { "color": "#a57322", "label": "过程数据" },
-      { "color": "#8396a9", "label": "物理层开销" }
+      {
+        "color": "#1f639e",
+        "label": "以太网寻址"
+      },
+      {
+        "color": "#25808e",
+        "label": "优先级与类型"
+      },
+      {
+        "color": "#74569c",
+        "label": "PROFINET 标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "过程数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "物理层开销"
+      }
     ]
   },
   "fields": [
     {
-      "key": "preamble", "name": "Preamble & SFD", "zh": "前导码与帧首定界", "bits": "7 + 1 字节", "group": "物理层", "color": "#8396a9",
+      "key": "preamble",
+      "name": "Preamble & SFD",
+      "zh": "前导码与帧首定界",
+      "bits": "7 + 1 字节",
+      "group": "物理层",
+      "color": "#8396a9",
       "desc": "用于接收端时钟同步的交替比特序列，最后一字节 SFD 标记帧正式开始。它是标准以太网的一部分，PROFINET 不做改动。",
-      "points": ["7 字节前导 + 1 字节 SFD", "用于时钟恢复"]
+      "points": [
+        "7 字节前导 + 1 字节 SFD",
+        "用于时钟恢复"
+      ]
     },
     {
-      "key": "dst", "name": "Destination MAC", "zh": "目的地址", "bits": "6 字节", "group": "以太网寻址", "color": "#1f639e",
+      "key": "dst",
+      "name": "Destination MAC",
+      "zh": "目的地址",
+      "bits": "6 字节",
+      "group": "以太网寻址",
+      "color": "#1f639e",
       "desc": "实时帧通常用组播 MAC 地址，一台控制器发出的过程数据可被多个设备同时接收，避免逐个单播复制。",
-      "points": ["多为组播地址", "一对多分发"]
+      "points": [
+        "多为组播地址",
+        "一对多分发"
+      ]
     },
     {
-      "key": "src", "name": "Source MAC", "zh": "源地址", "bits": "6 字节", "group": "以太网寻址", "color": "#1f639e",
+      "key": "src",
+      "name": "Source MAC",
+      "zh": "源地址",
+      "bits": "6 字节",
+      "group": "以太网寻址",
+      "color": "#1f639e",
       "desc": "发送方端口的 MAC 地址。接收方结合 Frame ID 判断数据来自哪个控制器或设备，并据此定位应用关系。",
-      "points": ["标识发送端口", "配合 Frame ID 定位来源"]
+      "points": [
+        "标识发送端口",
+        "配合 Frame ID 定位来源"
+      ]
     },
     {
-      "key": "vlan", "name": "VLAN Tag", "zh": "虚拟局域网标签", "bits": "4 字节", "group": "优先级与类型", "color": "#25808e",
+      "key": "vlan",
+      "name": "VLAN Tag",
+      "zh": "虚拟局域网标签",
+      "bits": "4 字节",
+      "group": "优先级与类型",
+      "color": "#25808e",
       "desc": "携带 802.1Q VLAN ID 与 802.1p 优先级。PROFINET RT 把实时帧设为高优先级，交换机优先转发，普通 IT 流量被排在后面。",
-      "points": ["携带 VLAN ID", "实时帧设高优先级"]
+      "points": [
+        "携带 VLAN ID",
+        "实时帧设高优先级"
+      ]
     },
     {
-      "key": "etype", "name": "EtherType", "zh": "以太类型", "bits": "2 字节 · 0x8892", "group": "优先级与类型", "color": "#25808e",
+      "key": "etype",
+      "name": "EtherType",
+      "zh": "以太类型",
+      "bits": "2 字节 · 0x8892",
+      "group": "优先级与类型",
+      "color": "#25808e",
       "desc": "固定为 0x8892，告诉接收方这是 PROFINET 帧而不是 IPv4 或 ARP。交换机也可据此做专用转发策略。",
-      "points": ["固定 0x8892", "与 IP 流量区分"]
+      "points": [
+        "固定 0x8892",
+        "与 IP 流量区分"
+      ]
     },
     {
-      "key": "frameid", "name": "Frame ID", "zh": "帧标识", "bits": "2 字节", "group": "PROFINET 标识", "color": "#74569c",
+      "key": "frameid",
+      "name": "Frame ID",
+      "zh": "帧标识",
+      "bits": "2 字节",
+      "group": "PROFINET 标识",
+      "color": "#74569c",
       "desc": "标识帧的类型与通信关系：周期过程数据、报警帧、非周期读写各有不同 ID 范围。接收方不查 IP 就直接知道该如何处理。",
-      "points": ["区分周期与报警帧", "无需解析 IP 即可分派"]
+      "points": [
+        "区分周期与报警帧",
+        "无需解析 IP 即可分派"
+      ]
     },
     {
-      "key": "iodata", "name": "IO Data", "zh": "过程数据", "bits": "变长", "group": "过程数据", "color": "#a57322",
+      "key": "iodata",
+      "name": "IO Data",
+      "zh": "过程数据",
+      "bits": "变长",
+      "group": "过程数据",
+      "color": "#a57322",
       "desc": "实际输入输出值，按 GSD 文件描述的模块顺序排列。控制器与设备在每个通信周期内交换一次，长度通常只有几十到几百字节。",
-      "points": ["按模块顺序排列", "每周期交换一次"]
+      "points": [
+        "按模块顺序排列",
+        "每周期交换一次"
+      ]
     },
     {
-      "key": "fcs", "name": "Frame Check Sequence", "zh": "帧校验序列", "bits": "4 字节", "group": "物理层", "color": "#8396a9",
+      "key": "fcs",
+      "name": "Frame Check Sequence",
+      "zh": "帧校验序列",
+      "bits": "4 字节",
+      "group": "物理层",
+      "color": "#8396a9",
       "desc": "以太网 CRC32 校验码。接收方校验失败直接丢弃该帧，应用层不会看到损坏的过程数据。",
-      "points": ["CRC32 校验", "错误帧直接丢弃"]
+      "points": [
+        "CRC32 校验",
+        "错误帧直接丢弃"
+      ]
     }
   ],
   "sections": [
     {
-      "id": "classes", "num": "03", "title": "三种通信等级", "en": "Communication Classes",
+      "id": "classes",
+      "num": "03",
+      "title": "三种通信等级",
+      "en": "Communication Classes",
       "intro": [
         "PROFINET 按确定性需求划分三档：NRT 用普通 TCP/IP，适合配置与诊断；RT 用以太网优先级，循环周期约 1–10 ms；IRT 用时间调度，周期可低于 1 ms 且抖动极小。",
         "实际项目里三者共存——运动控制走 IRT，普通 IO 走 RT，参数下载与网页诊断走 NRT。"
       ],
       "table": {
-        "head": ["等级", "承载方式", "典型周期", "硬件要求"],
+        "head": [
+          "等级",
+          "承载方式",
+          "典型周期",
+          "硬件要求"
+        ],
         "rows": [
-          ["NRT", "TCP/IP", "非周期", "普通交换机"],
-          ["RT", "0x8892 + VLAN 优先级", "1–10 ms", "支持 802.1p 的交换机"],
-          ["IRT", "时间调度帧", "< 1 ms", "支持 IRT 的专用芯片"]
+          [
+            "NRT",
+            "TCP/IP",
+            "非周期",
+            "普通交换机"
+          ],
+          [
+            "RT",
+            "0x8892 + VLAN 优先级",
+            "1–10 ms",
+            "支持 802.1p 的交换机"
+          ],
+          [
+            "IRT",
+            "时间调度帧",
+            "< 1 ms",
+            "支持 IRT 的专用芯片"
+          ]
         ]
       }
     },
     {
-      "id": "engineering", "num": "04", "title": "设备模型与工程", "en": "Device Model",
+      "id": "engineering",
+      "num": "04",
+      "title": "设备模型与工程",
+      "en": "Device Model",
       "intro": [
         "每台 PROFINET 设备用 GSDML 文件描述：有哪些槽位与模块、每个模块占用多少字节输入输出、支持哪些报警与诊断。工程软件导入 GSDML 后生成硬件组态。",
         "控制器上电时通过 DCP 协议发现设备、设置名称与 IP，再建立 AR 应用关系。设备名称在 PROFINET 中比 IP 更根本——换 IP 不影响组态，改名称才会找不到设备。"
@@ -124,32 +296,75 @@
       }
     },
     {
-      "id": "compare", "num": "05", "title": "与 EtherCAT / PROFIBUS 对照", "en": "Comparison",
+      "id": "compare",
+      "num": "05",
+      "title": "与 EtherCAT / PROFIBUS 对照",
+      "en": "Comparison",
       "intro": [
         "PROFIBUS 是串行现场总线，速率最高 12 Mbps，需要专用网卡与终端电阻；PROFINET 复用以太网基础设施，速率从 100 Mbps 起步，还能与办公网络融合。",
         "EtherCAT 用主从环形拓扑与飞越转发，刷新效率更高；PROFINET 则更接近标准以太网，交换机、网线、诊断工具都能复用，生态迁移成本更低。"
       ],
       "table": {
-        "head": ["维度", "PROFIBUS", "PROFINET", "EtherCAT"],
+        "head": [
+          "维度",
+          "PROFIBUS",
+          "PROFINET",
+          "EtherCAT"
+        ],
         "rows": [
-          ["物理层", "RS-485 串行", "以太网", "以太网"],
-          ["拓扑", "总线型", "星型 / 树型", "环形链式"],
-          ["实时机制", "令牌轮询", "VLAN 优先级 / IRT", "飞越转发"],
-          ["诊断", "有限", "模块级通道诊断", "分布式时钟 + 诊断"]
+          [
+            "物理层",
+            "RS-485 串行",
+            "以太网",
+            "以太网"
+          ],
+          [
+            "拓扑",
+            "总线型",
+            "星型 / 树型",
+            "环形链式"
+          ],
+          [
+            "实时机制",
+            "令牌轮询",
+            "VLAN 优先级 / IRT",
+            "飞越转发"
+          ],
+          [
+            "诊断",
+            "有限",
+            "模块级通道诊断",
+            "分布式时钟 + 诊断"
+          ]
         ]
       }
     },
     {
-      "id": "stack", "num": "06", "title": "协议栈中的位置", "en": "Encapsulation",
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
       "intro": [
         "PROFINET 的 IO 数据绕过 TCP/IP 栈，直接封装在以太网帧里；非实时的配置、参数与诊断仍走 TCP/IP。这种双路径设计是它兼顾实时性与开放性的关键。",
         "上层由 OPC UA 或厂商 HMI 提供语义，PROFINET 只负责把过程数据可靠、准时地送到控制器。"
       ],
       "stack": [
-        { "label": "L7 · 应用", "names": "OPC UA · HMI · 工程软件" },
-        { "label": "L7 · PROFINET", "names": "AR 应用关系 · IO 数据 · 报警 ← 当前协议" },
-        { "label": "L4 · 传输", "names": "NRT 走 TCP/IP · RT/IRT 绕过 IP" },
-        { "label": "L2 · 链路", "names": "以太网 · 0x8892 · VLAN 优先级" }
+        {
+          "label": "L7 · 应用",
+          "names": "OPC UA · HMI · 工程软件"
+        },
+        {
+          "label": "L7 · PROFINET",
+          "names": "AR 应用关系 · IO 数据 · 报警 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "NRT 走 TCP/IP · RT/IRT 绕过 IP"
+        },
+        {
+          "label": "L2 · 链路",
+          "names": "以太网 · 0x8892 · VLAN 优先级"
+        }
       ]
     }
   ],
@@ -160,19 +375,53 @@
     "intro": [
       "PROFIBUS 是 PROFINET 之前的西门子主力现场总线，至今仍在大量存量产线运行。两者共用 GSD 工程概念，但物理层与实时机制完全不同。"
     ],
-    "head": ["协议", "中文名", "定位与说明", "标准"],
+    "head": [
+      "协议",
+      "中文名",
+      "定位与说明",
+      "标准"
+    ],
     "rows": [
-      ["PROFIBUS", "过程现场总线", "基于 RS-485 的串行现场总线，DP 用于控制器与 IO，PA 用于过程自动化。", "IEC 61158"]
+      [
+        "PROFIBUS",
+        "过程现场总线",
+        "基于 RS-485 的串行现场总线，DP 用于控制器与 IO，PA 用于过程自动化。 → <a href=\"profibus.html\">查看帧格式</a>",
+        "IEC 61158"
+      ]
     ]
   },
   "relatedNum": "08",
   "related": [
-    { "abbr": "EtherCAT", "label": "EtherCAT · 环形实时以太网", "color": "#1f639e" },
-    { "abbr": "OPC UA", "label": "OPC UA · 上层信息模型", "color": "#25808e" },
-    { "abbr": "IEC 61850", "label": "IEC 61850 · 电力自动化", "color": "#74569c" },
-    { "abbr": "CAN", "label": "CAN · 车载现场总线", "color": "#a57322" },
-    { "abbr": "Ethernet", "label": "Ethernet · 底层承载", "color": "#8396a9" },
-    { "abbr": "VLAN", "label": "VLAN · 优先级划分", "color": "#1f639e" }
+    {
+      "abbr": "EtherCAT",
+      "label": "EtherCAT · 环形实时以太网",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "OPC UA",
+      "label": "OPC UA · 上层信息模型",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "IEC 61850",
+      "label": "IEC 61850 · 电力自动化",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "CAN",
+      "label": "CAN · 车载现场总线",
+      "color": "#a57322"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 底层承载",
+      "color": "#8396a9"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 优先级划分",
+      "color": "#1f639e"
+    }
   ],
   "reference": "IEC 61158 · IEC 61784-2 · PROFINET Specification"
 }

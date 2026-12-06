@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SRTP · 安全实时传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 6 / SRTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Secure Real-time Transport Protocol · RFC 3711</div>
+      <h1>SRTP <span>安全实时传输协议</span></h1>
+      <p class="hero-tagline">在 RTP 之上提供加密、消息认证与重放保护，开销极小，专为实时媒体设计。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 多媒体</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3711</dd></div><div class="fact-row"><dt>加密</dt><dd>AES-128 计数器模式</dd></div><div class="fact-row"><dt>认证</dt><dd>HMAC-SHA1</dd></div><div class="fact-row"><dt>重放保护</dt><dd>滑动窗口</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SRTP 为 RTP/RTCP 提供机密性、认证和重放保护。它用 AES 计数器模式加密 Payload（只加密媒体内容，头部保持明文以便路由），用 HMAC-SHA1 生成认证标签附加在包尾。</p><p>密钥管理由外部协议负责——最常见的是 SDES（SDP 里直传密钥）和 DTLS-SRTP（WebRTC 用 DTLS 握手派生密钥）。SRTP 本身不协商密钥，只使用已经建立的主密钥。</p></div><div class="callout"><b>为什么只加密 Payload：</b>RTP 头的 SSRC、序列号、时间戳需要被中间设备（如路由器、SFU）读取以做转发和抖动缓冲。因此 SRTP 保留头部明文，只加密 Payload——这是实时场景在安全与性能间的权衡。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SRTP 包结构</h2><span class="section-en">SRTP Packet</span></div>
+    <div class="prose"><p>SRTP 在 RTP 包基础上扩展：保留 RTP 头，加密 Payload，追加 MKI（可选）与认证标签。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SRTP PACKET · ENCRYPTED PAYLOAD + TAG</div>
+          <div class="diagram-sub">RTP Header (明文) · Encrypted Payload · MKI? · Auth Tag</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="rtphdr" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="RTP Header">RTP Header</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="encpayload" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Encrypted Payload">Encrypted Payload</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="mki" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="MKI">MKI</span><span class="fbits" title="可选">可选</span></div><div class="bit" data-field="tag" role="button" tabindex="0" aria-pressed="false" style="--span:24;--c:#a57322"><span class="fname" title="Auth Tag">Auth Tag</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>RTP 头（明文）</span><span style="--c:#25808e"><i></i>加密负载</span><span style="--c:#74569c"><i></i>主密钥标识</span><span style="--c:#a57322"><i></i>认证标签</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "rtphdr",
+      "name": "RTP Header",
+      "zh": "RTP 头",
+      "bits": "变长",
+      "group": "明文部分",
+      "color": "#1f639e",
+      "desc": "完整的 RTP 头保持明文，包含版本、序列号、时间戳、SSRC 和 CSRC。序列号同时用于重放保护。",
+      "points": [
+        "通常 12 字节 + CSRC",
+        "中间设备可读"
+      ]
+    },
+    {
+      "key": "encpayload",
+      "name": "Encrypted Payload",
+      "zh": "加密负载",
+      "bits": "变长",
+      "group": "加密部分",
+      "color": "#25808e",
+      "desc": "媒体载荷用 AES 计数器模式加密。密钥流由主密钥、SSRC、包索引派生，每个包不同。头部与加密数据间的 RTP 扩展头可选择加密或不加密。",
+      "points": [
+        "AES-CTR · 密钥流按包派生",
+        "只加密载荷，保留头部"
+      ]
+    },
+    {
+      "key": "mki",
+      "name": "MKI",
+      "zh": "主密钥标识",
+      "bits": "可选",
+      "group": "认证部分",
+      "color": "#74569c",
+      "desc": "Master Key Identifier，指出用哪个主密钥加密。密钥轮换时接收端据此选择解密密钥。长度由会话协商决定，可为 0。",
+      "points": [
+        "长度可变 · 可为 0",
+        "支持密钥轮换"
+      ]
+    },
+    {
+      "key": "tag",
+      "name": "Auth Tag",
+      "zh": "认证标签",
+      "bits": "变长",
+      "group": "认证部分",
+      "color": "#a57322",
+      "desc": "HMAC-SHA1 计算结果，默认 10 字节（可截短）。覆盖 RTP 头与加密后的 Payload，接收端重算比对以验证完整性。",
+      "points": [
+        "默认 80 bit",
+        "防篡改与伪造"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="crypto">
+      <div class="section-head"><span class="section-num">03</span><h2>加密与认证</h2><span class="section-en">Encryption &amp; Authentication</span></div><div class="prose"><p>SRTP 的密码学设计针对实时媒体的特点：低延迟、包可能丢失、不能重排缓冲区。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>算法</th><th>说明</th></tr></thead><tbody><tr><td>负载加密</td><td>AES-CTR</td><td>流模式，不需填充，可随机解密</td></tr><tr><td>消息认证</td><td>HMAC-SHA1</td><td>默认 10 字节标签</td></tr><tr><td>密钥派生</td><td>KDF</td><td>从主密钥派生加密/认证/盐密钥</td></tr><tr><td>重放保护</td><td>滑动窗口</td><td>拒绝序列号过旧的包</td></tr></tbody></table></section>
+  <section class="section" id="key">
+      <div class="section-head"><span class="section-num">04</span><h2>密钥管理</h2><span class="section-en">Key Management</span></div><div class="prose"><p>SRTP 不定义密钥交换，需借助外部机制建立主密钥。</p></div><div class="callout"><b>WebRTC 用 DTLS-SRTP：</b>WebRTC 在 ICE 连通后先跑一轮 DTLS 握手，从 DTLS 的 master secret 导出 SRTP 密钥。这样密钥从不在 SDP 中明文出现，安全性远高于 SDES。</div><table class="addr-table"><thead><tr><th>方案</th><th>方式</th><th>场景</th></tr></thead><tbody><tr><td>SDES</td><td>SDP 中明文传密钥</td><td>旧系统，需信令加密</td></tr><tr><td>DTLS-SRTP</td><td>DTLS 握手派生</td><td>WebRTC 标准做法</td></tr><tr><td>MIKEY</td><td>专用密钥交换协议</td><td>运营商 IMS 网络</td></tr></tbody></table></section>
+  <section class="section" id="srtcp">
+      <div class="section-head"><span class="section-num">05</span><h2>SRTCP</h2><span class="section-en">Secure RTCP</span></div><div class="prose"><p>RTCP 也有对应的安全版本 SRTCP，加密与认证机制类似，但增加了 SRTCP 索引。</p></div><table class="addr-table"><thead><tr><th>项目</th><th>SRTP</th><th>SRTCP</th></tr></thead><tbody><tr><td>加密对象</td><td>RTP Payload</td><td>RTCP 加密块</td></tr><tr><td>认证</td><td>必需</td><td>必需</td></tr><tr><td>索引</td><td>由序列号推导</td><td>显式 31 bit 索引</td></tr><tr><td>重放保护</td><td>滑动窗口</td><td>滑动窗口</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=RTP"><span class="rdot"></span>RTP · 被保护的协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=RTCP"><span class="rdot"></span>RTCP · 控制通道</a><a class="rel-chip" style="--c:#74569c" href="../#p=DTLS"><span class="rdot"></span>DTLS · 密钥交换</a><a class="rel-chip" style="--c:#a57322" href="../#p=TLS"><span class="rdot"></span>TLS · 同族密码学</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3711 · RFC 6188 · RFC 7714 (AES-GCM)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

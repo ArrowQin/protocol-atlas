@@ -1,0 +1,394 @@
+{
+  "file": "token-ring.html",
+  "abbr": "Token Ring",
+  "titleCn": "令牌环",
+  "eyebrow": "Token Ring · IEEE 802.5 · IBM",
+  "crumb": "IBM / SNA FAMILY / TOKEN RING",
+  "tagline": "IBM 主导的环形局域网。靠令牌传递避免冲突，曾是以太网的有力竞争者。",
+  "facts": [
+    [
+      "协议族",
+      "IBM / LAN"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "IEEE 802.5"
+    ],
+    [
+      "速率",
+      "4 / 16 Mbps"
+    ],
+    [
+      "介质",
+      "双绞线 · 环形拓扑"
+    ],
+    [
+      "机制",
+      "令牌传递"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "令牌环是 IBM 在 1980 年代主导的局域网技术（IEEE 802.5）。所有站点连成逻辑环，一个特殊的\"令牌\"帧沿环传递；只有拿到令牌的站点才能发送数据，发完再释放令牌。这种机制从根本上避免了以太网的 CSMA/CD 冲突。",
+      "令牌环在重载下表现稳定（无冲突、公平访问），支持优先级与确定性延迟，曾是企业网络与 SNA 环境的主流选择。但随着以太网交换技术与快速以太网（100Mbps）的崛起，令牌环因成本高、速率提升慢而逐渐退出。"
+    ],
+    "callout": {
+      "title": "主动令牌释放",
+      "text": "16 Mbps 令牌环引入\"主动令牌释放\"：发送方发完数据后立即释放令牌，不必等数据绕环一周返回。这让多个站点可同时在环上传输不同的帧，显著提高利用率。"
+    }
+  },
+  "format": {
+    "title": "令牌环 MAC 帧格式",
+    "en": "Token Ring MAC Frame",
+    "intro": [
+      "令牌环有三种帧：令牌帧（3 字节）、数据帧（变长）与管理帧。以下是数据帧结构。"
+    ],
+    "diagramTitle": "TOKEN RING MAC FRAME",
+    "diagramSub": "IEEE 802.5 · 4/16 Mbps",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "sd",
+          "name": "起始定界",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ac",
+          "name": "访问控制",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "fc",
+          "name": "帧控制",
+          "bits": "1 B",
+          "span": 4,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "dest",
+          "name": "目的地址",
+          "bits": "6 B",
+          "span": 7,
+          "color": "#a57322"
+        },
+        {
+          "key": "src",
+          "name": "源地址",
+          "bits": "6 B",
+          "span": 7,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "数据",
+          "bits": "变长",
+          "span": 14,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "4 B",
+          "span": 6,
+          "color": "#8396a9"
+        }
+      ],
+      [
+        {
+          "key": "ed",
+          "name": "结束定界",
+          "bits": "1 B",
+          "span": 16,
+          "color": "#1f639e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧定界"
+      },
+      {
+        "color": "#25808e",
+        "label": "访问控制/令牌位"
+      },
+      {
+        "color": "#74569c",
+        "label": "帧类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "MAC 地址"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "数据"
+      },
+      {
+        "color": "#8396a9",
+        "label": "CRC 校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "sd",
+      "name": "Start Delimiter",
+      "zh": "起始定界",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "特殊的编码序列（JK0JK000），含违反曼彻斯特编码的符号，标识帧开始。",
+      "points": [
+        "特殊编码 JK",
+        "帧起始标志"
+      ]
+    },
+    {
+      "key": "ac",
+      "name": "Access Control",
+      "zh": "访问控制",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "含优先级位（3 bit）、令牌位（T）、监控位（M）与保留位（3 bit）。T=1 表示这是令牌帧。",
+      "points": [
+        "优先级 + 令牌位",
+        "优先级与令牌机制核心"
+      ]
+    },
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "标识帧类型：MAC 管理帧或 LLC 数据帧，还含活动监控位。",
+      "points": [
+        "MAC/LLC 帧区分",
+        "管理帧与数据帧"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Destination",
+      "zh": "目的地址",
+      "bits": "6 B",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "目的 MAC 地址，支持单播、组播、广播。",
+      "points": [
+        "6 字节 MAC",
+        "与以太网地址兼容"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source",
+      "zh": "源地址",
+      "bits": "6 B",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "源 MAC 地址，6 字节，标识发送该令牌环帧的站点。与目的地址共同构成帧的寻址信息，网桥依据它进行地址学习与转发决策。",
+      "points": [
+        "6 字节 MAC",
+        "标识发送站"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "LLC 层数据，可携带 IP 等上层协议。长度受令牌保持时间限制。",
+      "points": [
+        "LLC 数据",
+        "承载上层协议"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "4 B",
+      "group": "帧尾",
+      "color": "#8396a9",
+      "desc": "32 位 CRC 校验。",
+      "points": [
+        "CRC-32",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "ed",
+      "name": "End Delimiter",
+      "zh": "结束定界",
+      "bits": "1 B",
+      "group": "帧尾",
+      "color": "#1f639e",
+      "desc": "结束定界符，含中间帧位与错误检测位。",
+      "points": [
+        "帧结束标志",
+        "标识帧边界"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "token",
+      "num": "03",
+      "title": "令牌传递机制",
+      "en": "Token Passing",
+      "intro": [
+        "空闲令牌沿环传递，站点要发送须先捕获令牌：把令牌位改为 1（变成数据帧起始）并发送数据。帧绕环一周回到发送方后被移除，此时令牌被重新释放。优先级机制让高优先级站点更快获得令牌。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "空闲令牌沿环传递"
+          ],
+          [
+            "2",
+            "站点捕获令牌并发送帧"
+          ],
+          [
+            "3",
+            "帧绕环，目的站复制数据"
+          ],
+          [
+            "4",
+            "帧回到发送方被移除"
+          ],
+          [
+            "5",
+            "发送方释放令牌"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "monitor",
+      "num": "04",
+      "title": "环维护与监控",
+      "en": "Ring Maintenance",
+      "intro": [
+        "活动监控站（Active Monitor）负责环维护：检测令牌丢失并生成新令牌、清除孤儿帧、维护环长。当监控站故障时，其他站通过监控竞争协议选举新的监控站。令牌环有完善的故障检测与恢复机制。"
+      ],
+      "callout": {
+        "title": "确定性延迟是优势",
+        "text": "令牌环的访问延迟有上界——每个站点最多等待令牌绕环一圈。这种确定性让它在工业控制等实时场景有优势，但以太网交换机的普及让这点不再重要。"
+      }
+    },
+    {
+      "id": "compare",
+      "num": "05",
+      "title": "与以太网对比",
+      "en": "vs Ethernet",
+      "intro": [
+        "令牌环用令牌传递（无冲突、公平、确定性），以太网用 CSMA/CD（竞争、随机退避）。令牌环支持优先级与更好的重载表现，但硬件成本高、速率提升慢（最高 16Mbps vs 以太网快速演进到 Gbps），最终被以太网取代。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "Token Ring",
+          "Ethernet"
+        ],
+        "rows": [
+          [
+            "访问控制",
+            "令牌传递",
+            "CSMA/CD"
+          ],
+          [
+            "冲突",
+            "无",
+            "有（需退避）"
+          ],
+          [
+            "延迟",
+            "确定性",
+            "随机"
+          ],
+          [
+            "速率",
+            "4/16 Mbps",
+            "10M→100M→1G+"
+          ],
+          [
+            "成本",
+            "较高",
+            "较低"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "令牌环是 IEEE 802 局域网的数据链路层。"
+      ],
+      "stack": [
+        {
+          "label": "L3 · 网络",
+          "names": "IP · IPX · SNA"
+        },
+        {
+          "label": "L2 · MAC",
+          "names": "Token Ring MAC 帧 ← 当前协议"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "双绞线 · 4/16 Mbps · 令牌环"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "SDLC",
+      "label": "SDLC · SNA 链路层",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SNA",
+      "label": "SNA · IBM 网络架构",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 竞争技术",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "LLC",
+      "label": "LLC · 逻辑链路控制",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEEE 802.5 · IBM Token Ring"
+}

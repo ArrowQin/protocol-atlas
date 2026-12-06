@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TFTP · 简单文件传输协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / TFTP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Trivial File Transfer Protocol · RFC 1350</div>
+      <h1>TFTP <span>简单文件传输协议</span></h1>
+      <p class="hero-tagline">UDP 上的极简文件传输协议，无认证、无目录浏览，常用于设备引导与固件烧写。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 文件传输</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 1350</dd></div><div class="fact-row"><dt>传输层</dt><dd>UDP 端口 69</dd></div><div class="fact-row"><dt>块大小</dt><dd>512 字节</dd></div><div class="fact-row"><dt>认证</dt><dd>无</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>TFTP 是为资源受限场景设计的最小化文件传输协议，基于 UDP 实现，协议本身只有五种报文。它没有认证与目录列表功能，靠简单的“请求—确认—数据—确认”流程传输文件。</p><p>传输以 512 字节为一块：发送方发一个 DATA 块并等待 ACK，收到确认后再发下一块；不足 512 字节的块表示传输结束。这种停等机制简单可靠，但效率不高，适合小文件与局域网环境。</p></div><div class="callout"><b>为什么从 FTP 页拆出：</b>FTP 使用 TCP 双通道（控制连接 + 数据连接），支持认证与丰富命令；TFTP 使用 UDP 单通道、五种报文、停等确认且无认证。除名称相似外，两者的报文格式与交互模型毫无共同之处。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>TFTP DATA 报文</h2><span class="section-en">TFTP DATA Packet</span></div>
+    <div class="prose"><p>以最常用的 DATA 报文为例：前 2 字节是操作码，随后是块编号与文件数据块。不同操作码对应不同的后续字段。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TFTP DATA · OPCODE / BLOCK / DATA</div>
+          <div class="diagram-sub">操作码 · 块编号 · 数据块</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="opcode" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Opcode">Opcode</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="block" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Block #">Block #</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Data">Data</span><span class="fbits" title="变长 (≤512 B)">变长 (≤512 B)</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>操作码</span><span style="--c:#25808e"><i></i>块编号</span><span style="--c:#74569c"><i></i>数据</span><span style="--c:#a57322"><i></i>保留</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "报文类型：1 RRQ、2 WRQ、3 DATA、4 ACK、5 ERROR。",
+      "points": [
+        "1–5",
+        "决定报文类型"
+      ]
+    },
+    {
+      "key": "block",
+      "name": "Block #",
+      "zh": "块编号",
+      "bits": "16 bit",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "DATA 与 ACK 报文中的块序号，从 1 开始逐一递增，用于停等确认与丢失重传。",
+      "points": [
+        "1 起递增",
+        "停等确认"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据块",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "文件数据，最多 512 字节；少于 512 字节表示文件传输结束。",
+      "points": [
+        "≤512 B",
+        "短块即结束"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">03</span><h2>五种报文类型</h2><span class="section-en">Packet Types</span></div><div class="prose"><p>TFTP 的全部协议交互由五种操作码定义。</p></div><table class="addr-table"><thead><tr><th>Opcode</th><th>报文</th><th>格式</th><th>用途</th></tr></thead><tbody><tr><td>1</td><td>RRQ</td><td>文件名 + 模式</td><td>请求读取文件</td></tr><tr><td>2</td><td>WRQ</td><td>文件名 + 模式</td><td>请求写入文件</td></tr><tr><td>3</td><td>DATA</td><td>块号 + 数据</td><td>传输一个数据块</td></tr><tr><td>4</td><td>ACK</td><td>块号</td><td>确认收到的数据块</td></tr><tr><td>5</td><td>ERROR</td><td>错误码 + 消息</td><td>报告传输错误</td></tr></tbody></table></section>
+  <section class="section" id="flow">
+      <div class="section-head"><span class="section-num">04</span><h2>传输流程</h2><span class="section-en">Transfer Flow</span></div><div class="prose"><p>读与写都遵循“块—确认”的停等节奏，只是发起方不同。</p></div><table class="addr-table"><thead><tr><th>场景</th><th>客户端</th><th>服务器</th></tr></thead><tbody><tr><td>读文件</td><td>发 RRQ</td><td>回 DATA #1</td></tr><tr><td></td><td>回 ACK #1</td><td>发 DATA #2 …</td></tr><tr><td>写文件</td><td>发 WRQ</td><td>回 ACK #0</td></tr><tr><td></td><td>发 DATA #1</td><td>回 ACK #1 …</td></tr><tr><td>结束</td><td>收到短块并回 ACK</td><td>发送 <512 B 的末块</td></tr></tbody></table></section>
+  <section class="section" id="mode">
+      <div class="section-head"><span class="section-num">05</span><h2>传输模式与局限</h2><span class="section-en">Modes &amp; Limits</span></div><div class="prose"><p>模式字段决定换行转换方式，协议本身没有认证与目录能力。</p></div><div class="callout"><b>无认证的代价：</b>TFTP 不含用户名与口令，任何能访问 UDP 69 端口的主机都可按约定的文件名读写文件。因此它通常只用于受信任的局域网、PXE 网络引导或配合访问控制使用，绝不应对公网开放写入。</div><table class="addr-table"><thead><tr><th>模式</th><th>含义</th><th>典型用途</th></tr></thead><tbody><tr><td>netascii</td><td>ASCII 文本，转换换行符</td><td>配置文件 / 脚本</td></tr><tr><td>octet</td><td>二进制，不做转换</td><td>固件 / 镜像 / 引导文件</td></tr><tr><td>mail</td><td>早期保留，几乎不用</td><td>历史兼容</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 FTP 的对比</h2><span class="section-en">vs FTP</span></div><div class="prose"><p>两者都为文件传输而生，但设计取向截然相反。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>TFTP</th><th>FTP</th></tr></thead><tbody><tr><td>传输层</td><td>UDP</td><td>TCP</td></tr><tr><td>连接</td><td>无连接，停等确认</td><td>控制 + 数据双连接</td></tr><tr><td>认证</td><td>无</td><td>用户名 / 口令</td></tr><tr><td>功能</td><td>仅读写文件</td><td>目录、删除、重命名等</td></tr><tr><td>适用</td><td>引导 / 固件 / 轻量</td><td>通用文件交互</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=FTP"><span class="rdot"></span>FTP · 功能完整的文件传输</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=DHCP"><span class="rdot"></span>DHCP · 引导参数下发</a><a class="rel-chip" style="--c:#a57322" href="../#p=SSH"><span class="rdot"></span>SSH · SFTP 的安全通道</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 1350 · RFC 2347 (选项扩展)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

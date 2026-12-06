@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMS · 信息管理系统 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / LAYER 7 / IMS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">IMS · Information Management System · IBM</div>
+      <h1>IMS <span>信息管理系统</span></h1>
+      <p class="hero-tagline">IBM 的大型机层次数据库与事务处理系统，用 DL/I 语言在高可靠环境下管理核心业务数据。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM / 大型机</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层（应用平台）</dd></div><div class="fact-row"><dt>产品</dt><dd>IBM IMS</dd></div><div class="fact-row"><dt>数据模型</dt><dd>层次（树）模型</dd></div><div class="fact-row"><dt>接口</dt><dd>DL/I 调用</dd></div><div class="fact-row"><dt>特点</dt><dd>高事务吞吐、强一致性</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>IMS 是 IBM 于 1960 年代推出的层次数据库与事务管理系统，至今仍在银行、保险等核心业务系统中运行。它把数据组织成树状结构，用 DL/I（Data Language Interface）语言进行查询与更新。</p><p>IMS 同时是强大的事务处理器（IMS TM），能以极高的吞吐量处理联机交易，保证 ACID 特性。它与 DB2 关系数据库、CICS 事务服务器共同构成 IBM 大型机的核心软件栈。</p></div><div class="callout"><b>为什么从 CICS 页拆出：</b>CICS 是 IBM 的联机事务处理监控器，IMS 是层次数据库 + 事务管理器，二者是独立的产品与体系：CICS 常搭配 DB2，IMS 有自己的 DL/I 数据库。仅因同属 IBM 大型机事务生态曾被合并。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>IMS 层次数据记录</h2><span class="section-en">IMS Hierarchical Record</span></div>
+    <div class="prose"><p>IMS 数据以树状段（Segment）组织，一条记录由根段到子段构成；DL/I 调用按键值定位。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">IMS RECORD · ROOT / CHILD / KEY / FIELD / SSA</div>
+          <div class="diagram-sub">根段 · 子段 · 键 · 字段 · 检索参数</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="root" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Root Segment">Root Segment</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="child" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Child Segment">Child Segment</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="key" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Key Field">Key Field</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#74569c"><span class="fname" title="Data Fields">Data Fields</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="ssa" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="SSA">SSA</span><span class="fbits" title="文本">文本</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>段结构</span><span style="--c:#25808e"><i></i>键</span><span style="--c:#74569c"><i></i>字段</span><span style="--c:#a57322"><i></i>检索参数</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "root",
+      "name": "Root Segment",
+      "zh": "根段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "层次记录的顶层段，一个数据库记录只有一个根段，是访问的起点。",
+      "points": [
+        "记录起点",
+        "树根"
+      ]
+    },
+    {
+      "key": "child",
+      "name": "Child Segment",
+      "zh": "子段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#1f639e",
+      "desc": "根段之下的子段，可有多层，体现一对多的数据关系。",
+      "points": [
+        "一对多",
+        "层次嵌套"
+      ]
+    },
+    {
+      "key": "key",
+      "name": "Key Field",
+      "zh": "键字段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#25808e",
+      "desc": "段中的键值，DL/I 用键值定位与检索段，支持顺序与随机访问。",
+      "points": [
+        "检索键",
+        "定位段"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Fields",
+      "zh": "数据字段",
+      "bits": "变长",
+      "group": "结构",
+      "color": "#74569c",
+      "desc": "段中承载的实际业务数据字段。",
+      "points": [
+        "变长",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "ssa",
+      "name": "SSA",
+      "zh": "检索语句",
+      "bits": "文本",
+      "group": "访问",
+      "color": "#a57322",
+      "desc": "段搜索参数（Segment Search Argument），在 DL/I 调用中指定要访问的段路径与限定条件。",
+      "points": [
+        "GU / GN / SSA",
+        "路径检索"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="model">
+      <div class="section-head"><span class="section-num">03</span><h2>层次数据模型</h2><span class="section-en">Hierarchical Model</span></div><div class="prose"><p>IMS 用树结构表达数据，适合一对多的层级关系。</p></div><table class="addr-table"><thead><tr><th>概念</th><th>说明</th></tr></thead><tbody><tr><td>Segment</td><td>段，层次数据的基本单位，类似树的节点</td></tr><tr><td>Root</td><td>根段，每条记录唯一的顶层</td></tr><tr><td>Child</td><td>子段，隶属于父段，可多层</td></tr><tr><td>Key</td><td>键字段，用于定位与检索段</td></tr></tbody></table></section>
+  <section class="section" id="dli">
+      <div class="section-head"><span class="section-num">04</span><h2>DL/I 语言</h2><span class="section-en">DL/I</span></div><div class="prose"><p>DL/I 是 IMS 的数据操作语言，通过调用访问数据库。</p></div><table class="addr-table"><thead><tr><th>调用</th><th>含义</th></tr></thead><tbody><tr><td>GU</td><td>Get Unique，取满足条件的唯一段</td></tr><tr><td>GN</td><td>Get Next，取下一个段</td></tr><tr><td>GNP</td><td>Get Next within Parent，在父段内取下一个</td></tr><tr><td>ISRT</td><td>插入段</td></tr><tr><td>REPL</td><td>替换段</td></tr><tr><td>DLTE</td><td>删除段</td></tr></tbody></table></section>
+  <section class="section" id="tm">
+      <div class="section-head"><span class="section-num">05</span><h2>事务处理与地位</h2><span class="section-en">Transaction Manager</span></div><div class="prose"><p>IMS 也是高可靠的事务处理平台。</p></div><div class="callout"><b>至今仍在核心系统服役：</b>IMS 以极高的可用性与事务吞吐著称，全球大量银行与保险的核心交易仍跑在 IMS 上。它的层次模型虽不如关系模型灵活，但在特定高吞吐场景下效率极高，且系统极其稳定。</div><table class="addr-table"><thead><tr><th>能力</th><th>说明</th></tr></thead><tbody><tr><td>ACID</td><td>强事务一致性</td></tr><tr><td>高并发</td><td>每秒处理上万笔交易</td></tr><tr><td>恢复</td><td>日志与检查点机制</td></tr><tr><td>生态</td><td>与 CICS / DB2 / z/OS 协同</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=CICS"><span class="rdot"></span>CICS · IBM 事务监控器</a><a class="rel-chip" style="--c:#25808e" href="../#p=TN3270"><span class="rdot"></span>TN3270 · 大型机终端接入</a><a class="rel-chip" style="--c:#74569c" href="../#p=SNA"><span class="rdot"></span>SNA · IBM 网络体系</a><a class="rel-chip" style="--c:#a57322" href="../#p=MQTT"><span class="rdot"></span>MQTT · 现代消息中间件对比</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IBM IMS Documentation · DL/I Reference</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

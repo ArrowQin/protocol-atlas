@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X.400 · 消息处理系统 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ISO / LAYER 7 / X.400</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">X.400 Message Handling System · ITU-T</div>
+      <h1>X.400 <span>消息处理系统</span></h1>
+      <p class="hero-tagline">ITU-T 定义的电子邮件标准体系，以富寻址、强投递报告与严格的编码规则著称，是 SMTP 之外的另一条邮件路线。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ISO / OSI 应用</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T X.400 / ISO 10021</dd></div><div class="fact-row"><dt>核心协议</dt><dd>P1 / P2 / P3 / P7</dd></div><div class="fact-row"><dt>寻址</dt><dd>ORAddress（多属性地址）</dd></div><div class="fact-row"><dt>编码</dt><dd>ASN.1 BER</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>X.400 是 ITU-T 定义的消息处理系统（MHS），目标是在全球范围内提供可靠、可追溯的电子邮件与消息交换。它与互联网世界的 SMTP 几乎同期发展，但走了不同的设计路线。</p><p>X.400 用 ASN.1 定义消息结构，用 ORAddress 作为丰富的多属性地址，支持投递报告、未投递通知、优先级与安全标签等 SMTP 早期不具备的能力。它曾在欧洲、政府机构与运营商网络中广泛使用。</p></div><div class="callout"><b>为什么从 X.509 页拆出：</b>X.400 是完整的电子邮件系统（消息格式 + 寻址 + 传输协议族），X.509 是公钥证书标准。两者只是都属于 ITU-T X.5xx / OSI 应用体系，编号相近，协议内容与报文格式毫无共同之处。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>X.400 消息结构</h2><span class="section-en">X.400 Message</span></div>
+    <div class="prose"><p>一条 X.400 消息由信封（Envelope）与内容（Content）组成，信封负责寻址与路由，内容携带正文与附件。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">X.400 MESSAGE · ENVELOPE / ORADDRESS / CONTENT / BODY</div>
+          <div class="diagram-sub">信封 · 源/目的地址 · 内容类型 · 正文</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="originator" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Originator">Originator</span><span class="fbits" title="ORAddress">ORAddress</span></div><div class="bit" data-field="recipient" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Recipient">Recipient</span><span class="fbits" title="ORAddress">ORAddress</span></div><div class="bit" data-field="priority" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Priority">Priority</span><span class="fbits" title="枚举">枚举</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits" title="位串">位串</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="ctype" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="Content-Type">Content-Type</span><span class="fbits" title="OID">OID</span></div><div class="bit" data-field="subject" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Subject">Subject</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#a57322"><span class="fname" title="Body Parts">Body Parts</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>信封</span><span style="--c:#25808e"><i></i>地址</span><span style="--c:#74569c"><i></i>内容</span><span style="--c:#a57322"><i></i>正文</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "originator",
+      "name": "Originator",
+      "zh": "发信人地址",
+      "bits": "ORAddress",
+      "group": "信封",
+      "color": "#25808e",
+      "desc": "发信人的 ORAddress，由国家、组织、部门、姓名等多个属性组成，比单一邮件地址表达力更强。",
+      "points": [
+        "多属性地址",
+        "结构化寻址"
+      ]
+    },
+    {
+      "key": "recipient",
+      "name": "Recipient",
+      "zh": "收信人地址",
+      "bits": "ORAddress",
+      "group": "信封",
+      "color": "#25808e",
+      "desc": "一个或多个收件人的 ORAddress，支持收件人类型（To / Cc / Bcc）。",
+      "points": [
+        "多属性地址",
+        "支持多个"
+      ]
+    },
+    {
+      "key": "priority",
+      "name": "Priority",
+      "zh": "优先级",
+      "bits": "枚举",
+      "group": "信封",
+      "color": "#1f639e",
+      "desc": "消息优先级：low / normal / high / urgent，影响投递处理次序。",
+      "points": [
+        "low–urgent",
+        "投递次序"
+      ]
+    },
+    {
+      "key": "flags",
+      "name": "Flags",
+      "zh": "标志位",
+      "bits": "位串",
+      "group": "信封",
+      "color": "#1f639e",
+      "desc": "控制标志，如请求投递报告、未投递通知、内容返回等。",
+      "points": [
+        "位串",
+        "报告控制"
+      ]
+    },
+    {
+      "key": "ctype",
+      "name": "Content-Type",
+      "zh": "内容类型",
+      "bits": "OID",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "用对象标识符标识内容类型，如 interpersonal message（P2）、文件传输（P7）。",
+      "points": [
+        "OID",
+        "内容分类"
+      ]
+    },
+    {
+      "key": "subject",
+      "name": "Subject",
+      "zh": "主题",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#74569c",
+      "desc": "消息主题字段，以文本形式描述邮件的主题或摘要，供收件人在不打开正文时快速了解消息内容。属于 X.400 消息头中的可选属性。",
+      "points": [
+        "文本",
+        "摘要"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Body Parts",
+      "zh": "正文部件",
+      "bits": "变长",
+      "group": "内容",
+      "color": "#a57322",
+      "desc": "消息正文，可包含多个主体部分（文本、附件等），各部分可有不同的编码与类型。",
+      "points": [
+        "多部件",
+        "正文 + 附件"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="proto">
+      <div class="section-head"><span class="section-num">03</span><h2>P 系列协议</h2><span class="section-en">P-Protocols</span></div><div class="prose"><p>X.400 把邮件系统的不同环节拆成独立的协议。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>全称 / 作用</th><th>对应组件</th></tr></thead><tbody><tr><td>P1</td><td>消息传送协议，MTA 之间转发</td><td>MTA ↔ MTA</td></tr><tr><td>P2</td><td>人际消息协议，定义内容格式</td><td>UA 之间</td></tr><tr><td>P3</td><td>用户代理到消息传送代理的提交/投递</td><td>UA ↔ MTA</td></tr><tr><td>P7</td><td>消息存储访问协议</td><td>UA ↔ Message Store</td></tr></tbody></table></section>
+  <section class="section" id="mhs">
+      <div class="section-head"><span class="section-num">04</span><h2>消息处理系统组成</h2><span class="section-en">MHS Components</span></div><div class="prose"><p>X.400 把用户接口、存储与转发分离成多个代理。</p></div><table class="addr-table"><thead><tr><th>组件</th><th>名称</th><th>职责</th></tr></thead><tbody><tr><td>UA</td><td>用户代理</td><td>撰写与阅读邮件</td></tr><tr><td>MS</td><td>消息存储</td><td>为用户保存邮件</td></tr><tr><td>MTA</td><td>消息传送代理</td><td>路由与转发邮件</td></tr><tr><td>AU</td><td>访问单元</td><td>与其他网络（如传真）互通</td></tr></tbody></table></section>
+  <section class="section" id="addr">
+      <div class="section-head"><span class="section-num">05</span><h2>ORAddress 寻址</h2><span class="section-en">OR Addressing</span></div><div class="prose"><p>ORAddress 由多个属性构成，可表达国家、组织、部门等层级。</p></div><div class="callout"><b>比邮件地址更强的表达力：</b>ORAddress 如 /C=GB/O=Example/OU=Sales/CN=Alice，天然带有组织层级，便于按机构路由与策略管理。但代价是地址冗长、不易记忆，这也是它在与简单 email 地址的竞争中处于劣势的原因之一。</div><table class="addr-table"><thead><tr><th>属性</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>C</td><td>国家</td><td>GB</td></tr><tr><td>O</td><td>组织</td><td>Example</td></tr><tr><td>OU</td><td>部门</td><td>Sales</td></tr><tr><td>CN</td><td>常用名</td><td>Alice</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 SMTP 的对比</h2><span class="section-en">vs SMTP</span></div><div class="prose"><p>X.400 与 SMTP 代表了邮件系统的两种设计哲学。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>X.400</th><th>SMTP</th></tr></thead><tbody><tr><td>标准组织</td><td>ITU-T / ISO</td><td>IETF</td></tr><tr><td>地址</td><td>ORAddress 多属性</td><td>user@domain 单一字符串</td></tr><tr><td>编码</td><td>ASN.1 BER</td><td>文本 + MIME</td></tr><tr><td>投递报告</td><td>内建强机制</td><td>DSN 扩展</td></tr><tr><td>部署</td><td>运营商 / 政府为主</td><td>互联网主流</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=SMTP"><span class="rdot"></span>SMTP · 另一条邮件路线</a><a class="rel-chip" style="--c:#25808e" href="../#p=X.500"><span class="rdot"></span>X.500 · 同属 OSI 应用体系</a><a class="rel-chip" style="--c:#74569c" href="../#p=ASN.1"><span class="rdot"></span>ASN.1 · 消息抽象语法</a><a class="rel-chip" style="--c:#a57322" href="../#p=X.509"><span class="rdot"></span>X.509 · 同体系证书标准</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T X.400 · ISO 10021 · RFC 2153</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

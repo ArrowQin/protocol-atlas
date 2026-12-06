@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINS · FINS 工厂网络服务协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / FIELDBUS FAMILY / FINS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Factory Interface Network Service · OMRON</div>
+      <h1>FINS <span>FINS 工厂网络服务协议</span></h1>
+      <p class="hero-tagline">欧姆龙 PLC 的网络通信协议。读写内存、监控节点，串起工厂设备。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 工业</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>厂商</dt><dd>OMRON</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP 9600 / TCP 9600</dd></div><div class="fact-row"><dt>网络</dt><dd>FINS 网络 · 以太网</dd></div><div class="fact-row"><dt>用途</dt><dd>PLC 内存读写</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>FINS（Factory Interface Network Service）是欧姆龙为其 PLC 与上位机设计的通信协议。它支持读写 PLC 的内存区（DM、CIO、HR、WR 等）、控制运行状态、读取节点状态，是欧姆龙工业自动化生态的通信基础。</p><p>FINS 报文由 FINS 头（含源/目的节点地址、指令、响应码）与命令体组成。它既能跑在欧姆龙专有的 FINS 网络上，也能封装在 UDP/TCP 里跑在以太网上（FINS over Ethernet）。</p></div><div class="callout"><b>节点地址需要路由：</b>FINS 用网络号、节点号、单元号三级地址定位目标。跨以太网与 FINS 网络时，需配置网关（如以太网单元）做地址转换，源/目的地址在 FINS 头中逐跳传递。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>FINS 报文格式</h2><span class="section-en">FINS Message Format</span></div>
+    <div class="prose"><p>FINS 报文由 12 字节头部与命令/响应体组成，头部含地址、控制与服务信息。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">FINS MESSAGE</div>
+          <div class="diagram-sub">UDP/TCP 9600 · FINS 头 12 B</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(15,1fr)"><div class="bit" data-field="srcaddr" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="源地址">源地址</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="dstaddr" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="目的地址">目的地址</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="srcunit" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="源单元">源单元</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(11,1fr)"><div class="bit" data-field="dstunit" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="目的单元">目的单元</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="sid" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="服务 ID">服务 ID</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="rc" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="响应码">响应码</span><span class="fbits" title="2 B">2 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="cmd" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="命令码">命令码</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="body" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#8396a9"><span class="fname" title="命令体">命令体</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>节点地址</span><span style="--c:#25808e"><i></i>单元号</span><span style="--c:#74569c"><i></i>服务标识</span><span style="--c:#a57322"><i></i>响应状态</span><span style="--c:#2f7d5b"><i></i>命令码</span><span style="--c:#8396a9"><i></i>命令数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "srcaddr",
+      "name": "Source Addr",
+      "zh": "源地址",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#1f639e",
+      "desc": "源节点地址（网络号 + 节点号），标识请求来源。",
+      "points": [
+        "标识发送节点",
+        "用于响应回送"
+      ]
+    },
+    {
+      "key": "dstaddr",
+      "name": "Dest Addr",
+      "zh": "目的地址",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#1f639e",
+      "desc": "目的节点地址，标识目标 PLC。",
+      "points": [
+        "标识目标节点",
+        "跨网需网关路由"
+      ]
+    },
+    {
+      "key": "srcunit",
+      "name": "Source Unit",
+      "zh": "源单元号",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#25808e",
+      "desc": "源单元编号，区分同一节点上的多个 CPU 或通信单元。",
+      "points": [
+        "单元标识",
+        "多 CPU 场景"
+      ]
+    },
+    {
+      "key": "dstunit",
+      "name": "Dest Unit",
+      "zh": "目的单元号",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#25808e",
+      "desc": "目的单元编号，标识报文要送达的目标 CPU 或网络单元。在欧姆龙 PLC 体系中通常指向 CPU 单元，配合目的节点与目的网络完成寻址。",
+      "points": [
+        "目标单元",
+        "通常为 CPU 单元"
+      ]
+    },
+    {
+      "key": "sid",
+      "name": "Service ID",
+      "zh": "服务 ID",
+      "bits": "1 B",
+      "group": "FINS 头",
+      "color": "#74569c",
+      "desc": "服务标识符，用于匹配请求与响应（并发时区分）。",
+      "points": [
+        "请求响应配对",
+        "类似事务 ID"
+      ]
+    },
+    {
+      "key": "rc",
+      "name": "Response Code",
+      "zh": "响应码",
+      "bits": "2 B",
+      "group": "FINS 头",
+      "color": "#a57322",
+      "desc": "响应状态：0x0000 表示成功，其他值表示错误类型（如 0x0401=非法地址）。请求报文中为 0。",
+      "points": [
+        "0 = 成功",
+        "错误诊断依据"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command Code",
+      "zh": "命令码",
+      "bits": "2 B",
+      "group": "命令体",
+      "color": "#2f7d5b",
+      "desc": "主命令与子命令组合：0x0101=读内存区、0x0102=写内存区、0x0401=读 CPU 状态、0x2801=改变运行模式。",
+      "points": [
+        "0x0101 读 · 0x0102 写",
+        "决定操作类型"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Command Body",
+      "zh": "命令体",
+      "bits": "变长",
+      "group": "命令体",
+      "color": "#8396a9",
+      "desc": "命令的具体参数：内存区代码、起始地址、数量与读写数据。",
+      "points": [
+        "地址 + 数据",
+        "实际数据载荷"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="memory">
+      <div class="section-head"><span class="section-num">03</span><h2>内存区寻址</h2><span class="section-en">Memory Areas</span></div><div class="prose"><p>FINS 用区域代码标识 PLC 内不同的内存区：CIO（00）、WR（37）、HR（82）、AR（80）、DM（82/用 D 区）、EM 等。命令体指定区域代码、起始字地址与读取字数。</p></div><table class="addr-table"><thead><tr><th>区域</th><th>代码</th><th>用途</th></tr></thead><tbody><tr><td>CIO</td><td>00</td><td>输入输出映像</td></tr><tr><td>WR</td><td>37</td><td>内部辅助继电器</td></tr><tr><td>HR</td><td>82</td><td>保持继电器</td></tr><tr><td>DM</td><td>82 (D)</td><td>数据存储器</td></tr><tr><td>AR</td><td>80</td><td>特殊辅助继电器</td></tr></tbody></table></section>
+  <section class="section" id="transport">
+      <div class="section-head"><span class="section-num">04</span><h2>承载方式</h2><span class="section-en">FINS over Ethernet</span></div><div class="prose"><p>FINS 可跑在多种载体上：欧姆龙专有 FINS 网络、以太网（UDP/TCP 9600）、串行链路。以太网上用 UDP 时效率高但无确认，用 TCP 时可靠但要处理粘包。</p></div><div class="callout"><b>UDP 模式需自己做超时重传：</b>FINS over UDP 依靠服务 ID（SID）匹配请求与响应。若超时未收到响应，上位机需自行重发。TCP 模式则由传输层保证可靠，更适合大数据量场景。</div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 S7comm 对比</h2><span class="section-en">FINS vs S7comm</span></div><div class="prose"><p>FINS 与 S7comm 是两大 PLC 厂商各自的专有协议：欧姆龙用 FINS，西门子用 S7comm。功能类似（内存读写、状态监控），但报文格式、端口与寻址模型完全不同。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>FINS</th><th>S7comm</th></tr></thead><tbody><tr><td>厂商</td><td>OMRON</td><td>Siemens</td></tr><tr><td>端口</td><td>UDP/TCP 9600</td><td>TCP 102</td></tr><tr><td>封装</td><td>FINS 头直接封装</td><td>TPKT + COTP</td></tr><tr><td>寻址</td><td>区域码 + 字地址</td><td>区域 + 字节/位</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>FINS 可封装在 UDP 或 TCP 中。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · FINS</span><span class="snames">FINS 头 + 命令 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP / TCP · 端口 9600</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · 工厂以太网</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 工业以太网对照</a><a class="rel-chip" style="--c:#25808e" href="../#p=S7comm"><span class="rdot"></span>S7comm · 西门子同类协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 工业以太网</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：OMRON FINS Protocol · Network Manual</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

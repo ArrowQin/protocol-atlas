@@ -41,8 +41,10 @@ function renderBitRow(row) {
     const opt = b.optional ? ' opt' : '';
     // short 仅用于方块显示，检视器始终读 fields[].name 的完整名称
     const label = b.short || b.name;
-    return `<div class="bit${opt}" data-field="${esc(b.key)}" role="button" tabindex="0" aria-pressed="false" style="--span:${b.span};--c:${esc(b.color)}">` +
-      `<span class="fname" title="${esc(b.name)}">${esc(label)}</span><span class="fbits">${esc(b.bits)}</span></div>`;
+    const bitsLabel = b.shortBits || b.bits;
+    const tiny = b.span <= 2 ? ' bit-tiny' : '';
+    return `<div class="bit${opt}${tiny}" data-field="${esc(b.key)}" role="button" tabindex="0" aria-pressed="false" style="--span:${b.span};--c:${esc(b.color)}">` +
+      `<span class="fname" title="${esc(b.name)}">${esc(label)}</span><span class="fbits" title="${esc(b.bits)}">${esc(bitsLabel)}</span></div>`;
   }).join('') + '</div>';
 }
 
@@ -168,17 +170,21 @@ function buildPage(d) {
   // 同族变体章节（可选）：把变体协议并入本协议页，避免碎片化
   if (d.variants && d.variants.rows && d.variants.rows.length) {
     const v = d.variants;
+    const hasSplitLinks = v.rows.some(r => Array.isArray(r) && r.some(c => typeof c === 'string' && c.includes('<a href=')));
+    const tip = hasSplitLinks
+      ? '<b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。'
+      : '<b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。';
     let sv = `<section class="section" id="variants">
       <div class="section-head"><span class="section-num">${esc(v.num || String((d.sections || []).length + 3))}</span><h2>${esc(v.title || '同族协议与变体')}</h2><span class="section-en">${esc(v.en || 'Family & Variants')}</span></div>
       <div class="prose">${renderProse(v.intro || [])}</div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
+      <div class="callout">${tip}</div>
       ${renderTable({ head: v.head || ['协议', '中文名', '定位与说明', '标准'], rows: v.rows })}
     </section>`;
     sections.push(sv);
   }
 
   return `<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

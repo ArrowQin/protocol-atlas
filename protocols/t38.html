@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T.38 · IP 传真协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 7 / T.38</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">T.38 Real-time Facsimile over IP · ITU-T</div>
+      <h1>T.38 <span>IP 传真协议</span></h1>
+      <p class="hero-tagline">把传统传真信号数字化后经 IP 实时传输，用冗余纠错对抗丢包，让传真穿过 VoIP 网络。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 传真</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ITU-T T.38</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP + UDPTL</dd></div><div class="fact-row"><dt>载荷</dt><dd>IFP 传真数据包</dd></div><div class="fact-row"><dt>纠错</dt><dd>冗余 / FEC</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>T.38 是 ITU-T 定义的在 IP 网络上实时传输传真的方法。它把调制解调器的传真信号在网关处解调为数字数据（IFP，Internet Facsimile Protocol 包），经 IP 传输到对端网关再重新调制。</p><p>由于 UDP 会丢包，T.38 在 UDPTL 层引入冗余与前向纠错：每个 IFP 包可携带前面若干包的副本，接收端用冗余恢复丢失的数据，保证传真这种对丢包敏感的业务可靠传输。</p></div><div class="callout"><b>为什么从 SIP 页拆出：</b>SIP 负责建立包括传真在内的多媒体会话，但 T.38 是传真数据本身的编码与传输协议（UDPTL + IFP + 冗余机制），属于会话建立之后的数据面，有自己的报文格式与纠错逻辑。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>T.38 / UDPTL 数据包</h2><span class="section-en">T.38 UDPTL Packet</span></div>
+    <div class="prose"><p>UDPTL 载荷由主 IFP 包、冗余副本与可选纠错字段组成，用序列号与分块号组织。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">T.38 UDPTL · SEQ / PRIMARY IFP / REDUNDANCY / FEC</div>
+          <div class="diagram-sub">序列号 · 主数据 · 冗余副本 · 前向纠错</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Sequence">Sequence</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="primary" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Primary IFP">Primary IFP</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="redundancy" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Redundancy">Redundancy</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="fec" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="FEC">FEC</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="span" role="button" tabindex="0" aria-pressed="false" style="--span:18;--c:#1f639e"><span class="fname" title="Span / Count">Span / Count</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>序列号</span><span style="--c:#25808e"><i></i>主 IFP</span><span style="--c:#74569c"><i></i>冗余</span><span style="--c:#a57322"><i></i>FEC</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "16 bit",
+      "group": "UDPTL 头",
+      "color": "#1f639e",
+      "desc": "UDPTL 包序列号，接收端据此检测丢包与排序。",
+      "points": [
+        "16 bit",
+        "丢包检测"
+      ]
+    },
+    {
+      "key": "primary",
+      "name": "Primary IFP",
+      "zh": "主 IFP 包",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#25808e",
+      "desc": "当前的传真数据包，携带解调后的数字传真数据（如 HDLC 帧或比特流）。",
+      "points": [
+        "IFP 数据",
+        "当前传真数据"
+      ]
+    },
+    {
+      "key": "redundancy",
+      "name": "Redundancy",
+      "zh": "冗余副本",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "携带之前若干 IFP 包的副本，主包丢失时可用冗余恢复。",
+      "points": [
+        "历史包副本",
+        "抗丢包"
+      ]
+    },
+    {
+      "key": "fec",
+      "name": "FEC",
+      "zh": "前向纠错",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "可选的纠错字段，用异或等算法对一组包生成校验，增强恢复能力。",
+      "points": [
+        "纠错数据",
+        "增强恢复"
+      ]
+    },
+    {
+      "key": "span",
+      "name": "Span / Count",
+      "zh": "跨度 / 计数",
+      "bits": "8 bit",
+      "group": "UDPTL 头",
+      "color": "#1f639e",
+      "desc": "描述冗余包的跨度与数量，指导接收端如何解析 redundancy 区。",
+      "points": [
+        "8 bit",
+        "解析冗余"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="how">
+      <div class="section-head"><span class="section-num">03</span><h2>工作原理</h2><span class="section-en">How It Works</span></div><div class="prose"><p>T.38 在网关处把传真信号数字化，避开 VoIP 上直接传音频传真的问题。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>动作</th></tr></thead><tbody><tr><td>1</td><td>发送网关把传真调制信号解调为数字 IFP 数据</td></tr><tr><td>2</td><td>封装为 UDPTL 包经 UDP 发送</td></tr><tr><td>3</td><td>接收网关校验/纠错，还原 IFP 数据</td></tr><tr><td>4</td><td>重新调制成传真信号送给对端传真机</td></tr></tbody></table></section>
+  <section class="section" id="redundancy">
+      <div class="section-head"><span class="section-num">04</span><h2>抗丢包机制</h2><span class="section-en">Anti-loss</span></div><div class="prose"><p>传真对丢包极敏感，T.38 用冗余与 FEC 换取可靠性。</p></div><div class="callout"><b>为什么不用 TCP：</b>传真要求实时性，TCP 重传带来的延迟会破坏传真时序。T.38 选择 UDP + 冗余：宁可多发几份旧数据，也不等待重传。这体现了实时业务“以带宽换延迟”的典型取舍。</div><table class="addr-table"><thead><tr><th>机制</th><th>做法</th><th>代价</th></tr></thead><tbody><tr><td>冗余副本</td><td>每包附带前 N 个包的副本</td><td>带宽增加</td></tr><tr><td>FEC</td><td>对一组包做异或校验</td><td>计算与带宽开销</td></tr><tr><td>序列号</td><td>检测丢包与排序</td><td>少量头部开销</td></tr></tbody></table></section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">05</span><h2>传输模式</h2><span class="section-en">Modes</span></div><div class="prose"><p>T.38 支持实时与存储转发两种模式。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>特点</th><th>适用</th></tr></thead><tbody><tr><td>实时模式</td><td>低延迟，边收边传</td><td>网络条件好的实时传真</td></tr><tr><td>存储转发</td><td>先完整接收再传输</td><td>网络不稳、非实时场景</td></tr><tr><td>一句话传真</td><td>强制回落到 T.38</td><td>双方都支持 T.38 时</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=SIP"><span class="rdot"></span>SIP · 建立传真会话</a><a class="rel-chip" style="--c:#25808e" href="../#p=H.323"><span class="rdot"></span>H.323 · 视频会议体系</a><a class="rel-chip" style="--c:#74569c" href="../#p=RTP"><span class="rdot"></span>RTP · 媒体传输对比</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ITU-T T.38 · RFC 4000</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

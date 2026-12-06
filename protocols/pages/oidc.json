@@ -1,0 +1,386 @@
+{
+  "file": "oidc.html",
+  "abbr": "OIDC",
+  "titleCn": "OpenID Connect",
+  "eyebrow": "OpenID Connect · Identity Layer on OAuth 2.0",
+  "crumb": "TCP/IP / LAYER 7 / OIDC",
+  "tagline": "构建在 OAuth 2.0 之上的身份层，用 ID Token 标准化用户登录与身份信息传递。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 身份认证"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "基础",
+      "OAuth 2.0"
+    ],
+    [
+      "令牌",
+      "ID Token (JWT)"
+    ],
+    [
+      "标准",
+      "OIDC Core 1.0"
+    ],
+    [
+      "用途",
+      "单点登录"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "OIDC（OpenID Connect）是建立在 OAuth 2.0 之上的身份认证协议。OAuth 2.0 只解决授权（拿 access token 访问资源），不定义\"用户是谁\"；OIDC 增加 id_token（JWT 格式），让客户端能验证用户身份并获取基本用户信息。",
+      "OIDC 复用 OAuth 2.0 的授权码、隐式与混合流程，并规定 UserInfo 端点、发现文档（/.well-known/openid-configuration）与 JWKS 公钥发布。它已成为互联网单点登录（SSO）与第三方登录的主流标准。"
+    ],
+    "callout": {
+      "title": "为什么从 OAuth 2.0 页拆出",
+      "text": "OAuth 2.0 是授权框架（access token、scope、授权流程），不规定身份语义；OIDC 在其上增加 id_token 声明集、UserInfo、发现与注销等一整套身份协议。前者回答\"能访问什么\"，后者回答\"用户是谁\"，是目标不同的两层标准。"
+    }
+  },
+  "format": {
+    "title": "ID Token 结构",
+    "en": "ID Token (JWT)",
+    "intro": [
+      "OIDC 的 ID Token 是签名的 JWT，由 Header、Payload 与 Signature 三段组成。"
+    ],
+    "diagramTitle": "ID TOKEN JWT · HEADER / PAYLOAD (ISS / SUB / AUD / EXP) / SIGNATURE",
+    "diagramSub": "头部 · 声明载荷 · 签名",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "头部"
+      },
+      {
+        "color": "#25808e",
+        "label": "身份声明"
+      },
+      {
+        "color": "#74569c",
+        "label": "时间声明"
+      },
+      {
+        "color": "#a57322",
+        "label": "签名"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "客户端"
+      },
+      {
+        "color": "#8396a9",
+        "label": "扩展"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "header",
+          "name": "Header",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "iss",
+          "name": "iss",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "sub",
+          "name": "sub",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "aud",
+          "name": "aud",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#2f7d5b"
+        }
+      ],
+      [
+        {
+          "key": "exp",
+          "name": "exp / iat",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#74569c"
+        },
+        {
+          "key": "signature",
+          "name": "Signature",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "header",
+      "name": "Header",
+      "zh": "JWT 头部",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "声明算法（alg）与密钥 ID（kid），如 RS256；验证时用 kid 从 JWKS 取公钥。",
+      "points": [
+        "RS256",
+        "算法声明"
+      ]
+    },
+    {
+      "key": "iss",
+      "name": "iss",
+      "zh": "签发者",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#25808e",
+      "desc": "Issuer，签发 ID Token 的认证服务器标识，必须是 HTTPS URL。",
+      "points": [
+        "URL",
+        "签发方"
+      ]
+    },
+    {
+      "key": "sub",
+      "name": "sub",
+      "zh": "主体",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#25808e",
+      "desc": "Subject，用户的唯一标识，在同一签发者内稳定且不可变。",
+      "points": [
+        "用户 ID",
+        "用户标识"
+      ]
+    },
+    {
+      "key": "aud",
+      "name": "aud",
+      "zh": "受众",
+      "bits": "8 bit",
+      "group": "声明",
+      "color": "#2f7d5b",
+      "desc": "Audience，ID Token 的目标客户端 client_id，客户端须校验与之匹配。",
+      "points": [
+        "client_id",
+        "目标客户端"
+      ]
+    },
+    {
+      "key": "exp",
+      "name": "exp / iat",
+      "zh": "过期/签发时间",
+      "bits": "16 bit",
+      "group": "声明",
+      "color": "#74569c",
+      "desc": "exp 为过期时间、iat 为签发时间（Unix 时间戳），客户端据此判断令牌有效性。",
+      "points": [
+        "Unix 时间",
+        "时效校验"
+      ]
+    },
+    {
+      "key": "signature",
+      "name": "Signature",
+      "zh": "签名",
+      "bits": "16 bit",
+      "group": "签名",
+      "color": "#a57322",
+      "desc": "对 header.payload 用签发者私钥的签名，客户端用 JWKS 公钥验证完整性。",
+      "points": [
+        "RS256 签名",
+        "防篡改"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "flow",
+      "num": "03",
+      "title": "授权码流程",
+      "en": "Authorization Code Flow",
+      "intro": [
+        "OIDC 最常用的流程是授权码 + PKCE，兼顾安全与兼容。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "交互",
+          "结果"
+        ],
+        "rows": [
+          [
+            "1",
+            "客户端重定向到授权端点",
+            "用户 authenticate"
+          ],
+          [
+            "2",
+            "回调带 authorization code",
+            "客户端用 code 换令牌"
+          ],
+          [
+            "3",
+            "token 端点返回令牌",
+            "access_token + id_token"
+          ],
+          [
+            "4",
+            "客户端校验 id_token",
+            "验签、iss/aud/exp"
+          ],
+          [
+            "5",
+            "调用 UserInfo（可选）",
+            "获取更多用户信息"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claims",
+      "num": "04",
+      "title": "标准声明集",
+      "en": "Standard Claims",
+      "intro": [
+        "ID Token 除 JWT 标准声明外还携带用户信息。"
+      ],
+      "table": {
+        "head": [
+          "声明",
+          "含义",
+          "类别"
+        ],
+        "rows": [
+          [
+            "iss / sub / aud / exp",
+            "签发者/主体/受众/过期",
+            "必需"
+          ],
+          [
+            "name / email / picture",
+            "姓名/邮箱/头像",
+            "可选身份信息"
+          ],
+          [
+            "auth_time / acr / amr",
+            "认证时间/等级/方法",
+            "认证上下文"
+          ],
+          [
+            "nonce",
+            "防重放随机值",
+            "安全"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "discovery",
+      "num": "05",
+      "title": "发现与密钥分发",
+      "en": "Discovery & JWKS",
+      "intro": [
+        "OIDC 通过标准端点让客户端自动配置。"
+      ],
+      "stack": [
+        {
+          "label": "发现",
+          "names": "/.well-known/openid-configuration"
+        },
+        {
+          "label": "端点",
+          "names": "authorization / token / userinfo / end_session"
+        },
+        {
+          "label": "密钥",
+          "names": "JWKS · 验签公钥集",
+          "focus": true
+        },
+        {
+          "label": "令牌",
+          "names": "ID Token (JWT) + Access Token"
+        },
+        {
+          "label": "基础",
+          "names": "OAuth 2.0 授权框架"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 OAuth 2.0 的分工",
+      "en": "vs OAuth 2.0",
+      "intro": [
+        "两者互补而非竞争。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "OAuth 2.0",
+          "OIDC"
+        ],
+        "rows": [
+          [
+            "目的",
+            "授权访问资源",
+            "认证用户身份"
+          ],
+          [
+            "令牌",
+            "access_token",
+            "额外 id_token"
+          ],
+          [
+            "格式",
+            "不规定 token 格式",
+            "id_token 为 JWT"
+          ],
+          [
+            "端点",
+            "authorize / token",
+            "额外 UserInfo / 发现 / 注销"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "OAuth 2.0",
+      "label": "OAuth 2.0 · 授权基础",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 传输载体",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 通道安全",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "X.509",
+      "label": "X.509 · 证书基础",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "OIDC Core 1.0 · RFC 7519 (JWT) · RFC 6749 (OAuth 2.0)"
+}

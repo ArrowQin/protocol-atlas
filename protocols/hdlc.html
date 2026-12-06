@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HDLC · 高级数据链路控制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 2 / HDLC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">High-Level Data Link Control · ISO/IEC 13209</div>
+      <h1>HDLC <span>高级数据链路控制</span></h1>
+      <p class="hero-tagline">同步串行链路上的经典成帧协议，用标志字节与位填充实现可靠的数据链路传输。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 数据链路</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>ISO/IEC 13209</dd></div><div class="fact-row"><dt>成帧</dt><dd>标志字节 0x7E + 位填充</dd></div><div class="fact-row"><dt>校验</dt><dd>FCS (CRC-16/32)</dd></div><div class="fact-row"><dt>衍生</dt><dd>PPP / LAPB / SDLC</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>HDLC 是 ISO 定义的同步数据链路层协议，用固定比特 pattern 01111110（0x7E）作帧边界，用“零比特插入”保证载荷中出现连续五个 1 时仍能透明传输。它在广域网串行链路上曾被广泛使用，也是许多现代协议的成帧基础。</p><p>帧由地址、控制、信息与帧校验序列组成。控制字段区分三种帧：信息帧（I）承载数据并用 N(S)/N(R) 做编号与确认，监控帧（S）做流量与差错控制，无编号帧（U）做链路建立与断开。</p></div><div class="callout"><b>为什么从 PPP 页拆出：</b>PPP 借用 HDLC 的成帧思想，但其帧结构、控制字段与状态机由 RFC 1661/1662 单独定义，且面向点到点链路；HDLC 是 ISO 的通用数据链路协议，有独立的地址/控制语义与帧类型体系，不应被当作 PPP 的附属名词。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HDLC 帧结构</h2><span class="section-en">HDLC Frame</span></div>
+    <div class="prose"><p>标准 HDLC 帧以标志字节开场与收尾，中间依次为地址、控制、信息与帧校验序列。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HDLC FRAME · FLAG / ADDRESS / CONTROL / INFO / FCS</div>
+          <div class="diagram-sub">标志 · 地址 · 控制 · 信息 · 帧校验</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="flag1" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flag">Flag</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="addr" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Address">Address</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="info" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Information">Information</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="FCS">FCS</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="flag2" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flag">Flag</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>标志字节</span><span style="--c:#25808e"><i></i>地址</span><span style="--c:#74569c"><i></i>控制</span><span style="--c:#a57322"><i></i>信息</span><span style="--c:#2f7d5b"><i></i>帧校验</span><span style="--c:#8396a9"><i></i>位置</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "起始标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "固定 01111110（0x7E），标识帧的开始；连续帧可共享一个标志字节。",
+      "points": [
+        "0x7E",
+        "帧边界"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "标识次站地址。点对点场景常为 0xFF（全站广播），多点链路中用于寻址。",
+      "points": [
+        "8 bit",
+        "可为 0xFF"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "按低两位区分帧类型：I 帧（数据+编号）、S 帧（监控）、U 帧（无编号控制）。",
+      "points": [
+        "I / S / U",
+        "决定帧类型"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Information",
+      "zh": "信息",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "承载上层数据，仅 I 帧与部分 U 帧携带。经过位填充后对 0x7E 透明。",
+      "points": [
+        "变长",
+        "位填充透明"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "对地址、控制与信息字段计算的 CRC（16 或 32 位），接收端校验失败即丢弃。",
+      "points": [
+        "CRC-16 / 32",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "结束标志",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#1f639e",
+      "desc": "固定 0x7E，标识帧的结束。",
+      "points": [
+        "0x7E",
+        "帧边界"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="stuffing">
+      <div class="section-head"><span class="section-num">03</span><h2>零比特填充</h2><span class="section-en">Bit Stuffing</span></div><div class="prose"><p>为避免载荷中的 0x7E 被误当成帧边界，发送端在每出现连续五个 1 后插入一个 0。</p></div><table class="addr-table"><thead><tr><th>环节</th><th>规则</th><th>结果</th></tr></thead><tbody><tr><td>发送</td><td>连续 5 个 1 后插入 1 个 0</td><td>不会出现 01111110</td></tr><tr><td>接收</td><td>连续 5 个 1 后删除跟随的 0</td><td>还原原始数据</td></tr><tr><td>边界</td><td>01111110 且不跟填充位</td><td>识别为帧首尾</td></tr></tbody></table></section>
+  <section class="section" id="frames">
+      <div class="section-head"><span class="section-num">04</span><h2>三类控制帧</h2><span class="section-en">Frame Types</span></div><div class="prose"><p>控制字段的最低两位决定帧类型，承载不同的链路层功能。</p></div><table class="addr-table"><thead><tr><th>类型</th><th>最低两位</th><th>用途</th></tr></thead><tbody><tr><td>I 信息帧</td><td>0</td><td>承载数据，N(S)/N(R) 编号与捎带确认</td></tr><tr><td>S 监控帧</td><td>01</td><td>RR/RNR/REJ/SREJ 做流量与差错控制</td></tr><tr><td>U 无编号帧</td><td>11</td><td>SABM/DISC/UA 等建立与释放链路</td></tr></tbody></table></section>
+  <section class="section" id="family">
+      <div class="section-head"><span class="section-num">05</span><h2>HDLC 家族与衍生协议</h2><span class="section-en">HDLC Family</span></div><div class="prose"><p>多家厂商在 HDLC 基础上做了子集或变体，构成了广域网链路层的主流协议。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>来源 / 标准</th><th>特点</th></tr></thead><tbody><tr><td>LAPB</td><td>ITU-T X.25</td><td>X.25 的链路层，平衡模式</td></tr><tr><td>LAPD</td><td>ITU-T I.441</td><td>ISDN D 信道链路层</td></tr><tr><td>SDLC</td><td>IBM</td><td>HDLC 的商用前身，几乎相同</td></tr><tr><td>PPP</td><td>IETF RFC 1662</td><td>借用 HDLC 成帧，用于点到点</td></tr></tbody></table></section>
+  <section class="section" id="limit">
+      <div class="section-head"><span class="section-num">06</span><h2>地位与被替代</h2><span class="section-en">Legacy &amp; Replacement</span></div><div class="prose"><p>HDLC 的可靠链路层能力在今天的 IP 网络中多被上移或简化。</p></div><div class="callout"><b>为什么逐渐淡出：</b>现代链路误码率低，可靠性由 TCP 等端到端协议负责，链路层只需成帧。PPP 保留了 HDLC 的成帧但简化掉了复杂的编号与监控机制；以太网则完全采用不同的 MAC 方式。HDLC 如今主要留在运营商与专用串行链路中。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PPP"><span class="rdot"></span>PPP · HDLC 成帧衍生</a><a class="rel-chip" style="--c:#25808e" href="../#p=SDLC"><span class="rdot"></span>SDLC · IBM 前身</a><a class="rel-chip" style="--c:#74569c" href="../#p=Ethernet"><span class="rdot"></span>Ethernet · 另一种链路层</a><a class="rel-chip" style="--c:#a57322" href="../#p=MPLS"><span class="rdot"></span>MPLS · 广域网承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ISO/IEC 13209 · RFC 1662 · ITU-T X.25</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

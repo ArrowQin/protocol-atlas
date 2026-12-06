@@ -312,7 +312,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "SOCKS 是通用代理协议，SOCKS5 增加了 UDP 转发与认证。它工作在传输层与应用层之间，常与 UDP 一起用于代理与穿透场景。"
+      "SOCKS5 是独立的会话层代理协议，有完整的握手报文体系，已拆分为详情页。它可通过 UDP ASSOCIATE 命令为 UDP 流量建立中继——点击下方协议名可跳转。"
     ],
     "head": [
       "协议",
@@ -324,7 +324,7 @@
       [
         "SOCKS",
         "套接字安全协议",
-        "通用代理协议，SOCKS5 支持 UDP 与认证。",
+        "通用代理协议 · UDP ASSOCIATE 中继 → <a href=\"socks.html\">查看报文</a>",
         "RFC 1928"
       ]
     ]

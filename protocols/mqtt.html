@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,9 +47,9 @@
           <div class="diagram-sub">固定头按真实长度标注 · 可变部分为视觉跨度 · 属性为 MQTT 5.0 新增</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="packet-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits">4 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits">4 bit</span></div><div class="bit" data-field="remaining-length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Remaining Length">Remaining Length</span><span class="fbits">1–4 字节</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="topic-name" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Topic Name">Topic Name</span><span class="fbits">变长</span></div><div class="bit" data-field="packet-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Packet Identifier">Packet Identifier</span><span class="fbits">16 bit</span></div><div class="bit opt" data-field="properties" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Properties（MQTT 5）">Properties（MQTT 5）</span><span class="fbits">变长</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="packet-type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Packet Type">Packet Type</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="flags" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Flags">Flags</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="remaining-length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Remaining Length">Remaining Length</span><span class="fbits" title="1–4 字节">1–4 字节</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="topic-name" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Topic Name">Topic Name</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="packet-id" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Packet Identifier">Packet Identifier</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit opt" data-field="properties" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="Properties（MQTT 5）">Properties（MQTT 5）</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a84270"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>固定头部</span><span style="--c:#25808e"><i></i>可变头部</span><span style="--c:#a84270"><i></i>消息载荷</span></div>
         </div>
@@ -178,9 +178,9 @@
       <div class="section-head"><span class="section-num">07</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>MQTT 是应用层协议，通常跑在 TCP 之上，加密版本用 TLS（8883）。它也能通过 WebSocket 承载，让浏览器直接接入；MQTT-SN 则是为无线传感器网络设计的精简变体。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 应用</span><span class="snames">MQTT ← 当前协议 · CoAP · AMQP · LwM2M</span></div><div class="stack-layer"><span class="slabel">L6 · 表示</span><span class="snames">TLS（MQTTS）· WebSocket（浏览器接入）</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP 1883 / 8883 · MQTT-SN 走 UDP</span></div><div class="stack-layer"><span class="slabel">L3 · 网络</span><span class="snames">IPv4 · IPv6 · 6LoWPAN</span></div></div></section>
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">8</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
-      <div class="prose"><p>MQTT-SN 面向 UDP 与休眠传感器，AMQP 是更通用的消息中间件标准，oneM2M 则是跨平台服务层。它们与 MQTT 同属<strong>发布/订阅或消息交换</strong>家族。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>MQTT-SN</td><td>传感器网络版 MQTT</td><td>面向 UDP 与休眠设备的传感器版本。</td><td>MQTT-SN</td></tr><tr><td>AMQP</td><td>高级消息队列协议</td><td>面向消息中间件的开放标准。</td><td>OASIS</td></tr><tr><td>oneM2M</td><td>跨行业 IoT 平台框架</td><td>统一的 M2M 服务层规范。</td><td>oneM2M</td></tr></tbody></table>
+      <div class="prose"><p>MQTT-SN 面向 UDP 与休眠传感器，oneM2M 是跨平台服务层；AMQP 有独立的消息帧格式，已拆分为详情页。</p></div>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>MQTT-SN</td><td>传感器网络版 MQTT</td><td>面向 UDP 与休眠设备的传感器版本。 → <a href="mqtt-sn.html">查看帧格式</a></td></tr><tr><td>AMQP</td><td>高级消息队列协议</td><td>面向消息中间件的开放标准 → <a href="amqp.html">查看帧格式</a></td><td>OASIS</td></tr><tr><td>oneM2M</td><td>跨行业 IoT 平台框架</td><td>统一的 M2M 服务层规范。 → <a href="onem2m.html">查看帧格式</a></td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

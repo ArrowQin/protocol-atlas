@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WPA3 · Wi-Fi 保护访问 3 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / WPA3</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Wi-Fi Protected Access 3 · Wi-Fi Alliance</div>
+      <h1>WPA3 <span>Wi-Fi 保护访问 3</span></h1>
+      <p class="hero-tagline">用 SAE 替代预共享密钥，为 Wi-Fi 提供抗离线字典攻击与前向保密的认证。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 无线安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>Wi-Fi Alliance</dd></div><div class="fact-row"><dt>关键机制</dt><dd>SAE</dd></div><div class="fact-row"><dt>加密</dt><dd>GCMP-256</dd></div><div class="fact-row"><dt>前身</dt><dd>WPA2</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>WPA3 是 Wi-Fi 保护访问的第三代安全标准，个人版用 SAE（Simultaneous Authentication of Equals，对等实体同时认证）取代 WPA2 的预共享密钥握手。SAE 是一种基于口令的 PAKE 密钥交换，即使口令较弱也能抵抗离线字典攻击，并提供前向保密。</p><p>企业版沿用 802.1X 与 EAP，但要求更高强度的加密套件（如 GCMP-256、SHA-384）与管理的帧保护。WPA3 还引入了 OWE（Opportunistic Wireless Encryption）为开放网络提供加密，以及增强的开放网络保护。</p></div><div class="callout"><b>为什么从 WPA2 页拆出：</b>WPA2 用 PSK 的四次握手，存在 KRACK 与离线字典攻击风险；WPA3 用完全不同的 SAE 握手（commit/confirm 两阶段）、新的加密套件与 OWE 机制。认证算法与安全属性是代际差异，不是版本号的简单递增。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SAE 提交帧</h2><span class="section-en">SAE Commit Message</span></div>
+    <div class="prose"><p>WPA3 个人版的 SAE 以 commit 与 confirm 两类消息完成对等认证，这里以 commit 帧为例。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SAE COMMIT · AUTH-ALG / SEQ / STATUS / COMMIT-SCALAR / COMMIT-ELEMENT</div>
+          <div class="diagram-sub">认证算法 · 序号 · 状态 · 标量 · 椭圆曲线元素</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="authAlg" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Auth Algorithm">Auth Algorithm</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Sequence">Sequence</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="status" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Status">Status</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="scalar" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Commit Scalar">Commit Scalar</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="element" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Commit Element">Commit Element</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="confirm" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Confirm (下一步)">Confirm (下一步)</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>认证算法</span><span style="--c:#25808e"><i></i>序号</span><span style="--c:#74569c"><i></i>状态</span><span style="--c:#a57322"><i></i>标量</span><span style="--c:#2f7d5b"><i></i>曲线元素</span><span style="--c:#8396a9"><i></i>校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "authAlg",
+      "name": "Auth Algorithm",
+      "zh": "认证算法",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "认证算法编号，SAE 使用编号 8（WPA2 的开放系统为 0、共享密钥为 1）。",
+      "points": [
+        "8 = SAE",
+        "算法标识"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序号",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "SAE 握手序号：commit 为 1，confirm 为 2，用于匹配多轮交互。",
+      "points": [
+        "1 / 2",
+        "握手序号"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "zh": "状态",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "状态码，0 表示成功；拒绝或失败时给出对应原因。",
+      "points": [
+        "0 = 成功",
+        "结果状态"
+      ]
+    },
+    {
+      "key": "scalar",
+      "name": "Commit Scalar",
+      "zh": "提交标量",
+      "bits": "16 bit",
+      "group": "密钥交换",
+      "color": "#a57322",
+      "desc": "SAE 的标量值 s，与椭圆曲线上的元素一起构造密码学承诺。",
+      "points": [
+        "标量 s",
+        "PAKE 承诺"
+      ]
+    },
+    {
+      "key": "element",
+      "name": "Commit Element",
+      "zh": "提交元素",
+      "bits": "变长",
+      "group": "密钥交换",
+      "color": "#2f7d5b",
+      "desc": "椭圆曲线上的点（x, y），与标量共同构成对口令的承诺，用于派生共享密钥。",
+      "points": [
+        "EC 点",
+        "PAKE 承诺"
+      ]
+    },
+    {
+      "key": "confirm",
+      "name": "Confirm",
+      "zh": "确认",
+      "bits": "变长",
+      "group": "校验",
+      "color": "#8396a9",
+      "desc": "第二轮用 confirm 值证明双方派生出相同的密钥，随后完成 4 次握手安装密钥。",
+      "points": [
+        "HMAC 确认值",
+        "密钥确认"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="sae">
+      <div class="section-head"><span class="section-num">03</span><h2>SAE 握手流程</h2><span class="section-en">SAE Handshake</span></div><div class="prose"><p>SAE 通过 commit 与 confirm 两轮消息完成对等口令认证。</p></div><table class="addr-table"><thead><tr><th>阶段</th><th>消息</th><th>作用</th></tr></thead><tbody><tr><td>1</td><td>Commit（双方各发一次）</td><td>交换标量 s 与椭圆曲线点，承诺口令</td></tr><tr><td>2</td><td>计算共享密钥</td><td>用口令与对方元素派生成品密钥 K</td></tr><tr><td>3</td><td>Confirm（双方各发一次）</td><td>用 K 做 HMAC，证明双方口令一致</td></tr><tr><td>4</td><td>4 次握手</td><td>安装 PMK/PTK，进入数据加密</td></tr></tbody></table></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">04</span><h2>相对 WPA2 的提升</h2><span class="section-en">Security Gains</span></div><div class="prose"><p>SAE 针对 PSK 握手的根本弱点做了重新设计。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>WPA2 PSK</th><th>WPA3 SAE</th></tr></thead><tbody><tr><td>离线字典攻击</td><td>可抓包离线破解</td><td>抗离线破解</td></tr><tr><td>前向保密</td><td>无，口令泄露可解历史流量</td><td>有，会话密钥独立</td></tr><tr><td>弱口令</td><td>风险高</td><td>显著降低风险</td></tr><tr><td>加密套件</td><td>CCMP (AES-CCMP)</td><td>GCMP-256</td></tr></tbody></table></section>
+  <section class="section" id="family">
+      <div class="section-head"><span class="section-num">05</span><h2>WPA3 的三种模式</h2><span class="section-en">Modes</span></div><div class="prose"><p>WPA3 针对不同网络场景给出三种认证方式。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>对象</th><th>机制</th></tr></thead><tbody><tr><td>WPA3-Personal</td><td>家庭/个人</td><td>SAE 替代 PSK</td></tr><tr><td>WPA3-Enterprise</td><td>企业</td><td>802.1X + EAP，高强度套件</td></tr><tr><td>WPA3-OWE</td><td>开放网络</td><td> Opportunistic Wireless Encryption</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>在 Wi-Fi 体系中的位置</h2><span class="section-en">In Wi-Fi Stack</span></div><div class="prose"><p>WPA3 负责认证与密钥管理，作用于关联之后的数据保护之前。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">应用</span><span class="snames">上层 IP 流量</span></div><div class="stack-layer"><span class="slabel">数据保护</span><span class="snames">GCMP-256 加密</span></div><div class="stack-layer is-focus"><span class="slabel">密钥管理</span><span class="snames">SAE / 4 次握手</span></div><div class="stack-layer"><span class="slabel">接入控制</span><span class="snames">802.11 association · 802.1X</span></div><div class="stack-layer"><span class="slabel">物理</span><span class="snames">2.4 / 5 / 6 GHz 射频</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=WPA2"><span class="rdot"></span>WPA2 · 前代标准</a><a class="rel-chip" style="--c:#25808e" href="../#p=802.1X"><span class="rdot"></span>802.1X · 企业版端口控制</a><a class="rel-chip" style="--c:#74569c" href="../#p=EAP"><span class="rdot"></span>EAP · 认证框架</a><a class="rel-chip" style="--c:#a57322" href="../#p=RADIUS"><span class="rdot"></span>RADIUS · 后台认证</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Wi-Fi Alliance WPA3 Spec · IEEE 802.11 · RFC 7664 (Dragonfly)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

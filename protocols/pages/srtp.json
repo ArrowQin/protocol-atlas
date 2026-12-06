@@ -1,0 +1,299 @@
+{
+  "file": "srtp.html",
+  "abbr": "SRTP",
+  "titleCn": "安全实时传输协议",
+  "eyebrow": "Secure Real-time Transport Protocol · RFC 3711",
+  "crumb": "VOIP / LAYER 6 / SRTP",
+  "tagline": "在 RTP 之上提供加密、消息认证与重放保护，开销极小，专为实时媒体设计。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 多媒体"
+    ],
+    [
+      "OSI 层次",
+      "第 6 层"
+    ],
+    [
+      "标准",
+      "RFC 3711"
+    ],
+    [
+      "加密",
+      "AES-128 计数器模式"
+    ],
+    [
+      "认证",
+      "HMAC-SHA1"
+    ],
+    [
+      "重放保护",
+      "滑动窗口"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SRTP 为 RTP/RTCP 提供机密性、认证和重放保护。它用 AES 计数器模式加密 Payload（只加密媒体内容，头部保持明文以便路由），用 HMAC-SHA1 生成认证标签附加在包尾。",
+      "密钥管理由外部协议负责——最常见的是 SDES（SDP 里直传密钥）和 DTLS-SRTP（WebRTC 用 DTLS 握手派生密钥）。SRTP 本身不协商密钥，只使用已经建立的主密钥。"
+    ],
+    "callout": {
+      "title": "为什么只加密 Payload",
+      "text": "RTP 头的 SSRC、序列号、时间戳需要被中间设备（如路由器、SFU）读取以做转发和抖动缓冲。因此 SRTP 保留头部明文，只加密 Payload——这是实时场景在安全与性能间的权衡。"
+    }
+  },
+  "format": {
+    "title": "SRTP 包结构",
+    "en": "SRTP Packet",
+    "intro": [
+      "SRTP 在 RTP 包基础上扩展：保留 RTP 头，加密 Payload，追加 MKI（可选）与认证标签。"
+    ],
+    "diagramTitle": "SRTP PACKET · ENCRYPTED PAYLOAD + TAG",
+    "diagramSub": "RTP Header (明文) · Encrypted Payload · MKI? · Auth Tag",
+    "maxBits": 32,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "RTP 头（明文）"
+      },
+      {
+        "color": "#25808e",
+        "label": "加密负载"
+      },
+      {
+        "color": "#74569c",
+        "label": "主密钥标识"
+      },
+      {
+        "color": "#a57322",
+        "label": "认证标签"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "rtphdr",
+          "name": "RTP Header",
+          "bits": "变长",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "encpayload",
+          "name": "Encrypted Payload",
+          "bits": "变长",
+          "span": 16,
+          "color": "#25808e"
+        }
+      ],
+      [
+        {
+          "key": "mki",
+          "name": "MKI",
+          "bits": "可选",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "tag",
+          "name": "Auth Tag",
+          "bits": "变长",
+          "span": 24,
+          "color": "#a57322"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "rtphdr",
+      "name": "RTP Header",
+      "zh": "RTP 头",
+      "bits": "变长",
+      "group": "明文部分",
+      "color": "#1f639e",
+      "desc": "完整的 RTP 头保持明文，包含版本、序列号、时间戳、SSRC 和 CSRC。序列号同时用于重放保护。",
+      "points": [
+        "通常 12 字节 + CSRC",
+        "中间设备可读"
+      ]
+    },
+    {
+      "key": "encpayload",
+      "name": "Encrypted Payload",
+      "zh": "加密负载",
+      "bits": "变长",
+      "group": "加密部分",
+      "color": "#25808e",
+      "desc": "媒体载荷用 AES 计数器模式加密。密钥流由主密钥、SSRC、包索引派生，每个包不同。头部与加密数据间的 RTP 扩展头可选择加密或不加密。",
+      "points": [
+        "AES-CTR · 密钥流按包派生",
+        "只加密载荷，保留头部"
+      ]
+    },
+    {
+      "key": "mki",
+      "name": "MKI",
+      "zh": "主密钥标识",
+      "bits": "可选",
+      "group": "认证部分",
+      "color": "#74569c",
+      "desc": "Master Key Identifier，指出用哪个主密钥加密。密钥轮换时接收端据此选择解密密钥。长度由会话协商决定，可为 0。",
+      "points": [
+        "长度可变 · 可为 0",
+        "支持密钥轮换"
+      ]
+    },
+    {
+      "key": "tag",
+      "name": "Auth Tag",
+      "zh": "认证标签",
+      "bits": "变长",
+      "group": "认证部分",
+      "color": "#a57322",
+      "desc": "HMAC-SHA1 计算结果，默认 10 字节（可截短）。覆盖 RTP 头与加密后的 Payload，接收端重算比对以验证完整性。",
+      "points": [
+        "默认 80 bit",
+        "防篡改与伪造"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "crypto",
+      "num": "03",
+      "title": "加密与认证",
+      "en": "Encryption & Authentication",
+      "intro": [
+        "SRTP 的密码学设计针对实时媒体的特点：低延迟、包可能丢失、不能重排缓冲区。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "算法",
+          "说明"
+        ],
+        "rows": [
+          [
+            "负载加密",
+            "AES-CTR",
+            "流模式，不需填充，可随机解密"
+          ],
+          [
+            "消息认证",
+            "HMAC-SHA1",
+            "默认 10 字节标签"
+          ],
+          [
+            "密钥派生",
+            "KDF",
+            "从主密钥派生加密/认证/盐密钥"
+          ],
+          [
+            "重放保护",
+            "滑动窗口",
+            "拒绝序列号过旧的包"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "num": "04",
+      "title": "密钥管理",
+      "en": "Key Management",
+      "intro": [
+        "SRTP 不定义密钥交换，需借助外部机制建立主密钥。"
+      ],
+      "callout": {
+        "title": "WebRTC 用 DTLS-SRTP",
+        "text": "WebRTC 在 ICE 连通后先跑一轮 DTLS 握手，从 DTLS 的 master secret 导出 SRTP 密钥。这样密钥从不在 SDP 中明文出现，安全性远高于 SDES。"
+      },
+      "table": {
+        "head": [
+          "方案",
+          "方式",
+          "场景"
+        ],
+        "rows": [
+          [
+            "SDES",
+            "SDP 中明文传密钥",
+            "旧系统，需信令加密"
+          ],
+          [
+            "DTLS-SRTP",
+            "DTLS 握手派生",
+            "WebRTC 标准做法"
+          ],
+          [
+            "MIKEY",
+            "专用密钥交换协议",
+            "运营商 IMS 网络"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "srtcp",
+      "num": "05",
+      "title": "SRTCP",
+      "en": "Secure RTCP",
+      "intro": [
+        "RTCP 也有对应的安全版本 SRTCP，加密与认证机制类似，但增加了 SRTCP 索引。"
+      ],
+      "table": {
+        "head": [
+          "项目",
+          "SRTP",
+          "SRTCP"
+        ],
+        "rows": [
+          [
+            "加密对象",
+            "RTP Payload",
+            "RTCP 加密块"
+          ],
+          [
+            "认证",
+            "必需",
+            "必需"
+          ],
+          [
+            "索引",
+            "由序列号推导",
+            "显式 31 bit 索引"
+          ],
+          [
+            "重放保护",
+            "滑动窗口",
+            "滑动窗口"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "RTP",
+      "label": "RTP · 被保护的协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "RTCP",
+      "label": "RTCP · 控制通道",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "DTLS",
+      "label": "DTLS · 密钥交换",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TLS",
+      "label": "TLS · 同族密码学",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3711 · RFC 6188 · RFC 7714 (AES-GCM)"
+}

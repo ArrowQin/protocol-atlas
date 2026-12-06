@@ -1,0 +1,352 @@
+{
+  "file": "hdlc.html",
+  "abbr": "HDLC",
+  "titleCn": "高级数据链路控制",
+  "eyebrow": "High-Level Data Link Control · ISO/IEC 13209",
+  "crumb": "TCP/IP / LAYER 2 / HDLC",
+  "tagline": "同步串行链路上的经典成帧协议，用标志字节与位填充实现可靠的数据链路传输。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 数据链路"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "标准",
+      "ISO/IEC 13209"
+    ],
+    [
+      "成帧",
+      "标志字节 0x7E + 位填充"
+    ],
+    [
+      "校验",
+      "FCS (CRC-16/32)"
+    ],
+    [
+      "衍生",
+      "PPP / LAPB / SDLC"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "HDLC 是 ISO 定义的同步数据链路层协议，用固定比特 pattern 01111110（0x7E）作帧边界，用“零比特插入”保证载荷中出现连续五个 1 时仍能透明传输。它在广域网串行链路上曾被广泛使用，也是许多现代协议的成帧基础。",
+      "帧由地址、控制、信息与帧校验序列组成。控制字段区分三种帧：信息帧（I）承载数据并用 N(S)/N(R) 做编号与确认，监控帧（S）做流量与差错控制，无编号帧（U）做链路建立与断开。"
+    ],
+    "callout": {
+      "title": "为什么从 PPP 页拆出",
+      "text": "PPP 借用 HDLC 的成帧思想，但其帧结构、控制字段与状态机由 RFC 1661/1662 单独定义，且面向点到点链路；HDLC 是 ISO 的通用数据链路协议，有独立的地址/控制语义与帧类型体系，不应被当作 PPP 的附属名词。"
+    }
+  },
+  "format": {
+    "title": "HDLC 帧结构",
+    "en": "HDLC Frame",
+    "intro": [
+      "标准 HDLC 帧以标志字节开场与收尾，中间依次为地址、控制、信息与帧校验序列。"
+    ],
+    "diagramTitle": "HDLC FRAME · FLAG / ADDRESS / CONTROL / INFO / FCS",
+    "diagramSub": "标志 · 地址 · 控制 · 信息 · 帧校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "标志字节"
+      },
+      {
+        "color": "#25808e",
+        "label": "地址"
+      },
+      {
+        "color": "#74569c",
+        "label": "控制"
+      },
+      {
+        "color": "#a57322",
+        "label": "信息"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "帧校验"
+      },
+      {
+        "color": "#8396a9",
+        "label": "位置"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "flag1",
+          "name": "Flag",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "addr",
+          "name": "Address",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "ctrl",
+          "name": "Control",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "info",
+          "name": "Information",
+          "bits": "变长",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "flag2",
+          "name": "Flag",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "起始标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "固定 01111110（0x7E），标识帧的开始；连续帧可共享一个标志字节。",
+      "points": [
+        "0x7E",
+        "帧边界"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "标识次站地址。点对点场景常为 0xFF（全站广播），多点链路中用于寻址。",
+      "points": [
+        "8 bit",
+        "可为 0xFF"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "按低两位区分帧类型：I 帧（数据+编号）、S 帧（监控）、U 帧（无编号控制）。",
+      "points": [
+        "I / S / U",
+        "决定帧类型"
+      ]
+    },
+    {
+      "key": "info",
+      "name": "Information",
+      "zh": "信息",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "承载上层数据，仅 I 帧与部分 U 帧携带。经过位填充后对 0x7E 透明。",
+      "points": [
+        "变长",
+        "位填充透明"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "对地址、控制与信息字段计算的 CRC（16 或 32 位），接收端校验失败即丢弃。",
+      "points": [
+        "CRC-16 / 32",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "结束标志",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#1f639e",
+      "desc": "固定 0x7E，标识帧的结束。",
+      "points": [
+        "0x7E",
+        "帧边界"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "stuffing",
+      "num": "03",
+      "title": "零比特填充",
+      "en": "Bit Stuffing",
+      "intro": [
+        "为避免载荷中的 0x7E 被误当成帧边界，发送端在每出现连续五个 1 后插入一个 0。"
+      ],
+      "table": {
+        "head": [
+          "环节",
+          "规则",
+          "结果"
+        ],
+        "rows": [
+          [
+            "发送",
+            "连续 5 个 1 后插入 1 个 0",
+            "不会出现 01111110"
+          ],
+          [
+            "接收",
+            "连续 5 个 1 后删除跟随的 0",
+            "还原原始数据"
+          ],
+          [
+            "边界",
+            "01111110 且不跟填充位",
+            "识别为帧首尾"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "frames",
+      "num": "04",
+      "title": "三类控制帧",
+      "en": "Frame Types",
+      "intro": [
+        "控制字段的最低两位决定帧类型，承载不同的链路层功能。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "最低两位",
+          "用途"
+        ],
+        "rows": [
+          [
+            "I 信息帧",
+            "0",
+            "承载数据，N(S)/N(R) 编号与捎带确认"
+          ],
+          [
+            "S 监控帧",
+            "01",
+            "RR/RNR/REJ/SREJ 做流量与差错控制"
+          ],
+          [
+            "U 无编号帧",
+            "11",
+            "SABM/DISC/UA 等建立与释放链路"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "num": "05",
+      "title": "HDLC 家族与衍生协议",
+      "en": "HDLC Family",
+      "intro": [
+        "多家厂商在 HDLC 基础上做了子集或变体，构成了广域网链路层的主流协议。"
+      ],
+      "table": {
+        "head": [
+          "协议",
+          "来源 / 标准",
+          "特点"
+        ],
+        "rows": [
+          [
+            "LAPB",
+            "ITU-T X.25",
+            "X.25 的链路层，平衡模式"
+          ],
+          [
+            "LAPD",
+            "ITU-T I.441",
+            "ISDN D 信道链路层"
+          ],
+          [
+            "SDLC",
+            "IBM",
+            "HDLC 的商用前身，几乎相同"
+          ],
+          [
+            "PPP",
+            "IETF RFC 1662",
+            "借用 HDLC 成帧，用于点到点"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "limit",
+      "num": "06",
+      "title": "地位与被替代",
+      "en": "Legacy & Replacement",
+      "intro": [
+        "HDLC 的可靠链路层能力在今天的 IP 网络中多被上移或简化。"
+      ],
+      "callout": {
+        "title": "为什么逐渐淡出",
+        "text": "现代链路误码率低，可靠性由 TCP 等端到端协议负责，链路层只需成帧。PPP 保留了 HDLC 的成帧但简化掉了复杂的编号与监控机制；以太网则完全采用不同的 MAC 方式。HDLC 如今主要留在运营商与专用串行链路中。"
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "PPP",
+      "label": "PPP · HDLC 成帧衍生",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "SDLC",
+      "label": "SDLC · IBM 前身",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "Ethernet",
+      "label": "Ethernet · 另一种链路层",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MPLS",
+      "label": "MPLS · 广域网承载",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ISO/IEC 13209 · RFC 1662 · ITU-T X.25"
+}

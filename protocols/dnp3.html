@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNP3 · 分布式网络协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / IEC 61850 FAMILY / DNP3</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Distributed Network Protocol 3 · IEEE 1815</div>
+      <h1>DNP3 <span>分布式网络协议</span></h1>
+      <p class="hero-tagline">北美电力与公用事业的主流 SCADA 协议。可靠、带时间戳，专为恶劣信道设计。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 电力</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEEE 1815</dd></div><div class="fact-row"><dt>承载</dt><dd>TCP/UDP 20000 · 串口</dd></div><div class="fact-row"><dt>特点</dt><dd>可靠事件上报</dd></div><div class="fact-row"><dt>应用</dt><dd>电力/水利 SCADA</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DNP3 是北美电力、水利、油气等公用事业广泛使用的 SCADA 通信协议。它采用分层设计：数据链路层负责帧传输，传输层负责分片重组，应用层承载带时间戳的数据对象。</p><p>DNP3 的强项是事件上报：厂站设备可以缓存带时标的事件（变化遥信、遥测越限），在主站轮询时批量上报，并支持断点续传——即使通信中断，恢复后也能补齐丢失的事件。</p></div><div class="callout"><b>DNP3 的三层结构：</b>链路层用 FT3 帧格式（含 CRC 校验）、传输层把大数据分成 16 字节块（TH）并编号、应用层用对象（Object）+ 变体（Variation）组织数据。这种分层让它能在串口、TCP、UDP 等多种载体上运行。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DNP3 FT3 数据链路帧</h2><span class="section-en">DNP3 FT3 Frame</span></div>
+    <div class="prose"><p>DNP3 链路帧以 0x0564 起始，含长度、控制、源/目的地址、数据与 CRC 校验。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DNP3 FT3 FRAME</div>
+          <div class="diagram-sub">0x0564 前导 · 16 位 CRC</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(12,1fr)"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="前导字节">前导字节</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="长度">长度</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#74569c"><span class="fname" title="控制">控制</span><span class="fbits" title="1 B">1 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(20,1fr)"><div class="bit" data-field="dest" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="目的地址">目的地址</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="源地址">源地址</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="数据">数据</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="crc" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="CRC">CRC</span><span class="fbits" title="2 B">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>前导同步</span><span style="--c:#25808e"><i></i>帧长度</span><span style="--c:#74569c"><i></i>链路控制</span><span style="--c:#a57322"><i></i>地址</span><span style="--c:#2f7d5b"><i></i>链路数据</span><span style="--c:#8396a9"><i></i>CRC 校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导字节",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#1f639e",
+      "desc": "固定 0x0564，标识帧开始并用于同步。",
+      "points": [
+        "固定 0x0564",
+        "帧同步标志"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#25808e",
+      "desc": "链路数据部分的长度。",
+      "points": [
+        "数据长度",
+        "不含头尾"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "链路控制字段，含方向位、PRM（主/从）、功能码（如 3=用户数据、4=确认、9=请求状态）。",
+      "points": [
+        "方向 + 功能码",
+        "主站与从站用不同功能码"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Destination",
+      "zh": "目的地址",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "目的站点地址，16 位，支持 65535 个地址。",
+      "points": [
+        "16 位站址",
+        "可广播"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source",
+      "zh": "源地址",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "源站地址，16 位，标识发送该报文的 DNP3 站点链路地址。主站依据此地址识别报文来源，每个站点在链路配置中唯一。",
+      "points": [
+        "16 位站址",
+        "标识发送方"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "链路数据",
+      "bits": "变长",
+      "group": "链路层",
+      "color": "#2f7d5b",
+      "desc": "传输层的数据块（TH）与用户数据。",
+      "points": [
+        "传输层分片",
+        "最多 16 字节一块"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "循环冗余校验",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#8396a9",
+      "desc": "16 位 CRC 校验整个帧，检测传输错误。",
+      "points": [
+        "16 位 CRC",
+        "恶劣信道可靠传输"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="objects">
+      <div class="section-head"><span class="section-num">03</span><h2>对象与变体</h2><span class="section-en">Objects &amp; Variations</span></div><div class="prose"><p>DNP3 应用层用对象号（Object Group）标识数据类型，变体号（Variation）指定数据格式。如对象 1 是单点状态，变体 2 是带时标；对象 30 是模拟量，变体 3 是 32 位浮点带时标。主站通过对象/变体精确请求所需数据。</p></div><table class="addr-table"><thead><tr><th>对象</th><th>含义</th><th>常见变体</th></tr></thead><tbody><tr><td>1</td><td>单点状态</td><td>0=不带时标 · 2=带时标</td></tr><tr><td>30</td><td>模拟量输入</td><td>1=16位 · 3=32位浮点</td></tr><tr><td>10</td><td>二进制命令</td><td>1=脉冲 · 2=锁存</td></tr><tr><td>50</td><td>时间</td><td>1=时间同步</td></tr></tbody></table></section>
+  <section class="section" id="event">
+      <div class="section-head"><span class="section-num">04</span><h2>事件缓冲与断点续传</h2><span class="section-en">Event Buffer</span></div><div class="prose"><p>DNP3 从站维护事件缓冲区：当遥信变位或遥测越限时，记录带时标的事件。主站用"读取事件"请求获取，从站按序号逐批上报。通信中断期间的事件保留在缓冲区，恢复后继续上报，不丢失。</p></div><div class="callout"><b>变化上报而非全量轮询：</b>传统轮询周期性读取全部数据，浪费带宽且难以及时发现瞬时事件。DNP3 的类数据（Class 0/1/2/3）机制让主站只取变化部分，事件驱动大幅提高效率。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>安全增强 (SA)</h2><span class="section-en">Secure Authentication</span></div><div class="prose"><p>原生 DNP3 无加密与强认证。IEEE 1815 定义了 DNP3 SA（安全认证），用 HMAC-SHA256 对报文签名，提供认证与完整性。现代部署也常用 TLS 隧道（DNP3 over TLS）保护传输。</p></div><table class="addr-table"><thead><tr><th>版本</th><th>安全能力</th></tr></thead><tbody><tr><td>原生 DNP3</td><td>无认证无加密</td></tr><tr><td>DNP3 SA</td><td>HMAC 认证 + 完整性</td></tr><tr><td>DNP3 over TLS</td><td>加密通道 + 证书认证</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>DNP3 可跑在串口、TCP 或 UDP 上。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · DNP3</span><span class="snames">应用层对象 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 → L2</span><span class="snames">TCP 20000 / UDP / 串口 FT3</span></div><div class="stack-layer"><span class="slabel">链路</span><span class="snames">FT3 帧 · CRC 校验</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IEC%2061850"><span class="rdot"></span>IEC 61850 · 变电站通信</a><a class="rel-chip" style="--c:#25808e" href="../#p=IEC%20104"><span class="rdot"></span>IEC 104 · 另一远动协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=Modbus%20TCP"><span class="rdot"></span>Modbus · 工业通信</a><a class="rel-chip" style="--c:#a57322" href="../#p=TCP"><span class="rdot"></span>TCP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEEE 1815 · DNP3 User Group</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

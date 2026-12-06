@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ControlNet · 控制网 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / LAYER 2 / CONTROLNET</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">ControlNet · Deterministic Token Bus · ODVA</div>
+      <h1>ControlNet <span>控制网</span></h1>
+      <p class="hero-tagline">用确定性令牌总线调度通信，让控制器与远程 IO 在共享同轴介质上获得可预测的响应时间。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制 / ODVA</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>应用层</dt><dd>CIP</dd></div><div class="fact-row"><dt>速率</dt><dd>5 Mbps</dd></div><div class="fact-row"><dt>介质</dt><dd>同轴电缆 / 光纤</dd></div><div class="fact-row"><dt>调度</dt><dd>令牌 + 周期扫描</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>ControlNet 是 Rockwell 提出的工业现场总线，采用确定性令牌传递介质访问控制。令牌在网络中按逻辑环传递，只有持令牌的节点才能发送数据，因此不会发生以太网那样的冲突与退避。</p><p>它把通信时间划分为固定的网络更新时间（NUT），每个周期内的时间片预先分配给调度型数据（如 IO 刷新）和非调度型数据（如组态、诊断）。这种设计让控制循环的响应时间可预测。</p></div><div class="callout"><b>为什么从 EtherCAT 页拆出：</b>ControlNet 是令牌总线，用同轴电缆、5 Mbps、确定性时隙调度；EtherCAT 是以太网型协议，用"飞过读取"机制在主站与从站间传递帧。两者介质、MAC 方式和帧格式都不同，只是都属于工业网络。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>ControlNet 帧结构</h2><span class="section-en">ControlNet Frame</span></div>
+    <div class="prose"><p>帧由前导码、帧控制、地址、链路 CRC 与数据区组成，数据区承载 CIP 报文或过程数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">CONTROLNET FRAME · TOKEN BUS</div>
+          <div class="diagram-sub">Preamble · Frame Control · Dest · Source · LCRC · Data · CRC</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(28,1fr)"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="Preamble">Preamble</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Frame Control">Frame Control</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="da" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#74569c"><span class="fname" title="Dest Addr">Dest Addr</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="sa" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#a57322"><span class="fname" title="Src Addr">Src Addr</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="lcrc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="LCRC">LCRC</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(24,1fr)"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:18;--c:#8396a9"><span class="fname" title="Data / CIP">Data / CIP</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="crc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="CRC">CRC</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>前导码</span><span style="--c:#25808e"><i></i>帧控制</span><span style="--c:#74569c"><i></i>目的地址</span><span style="--c:#a57322"><i></i>源地址</span><span style="--c:#2f7d5b"><i></i>链路 CRC</span><span style="--c:#8396a9"><i></i>数据区</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "用于接收端时钟同步与帧边界识别，长度随物理层实现变化。",
+      "points": [
+        "物理层相关",
+        "位同步"
+      ]
+    },
+    {
+      "key": "fc",
+      "name": "Frame Control",
+      "zh": "帧控制",
+      "bits": "16 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "标识帧类型与调度属性：调度型 / 非调度型 / 令牌帧，并携带序列号用于重复检测。",
+      "points": [
+        "帧类型 + 序号",
+        "区分调度数据"
+      ]
+    },
+    {
+      "key": "da",
+      "name": "Dest Addr",
+      "zh": "目的地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "目的节点地址。ControlNet 使用 8 位地址，支持广播与组播寻址。",
+      "points": [
+        "0–255",
+        "节点寻址"
+      ]
+    },
+    {
+      "key": "sa",
+      "name": "Src Addr",
+      "zh": "源地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "发送节点地址，接收端据此确认数据来源并做重复帧过滤。",
+      "points": [
+        "0–255",
+        "来源标识"
+      ]
+    },
+    {
+      "key": "lcrc",
+      "name": "LCRC",
+      "zh": "链路 CRC",
+      "bits": "16 bit",
+      "group": "帧头",
+      "color": "#2f7d5b",
+      "desc": "覆盖帧头部分的循环冗余校验，在地址字段出错时快速丢弃，避免误投。",
+      "points": [
+        "16 bit CRC",
+        "头部完整性"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data / CIP",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "承载 CIP 报文或周期过程数据。长度受 NUT 时间片限制，保证最坏情况下的确定性。",
+      "points": [
+        "CIP 消息 / IO 数据",
+        "业务载荷"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "CRC",
+      "zh": "帧校验",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "覆盖整个数据区的 CRC，检测到错误时丢弃该帧，由上层决定是否重传。",
+      "points": [
+        "16 bit CRC",
+        "差错检测"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="token">
+      <div class="section-head"><span class="section-num">03</span><h2>令牌传递</h2><span class="section-en">Token Passing</span></div><div class="prose"><p>只有持有令牌的节点可以发送，令牌按逻辑环依次传递，从根本上避免冲突。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>说明</th><th>效果</th></tr></thead><tbody><tr><td>逻辑环</td><td>节点按地址排列成环，令牌单向传递</td><td>无碰撞</td></tr><tr><td>令牌持有时间</td><td>每个节点发送数据的时间上限</td><td>防止单节点独占</td></tr><tr><td>令牌超时</td><td>令牌丢失后由监视节点重新生成</td><td>故障恢复</td></tr></tbody></table></section>
+  <section class="section" id="nut">
+      <div class="section-head"><span class="section-num">04</span><h2>网络更新时间</h2><span class="section-en">Network Update Time</span></div><div class="prose"><p>NUT 是 ControlNet 确定性的核心：把时间切成固定周期，周期性数据占用预留时隙。</p></div><div class="callout"><b>确定性来自时间表：</b>调度型数据（如控制器输出到 IO 模块）在每个 NUT 的固定时刻发送，延迟上限可计算。非调度型数据（如上位机读诊断）只使用剩余带宽，不影响控制循环的时序。</div><table class="addr-table"><thead><tr><th>项目</th><th>说明</th><th>典型值</th></tr></thead><tbody><tr><td>NUT</td><td>网络更新周期</td><td>2–100 ms 可配</td></tr><tr><td>调度时隙</td><td>预留给实时 IO</td><td>按配置分配</td></tr><tr><td>非调度时隙</td><td>组态与诊断流量</td><td>剩余带宽</td></tr></tbody></table></section>
+  <section class="section" id="family">
+      <div class="section-head"><span class="section-num">05</span><h2>CIP 家族定位</h2><span class="section-en">CIP Family</span></div><div class="prose"><p>ControlNet、EtherNet/IP 与 DeviceNet 共用 CIP 应用层，差异在底层承载。</p></div><table class="addr-table"><thead><tr><th>协议</th><th>物理层</th><th>速率</th><th>定位</th></tr></thead><tbody><tr><td>ControlNet</td><td>同轴 / 光纤</td><td>5 Mbps</td><td>确定性控制层</td></tr><tr><td>EtherNet/IP</td><td>以太网</td><td>100 Mbps+</td><td>通用工业以太网</td></tr><tr><td>DeviceNet</td><td>CAN 总线</td><td>125–500 kbps</td><td>低成本设备层</td></tr></tbody></table></section>
+  <section class="section" id="media">
+      <div class="section-head"><span class="section-num">06</span><h2>介质与拓扑</h2><span class="section-en">Media &amp; Topology</span></div><div class="prose"><p>同轴总线与光纤介质可混用，通过中继器扩展距离与节点数。</p></div><table class="addr-table"><thead><tr><th>介质</th><th>特点</th><th>典型距离</th></tr></thead><tbody><tr><td>同轴 RG-6</td><td>总线型，成本低</td><td>段长 1000 m 以内</td></tr><tr><td>光纤</td><td>抗干扰，适合强电环境</td><td>可达数公里</td></tr><tr><td>中继器</td><td>延长距离并隔离故障段</td><td>按产品而定</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=EtherNet%2FIP"><span class="rdot"></span>EtherNet/IP · CIP 同族</a><a class="rel-chip" style="--c:#25808e" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时以太网</a><a class="rel-chip" style="--c:#74569c" href="../#p=CAN"><span class="rdot"></span>CAN · DeviceNet 底层</a><a class="rel-chip" style="--c:#a57322" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 西门子方案</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：ControlNet Specification · ODVA CIP Specification</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

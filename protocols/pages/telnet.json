@@ -1,0 +1,337 @@
+{
+  "file": "telnet.html",
+  "abbr": "Telnet",
+  "titleCn": "远程终端协议",
+  "eyebrow": "Telnet · RFC 854",
+  "crumb": "TCP/IP / LAYER 7 / Telnet",
+  "tagline": "早期的明文远程登录协议，用网络虚拟终端与选项协商把本地键盘接到远端主机。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 远程登录"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 854"
+    ],
+    [
+      "传输",
+      "TCP 端口 23"
+    ],
+    [
+      "核心概念",
+      "NVT 网络虚拟终端"
+    ],
+    [
+      "安全",
+      "明文，已被 SSH 取代"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "Telnet 是最早的远程登录协议之一，通过 TCP 建立连接，把用户的键盘输入传送给远端主机并把输出回显。它定义网络虚拟终端（NVT）统一不同终端的差异，并用选项协商（DO/DONT/WILL/WONT）让双方约定回显、行模式等特性。",
+      "Telnet 的所有数据（包括用户名与口令）都以明文传输，极易被窃听与篡改，如今几乎完全被 SSH 取代，仅在老旧设备或内部调试中残留。"
+    ],
+    "callout": {
+      "title": "为什么从 SSH 页拆出",
+      "text": "Telnet 与 SSH 是两代独立协议：Telnet 用 NVT 与选项协商、明文传输、无认证加密；SSH 用二进制包格式、Diffie-Hellman 密钥交换、加密通道与主机认证。除了功能相似（远程登录），报文与安全模型毫无共同之处。"
+    }
+  },
+  "format": {
+    "title": "Telnet 命令与数据",
+    "en": "Telnet NVT & Commands",
+    "intro": [
+      "Telnet 在同一条 TCP 连接上区分数据字节与命令字节，命令以 IAC（0xFF）开头。"
+    ],
+    "diagramTitle": "TELNET · IAC(0xFF) + COMMAND (DO / WILL / SB …) + OPTION",
+    "diagramSub": "转义符 · 命令 · 选项 · 数据",
+    "maxBits": 24,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "IAC"
+      },
+      {
+        "color": "#25808e",
+        "label": "命令"
+      },
+      {
+        "color": "#74569c",
+        "label": "选项"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "子协商"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "iac",
+          "name": "IAC",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "opt",
+          "name": "Option",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data Bytes",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "sb",
+          "name": "SB 子协商",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "iac",
+      "name": "IAC",
+      "zh": "转义符",
+      "bits": "8 bit",
+      "group": "命令",
+      "color": "#1f639e",
+      "desc": "Interpret As Command，字节 0xFF；其后一字节被解释为命令而非数据。",
+      "points": [
+        "0xFF",
+        "命令前缀"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "8 bit",
+      "group": "命令",
+      "color": "#25808e",
+      "desc": "协商或控制命令：DO/DONT 请求对方开启/关闭选项，WILL/WONT 宣告自己，SB 开始子协商。",
+      "points": [
+        "DO / WILL / SB",
+        "选项协商"
+      ]
+    },
+    {
+      "key": "opt",
+      "name": "Option",
+      "zh": "选项",
+      "bits": "8 bit",
+      "group": "命令",
+      "color": "#74569c",
+      "desc": "被协商的选项编号，如 1 回显、3 抑制继续、24 终端类型、31 窗口大小。",
+      "points": [
+        "1 / 3 / 24",
+        "选项编号"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data Bytes",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "普通数据字节；值为 0xFF 时须写成连续两个 0xFF 以转义。",
+      "points": [
+        "ASCII 文本",
+        "用户数据"
+      ]
+    },
+    {
+      "key": "sb",
+      "name": "SB 子协商",
+      "zh": "子协商",
+      "bits": "变长",
+      "group": "扩展",
+      "color": "#2f7d5b",
+      "desc": "IAC SB ... IAC SE 包裹的子协商，用来传递终端类型、窗口尺寸等复杂参数。",
+      "points": [
+        "终端类型等",
+        "扩展参数"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "nvt",
+      "num": "03",
+      "title": "网络虚拟终端 NVT",
+      "en": "Network Virtual Terminal",
+      "intro": [
+        "NVT 定义统一的字符表示，屏蔽不同终端的差异。"
+      ],
+      "table": {
+        "head": [
+          "方面",
+          "约定",
+          "说明"
+        ],
+        "rows": [
+          [
+            "字符",
+            "7 位 ASCII",
+            "数据以 NVT ASCII 传输"
+          ],
+          [
+            "行结束",
+            "CR LF",
+            "回车换行表示换行"
+          ],
+          [
+            "键盘",
+            "NVT 键盘",
+            "映射到远端可识别输入"
+          ],
+          [
+            "显示",
+            "NVT 打印机",
+            "远端输出映射回本地显示"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "neg",
+      "num": "04",
+      "title": "选项协商",
+      "en": "Option Negotiation",
+      "intro": [
+        "双方通过四组命令对称地协商连接特性。"
+      ],
+      "table": {
+        "head": [
+          "命令",
+          "含义",
+          "方向"
+        ],
+        "rows": [
+          [
+            "WILL",
+            "我愿意启用选项",
+            "主动宣告"
+          ],
+          [
+            "WONT",
+            "我不启用选项",
+            "主动拒绝"
+          ],
+          [
+            "DO",
+            "请你启用选项",
+            "请求对端"
+          ],
+          [
+            "DONT",
+            "请你不要启用",
+            "请求对端"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "num": "05",
+      "title": "安全问题",
+      "en": "Security",
+      "intro": [
+        "Telnet 在设计时没有考虑网络安全。"
+      ],
+      "callout": {
+        "title": "为什么被 SSH 淘汰",
+        "text": "Telnet 明文传输所有数据（包括登录口令），且不验证对端身份，容易被嗅探与中间人攻击。SSH 提供加密、主机认证与强用户认证，成为远程登录的安全替代，Telnet 现已仅用于受信任网络或遗留设备。"
+      }
+    },
+    {
+      "id": "legacy",
+      "num": "06",
+      "title": "遗留用途",
+      "en": "Legacy Uses",
+      "intro": [
+        "Telnet 仍在少数场景作为简易 Connectivity 测试工具。"
+      ],
+      "table": {
+        "head": [
+          "场景",
+          "用途",
+          "替代"
+        ],
+        "rows": [
+          [
+            "端口连通性",
+            "telnet host port 测试 TCP 是否可达",
+            "nc / curl"
+          ],
+          [
+            "老旧设备",
+            "交换机/路由器旧固件",
+            "SSH（若支持）"
+          ],
+          [
+            "专线调试",
+            "简单文本交互",
+            "SSH"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "SSH",
+      "label": "SSH · 安全替代",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 传输协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "TN3270",
+      "label": "TN3270 · 终端仿真家族",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 对照传输",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 854 · RFC 855 · RFC 1143"
+}

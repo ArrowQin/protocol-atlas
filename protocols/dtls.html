@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DTLS · 数据报传输层安全 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / LAYER 6 / DTLS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Datagram Transport Layer Security · RFC 6347</div>
+      <h1>DTLS <span>数据报传输层安全</span></h1>
+      <p class="hero-tagline">为 UDP 量身打造的安全协议，在不可靠的数据报链路上提供与 TLS 相当的机密性与完整性。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 6347 (1.2) / RFC 9147 (1.3)</dd></div><div class="fact-row"><dt>传输层</dt><dd>UDP</dd></div><div class="fact-row"><dt>对应协议</dt><dd>TLS</dd></div><div class="fact-row"><dt>典型应用</dt><dd>CoAP / WebRTC / VPN</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DTLS 是 TLS 在数据报环境下的对应版本。TLS 依赖 TCP 的可靠、有序交付，UDP 却会丢包与乱序，因此 DTLS 在记录层加入显式的 epoch 与序列号，在握手层加入超时重传、分片重组与无状态 Cookie，以适应不可靠链路。</p><p>DTLS 与同版本 TLS 提供同等的安全强度：握手协商密钥、证书认证、记录加密与消息认证。它广泛用于 IoT（CoAP over UDP）、实时通信（WebRTC 的 SRTP 密钥协商）以及 OpenVPN 等 VPN 的数据通道。</p></div><div class="callout"><b>为什么从 TLS 页拆出：</b>虽然 DTLS 复用 TLS 的握手消息与密码套件，但它的记录头多了 epoch 与 48 位序列号，握手有独立的重传与 Cookie 机制，且直接跑在 UDP 上。这些差异是协议行为层面的，不能仅当作 TLS 的一个别名。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DTLS 记录头</h2><span class="section-en">DTLS Record Header</span></div>
+    <div class="prose"><p>与 TLS 记录头相比，DTLS 在版本与长度之间插入了 epoch 与序列号，用于抗重放与乱序重组。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DTLS RECORD · TYPE / VERSION / EPOCH / SEQ / LENGTH</div>
+          <div class="diagram-sub">内容类型 · 版本 · 纪元 · 序列号 · 长度</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="ctype" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Content Type">Content Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Version">Version</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="epoch" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="Epoch">Epoch</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="seq" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Sequence">Sequence</span><span class="fbits" title="48 bit">48 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="fragment" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Fragment">Fragment</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>内容类型</span><span style="--c:#25808e"><i></i>版本</span><span style="--c:#74569c"><i></i>纪元</span><span style="--c:#a57322"><i></i>序列号</span><span style="--c:#2f7d5b"><i></i>长度</span><span style="--c:#8396a9"><i></i>密文</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "ctype",
+      "name": "Content Type",
+      "zh": "内容类型",
+      "bits": "8 bit",
+      "group": "记录头",
+      "color": "#1f639e",
+      "desc": "记录承载的类型：20 ChangeCipherSpec、21 Alert、22 Handshake、23 Application Data。",
+      "points": [
+        "20–23",
+        "记录类型"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "Version",
+      "zh": "版本",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#25808e",
+      "desc": "协议版本，DTLS 1.2 记录层为 0xFEFT (254,253)，握手体中携带真实版本。",
+      "points": [
+        "0xFEFT",
+        "记录版本"
+      ]
+    },
+    {
+      "key": "epoch",
+      "name": "Epoch",
+      "zh": "纪元",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#74569c",
+      "desc": "每完成一次密钥变更递增，与序列号共同构成记录序号，区分不同密码上下文。",
+      "points": [
+        "密钥代数",
+        "抗重放"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "48 bit",
+      "group": "记录头",
+      "color": "#a57322",
+      "desc": "记录序号，配合 epoch 检测重放并排序乱序到达的记录；TLS 中该序号是隐式的，DTLS 必须显式携带。",
+      "points": [
+        "48 bit",
+        "乱序重组"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "记录头",
+      "color": "#2f7d5b",
+      "desc": "Fragment 的字节长度。",
+      "points": [
+        "字节数",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "fragment",
+      "name": "Fragment",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "加密后的握手消息或应用数据；握手消息可跨多个记录分片传输。",
+      "points": [
+        "密文 / 握手",
+        "可分片"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="diff">
+      <div class="section-head"><span class="section-num">03</span><h2>DTLS 与 TLS 的关键差异</h2><span class="section-en">DTLS vs TLS</span></div><div class="prose"><p>为了在 UDP 上工作，DTLS 对 TLS 做了几处针对数据报的调整。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>TLS (TCP)</th><th>DTLS (UDP)</th></tr></thead><tbody><tr><td>记录序号</td><td>隐式维护</td><td>显式携带 epoch + 序列号</td></tr><tr><td>丢包处理</td><td>TCP 重传</td><td>握手定时器 + 重传</td></tr><tr><td>乱序</td><td>TCP 保证有序</td><td>序列号重组 + 抗重放窗口</td></tr><tr><td>握手消息</td><td>可很长</td><td>分片 + 重组</td></tr><tr><td>防放大攻击</td><td>不需要</td><td>HelloVerifyRequest Cookie</td></tr></tbody></table></section>
+  <section class="section" id="cookie">
+      <div class="section-head"><span class="section-num">04</span><h2>无状态 Cookie 防放大</h2><span class="section-en">Stateless Cookie</span></div><div class="prose"><p>UDP 无连接，攻击者可伪造源地址发起握手，把响应放大到无辜主机。</p></div><div class="callout"><b>HelloVerifyRequest 的作用：</b>服务器收到 ClientHello 后不立即分配状态，而是回一个带 Cookie 的 HelloVerifyRequest。客户端必须带着这个 Cookie 再次请求，服务器才继续握手。只有能收到响应的真实源地址才能通过，从而阻断地址伪造的放大攻击。</div><table class="addr-table"><thead><tr><th>步骤</th><th>消息</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td>ClientHello（无 Cookie）</td><td>客户端发起</td></tr><tr><td>2</td><td>HelloVerifyRequest + Cookie</td><td>服务器不建状态</td></tr><tr><td>3</td><td>ClientHello（带 Cookie）</td><td>证明源地址可达</td></tr><tr><td>4</td><td>ServerHello …</td><td>进入正常握手</td></tr></tbody></table></section>
+  <section class="section" id="retransmit">
+      <div class="section-head"><span class="section-num">05</span><h2>丢包重传与抗重放</h2><span class="section-en">Retransmission &amp; Anti-replay</span></div><div class="prose"><p>DTLS 用定时器与滑动窗口弥补 UDP 的不可靠。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>做法</th></tr></thead><tbody><tr><td>握手重传</td><td>每个 flight 启动定时器，超时重发整组消息</td></tr><tr><td>序号递增</td><td>重传消息使用新序列号，避免被当成重复</td></tr><tr><td>抗重放窗口</td><td>接收端维护滑动窗口，丢弃旧/重复记录</td></tr><tr><td>分片重组</td><td>按 message_seq + fragment 偏移拼接</td></tr></tbody></table></section>
+  <section class="section" id="apps">
+      <div class="section-head"><span class="section-num">06</span><h2>典型应用</h2><span class="section-en">Use Cases</span></div><div class="prose"><p>DTLS 在需要加密但又依赖 UDP 的场景中不可替代。</p></div><table class="addr-table"><thead><tr><th>场景</th><th>用法</th></tr></thead><tbody><tr><td>CoAP</td><td>IoT 受限设备的 REST 协议，加密即 DTLS</td></tr><tr><td>WebRTC</td><td>为 SRTP 媒体流协商密钥（DTLS-SRTP）</td></tr><tr><td>OpenVPN</td><td>UDP 模式下的数据通道加密</td></tr><tr><td>QUIC 之前</td><td>部分实时协议用 DTLS 保护数据报</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=TLS"><span class="rdot"></span>TLS · TCP 上的对应版本</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=CoAP"><span class="rdot"></span>CoAP · IoT 应用</a><a class="rel-chip" style="--c:#a57322" href="../#p=SRTP"><span class="rdot"></span>SRTP · 媒体加密</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 6347 (DTLS 1.2) · RFC 9147 (DTLS 1.3)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

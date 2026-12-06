@@ -1,0 +1,372 @@
+{
+  "file": "lora.html",
+  "abbr": "LoRa",
+  "titleCn": "远距离调制",
+  "eyebrow": "LoRa · Chirp Spread Spectrum PHY",
+  "crumb": "IoT / LAYER 1 / LoRa",
+  "tagline": "Semtech 的扩频调制物理层，用啁啾扩频在低功耗下实现数公里的远距离通信。",
+  "facts": [
+    [
+      "协议族",
+      "IoT · 低功耗广域网"
+    ],
+    [
+      "OSI 层次",
+      "第 1 层"
+    ],
+    [
+      "技术",
+      "CSS 啁啾扩频"
+    ],
+    [
+      "频段",
+      "Sub-GHz ISM"
+    ],
+    [
+      "特点",
+      "远距离 / 低功耗"
+    ],
+    [
+      "上层",
+      "LoRaWAN"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "LoRa（Long Range）是 Semtech 公司提出的物理层调制技术，采用 CSS（Chirp Spread Spectrum，啁啾扩频）：用频率随时间线性变化的信号承载信息，即使信号低于噪声底也能被解扩恢复，从而获得很远的通信距离与强抗干扰能力。",
+      "它的关键参数是扩频因子 SF（7–12）、带宽 BW 与编码率 CR：SF 越大传播越远但速率越低。LoRa 只定义物理层，上层通常由 LoRaWAN 提供 MAC、组网与安全管理。"
+    ],
+    "callout": {
+      "title": "为什么从 LoRaWAN 页拆出",
+      "text": "LoRa 是物理层的调制技术（CSS 啁啾扩频、SF/BW/CR 参数），LoRaWAN 是跑在其上的 MAC 层网络协议（帧格式、Class A/B/C、入网与安全）。一层是无线波形、一层是网络协议，属于不同层次的两套规范。"
+    }
+  },
+  "format": {
+    "title": "LoRa 物理层帧结构",
+    "en": "LoRa PHY Frame",
+    "intro": [
+      "LoRa 数据包由前导码、同步字、物理头、载荷与校验组成，全部经啁啾扩频调制。"
+    ],
+    "diagramTitle": "LORA PACKET · PREAMBLE / SYNCWORD / PHDR / PHDR-CRC / PAYLOAD / PAYLOAD-CRC",
+    "diagramSub": "前导码 · 同步字 · 物理头 · 载荷 · 校验",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "前导码"
+      },
+      {
+        "color": "#25808e",
+        "label": "同步字"
+      },
+      {
+        "color": "#74569c",
+        "label": "物理头"
+      },
+      {
+        "color": "#a57322",
+        "label": "头校验"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "载荷"
+      },
+      {
+        "color": "#8396a9",
+        "label": "载荷校验"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "preamble",
+          "name": "Preamble",
+          "bits": "变长",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "sync",
+          "name": "Sync Word",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "phdr",
+          "name": "PHDR",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "phdrcrc",
+          "name": "PHDR-CRC",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "payload",
+          "name": "Payload",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "crc",
+          "name": "Payload CRC",
+          "bits": "16 bit",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "同步",
+      "color": "#1f639e",
+      "desc": "一串上行啁啾，用于接收机定时与频率同步，长度可配置。",
+      "points": [
+        "N 个符号",
+        "收发同步"
+      ]
+    },
+    {
+      "key": "sync",
+      "name": "Sync Word",
+      "zh": "同步字",
+      "bits": "8 bit",
+      "group": "同步",
+      "color": "#25808e",
+      "desc": "固定同步字（公开网络 0x34、私有网络 0x12），标识 LoRa 并区分网络。",
+      "points": [
+        "0x34 / 0x12",
+        "网络标识"
+      ]
+    },
+    {
+      "key": "phdr",
+      "name": "PHDR",
+      "zh": "物理头",
+      "bits": "8 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "携带载荷长度、编码率与是否启用 CRC 等信息。",
+      "points": [
+        "长度/编码率",
+        "参数描述"
+      ]
+    },
+    {
+      "key": "phdrcrc",
+      "name": "PHDR-CRC",
+      "zh": "头校验",
+      "bits": "8 bit",
+      "group": "校验",
+      "color": "#a57322",
+      "desc": "对物理头的 CRC，防止头部参数被误解导致后续解析失败。",
+      "points": [
+        "CRC",
+        "头部校验"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "载荷",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#2f7d5b",
+      "desc": "实际数据，通常是 LoRaWAN 帧；长度由 SF 与地区法规限定。",
+      "points": [
+        "LoRaWAN 帧",
+        "上层数据"
+      ]
+    },
+    {
+      "key": "crc",
+      "name": "Payload CRC",
+      "zh": "载荷校验",
+      "bits": "16 bit",
+      "group": "校验",
+      "color": "#8396a9",
+      "desc": "可选的对载荷的 16 位 CRC，由物理头中的标志位决定是否启用。",
+      "points": [
+        "16 bit CRC",
+        "数据校验"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "css",
+      "num": "03",
+      "title": "啁啾扩频原理",
+      "en": "Chirp Spread Spectrum",
+      "intro": [
+        "CSS 用线性扫频信号承载符号，抗干扰且能远距离传输。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "说明",
+          "影响"
+        ],
+        "rows": [
+          [
+            "Chirp",
+            "频率随时间线性变化的信号",
+            "扩频基础"
+          ],
+          [
+            "SF 扩频因子",
+            "每符号的啁啾数（7–12）",
+            "越大越远越慢"
+          ],
+          [
+            "BW 带宽",
+            "信号占用频宽",
+            "影响速率与灵敏度"
+          ],
+          [
+            "CR 编码率",
+            "前向纠错冗余",
+            "越大越可靠越慢"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "params",
+      "num": "04",
+      "title": "参数与速率权衡",
+      "en": "Spreading Factors",
+      "intro": [
+        "SF 决定速率与距离的权衡。"
+      ],
+      "table": {
+        "head": [
+          "SF",
+          "速率（约, BW125）",
+          "特点"
+        ],
+        "rows": [
+          [
+            "SF7",
+            "~5.5 kbps",
+            "最快、距离最近"
+          ],
+          [
+            "SF9",
+            "~1.0 kbps",
+            "均衡"
+          ],
+          [
+            "SF12",
+            "~0.3 kbps",
+            "最慢、距离最远"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "05",
+      "title": "在 LPWAN 中的位置",
+      "en": "In LPWAN",
+      "intro": [
+        "LoRa 只做物理层，网络功能交给 LoRaWAN。"
+      ],
+      "stack": [
+        {
+          "label": "应用",
+          "names": "传感器 / 行业应用"
+        },
+        {
+          "label": "MAC",
+          "names": "LoRaWAN · 帧与组网",
+          "focus": false
+        },
+        {
+          "label": "PHY",
+          "names": "LoRa · CSS 调制（本页）",
+          "focus": true
+        },
+        {
+          "label": "射频",
+          "names": "Sub-GHz ISM 频段"
+        },
+        {
+          "label": "天线",
+          "names": "868 / 915 MHz"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与其他 LPWAN 技术",
+      "en": "vs Other LPWAN",
+      "intro": [
+        "LoRa 与 NB-IoT、Sigfox 是并行的低功耗广域方案。"
+      ],
+      "table": {
+        "head": [
+          "技术",
+          "频段",
+          "特点"
+        ],
+        "rows": [
+          [
+            "LoRa",
+            "非授权 Sub-GHz",
+            "自建网络、灵活部署"
+          ],
+          [
+            "NB-IoT",
+            "授权蜂窝频段",
+            "运营商网络、QoS 保障"
+          ],
+          [
+            "Sigfox",
+            "非授权 Sub-GHz",
+            "超窄带、极低功耗"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "LoRaWAN",
+      "label": "LoRaWAN · 上层 MAC 协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "6LoWPAN",
+      "label": "6LoWPAN · 另一种低功耗适配",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 上层传输",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "Wi-Fi",
+      "label": "Wi-Fi · 另一种无线技术",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "Semtech LoRa PHY Spec · SX1276 Datasheet"
+}

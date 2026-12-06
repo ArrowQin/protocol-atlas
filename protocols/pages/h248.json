@@ -1,0 +1,326 @@
+{
+  "file": "h248.html",
+  "abbr": "H.248",
+  "titleCn": "Megaco 媒体网关控制",
+  "eyebrow": "Megaco / H.248 · RFC 3525 · ITU-T H.248",
+  "crumb": "VOIP / LAYER 7 / H.248",
+  "tagline": "MGCP 的后继，用上下文与终止点模型统一描述媒体网关连接，支持文本与二进制两种编码。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 网关控制"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "RFC 3525 / ITU-T H.248"
+    ],
+    [
+      "传输",
+      "UDP / TCP（3525 等）"
+    ],
+    [
+      "编码",
+      "文本 / ASN.1 BER"
+    ],
+    [
+      "模型",
+      "Context + Termination"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "H.248（又称 Megaco）是 IETF 与 ITU-T 联合制定的媒体网关控制协议，用于媒体网关控制器（MGC）控制媒体网关（MG）。它是 MGCP 的演进，抽象更通用、能力更完整。",
+      "核心模型是“上下文（Context）”与“终止点（Termination）”：终止点是媒体流的源或宿（如一个时隙或一个 RTP 流），上下文是一组终止点的关联关系。通过对终止点执行 Add / Subtract / Modify 等命令，控制器精确操控媒体连接。"
+    ],
+    "callout": {
+      "title": "为什么从 SIP 页拆出",
+      "text": "H.248 是 MGC 与 MG 之间的网关控制协议，用事务—上下文—命令的层次结构与专有编码；SIP 是端到端用户信令。二者角色、报文结构与交互模型都不同，仅同属 VoIP 领域。"
+    }
+  },
+  "format": {
+    "title": "H.248 事务与命令",
+    "en": "H.248 Transaction",
+    "intro": [
+      "一个事务包含事务 ID 与若干动作（Action），每个动作针对一个上下文执行命令。"
+    ],
+    "diagramTitle": "H.248 TRANSACTION · TXID / CONTEXT / COMMAND / TERMINATION",
+    "diagramSub": "事务号 · 上下文 · 命令 · 终止点",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "事务"
+      },
+      {
+        "color": "#25808e",
+        "label": "上下文"
+      },
+      {
+        "color": "#74569c",
+        "label": "命令"
+      },
+      {
+        "color": "#a57322",
+        "label": "终止点"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "描述符"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "txid",
+          "name": "Transaction ID",
+          "bits": "整数",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "ctxid",
+          "name": "Context ID",
+          "bits": "整数",
+          "span": 10,
+          "color": "#25808e"
+        },
+        {
+          "key": "cmd",
+          "name": "Command",
+          "bits": "枚举",
+          "span": 12,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "termid",
+          "name": "Termination ID",
+          "bits": "标识",
+          "span": 12,
+          "color": "#a57322"
+        },
+        {
+          "key": "desc",
+          "name": "Descriptors",
+          "bits": "ASN.1/文本",
+          "span": 20,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "txid",
+      "name": "Transaction ID",
+      "zh": "事务标识",
+      "bits": "整数",
+      "group": "事务",
+      "color": "#1f639e",
+      "desc": "事务 ID，命令与应答配对；事务可包含多个 Action，一次下发多个上下文的操作。",
+      "points": [
+        "整数",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "ctxid",
+      "name": "Context ID",
+      "zh": "上下文标识",
+      "bits": "整数",
+      "group": "动作",
+      "color": "#25808e",
+      "desc": "上下文 ID，标识一组被关联的终止点；特殊值 ALL / CHOOSE 用于批量操作。",
+      "points": [
+        "整数 / ALL",
+        "媒体关联组"
+      ]
+    },
+    {
+      "key": "cmd",
+      "name": "Command",
+      "zh": "命令",
+      "bits": "枚举",
+      "group": "动作",
+      "color": "#74569c",
+      "desc": "命令类型：Add 加入终止点、Subtract 移除、Modify 修改、Move 移动、AuditValue 查询值、AuditCapabilities 查询能力、Notify 通知。",
+      "points": [
+        "Add / Subtract / Modify",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "termid",
+      "name": "Termination ID",
+      "zh": "终止点标识",
+      "bits": "标识",
+      "group": "动作",
+      "color": "#a57322",
+      "desc": "终止点 ID，标识媒体流的源或宿，如物理时隙或 RTP 流。",
+      "points": [
+        "终止点 ID",
+        "媒体端点"
+      ]
+    },
+    {
+      "key": "desc",
+      "name": "Descriptors",
+      "zh": "描述符",
+      "bits": "ASN.1/文本",
+      "group": "动作",
+      "color": "#2f7d5b",
+      "desc": "描述符携带命令的细节参数，如 Media（媒体）、Modem、Events、Signals、DigitMap 等。",
+      "points": [
+        "Media / Events / Signals",
+        "参数集合"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "上下文与终止点",
+      "en": "Context & Termination",
+      "intro": [
+        "H.248 用两个核心抽象统一描述媒体连接。"
+      ],
+      "table": {
+        "head": [
+          "概念",
+          "含义",
+          "示例"
+        ],
+        "rows": [
+          [
+            "Termination",
+            "媒体流的源或宿",
+            "一个 RTP 流 / 一个 PSTN 时隙"
+          ],
+          [
+            "Context",
+            "终止点之间的关联",
+            "一次通话把两个终止点放入同一上下文"
+          ],
+          [
+            "Null Context",
+            "未关联的终止点",
+            "等待加入连接的空闲端点"
+          ],
+          [
+            "Descriptor",
+            "命令的详细参数",
+            "Media 描述编解码与地址"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cmd",
+      "num": "04",
+      "title": "命令集",
+      "en": "Commands",
+      "intro": [
+        "控制器用一组命令操纵上下文内的终止点。"
+      ],
+      "table": {
+        "head": [
+          "命令",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Add",
+            "向上下文加入终止点"
+          ],
+          [
+            "Subtract",
+            "从上下文移除终止点"
+          ],
+          [
+            "Modify",
+            "修改终止点属性/事件"
+          ],
+          [
+            "Move",
+            "把终止点移到另一上下文"
+          ],
+          [
+            "Notify",
+            "网关上报事件"
+          ],
+          [
+            "AuditValue / AuditCapabilities",
+            "查询当前值 / 能力"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "encap",
+      "num": "05",
+      "title": "两种编码",
+      "en": "Encodings",
+      "intro": [
+        "H.248 同时定义文本与二进制编码，适应不同实现。"
+      ],
+      "callout": {
+        "title": "文本还是二进制",
+        "text": "文本编码（文本形式的命令与描述符）可读、易调试，适合控制面路径带宽充足的设备间通信；ASN.1 BER 二进制编码紧凑，适合资源受限或大批量网关场景。两者语义等价。"
+      },
+      "table": {
+        "head": [
+          "编码",
+          "特点",
+          "适用"
+        ],
+        "rows": [
+          [
+            "文本",
+            "可读、易调试",
+            "开发调试、带宽充足"
+          ],
+          [
+            "ASN.1 BER",
+            "紧凑、解析快",
+            "大规模部署、受限设备"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "MGCP",
+      "label": "MGCP · 前身协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 另一套 VoIP 体系",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "SIP",
+      "label": "SIP · 用户信令",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "SDP",
+      "label": "SDP · 媒体描述",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3525 · ITU-T H.248.1"
+}

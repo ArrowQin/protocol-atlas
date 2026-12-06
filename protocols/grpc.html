@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gRPC · 高性能 RPC 框架 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / gRPC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">gRPC · HTTP/2 + Protocol Buffers</div>
+      <h1>gRPC <span>高性能 RPC 框架</span></h1>
+      <p class="hero-tagline">基于 HTTP/2 与 Protocol Buffers 的高性能远程过程调用框架，广泛用于云原生服务间通信。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · RPC</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>传输</dt><dd>HTTP/2</dd></div><div class="fact-row"><dt>序列化</dt><dd>Protocol Buffers</dd></div><div class="fact-row"><dt>默认端口</dt><dd>TLS 443 / 明文 50051</dd></div><div class="fact-row"><dt>标准</dt><dd>gRPC / CNCF</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>gRPC 是一个语言无关的高性能 RPC 框架：服务接口与消息结构用 Protocol Buffers（protobuf）定义，调用被编码为 HTTP/2 上的二进制消息。它天然支持双向流、流控与多路复用，比基于文本的 REST/JSON 更高效。</p><p>一次 gRPC 调用把 protobuf 消息封装成 length-prefixed 消息帧（5 字节头 + 载荷），再作为 HTTP/2 的 DATA 帧传输。元数据放在 HTTP/2 头部，状态码通过 trailer 返回，因此客户端能拿到细粒度的调用结果与流状态。</p></div><div class="callout"><b>为什么从 HTTP 页拆出：</b>HTTP/2 与 HTTP/3 已按各自的分帧格式拆出独立页；gRPC 在其之上定义了自己的 message framing、protobuf 序列化、四种调用模式与状态语义，属于独立的应用层 RPC 协议。若把 gRPC 留在 HTTP 页，就与已拆的 HTTP/2、WebSocket 处理不一致。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>gRPC 消息帧</h2><span class="section-en">gRPC Message Frame</span></div>
+    <div class="prose"><p>gRPC 在 HTTP/2 DATA 帧里传输 length-prefixed 消息：1 字节压缩标志 + 4 字节长度 + protobuf 载荷。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">GRPC MESSAGE · COMPRESSED-FLAG + MESSAGE-LENGTH + PROTOBUF PAYLOAD</div>
+          <div class="diagram-sub">压缩标志 · 消息长度 · 序列化载荷</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(64,1fr)"><div class="bit" data-field="compressed" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Compressed">Compr</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:24;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="32 bit">32 bit</span></div><div class="bit" data-field="message" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Message (protobuf)">Message (protobuf)</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="headers" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="HTTP/2 HEADERS">HTTP/2 HEADERS</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="trailer" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="grpc-status Trailer">grpc-status Trailer</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>压缩标志</span><span style="--c:#25808e"><i></i>长度</span><span style="--c:#74569c"><i></i>载荷</span><span style="--c:#a57322"><i></i>HTTP/2</span><span style="--c:#2f7d5b"><i></i>元数据</span><span style="--c:#8396a9"><i></i>状态</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "compressed",
+      "name": "Compressed",
+      "zh": "压缩标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "1 字节标志，0 表示未压缩，1 表示载荷用 header 中声明的压缩算法压缩。",
+      "points": [
+        "0 / 1",
+        "是否压缩"
+      ]
+    },
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "消息长度",
+      "bits": "32 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "4 字节大端无符号整数，表示随后 protobuf 消息体的字节数。",
+      "points": [
+        "大端 32 bit",
+        "载荷长度"
+      ]
+    },
+    {
+      "key": "message",
+      "name": "Message",
+      "zh": "消息体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "由 protobuf 序列化的请求或响应消息，字段按 .proto 定义的 tag 编码。",
+      "points": [
+        "protobuf",
+        "序列化数据"
+      ]
+    },
+    {
+      "key": "headers",
+      "name": "HTTP/2 HEADERS",
+      "zh": "头部",
+      "bits": "变长",
+      "group": "传输",
+      "color": "#a57322",
+      "desc": "携带 content-type、grpc-encoding、grpc-timeout 等元数据，作为 HTTP/2 头部传输。",
+      "points": [
+        "元数据",
+        "调用上下文"
+      ]
+    },
+    {
+      "key": "trailer",
+      "name": "grpc-status",
+      "zh": "状态尾",
+      "bits": "变长",
+      "group": "传输",
+      "color": "#2f7d5b",
+      "desc": "调用状态放在 HTTP/2 trailer 中，grpc-status 为 0 表示成功，其余为错误码。",
+      "points": [
+        "0 = OK",
+        "调用结果"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="modes">
+      <div class="section-head"><span class="section-num">03</span><h2>四种调用模式</h2><span class="section-en">RPC Patterns</span></div><div class="prose"><p>gRPC 借助 HTTP/2 的流能力支持一元与流式调用。</p></div><table class="addr-table"><thead><tr><th>模式</th><th>客户端</th><th>服务端</th><th>典型用途</th></tr></thead><tbody><tr><td>一元 RPC</td><td>单条</td><td>单条</td><td>普通请求响应</td></tr><tr><td>服务端流</td><td>单条</td><td>多条</td><td>下载、订阅推送</td></tr><tr><td>客户端流</td><td>多条</td><td>单条</td><td>上传、批量提交</td></tr><tr><td>双向流</td><td>多条</td><td>多条</td><td>实时对话、游戏</td></tr></tbody></table></section>
+  <section class="section" id="proto">
+      <div class="section-head"><span class="section-num">04</span><h2>Protocol Buffers 定义</h2><span class="section-en">Protobuf IDL</span></div><div class="prose"><p>接口与消息在 .proto 文件中定义，再由代码生成器生成各语言实现。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">契约</span><span class="snames">.proto service / message 定义</span></div><div class="stack-layer"><span class="slabel">生成</span><span class="snames">protoc 生成客户端/服务端桩代码</span></div><div class="stack-layer"><span class="slabel">编码</span><span class="snames">protobuf 二进制序列化</span></div><div class="stack-layer"><span class="slabel">承载</span><span class="snames">HTTP/2 DATA 帧</span></div><div class="stack-layer"><span class="slabel">安全</span><span class="snames">TLS 加密通道</span></div></div></section>
+  <section class="section" id="status">
+      <div class="section-head"><span class="section-num">05</span><h2>状态码与错误</h2><span class="section-en">Status Codes</span></div><div class="prose"><p>gRPC 用一套统一状态码表达调用结果，放在 trailer 中。</p></div><table class="addr-table"><thead><tr><th>状态</th><th>值</th><th>含义</th></tr></thead><tbody><tr><td>OK</td><td>0</td><td>调用成功</td></tr><tr><td>INVALID_ARGUMENT</td><td>3</td><td>参数错误</td></tr><tr><td>NOT_FOUND</td><td>5</td><td>资源不存在</td></tr><tr><td>UNAVAILABLE</td><td>14</td><td>服务暂时不可用</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">06</span><h2>与 REST 的对比</h2><span class="section-en">vs REST</span></div><div class="prose"><p>gRPC 与 REST 是两种主流的服务间通信风格。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>gRPC</th><th>REST/JSON</th></tr></thead><tbody><tr><td>传输</td><td>HTTP/2 强制</td><td>HTTP/1.1 或 HTTP/2</td></tr><tr><td>序列化</td><td>protobuf 二进制</td><td>JSON 文本</td></tr><tr><td>契约</td><td>.proto 强类型</td><td>OpenAPI 可选</td></tr><tr><td>流式</td><td>原生双向流</td><td>需 SSE/WebSocket</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=HTTP%2F2"><span class="rdot"></span>HTTP/2 · 底层传输</a><a class="rel-chip" style="--c:#25808e" href="../#p=JSON"><span class="rdot"></span>JSON · REST 常用格式</a><a class="rel-chip" style="--c:#74569c" href="../#p=GraphQL"><span class="rdot"></span>GraphQL · 另一种 API 风格</a><a class="rel-chip" style="--c:#a57322" href="../#p=SOAP"><span class="rdot"></span>SOAP · 传统 RPC 风格</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：gRPC Core Spec · RFC 7540 · Protocol Buffers</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

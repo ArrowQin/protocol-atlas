@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundation Fieldbus · 基金会现场总线 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / FIELDBUS FAMILY / FOUNDATION FIELDBUS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">FOUNDATION Fieldbus · IEC 61158</div>
+      <h1>Foundation Fieldbus <span>基金会现场总线</span></h1>
+      <p class="hero-tagline">全数字的过程自动化总线。把控制功能下放到现场设备，不怕控制室"掉线"。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 仪表</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1/2/7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 61158 Type 2</dd></div><div class="fact-row"><dt>速率</dt><dd>H1 31.25 kbps / HSE 100 Mbps</dd></div><div class="fact-row"><dt>特点</dt><dd>功能块分散控制</dd></div><div class="fact-row"><dt>应用</dt><dd>流程工业</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>FOUNDATION Fieldbus（FF）是流程工业的全数字现场总线。它用一根双绞线连接多台智能仪表（变送器、阀门定位器），不仅能传测量值，还能在设备间分散执行控制策略——控制回路可在现场设备内闭环运行，不依赖上位机。</p><p>FF 分两级：H1（31.25 kbps，距离 1900m，可总线供电）连接现场设备；HSE（High Speed Ethernet，100 Mbps）作为骨干网连接控制器与 H1 网段。两者通过网关互联，共享统一的功能块模型。</p></div><div class="callout"><b>功能块让控制下沉：</b>FF 定义标准功能块：AI（模拟输入）、PID（控制算法）、AO（模拟输出）等。把 PID 块放进变送器或阀门定位器，控制回路就能在现场闭环运行——即使与上位机通信中断，控制也不中断。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>FF H1 帧格式</h2><span class="section-en">FOUNDATION Fieldbus H1 Frame</span></div>
+    <div class="prose"><p>FF H1 帧由前导码、帧定界符、目的/源地址、控制、数据（LPDU）与 FCS 组成。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">FF H1 FRAME</div>
+          <div class="diagram-sub">31.25 kbps · IEC 61158 Type 2</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="preamble" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="前导码">前导码</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="delim" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#25808e"><span class="fname" title="定界符">定界符</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="dest" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="目的地址">目的地址</span><span class="fbits" title="1–4 B">1–4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(18,1fr)"><div class="bit" data-field="src" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="源地址">源地址</span><span class="fbits" title="1–4 B">1–4 B</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#a57322"><span class="fname" title="控制">控制</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="lpdu" role="button" tabindex="0" aria-pressed="false" style="--span:9;--c:#2f7d5b"><span class="fname" title="LPDU 数据">LPDU 数据</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(16,1fr)"><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="FCS">FCS</span><span class="fbits" title="2 B">2 B</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>前导同步</span><span style="--c:#25808e"><i></i>帧定界</span><span style="--c:#74569c"><i></i>链路地址</span><span style="--c:#a57322"><i></i>链路控制</span><span style="--c:#2f7d5b"><i></i>链路数据</span><span style="--c:#8396a9"><i></i>帧校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "preamble",
+      "name": "Preamble",
+      "zh": "前导码",
+      "bits": "变长",
+      "group": "链路层",
+      "color": "#1f639e",
+      "desc": "特殊码型用于时钟同步与帧定界，接收方据此锁定比特流。",
+      "points": [
+        "时钟同步",
+        "物理层前导"
+      ]
+    },
+    {
+      "key": "delim",
+      "name": "Delimiter",
+      "zh": "帧定界符",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#25808e",
+      "desc": "标识帧开始，包含特殊编码区别于前导码。",
+      "points": [
+        "帧开始标志",
+        "与前导码区分"
+      ]
+    },
+    {
+      "key": "dest",
+      "name": "Destination",
+      "zh": "目的地址",
+      "bits": "1–4 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "目的站点地址，可是单播、组播或广播。",
+      "points": [
+        "单播/组播/广播",
+        "支持灵活寻址"
+      ]
+    },
+    {
+      "key": "src",
+      "name": "Source",
+      "zh": "源地址",
+      "bits": "1–4 B",
+      "group": "链路层",
+      "color": "#74569c",
+      "desc": "源地址，标识链路上发送该帧的设备节点。每个设备在总线段内必须有唯一的链路地址，接收方据此确认报文来源并决定是否需要应答。",
+      "points": [
+        "标识发送方",
+        "链路层唯一"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "1 B",
+      "group": "链路层",
+      "color": "#a57322",
+      "desc": "链路控制字段，含帧类型（令牌、数据、确认）与服务质量指示。",
+      "points": [
+        "帧类型 + QoS",
+        "令牌传递机制"
+      ]
+    },
+    {
+      "key": "lpdu",
+      "name": "LPDU",
+      "zh": "链路协议数据单元",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "上层报文：包含 FMS（报文规范）与功能块应用数据。",
+      "points": [
+        "FMS + 功能块数据",
+        "承载控制与测量"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "2 B",
+      "group": "链路层",
+      "color": "#8396a9",
+      "desc": "16 位 CRC 校验帧完整性。",
+      "points": [
+        "16 位 CRC",
+        "检测传输错误"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="fb">
+      <div class="section-head"><span class="section-num">03</span><h2>功能块模型</h2><span class="section-en">Function Blocks</span></div><div class="prose"><p>FF 的核心是功能块：AI（模拟输入）采集传感器数据、PID 执行控制算法、AO（模拟输出）驱动执行器。功能块通过"连线"（功能块连接）交换数据，可在不同设备间分布，构成完整的控制策略。</p></div><table class="addr-table"><thead><tr><th>功能块</th><th>作用</th></tr></thead><tbody><tr><td>AI</td><td>模拟输入 · 采集测量值</td></tr><tr><td>PID</td><td>比例积分微分控制</td></tr><tr><td>AO</td><td>模拟输出 · 驱动阀门</td></tr><tr><td>DI/DO</td><td>数字输入/输出</td></tr><tr><td>CALC</td><td>自定义计算</td></tr></tbody></table></section>
+  <section class="section" id="schedule">
+      <div class="section-head"><span class="section-num">04</span><h2>调度与令牌</h2><span class="section-en">Scheduling &amp; Token</span></div><div class="prose"><p>H1 网段用令牌传递+调度通信：链路活动调度器（LAS）按预定义的时间表周期性地"拉"各设备的功能块数据（如每 100ms 采一次 AI），保证控制的确定性。令牌则让设备有机会发送非周期数据（报警、事件）。</p></div><div class="callout"><b>LAS 是网段的大脑：</b>每个 H1 网段有一个链路活动调度器（LAS），负责发布令牌、执行调度表、维护设备列表。冗余 LAS 可在主 LAS 故障时接管，保证网段持续运行。</div></section>
+  <section class="section" id="h1hse">
+      <div class="section-head"><span class="section-num">05</span><h2>H1 与 HSE</h2><span class="section-en">H1 &amp; HSE</span></div><div class="prose"><p>H1 用 31.25 kbps、可总线供电、适合连接现场仪表；HSE 用 100 Mbps 以太网，连接控制器与 H1 网关。两者用相同的用户层协议，功能块可跨网段通信。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>H1</th><th>HSE</th></tr></thead><tbody><tr><td>速率</td><td>31.25 kbps</td><td>100 Mbps</td></tr><tr><td>供电</td><td>可总线供电</td><td>独立供电</td></tr><tr><td>介质</td><td>双绞线</td><td>以太网</td></tr><tr><td>距离</td><td>≤1900 m</td><td>标准以太网</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>FF 是完整协议栈，跨物理层到应用层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · 用户层</span><span class="snames">功能块 · FMS ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L2 · 链路</span><span class="snames">LLC · LAS 调度</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">H1 31.25 kbps · HSE 100M</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PROFIBUS"><span class="rdot"></span>PROFIBUS · 现场总线对照</a><a class="rel-chip" style="--c:#25808e" href="../#p=HART"><span class="rdot"></span>HART · 混合信号总线</a><a class="rel-chip" style="--c:#74569c" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网</a><a class="rel-chip" style="--c:#a57322" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 实时以太网</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：FOUNDATION Fieldbus · IEC 61158-2</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

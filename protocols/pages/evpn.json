@@ -1,0 +1,386 @@
+{
+  "file": "evpn.html",
+  "abbr": "EVPN",
+  "titleCn": "以太网虚拟专用网络",
+  "eyebrow": "Ethernet VPN · RFC 8365",
+  "crumb": "TCP/IP / LAYER 2 / EVPN",
+  "tagline": "用 BGP 作为控制平面分发 MAC/IP 可达性，为二层/三层 VPN 提供可扩展的叠加网络。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · 叠加网络"
+    ],
+    [
+      "OSI 层次",
+      "第 2/3 层"
+    ],
+    [
+      "标准",
+      "RFC 8365"
+    ],
+    [
+      "控制平面",
+      "MP-BGP"
+    ],
+    [
+      "数据平面",
+      "VXLAN / MPLS"
+    ],
+    [
+      "地址族",
+      "EVPN NLRI"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "EVPN 是为数据中心与运营商设计的新一代二层 VPN 方案。它用 MP-BGP 作为控制平面，通过新的 EVPN NLRI（路由类型）在 PE/VTEP 之间分发 MAC 与 IP 可达性，取代传统 VPLS 的数据平面泛洪学习。",
+      "EVPN 定义了多种路由类型：Type 2 发布 MAC/IP 通告，Type 3 用于 Inclusive Multicast Ethernet Tag，Type 5 发布 IP 前缀路由。配合 VXLAN 封装（EVPN-VXLAN），它成为现代数据中心网络虚拟化的主流控制平面。"
+    ],
+    "callout": {
+      "title": "为什么从 VXLAN 页拆出",
+      "text": "VXLAN 只是数据平面的封装格式（UDP 外层头 + VNI）；EVPN 是独立的控制平面协议，定义了 BGP 地址族、NLRI 路由类型与 MAC/IP 学习规则。二者可独立组合（EVPN 也可配 MPLS 数据面），属于不同层面的两套规范。"
+    }
+  },
+  "format": {
+    "title": "EVPN Type 2 路由",
+    "en": "EVPN Route Type 2",
+    "intro": [
+      "EVPN 用多种 BGP NLRI 传递信息，这里以最常用的 MAC/IP Advertisement（Type 2）为例。"
+    ],
+    "diagramTitle": "EVPN TYPE 2 NLRI · RD / ESI / ETH-TAG / MAC-LEN / MAC / IP-LEN / IP / LABEL",
+    "diagramSub": "路由区分符 · ESI · MAC · IP · 标签",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "路由区分符"
+      },
+      {
+        "color": "#25808e",
+        "label": "ESI"
+      },
+      {
+        "color": "#74569c",
+        "label": "以太标签"
+      },
+      {
+        "color": "#a57322",
+        "label": "MAC"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "IP"
+      },
+      {
+        "color": "#8396a9",
+        "label": "标签/路由"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "rd",
+          "name": "Route Distinguisher",
+          "bits": "64 bit",
+          "span": 16,
+          "color": "#1f639e"
+        },
+        {
+          "key": "esi",
+          "name": "ESI",
+          "bits": "10 byte",
+          "span": 16,
+          "color": "#25808e"
+        },
+        {
+          "key": "ethTag",
+          "name": "Ethernet Tag ID",
+          "bits": "24 bit",
+          "span": 8,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "macLen",
+          "name": "MAC Addr Length",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#a57322"
+        },
+        {
+          "key": "mac",
+          "name": "MAC Address",
+          "bits": "48 bit",
+          "span": 16,
+          "color": "#a57322"
+        },
+        {
+          "key": "ip",
+          "name": "IP Address",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "rd",
+      "name": "Route Distinguisher",
+      "zh": "路由区分符",
+      "bits": "64 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "区分不同 VPN 中相同的 MAC/IP，使 BGP 能唯一标识路由。",
+      "points": [
+        "64 bit",
+        "路由隔离"
+      ]
+    },
+    {
+      "key": "esi",
+      "name": "ESI",
+      "zh": "以太段标识",
+      "bits": "10 byte",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "Ethernet Segment Identifier，标识 CE 多归属到一组 PE 的链路聚合段。",
+      "points": [
+        "10 字节",
+        "多归属"
+      ]
+    },
+    {
+      "key": "ethTag",
+      "name": "Ethernet Tag ID",
+      "zh": "以太标签",
+      "bits": "24 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "区分同一 EVPN 实例内的不同广播域（如不同 VLAN）。",
+      "points": [
+        "24 bit",
+        "广播域"
+      ]
+    },
+    {
+      "key": "macLen",
+      "name": "MAC Length",
+      "zh": "MAC 长度",
+      "bits": "8 bit",
+      "group": "地址",
+      "color": "#a57322",
+      "desc": "后续 MAC 地址字段的长度，通常为 48。",
+      "points": [
+        "48",
+        "长度指示"
+      ]
+    },
+    {
+      "key": "mac",
+      "name": "MAC Address",
+      "zh": "MAC 地址",
+      "bits": "48 bit",
+      "group": "地址",
+      "color": "#2f7d5b",
+      "desc": "通告的主机 MAC 地址，用于二层转发与 ARP/ND 抑制。",
+      "points": [
+        "48 bit",
+        "主机 MAC"
+      ]
+    },
+    {
+      "key": "ip",
+      "name": "IP Address",
+      "zh": "IP 地址",
+      "bits": "变长",
+      "group": "地址",
+      "color": "#8396a9",
+      "desc": "可选，关联的主机 IPv4/IPv6 地址，实现 MAC/IP 绑定与三层路由。",
+      "points": [
+        "IPv4/IPv6",
+        "主机 IP"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "routes",
+      "num": "03",
+      "title": "主要路由类型",
+      "en": "Route Types",
+      "intro": [
+        "EVPN NLRI 用不同 type 承载不同控制信息。"
+      ],
+      "table": {
+        "head": [
+          "类型",
+          "名称",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Type 1",
+            "Ethernet Auto-Discovery",
+            "多归属与快速收敛"
+          ],
+          [
+            "Type 2",
+            "MAC/IP Advertisement",
+            "发布主机 MAC/IP"
+          ],
+          [
+            "Type 3",
+            "Inclusive Multicast",
+            "组播/广播隧道建立"
+          ],
+          [
+            "Type 4",
+            "Ethernet Segment",
+            "DF 选举"
+          ],
+          [
+            "Type 5",
+            "IP Prefix",
+            "发布 IP 前缀路由"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "learn",
+      "num": "04",
+      "title": "控制平面学习",
+      "en": "Control-Plane Learning",
+      "intro": [
+        "EVPN 用 BGP 分发可达性，取代数据平面泛洪学习。"
+      ],
+      "stack": [
+        {
+          "label": "CE 接入",
+          "names": "主机上线，VTEP 学习本地 MAC"
+        },
+        {
+          "label": "BGP 通告",
+          "names": "Type 2 路由发布 MAC/IP",
+          "focus": true
+        },
+        {
+          "label": "远端同步",
+          "names": "其他 VTEP 装入转发表"
+        },
+        {
+          "label": "数据转发",
+          "names": "VXLAN 封装单播直达"
+        },
+        {
+          "label": "优化",
+          "names": "ARP/ND 抑制，减少广播"
+        }
+      ]
+    },
+    {
+      "id": "multi",
+      "num": "05",
+      "title": "多归属与冗余",
+      "en": "Multihoming",
+      "intro": [
+        "EVPN 原生支持 CE 双归属与负载分担。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "作用",
+          "收益"
+        ],
+        "rows": [
+          [
+            "ESI",
+            "标识同一以太段",
+            "多 PE 归属同一 CE"
+          ],
+          [
+            "DF 选举",
+            "指定转发者",
+            "避免环路与重复"
+          ],
+          [
+            "Aliasing",
+            "远端负载均衡",
+            "充分利用多链路"
+          ],
+          [
+            "Mass Withdrawal",
+            "快速撤销路由",
+            "加快收敛"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与 VXLAN 的分工",
+      "en": "vs VXLAN",
+      "intro": [
+        "EVPN 与 VXLAN 是控制面与数据面的组合关系。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "EVPN",
+          "VXLAN"
+        ],
+        "rows": [
+          [
+            "层面",
+            "控制平面",
+            "数据平面"
+          ],
+          [
+            "功能",
+            "分发 MAC/IP 可达性",
+            "封装二层帧 over UDP"
+          ],
+          [
+            "协议",
+            "MP-BGP",
+            "UDP 端口 4789"
+          ],
+          [
+            "独立",
+            "可配 MPLS 数据面",
+            "可用组播/静态控制"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "VXLAN",
+      "label": "VXLAN · 常用数据平面",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "BGP",
+      "label": "BGP · 控制平面协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "VLAN",
+      "label": "VLAN · 二层广播域",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "MPLS",
+      "label": "MPLS · 另一种数据平面",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 8365 · RFC 7432 · RFC 7348"
+}

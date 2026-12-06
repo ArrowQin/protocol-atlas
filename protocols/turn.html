@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TURN · 通过中继穿越 NAT — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">WEBRTC / ICE FAMILY / TURN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Traversal Using Relays around NAT · RFC 5766</div>
+      <h1>TURN <span>通过中继穿越 NAT</span></h1>
+      <p class="hero-tagline">打洞失败时的兜底方案。让公网服务器帮忙转发，牺牲效率换连通性。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>WebRTC / ICE</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5766</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP/TCP 3478 (TLS 5349)</dd></div><div class="fact-row"><dt>用途</dt><dd>媒体中继</dd></div><div class="fact-row"><dt>特点</dt><dd>可靠但耗带宽</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>TURN 是 STUN 的扩展：客户端先向 TURN 服务器申请一个中继地址（relayed address），然后把数据发给服务器，由服务器转发给对端。即使双方都在对称型 NAT 后、无法直接打洞，通过中继也能通信。</p><p>TURN 是 ICE 候选中的"最后手段"：ICE 优先尝试主机候选和 srflx 候选（直连，延迟低），都失败才用 relay 候选。代价是所有媒体流量都要经过服务器，占用服务器带宽并增加延迟。</p></div><div class="callout"><b>TURN 是可靠性的保险：</b>统计上约 5–10% 的 P2P 连接无法直接打通（企业防火墙、对称 NAT 等）。TURN 保证这部分场景仍能通信——对 WebRTC 应用来说，它是"一定能连上"的底线保障。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>TURN Allocate 请求格式</h2><span class="section-en">TURN Allocate Request</span></div>
+    <div class="prose"><p>TURN 复用 STUN 报文格式，通过特定方法（Method）区分操作：Allocate、Refresh、Send、Data、CreatePermission、ChannelBind。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TURN MESSAGE (STUN-BASED)</div>
+          <div class="diagram-sub">STUN 方法 0x003 · relay 地址分配</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="类型">类型</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="长度">长度</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="cookie" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Magic Cookie">Magic Cookie</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="tid" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits" title="12 B">12 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="attrs" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#2f7d5b"><span class="fname" title="属性 TLV">属性 TLV</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>方法+类别</span><span style="--c:#25808e"><i></i>长度</span><span style="--c:#74569c"><i></i>魔数</span><span style="--c:#a57322"><i></i>事务 ID</span><span style="--c:#2f7d5b"><i></i>TURN 属性</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "类型",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "STUN 格式的方法字段：0x003=Allocate（分配中继地址）、0x004=Refresh、0x006=Send、0x007=Data、0x008=CreatePermission、0x009=ChannelBind。",
+      "points": [
+        "Allocate 0x003",
+        "复用 STUN 报文头"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "属性长度字段，指示 STUN/TURN 属性部分（不含属性头）的字节数。接收方据此定位下一个属性的起始位置，长度不含 4 字节的属性类型与长度字段。",
+      "points": [
+        "属性总长度",
+        "不含头"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Magic Cookie",
+      "zh": "魔数",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "同 STUN，固定 0x2112A442。",
+      "points": [
+        "固定 0x2112A442",
+        "与 STUN 兼容"
+      ]
+    },
+    {
+      "key": "tid",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "12 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "事务 ID，96 位随机值，用于将请求与响应配对，并防止重放攻击。TURN 沿用了 STUN 头部的事务标识机制，客户端与服务器在事务生命周期内保持一致。",
+      "points": [
+        "请求响应配对",
+        "随机值"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "TURN 特有属性：0x000C XOR-RELAYED-ADDRESS（分配的中继地址）、0x000D CHANNEL-NUMBER、0x0010 LIFETIME、0x0011 BANDWIDTH、0x0012 XOR-PEER-ADDRESS、0x0013 DATA。",
+      "points": [
+        "XOR-RELAYED-ADDRESS 是核心",
+        "中继地址与权限管理"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="allocate">
+      <div class="section-head"><span class="section-num">03</span><h2>分配与授权</h2><span class="section-en">Allocate &amp; Permission</span></div><div class="prose"><p>客户端发 Allocate 请求，服务器验证身份（长期凭证，用 HMAC-SHA1）后分配一个 relay 地址与端口，返回 XOR-RELAYED-ADDRESS。客户端还需 CreatePermission 授权对端地址，才能接收来自该地址的数据。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>报文</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td>Allocate Request</td><td>请求中继地址</td></tr><tr><td>2</td><td>Allocate Response</td><td>返回 relay 地址</td></tr><tr><td>3</td><td>CreatePermission</td><td>授权对端地址</td></tr><tr><td>4</td><td>ChannelBind（可选）</td><td>绑定通道减少开销</td></tr></tbody></table></section>
+  <section class="section" id="transport">
+      <div class="section-head"><span class="section-num">04</span><h2>两种数据通道</h2><span class="section-en">Send/Data vs Channel</span></div><div class="prose"><p>TURN 有两种转发方式：Send/Data 指示用 STUN 报文封装数据（每包带 20+ 字节头，开销大）；ChannelBind 把对端地址绑定到一个 16 位通道号，之后用 4 字节通道头发包，大幅降低开销。</p></div><div class="callout"><b>ChannelBind 节省带宽：</b>媒体流（RTP）包很小，用 Send/Data 封装的头部开销占比很高。ChannelBind 把每包开销降到 4 字节，对语音等小包场景尤其重要。</div></section>
+  <section class="section" id="cost">
+      <div class="section-head"><span class="section-num">05</span><h2>代价与权衡</h2><span class="section-en">Cost Trade-off</span></div><div class="prose"><p>TURN 的可靠性有代价：所有流量走服务器，占用带宽资源（运营商按流量计费），且路径变长增加延迟。因此 ICE 严格按优先级选择——直连优先，TURN 兜底。生产环境常限制 TURN 使用比例以控制成本。</p></div><table class="addr-table"><thead><tr><th>方面</th><th>直连</th><th>TURN 中继</th></tr></thead><tbody><tr><td>延迟</td><td>低</td><td>较高</td></tr><tr><td>服务器带宽</td><td>不占用</td><td>占用</td></tr><tr><td>成功率</td><td>受 NAT 限制</td><td>几乎 100%</td></tr><tr><td>ICE 优先级</td><td>优先</td><td>最后</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>TURN 基于 STUN 报文格式，可用 UDP/TCP/TLS 承载。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · TURN</span><span class="snames">STUN 格式报文 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP/TCP 3478 · TLS 5349</span></div><div class="stack-layer"><span class="slabel">用途</span><span class="snames">承载 RTP/数据报中继</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=STUN"><span class="rdot"></span>STUN · 地址发现</a><a class="rel-chip" style="--c:#25808e" href="../#p=WebRTC"><span class="rdot"></span>WebRTC · 使用场景</a><a class="rel-chip" style="--c:#74569c" href="../#p=ICE"><span class="rdot"></span>ICE · 框架</a><a class="rel-chip" style="--c:#a57322" href="../#p=RTP"><span class="rdot"></span>RTP · 被中继的媒体</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5766 · RFC 6062 (TCP 中继)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +47,7 @@
           <div class="diagram-sub">长度前缀 · 随机填充 · MAC 尾部 · 整体加密</div>
           <div class="bit-grid">
             <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
-            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits">4 B</span></div><div class="bit" data-field="padlen" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Pad Len">Pad Len</span><span class="fbits">1 B</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Payload">Payload</span><span class="fbits">变长</span></div><div class="bit" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Padding">Padding</span><span class="fbits">≥4 B</span></div><div class="bit" data-field="mac" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="MAC">MAC</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="padlen" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#1f639e"><span class="fname" title="Pad Len">Pad</span><span class="fbits" title="1 B">1 B</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#25808e"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="padding" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Padding">Padding</span><span class="fbits" title="≥4 B">≥4 B</span></div><div class="bit" data-field="mac" role="button" tabindex="0" aria-pressed="false" style="--span:4;--c:#a57322"><span class="fname" title="MAC">MAC</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>长度与填充控制</span><span style="--c:#25808e"><i></i>上层载荷</span><span style="--c:#74569c"><i></i>随机填充</span><span style="--c:#a57322"><i></i>完整性校验</span></div>
         </div>
@@ -149,8 +149,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>SSH 诞生是为了替代 Telnet 与 rlogin 这些明文远程登录协议。它沿用「远程终端」的交互模型，只是把传输换成了加密通道；衍生出的文件传输工具也建立在 SSH 之上。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Telnet</td><td>远程终端协议</td><td>SSH 的前身，用户名与口令以明文传输。</td><td>RFC 854</td></tr><tr><td>SCP</td><td>安全复制</td><td>基于 SSH 通道的早期文件复制工具。</td><td>SSH 规范附录</td></tr><tr><td>rlogin</td><td>远程登录</td><td>Unix 早期信任式登录，已被 SSH 淘汰。</td><td>RFC 1282</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Telnet</td><td>远程终端协议</td><td>SSH 的前身，用户名与口令以明文传输。 → <a href="telnet.html">查看帧格式</a></td><td>RFC 854</td></tr><tr><td>SCP</td><td>安全复制</td><td>基于 SSH 通道的早期文件复制工具。</td><td>SSH 规范附录</td></tr><tr><td>rlogin</td><td>远程登录</td><td>Unix 早期信任式登录，已被 SSH 淘汰。</td><td>RFC 1282</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

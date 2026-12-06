@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVPN · 开放 VPN — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VPN / LAYER 4 / OpenVPN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">OpenVPN · SSL/TLS VPN</div>
+      <h1>OpenVPN <span>开放 VPN</span></h1>
+      <p class="hero-tagline">基于 TLS 的开源 VPN，可在 TCP/UDP 上运行，以灵活的认证与配置成为应用最广泛的 SSL VPN。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VPN / 安全</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2–4 层</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP 1194 / TCP 443</dd></div><div class="fact-row"><dt>加密</dt><dd>TLS + 对称密码</dd></div><div class="fact-row"><dt>认证</dt><dd>证书 / 用户名口令 / 双因素</dd></div><div class="fact-row"><dt>模式</dt><dd>TUN（三层）/ TAP（二层）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>OpenVPN 是开源的 SSL/TLS VPN 实现，用 TLS 完成密钥交换与身份认证，用对称加密保护数据通道。它可在 UDP 或 TCP 上运行，能伪装成 HTTPS 流量（TCP 443），穿透防火墙能力强。</p><p>OpenVPN 支持两种隧道模式：TUN 工作在网络层（路由 IP 包），TAP 工作在数据链路层（桥接以太网帧）。认证方式灵活，可用 PKI 证书、用户名口令、OTP 等多种组合。</p></div><div class="callout"><b>为什么从 WireGuard 页拆出：</b>WireGuard 是极简的现代 VPN 协议，用 Noise 框架与固定密码套件，代码量小；OpenVPN 是基于 TLS 的成熟方案，认证方式丰富、配置灵活、可跑 TCP。两者的握手协议、数据包格式与设计哲学完全不同。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>OpenVPN 数据包头</h2><span class="section-en">OpenVPN Packet</span></div>
+    <div class="prose"><p>OpenVPN 数据通道包以操作码与密钥 ID 开头，后跟时间戳/IV、加密载荷与 HMAC。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">OPENVPN DATA · OPCODE / KEY-ID / IV / CIPHERTEXT / HMAC</div>
+          <div class="diagram-sub">操作码 · 密钥号 · IV · 密文 · 认证码</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="opcode" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Opcode">Opcode</span><span class="fbits" title="5 bit">5 bit</span></div><div class="bit" data-field="keyid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Key ID">Key ID</span><span class="fbits" title="3 bit">3 bit</span></div><div class="bit" data-field="iv" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="IV / Time">IV / Time</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="cipher" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#a57322"><span class="fname" title="Ciphertext">Ciphertext</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="hmac" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#2f7d5b"><span class="fname" title="HMAC">HMAC</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>操作码</span><span style="--c:#25808e"><i></i>密钥 ID</span><span style="--c:#74569c"><i></i>IV</span><span style="--c:#a57322"><i></i>密文</span><span style="--c:#2f7d5b"><i></i>HMAC</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "opcode",
+      "name": "Opcode",
+      "zh": "操作码",
+      "bits": "5 bit",
+      "group": "包头",
+      "color": "#1f639e",
+      "desc": "数据包类型：P_DATA_V1/V2 数据、P_CONTROL 控制消息等，占首字节高 5 位。",
+      "points": [
+        "P_DATA / P_CONTROL",
+        "包类型"
+      ]
+    },
+    {
+      "key": "keyid",
+      "name": "Key ID",
+      "zh": "密钥编号",
+      "bits": "3 bit",
+      "group": "包头",
+      "color": "#25808e",
+      "desc": "密钥 ID，占首字节低 3 位，支持多个密钥（如重协商期间的新旧密钥）。",
+      "points": [
+        "0–7",
+        "密钥选择"
+      ]
+    },
+    {
+      "key": "iv",
+      "name": "IV / Time",
+      "zh": "初始化向量",
+      "bits": "变长",
+      "group": "包头",
+      "color": "#74569c",
+      "desc": "加密用的初始化向量；部分模式含时间戳与包序号，用于抗重放。",
+      "points": [
+        "IV + 序号",
+        "加密与抗重放"
+      ]
+    },
+    {
+      "key": "cipher",
+      "name": "Ciphertext",
+      "zh": "密文",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "加密后的隧道数据（IP 包或以太网帧），加密算法由 TLS 协商决定。",
+      "points": [
+        "加密载荷",
+        "实际数据"
+      ]
+    },
+    {
+      "key": "hmac",
+      "name": "HMAC",
+      "zh": "消息认证码",
+      "bits": "变长",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "HMAC 校验密文完整性，防止篡改与伪造。",
+      "points": [
+        "HMAC-SHA",
+        "完整性校验"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="tls">
+      <div class="section-head"><span class="section-num">03</span><h2>控制通道与数据通道</h2><span class="section-en">Control &amp; Data Channel</span></div><div class="prose"><p>OpenVPN 分离控制面与数据面。</p></div><table class="addr-table"><thead><tr><th>通道</th><th>作用</th><th>加密</th></tr></thead><tbody><tr><td>控制通道</td><td>TLS 握手、认证、密钥协商</td><td>TLS（证书）</td></tr><tr><td>数据通道</td><td>封装实际隧道流量</td><td>对称加密（AES 等）+ HMAC</td></tr></tbody></table></section>
+  <section class="section" id="mode">
+      <div class="section-head"><span class="section-num">04</span><h2>TUN 与 TAP</h2><span class="section-en">TUN vs TAP</span></div><div class="prose"><p>两种模式决定 VPN 工作在哪一层。</p></div><div class="callout"><b>选 TUN 还是 TAP：</b>TUN（路由模式）只传 IP 包，效率高、适合大多数远程访问；TAP（桥接模式）传完整以太网帧，能支持广播与二层协议（如 DHCP、NetBIOS），适合需要“像在本地局域网”的场景，但开销更大。</div><table class="addr-table"><thead><tr><th>模式</th><th>层次</th><th>承载</th><th>特点</th></tr></thead><tbody><tr><td>TUN</td><td>第 3 层</td><td>IP 包</td><td>路由，效率高</td></tr><tr><td>TAP</td><td>第 2 层</td><td>以太网帧</td><td>桥接，支持广播</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 WireGuard 对比</h2><span class="section-en">vs WireGuard</span></div><div class="prose"><p>OpenVPN 成熟灵活，WireGuard 简洁高效。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>OpenVPN</th><th>WireGuard</th></tr></thead><tbody><tr><td>握手</td><td>TLS</td><td>Noise 框架</td></tr><tr><td>密码套件</td><td>可协商、丰富</td><td>固定、现代</td></tr><tr><td>代码量</td><td>大</td><td>小（易审计）</td></tr><tr><td>传输</td><td>TCP / UDP</td><td>仅 UDP</td></tr><tr><td>认证</td><td>证书 / 口令 / OTP</td><td>公密钥</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=WireGuard"><span class="rdot"></span>WireGuard · 现代 VPN 对比</a><a class="rel-chip" style="--c:#25808e" href="../#p=TLS"><span class="rdot"></span>TLS · 控制通道加密</a><a class="rel-chip" style="--c:#74569c" href="../#p=IPsec"><span class="rdot"></span>IPsec · 另一种 VPN 体系</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 数据承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：OpenVPN Protocol Specification · RFC 8446</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

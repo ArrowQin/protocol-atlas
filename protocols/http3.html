@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP/3 · 超文本传输协议第 3 版 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 7 / HTTP/3</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">HyperText Transfer Protocol v3 · RFC 9114</div>
+      <h1>HTTP/3 <span>超文本传输协议第 3 版</span></h1>
+      <p class="hero-tagline">把 HTTP/2 的语义搬到 QUIC 上，用 UDP 绕开 TCP 队头阻塞，并内置 TLS 1.3 握手。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 9114</dd></div><div class="fact-row"><dt>传输</dt><dd>QUIC over UDP</dd></div><div class="fact-row"><dt>握手</dt><dd>1-RTT / 0-RTT</dd></div><div class="fact-row"><dt>头压缩</dt><dd>QPACK</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>HTTP/3 是 HTTP 的第三代版本，底层不再用 TCP，而是基于 <strong>QUIC</strong>。QUIC 在 UDP 上实现了可靠传输、拥塞控制和多路复用，且每个 Stream 独立——一个流丢包不会阻塞其他流，彻底解决 HTTP/2 在 TCP 上的队头阻塞。</p><p>HTTP/3 使用 QPACK 压缩头部（HPACK 的 QUIC 适配版），允许乱序到达的头部块独立解码。TLS 1.3 被集成进 QUIC 握手，首次连接 1-RTT，复用连接可做到 0-RTT。</p></div><div class="callout"><b>连接迁移：</b>QUIC 用 Connection ID 标识连接，而非 TCP 的四元组。当手机从 Wi-Fi 切到 4G、IP 地址变化时，连接不中断——这是 TCP 上做不到的。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>HTTP/3 帧格式</h2><span class="section-en">HTTP/3 Frame</span></div>
+    <div class="prose"><p>HTTP/3 帧头采用 QUIC 的可变长整数编码：Type 与 Length 用 1/2/4/8 字节表示，短值更省空间。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">HTTP/3 FRAME · VARINT HEADER</div>
+          <div class="diagram-sub">Type (varint) · Length (varint) · Payload</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(56,1fr)"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Type">Type</span><span class="fbits" title="变长整数">变长整数</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="Length">Length</span><span class="fbits" title="变长整数">变长整数</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#74569c"><span class="fname" title="Payload">Payload</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧类型</span><span style="--c:#25808e"><i></i>长度</span><span style="--c:#74569c"><i></i>帧负载</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "类型",
+      "bits": "变长整数",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "帧类型用 QUIC 可变长整数编码：0x0=DATA、0x1=HEADERS、0x3=CANCEL_STREAM、0x4=SETTINGS、0x5=PUSH_PROMISE、0x6=GOAWAY、0x7=MAX_PUSH_ID。",
+      "points": [
+        "1/2/4/8 字节编码",
+        "接收端据此解析 Payload"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "变长整数",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "Payload 长度，同为 QUIC 可变长整数编码。高位两 bit 指示实际占用的字节数（00=1B, 01=2B, 10=4B, 11=8B）。",
+      "points": [
+        "1/2/4/8 字节",
+        "决定 Payload 边界"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "Payload",
+      "zh": "负载",
+      "bits": "变长",
+      "group": "帧内容",
+      "color": "#74569c",
+      "desc": "帧的实际内容。DATA 为消息体，HEADERS 为 QPACK 编码的头部块，SETTINGS 为连接参数。",
+      "points": [
+        "长度由 Length 指定",
+        "承载真实数据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="why">
+      <div class="section-head"><span class="section-num">03</span><h2>为什么换到 QUIC</h2><span class="section-en">From TCP to QUIC</span></div><div class="prose"><p>HTTP/2 解决了应用层队头阻塞，但 TCP 层的队头阻塞无法在应用层修复——这是 HTTP/3 换底座的根本原因。</p></div><table class="addr-table"><thead><tr><th>问题</th><th>HTTP/2 over TCP</th><th>HTTP/3 over QUIC</th></tr></thead><tbody><tr><td>队头阻塞</td><td>TCP 丢包阻塞所有流</td><td>每流独立重传，互不影响</td></tr><tr><td>握手延迟</td><td>TCP + TLS 两次握手</td><td>合并为 1-RTT，复用 0-RTT</td></tr><tr><td>连接迁移</td><td>四元组变化即断连</td><td>Connection ID 保持，IP 可变</td></tr><tr><td>丢包恢复</td><td>重传序号歧义</td><td>单调递增包号，无歧义</td></tr></tbody></table></section>
+  <section class="section" id="qpack">
+      <div class="section-head"><span class="section-num">04</span><h2>QPACK 头压缩</h2><span class="section-en">QPACK</span></div><div class="prose"><p>QPACK 是 HPACK 的 QUIC 适配版。由于 QUIC 允许帧乱序到达，QPACK 增加了动态表的确认机制，避免解码依赖前面的包。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>说明</th><th>与 HPACK 区别</th></tr></thead><tbody><tr><td>静态表</td><td>预定义常见 Header</td><td>条目扩展到 98 个</td></tr><tr><td>动态表</td><td>编解码器双向确认</td><td>允许乱序，引入 ack 机制</td></tr><tr><td>阻塞流</td><td>引用未确认条目时阻塞</td><td>用专用流传递表更新</td></tr></tbody></table></section>
+  <section class="section" id="deploy">
+      <div class="section-head"><span class="section-num">05</span><h2>部署与实践</h2><span class="section-en">Deployment</span></div><div class="prose"><p>HTTP/3 用 UDP 443 端口。由于不少中间设备对 UDP 有限制，实际部署通常同时保留 HTTP/2 作为回退。</p></div><div class="callout"><b>Alt-Svc 协商：</b>服务端通过 Alt-Svc 响应头告知客户端「我支持 HTTP/3」。客户端先在 HTTP/2 上拿到这个提示，再尝试用 QUIC 连接；失败则继续用 HTTP/2，用户无感知。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=QUIC"><span class="rdot"></span>QUIC · 传输基础</a><a class="rel-chip" style="--c:#25808e" href="../#p=HTTP%2F2"><span class="rdot"></span>HTTP/2 · 上一代版本</a><a class="rel-chip" style="--c:#74569c" href="../#p=TLS"><span class="rdot"></span>TLS 1.3 · 集成握手</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 底层承载</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 9114 · RFC 9000 (QUIC) · RFC 9204 (QPACK)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

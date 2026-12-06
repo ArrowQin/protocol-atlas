@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S7comm · 西门子 S7 通信协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / FIELDBUS FAMILY / S7COMM</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Siemens S7 Communication Protocol</div>
+      <h1>S7comm <span>西门子 S7 通信协议</span></h1>
+      <p class="hero-tagline">走进西门子 PLC 的钥匙。读写数据块、上传程序、监控运行状态都靠它。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>ICS / 工业</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>厂商</dt><dd>Siemens</dd></div><div class="fact-row"><dt>承载</dt><dd>TCP 102 (ISO-on-TCP)</dd></div><div class="fact-row"><dt>基础</dt><dd>TPKT + COTP</dd></div><div class="fact-row"><dt>用途</dt><dd>PLC 数据访问</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>S7comm 是西门子 SIMATIC S7 系列 PLC 的专有通信协议，用于上位机（SCADA、工程软件 TIA Portal）与 PLC 之间交换数据：读写过程映像区（I/Q）、数据块（DB）、标记位（M），以及上传下载程序、读取诊断信息。</p><p>它采用多层封装：最外层是 TPKT（RFC 1006），里面是 ISO-COTP（面向连接的传输协议），再里面才是 S7 报文头与参数/数据区。这种"三段式"结构让它在工业以太网里独树一帜。</p></div><div class="callout"><b>S7comm 与 S7comm-Plus：</b>传统 S7comm 用明文功能码（0x04 读、0x05 写）。新版固件引入 S7comm-Plus，增加了认证与更复杂的作业结构，TIA Portal 与 PLC 之间的通信多用后者。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>S7comm 封装结构</h2><span class="section-en">S7comm Encapsulation</span></div>
+    <div class="prose"><p>一个 S7comm 请求从外到内是 TPKT 头、COTP 头、S7 头，然后是参数与数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">S7COMM · TPKT + COTP + S7</div>
+          <div class="diagram-sub">TCP 102 · ISO-on-TCP</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(27,1fr)"><div class="bit" data-field="tpkt" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="TPKT Header">TPKT Header</span><span class="fbits" title="4 B">4 B</span></div><div class="bit" data-field="cotp" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#25808e"><span class="fname" title="COTP Header">COTP Header</span><span class="fbits" title="3 B">3 B</span></div><div class="bit" data-field="s7head" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#74569c"><span class="fname" title="S7 Header">S7 Header</span><span class="fbits" title="10 B">10 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="param" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Parameter">Parameter</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#2f7d5b"><span class="fname" title="Data">Data</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>TPKT 封装</span><span style="--c:#25808e"><i></i>ISO-COTP</span><span style="--c:#74569c"><i></i>S7 协议头</span><span style="--c:#a57322"><i></i>功能参数</span><span style="--c:#2f7d5b"><i></i>读写数据</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "tpkt",
+      "name": "TPKT Header",
+      "zh": "TPKT 头",
+      "bits": "4 B",
+      "group": "封装层",
+      "color": "#1f639e",
+      "desc": "版本(0x03)、保留(0x00)、总长度(2 B)。TPKT 是 RFC 1006 定义的等时传输封装，让 ISO 协议能跑在 TCP 上。",
+      "points": [
+        "版本 3 + 长度",
+        "ISO-on-TCP 的外壳"
+      ]
+    },
+    {
+      "key": "cotp",
+      "name": "COTP Header",
+      "zh": "COTP 头",
+      "bits": "3 B",
+      "group": "封装层",
+      "color": "#25808e",
+      "desc": "长度(1 B)、PDU 类型(0xF0=数据)、TPDU 编号。COTP 提供面向连接的传输语义。",
+      "points": [
+        "PDU 类型 0xF0",
+        "连接导向传输"
+      ]
+    },
+    {
+      "key": "s7head",
+      "name": "S7 Header",
+      "zh": "S7 头",
+      "bits": "10 B",
+      "group": "S7 层",
+      "color": "#74569c",
+      "desc": "协议 ID(0x32)、报文类型(0x01 请求/0x03 响应)、冗余识别、协议数据单元引用、参数长度、数据长度、错误类与错误码。",
+      "points": [
+        "协议 ID 0x32",
+        "报文类型与错误指示"
+      ]
+    },
+    {
+      "key": "param",
+      "name": "Parameter",
+      "zh": "参数区",
+      "bits": "变长",
+      "group": "S7 层",
+      "color": "#a57322",
+      "desc": "功能码决定操作：0x04=读变量、0x05=写变量、0x06=下载块、0x1A=上传块、0x1C=启动/停止 CPU。参数区含功能码与变量规格。",
+      "points": [
+        "0x04 读 · 0x05 写 · 0x1C 控制",
+        "功能码决定操作类型"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "读写操作的实际数据：读请求只有返回码，读响应携带变量值；写请求携带要写入的数据。",
+      "points": [
+        "返回码 + 变量值",
+        "实际传输的数据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="func">
+      <div class="section-head"><span class="section-num">03</span><h2>核心功能码</h2><span class="section-en">Function Codes</span></div><div class="prose"><p>S7comm 用功能码区分操作：读变量（0x04）、写变量（0x05）、读/写块（0x1A/0x1C 等）。变量地址用面积码（I=输入、Q=输出、M=位存储、DB=数据块）+ 字节/位偏移表示。</p></div><table class="addr-table"><thead><tr><th>功能码</th><th>操作</th></tr></thead><tbody><tr><td>0x04</td><td>读变量（Read Var）</td></tr><tr><td>0x05</td><td>写变量（Write Var）</td></tr><tr><td>0x06</td><td>下载块到 PLC</td></tr><tr><td>0x1A</td><td>从 PLC 上传块</td></tr><tr><td>0x1C</td><td>CPU 启动/停止</td></tr><tr><td>0x07</td><td>读 SZL 诊断信息</td></tr></tbody></table></section>
+  <section class="section" id="addr">
+      <div class="section-head"><span class="section-num">04</span><h2>寻址模型</h2><span class="section-en">Addressing</span></div><div class="prose"><p>S7 的地址空间由区域（Area）和偏移构成：I（输入映像）、Q（输出映像）、M（位存储区）、DB（数据块，带块号）、T（定时器）、C（计数器）。读写可指定字节数（位/字节/字/双字）与位偏移。</p></div><div class="callout"><b>DB 块是数据核心：</b>数据块（DB）是 PLC 中存放工艺参数与运行状态的主要区域。上位机读写 DB 中的偏移量（如 DB1.DBW10）来监控和控制生产过程，这是 S7comm 最常见的用途。</div></section>
+  <section class="section" id="security">
+      <div class="section-head"><span class="section-num">05</span><h2>安全现状</h2><span class="section-en">Security</span></div><div class="prose"><p>传统 S7comm 无认证、无加密，任何能连到 TCP 102 端口的人都能读写 PLC——这是工控安全的重大隐患。西门子新版 CPU 支持 S7comm-Plus（带认证）与 TLS，但大量存量设备仍在用明文协议。</p></div><table class="addr-table"><thead><tr><th>风险</th><th>防护</th></tr></thead><tbody><tr><td>无认证读写</td><td>网络分区 + 防火墙</td></tr><tr><td>明文传输</td><td>VPN / 工业防火墙</td></tr><tr><td>CPU 启停未授权</td><td>关闭远程控制功能</td></tr><tr><td>协议指纹暴露</td><td>端口白名单</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>S7comm 是多层封装的典型。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · S7comm</span><span class="snames">功能参数 + 数据 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">封装</span><span class="snames">TPKT · COTP · S7 Header</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">TCP · 端口 102</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网对照</a><a class="rel-chip" style="--c:#25808e" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 工业以太网</a><a class="rel-chip" style="--c:#74569c" href="../#p=Modbus%20TCP"><span class="rdot"></span>Modbus · 另一工业协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=TCP"><span class="rdot"></span>TCP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：Siemens S7 Protocol · RFC 1006</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

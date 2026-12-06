@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDLC · 同步数据链路控制 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IBM / SNA FAMILY / SDLC</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Synchronous Data Link Control · IBM</div>
+      <h1>SDLC <span>同步数据链路控制</span></h1>
+      <p class="hero-tagline">IBM 为 SNA 设计的面向比特数据链路协议，HDLC 的前身。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IBM / SNA</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 2 层</dd></div><div class="fact-row"><dt>厂商</dt><dd>IBM</dd></div><div class="fact-row"><dt>基础</dt><dd>HDLC 的前身</dd></div><div class="fact-row"><dt>承载</dt><dd>同步串行链路</dd></div><div class="fact-row"><dt>用途</dt><dd>SNA 链路层</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>SDLC 是 IBM 在 1970 年代为 SNA 网络设计的面向比特同步数据链路协议。它用固定的 01111110 标志字节界定帧边界，用比特填充（零位插入）保证数据透明传输，用 CRC 做差错检测。</p><p>SDLC 是 HDLC 的直接前身——HDLC 在 SDLC 基础上发展而来，两者帧结构几乎一致。SDLC 支持多种网络拓扑（点对点、多点、环型），并定义了主站（Primary）与从站（Secondary）的主从轮询机制。</p></div><div class="callout"><b>SDLC 与 HDLC 的关系：</b>HDLC 源自 SDLC：IBM 把 SDLC 提交给 ISO，ISO 稍作修改后标准化为 HDLC。两者帧格式（标志、地址、控制、数据、FCS）基本相同，主要差别在地址字段解释与某些控制字段定义。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>SDLC 帧格式</h2><span class="section-en">SDLC Frame Format</span></div>
+    <div class="prose"><p>SDLC 帧以 01111110 标志开始和结束，中间是地址、控制、数据与 FCS。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SDLC FRAME</div>
+          <div class="diagram-sub">面向比特 · 标志 0x7E · CRC-16</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(17,1fr)"><div class="bit" data-field="flag1" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Flag">Flag</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="addr" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="Address">Address</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ctrl" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Control">Control</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(26,1fr)"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:15;--c:#a57322"><span class="fname" title="Data">Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="FCS">FCS</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="flag2" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="Flag">Flag</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>帧标志</span><span style="--c:#25808e"><i></i>站地址</span><span style="--c:#74569c"><i></i>控制字段</span><span style="--c:#a57322"><i></i>数据</span><span style="--c:#2f7d5b"><i></i>帧校验</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "固定 0x7E（01111110），标识帧的开始。发送方在数据中遇到连续 5 个 1 就插入一个 0（零位填充），避免数据里出现标志序列。",
+      "points": [
+        "固定 0x7E",
+        "比特填充保证透明"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "从站地址。点对点链路中可省略或填 0，多点链路中标识目标从站。",
+      "points": [
+        "标识从站",
+        "主从轮询"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "定义帧类型与序号：I 帧（信息帧，带 Ns/Nr 序号）、S 帧（监控帧，RR/RNR/REJ）、U 帧（无编号帧，如 SNRM/DISC）。",
+      "points": [
+        "I/S/U 三类帧",
+        "滑动窗口与连接管理"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "上层数据（SNA 的路径信息单元 PIU）。长度可变，受最大帧长限制。",
+      "points": [
+        "承载 PIU",
+        "透明传输"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "CRC-16 校验，检测传输错误。接收方校验失败则丢弃帧。",
+      "points": [
+        "CRC-16",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "标志",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#1f639e",
+      "desc": "结束标志 0x7E。连续两帧可共用一个标志（前一帧的结束即后一帧的开始）。",
+      "points": [
+        "固定 0x7E",
+        "帧定界"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="bitstuff">
+      <div class="section-head"><span class="section-num">03</span><h2>比特填充与透明性</h2><span class="section-en">Bit Stuffing</span></div><div class="prose"><p>为保证数据中不会出现 0x7E 标志，发送方在每连续 5 个 1 后自动插入一个 0；接收方遇到 5 个 1 后的 0 就删除它。这种"零位插入/删除"让任意比特模式的数据都能透明传输。</p></div><table class="addr-table"><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody><tr><td>数据出现 5 个连续 1</td><td>发送方插入一个 0</td></tr><tr><td>接收方见 111110</td><td>删除后面的 0</td></tr><tr><td>标志 01111110</td><td>不加填充，作为帧边界</td></tr></tbody></table></section>
+  <section class="section" id="frames">
+      <div class="section-head"><span class="section-num">04</span><h2>三类帧与控制</h2><span class="section-en">Frame Types</span></div><div class="prose"><p>I 帧承载数据并捎带确认（Ns 发送序号、Nr 接收序号）；S 帧做流量控制与差错恢复（RR 就绪、RNR 未就绪、REJ 拒绝）；U 帧用于链路建立与断开（SNRM 置正常响应模式、DISC 断开）。</p></div><div class="callout"><b>滑动窗口提升效率：</b>I 帧的 Ns/Nr 序号实现滑动窗口：发送方可连续发多个帧无需逐个等待确认，接收方用 Nr 捎带确认。窗口大小（通常 7 或 127）决定了链路利用率。</div></section>
+  <section class="section" id="topology">
+      <div class="section-head"><span class="section-num">05</span><h2>网络拓扑</h2><span class="section-en">Topologies</span></div><div class="prose"><p>SDLC 支持点对点（专用链路）、多点（一个主站轮询多个从站）、环型（令牌式）等拓扑。主站负责轮询从站（Poll）、从站响应（Final），通过地址字段选择通信对象。</p></div><table class="addr-table"><thead><tr><th>拓扑</th><th>特点</th></tr></thead><tbody><tr><td>点对点</td><td>两站专用链路</td></tr><tr><td>多点</td><td>主站轮询多个从站</td></tr><tr><td>环型</td><td>令牌传递，无主站冲突</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>SDLC 是 SNA 的数据链路层。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L2 · SDLC</span><span class="snames">SDLC 帧 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">上层</span><span class="snames">SNA · PIU 路径信息单元</span></div><div class="stack-layer"><span class="slabel">L1 · 物理</span><span class="snames">同步串行链路 · RS-232/RS-422</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=SNA"><span class="rdot"></span>SNA · 上层架构</a><a class="rel-chip" style="--c:#25808e" href="../#p=Token%20Ring"><span class="rdot"></span>Token Ring · 另一 IBM 链路技术</a><a class="rel-chip" style="--c:#74569c" href="../#p=HDLC"><span class="rdot"></span>HDLC · 后继协议</a><a class="rel-chip" style="--c:#a57322" href="../#p=PPP"><span class="rdot"></span>PPP · 另一数据链路协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IBM SDLC · ISO 4335 (HDLC 基础)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

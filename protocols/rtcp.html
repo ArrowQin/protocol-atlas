@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTCP · 实时传输控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">VOIP / LAYER 6 / RTCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Real-time Transport Control Protocol · RFC 3550</div>
+      <h1>RTCP <span>实时传输控制协议</span></h1>
+      <p class="hero-tagline">与 RTP 成对出现，用接收报告反馈丢包、抖动与延迟，让发送端能自适应调整码率。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>VoIP / 多媒体</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 6 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3550</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP（偶数端口）</dd></div><div class="fact-row"><dt>端口</dt><dd>RTP 端口 +1</dd></div><div class="fact-row"><dt>最小单元</dt><dd>32 bit 字对齐</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>RTCP 是 RTP 的配套控制协议。它通过周期性发送统计报告，让会话中的各方了解网络状况：丢包率、抖动、往返时延、已收包数。发送端据此调整编码码率，接收端据此判断链路质量。</p><p>RTCP 报文有几种核心类型：SR（发送端报告）、RR（接收端报告）、SDES（源描述）、BYE（离开）、APP（应用自定义）。所有 RTCP 包都以 4 字节固定头开始，Length 以 32 bit 字为单位。</p></div><div class="callout"><b>为什么用偶数端口：</b>RTP 用偶数 UDP 端口，RTCP 用紧邻的奇数端口。这种成对约定让防火墙和 NAT 只需开放一组端口就能同时处理媒体与控制。注意：常见实现里 RTP/RTCP 端口奇偶定义 inverses，实际以 SDP 协商为准。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RTCP 公共头 + SR 报文</h2><span class="section-en">RTCP Header &amp; Sender Report</span></div>
+    <div class="prose"><p>所有 RTCP 包共享 4 字节头；SR 在头后追加发送端信息和接收报告块。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">RTCP COMMON HEADER · 32 BIT</div>
+          <div class="diagram-sub">V · P · RC · PT · Length · SSRC</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
+            <div class="bit-row"><div class="bit" data-field="v" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="V">V</span><span class="fbits" title="2 bit">2 bit</span></div><div class="bit" data-field="p" role="button" tabindex="0" aria-pressed="false" style="--span:5;--c:#1f639e"><span class="fname" title="P">P</span><span class="fbits" title="1 bit">1 bit</span></div><div class="bit" data-field="rc" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="RC">RC</span><span class="fbits" title="5 bit">5 bit</span></div><div class="bit" data-field="pt" role="button" tabindex="0" aria-pressed="false" style="--span:11;--c:#74569c"><span class="fname" title="PT">PT</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Length">Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="ssrc" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="SSRC">SSRC</span><span class="fbits" title="32 bit">32 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>版本与填充</span><span style="--c:#25808e"><i></i>报告块计数</span><span style="--c:#74569c"><i></i>包类型</span><span style="--c:#a57322"><i></i>长度</span><span style="--c:#2f7d5b"><i></i>同步源标识</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "v",
+      "name": "V",
+      "zh": "版本",
+      "bits": "2 bit",
+      "group": "公共头",
+      "color": "#1f639e",
+      "desc": "RTP 版本号，当前为 2。",
+      "points": [
+        "当前值 2",
+        "与 RTP 保持一致"
+      ]
+    },
+    {
+      "key": "p",
+      "name": "P",
+      "zh": "填充位",
+      "bits": "1 bit",
+      "group": "公共头",
+      "color": "#1f639e",
+      "desc": "置 1 表示包尾有填充字节，最后一个填充字节记录填充长度。加密场景常见。",
+      "points": [
+        "0 或 1",
+        "影响包尾解析"
+      ]
+    },
+    {
+      "key": "rc",
+      "name": "RC",
+      "zh": "报告块计数",
+      "bits": "5 bit",
+      "group": "公共头",
+      "color": "#25808e",
+      "desc": "本包包含的接收报告块（RR block）个数。SR/RR 最多 31 个。",
+      "points": [
+        "0–31",
+        "决定后续块数量"
+      ]
+    },
+    {
+      "key": "pt",
+      "name": "PT",
+      "zh": "包类型",
+      "bits": "8 bit",
+      "group": "公共头",
+      "color": "#74569c",
+      "desc": "RTCP 包类型：200=SR、201=RR、202=SDES、203=BYE、204=APP。",
+      "points": [
+        "200 SR / 201 RR",
+        "接收端据此解析"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "16 bit",
+      "group": "公共头",
+      "color": "#a57322",
+      "desc": "整个 RTCP 包长度，以 32 bit 字为单位减 1。接收端用它定位包边界。",
+      "points": [
+        "单位：32 bit 字 − 1",
+        "RTCP 包可 compositions 拼接"
+      ]
+    },
+    {
+      "key": "ssrc",
+      "name": "SSRC",
+      "zh": "同步源",
+      "bits": "32 bit",
+      "group": "公共头",
+      "color": "#2f7d5b",
+      "desc": "发送该报告的同步源标识符，与 RTP 包中的 SSRC 对应。",
+      "points": [
+        "随机 32 bit",
+        "标识媒体源"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">03</span><h2>RTCP 包类型</h2><span class="section-en">Packet Types</span></div><div class="prose"><p>RTCP 用 PT 字段区分报告类型，不同类型承载不同信息。</p></div><table class="addr-table"><thead><tr><th>PT</th><th>类型</th><th>作用</th></tr></thead><tbody><tr><td>200</td><td>SR 发送端报告</td><td>发送包的数量、字节数、NTP 时间戳</td></tr><tr><td>201</td><td>RR 接收端报告</td><td>丢包率、累计丢包、抖动、LSR/DLSR</td></tr><tr><td>202</td><td>SDES 源描述</td><td>CNAME、姓名、邮箱等身份信息</td></tr><tr><td>203</td><td>BYE 离开</td><td>告知会话中某源退出</td></tr><tr><td>204</td><td>APP 应用定义</td><td>留给应用自定义扩展</td></tr></tbody></table></section>
+  <section class="section" id="feedback">
+      <div class="section-head"><span class="section-num">04</span><h2>反馈与自适应</h2><span class="section-en">Feedback &amp; Adaptation</span></div><div class="prose"><p>接收端通过 RR 报告把网络质量反馈给发送端，形成闭环。</p></div><div class="callout"><b>fraction lost 是关键：</b>RR 中的 fraction lost 是两次报告间的丢包比例（8 bit 定点数）。发送端看到持续丢包就降码率，看到网络恢复再逐步升码率——WebRTC 的 GCC 拥塞控制正是基于这类反馈。</div><table class="addr-table"><thead><tr><th>指标</th><th>来源</th><th>用途</th></tr></thead><tbody><tr><td>fraction lost</td><td>RR</td><td>短期丢包率 → 快速降码率</td></tr><tr><td>cumulative lost</td><td>RR</td><td>累计丢包 → 长期质量评估</td></tr><tr><td>interarrival jitter</td><td>RR</td><td>抖动 → 调整抖动缓冲</td></tr><tr><td>DLSR</td><td>RR</td><td>往返时延 → 估算 RTT</td></tr></tbody></table></section>
+  <section class="section" id="sr">
+      <div class="section-head"><span class="section-num">05</span><h2>发送端报告扩展</h2><span class="section-en">Sender Report</span></div><div class="prose"><p>SR 在公共头之后追加 20 字节的发送端信息，用于音视频同步与 RTT 计算。</p></div><table class="addr-table"><thead><tr><th>字段</th><th>长度</th><th>作用</th></tr></thead><tbody><tr><td>NTP timestamp</td><td>8 B</td><td>绝对时钟，用于跨流同步</td></tr><tr><td>RTP timestamp</td><td>4 B</td><td>与 RTP 包头同一时基</td></tr><tr><td>sender packet count</td><td>4 B</td><td>累计发送包数</td></tr><tr><td>sender octet count</td><td>4 B</td><td>累计发送字节数</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=RTP"><span class="rdot"></span>RTP · 媒体载体</a><a class="rel-chip" style="--c:#25808e" href="../#p=SRTP"><span class="rdot"></span>SRTP · 加密版本</a><a class="rel-chip" style="--c:#74569c" href="../#p=SIP"><span class="rdot"></span>SIP · 信令控制</a><a class="rel-chip" style="--c:#a57322" href="../#p=WebRTC"><span class="rdot"></span>WebRTC · 应用场景</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3550 · RFC 3611 (RTCP XR)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,9 +47,9 @@
           <div class="diagram-sub">版本 · 团体名 · PDU · 变量绑定 · 视觉跨度</div>
           <div class="bit-grid">
             
-            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits">整数</span></div><div class="bit" data-field="community" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Community">Community</span><span class="fbits">字符串</span></div><div class="bit" data-field="pduType" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="PDU Type">PDU Type</span><span class="fbits">标签</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="reqid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Request ID">Request ID</span><span class="fbits">整数</span></div><div class="bit" data-field="errstatus" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Err Status">Err Status</span><span class="fbits">整数</span></div><div class="bit" data-field="errindex" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Err Index">Err Index</span><span class="fbits">整数</span></div><div class="bit" data-field="varbind" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="VarBinds">VarBinds</span><span class="fbits">序列</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="oid" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Object Name">Object Name</span><span class="fbits">OID</span></div><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Value">Value</span><span class="fbits">ANY</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="Version">Version</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="community" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#1f639e"><span class="fname" title="Community">Community</span><span class="fbits" title="字符串">字符串</span></div><div class="bit" data-field="pduType" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#25808e"><span class="fname" title="PDU Type">PDU Type</span><span class="fbits" title="标签">标签</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="reqid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Request ID">Request ID</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="errstatus" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Err Status">Err Status</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="errindex" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="Err Index">Err Index</span><span class="fbits" title="整数">整数</span></div><div class="bit" data-field="varbind" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="VarBinds">VarBinds</span><span class="fbits" title="序列">序列</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="oid" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Object Name">Object Name</span><span class="fbits" title="OID">OID</span></div><div class="bit" data-field="value" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Value">Value</span><span class="fbits" title="ANY">ANY</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>报文头</span><span style="--c:#25808e"><i></i>PDU 控制</span><span style="--c:#74569c"><i></i>差错指示</span><span style="--c:#a57322"><i></i>变量绑定</span></div>
         </div>
@@ -203,8 +203,8 @@
   <section class="section" id="variants">
       <div class="section-head"><span class="section-num">07</span><h2>同族协议与变体</h2><span class="section-en">Family &amp; Variants</span></div>
       <div class="prose"><p>Syslog 与 SNMP 是设备运维的两条腿：SNMP 擅长结构化查询与阈值监控，Syslog 擅长记录非结构化的文本事件。它们经常被部署在同一套监控体系中互补使用。</p></div>
-      <div class="callout"><b>阅读提示：</b>下列协议在全景图中均带有 <em>↗</em> 标记，点击节点会直接跳转到本页，无需单独成页。</div>
-      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Syslog</td><td>系统日志协议</td><td>把设备的文本日志集中发送到日志服务器。</td><td>RFC 5424</td></tr><tr><td>SNMPv2c</td><td>第二版团体名 SNMP</td><td>增加 GetBulk 与更丰富的差错码，仍为明文认证。</td><td>RFC 3416</td></tr><tr><td>SNMPv3</td><td>第三版 SNMP</td><td>加入用户认证、加密与基于视图的访问控制。</td><td>RFC 3412</td></tr></tbody></table>
+      <div class="callout"><b>阅读提示：</b>下表带有「查看帧格式」链接的协议已独立成页，点击链接前往详解；其余协议在全景图中带 <em>↗</em> 标记，点击节点跳转到本页。</div>
+      <table class="addr-table"><thead><tr><th>协议</th><th>中文名</th><th>定位与说明</th><th>标准</th></tr></thead><tbody><tr><td>Syslog</td><td>系统日志协议</td><td>把设备的文本日志集中发送到日志服务器。 → <a href="syslog.html">查看帧格式</a></td><td>RFC 5424</td></tr><tr><td>SNMPv2c</td><td>第二版团体名 SNMP</td><td>增加 GetBulk 与更丰富的差错码，仍为明文认证。</td><td>RFC 3416</td></tr><tr><td>SNMPv3</td><td>第三版 SNMP</td><td>加入用户认证、加密与基于视图的访问控制。</td><td>RFC 3412</td></tr></tbody></table>
     </section>
 
   <section class="section" id="related">

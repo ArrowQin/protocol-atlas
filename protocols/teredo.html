@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teredo · Teredo 隧道 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 3 / Teredo</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Teredo Tunneling · RFC 4380</div>
+      <h1>Teredo <span>Teredo 隧道</span></h1>
+      <p class="hero-tagline">把 IPv6 报文封装在 UDP 中穿越 NAT，让处在 NAT 后的主机也能获得 IPv6 连通性。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 过渡机制</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 3 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4380</dd></div><div class="fact-row"><dt>地址前缀</dt><dd>2001::/32</dd></div><div class="fact-row"><dt>封装</dt><dd>UDP 端口 3544</dd></div><div class="fact-row"><dt>状态</dt><dd>基本停用</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Teredo 是一种 IPv6 过渡技术，通过把 IPv6 数据报封装在 UDP 报文里（默认端口 3544），使位于 NAT 之后、没有公网 IPv4 的主机也能获得 IPv6 地址并通信。地址使用 2001::/32 前缀，其中嵌入了客户端公网地址、端口与混淆后的私有地址。</p><p>Teredo 由客户端、服务器与中继组成：服务器帮助客户端确定地址并做初始 qualification，中继负责在 IPv4 网络与 IPv6 之间转发封装流量。它作为最后手段的过渡方案，在原生 IPv6 与 6to4 都不可用时才启用，如今多数系统已默认关闭。</p></div><div class="callout"><b>为什么从 IPv6 页拆出：</b>Teredo 有独立的地址结构（2001::/32）、UDP 封装头、客户端/服务器/中继角色与 qualification 握手流程。它不是 IPv6 报文格式的变体，而是一整套叠加在 UDP/IPv4 之上的隧道系统，与 6to4 也是两套不同机制。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>Teredo 封装与地址</h2><span class="section-en">Teredo Encapsulation &amp; Address</span></div>
+    <div class="prose"><p>Teredo 把 IPv6 报文放进 UDP，地址前 64 位编码了公网/私网地址与端口信息。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">TEREDO · UDP(3544) + IPV6 PACKET · 2001::/32 PREFIX + OBFUSCATED ADDR/PORT</div>
+          <div class="diagram-sub">UDP 封装 · 前缀 · 地址端口编码 · 载荷</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="udp" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#1f639e"><span class="fname" title="UDP Header">UDP Header</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="prefix" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="2001::/32">2001::/32</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="pub" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Public IPv4">Public IPv4</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="port" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Obfuscated Port">Obf. Port</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="priv" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Obscured Private IPv4">Obscured Private IPv4</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="payload" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="IPv6 Packet">IPv6 Packet</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>UDP 头</span><span style="--c:#25808e"><i></i>前缀</span><span style="--c:#74569c"><i></i>公网地址</span><span style="--c:#a57322"><i></i>混淆端口</span><span style="--c:#2f7d5b"><i></i>私网地址</span><span style="--c:#8396a9"><i></i>IPv6 载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "udp",
+      "name": "UDP Header",
+      "zh": "UDP 头",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "UDP 头含源/目的端口，Teredo 服务端口固定为 3544；封装使流量能穿越 NAT。",
+      "points": [
+        "端口 3544",
+        "穿越 NAT"
+      ]
+    },
+    {
+      "key": "prefix",
+      "name": "2001::/32",
+      "zh": "Teredo 前缀",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#25808e",
+      "desc": "Teredo 专用前缀 2001::/32，区别于 6to4 的 2002::/16。",
+      "points": [
+        "2001::/32",
+        "固定前缀"
+      ]
+    },
+    {
+      "key": "pub",
+      "name": "Public IPv4",
+      "zh": "公网 IPv4",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#74569c",
+      "desc": "客户端经过 NAT 映射后的公网 IPv4 地址，用于定位对端。",
+      "points": [
+        "公网地址",
+        "NAT 外部地址"
+      ]
+    },
+    {
+      "key": "port",
+      "name": "Obfuscated Port",
+      "zh": "混淆端口",
+      "bits": "16 bit",
+      "group": "地址",
+      "color": "#a57322",
+      "desc": "UDP 映射端口按位取反后编码进地址，避免被 NAT 或应用误判。",
+      "points": [
+        "取反端口",
+        "端口编码"
+      ]
+    },
+    {
+      "key": "priv",
+      "name": "Obscured Private IPv4",
+      "zh": "混淆私网地址",
+      "bits": "32 bit",
+      "group": "地址",
+      "color": "#2f7d5b",
+      "desc": "客户端私网 IPv4 地址按位取反后编码，供对端回复时确定映射方向与端口预测。",
+      "points": [
+        "取反私址",
+        "地址编码"
+      ]
+    },
+    {
+      "key": "payload",
+      "name": "IPv6 Packet",
+      "zh": "IPv6 报文",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#8396a9",
+      "desc": "被封装的原始 IPv6 数据报，在收到端由 Teredo 中继或客户端解封装后转发。",
+      "points": [
+        "IPv6 数据报",
+        "被承载数据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="roles">
+      <div class="section-head"><span class="section-num">03</span><h2>三种角色</h2><span class="section-en">Roles</span></div><div class="prose"><p>Teredo 网络由客户端、服务器与中继三类实体协作。</p></div><table class="addr-table"><thead><tr><th>角色</th><th>职责</th><th>关键点</th></tr></thead><tbody><tr><td>Teredo 客户端</td><td>发起 qualification，封装/解封装</td><td>获得 2001:: 地址</td></tr><tr><td>Teredo 服务器</td><td>确定客户端公网地址与端口</td><td>不转发业务流量</td></tr><tr><td>Teredo 中继</td><td>在 IPv4 与 IPv6 间转发封装流量</td><td>有原生 IPv6 连接</td></tr></tbody></table></section>
+  <section class="section" id="qual">
+      <div class="section-head"><span class="section-num">04</span><h2>Qualification 握手</h2><span class="section-en">Qualification</span></div><div class="prose"><p>客户端通过请求/响应确定 NAT 类型并构造自己的 Teredo 地址。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>交互</th><th>目的</th></tr></thead><tbody><tr><td>1</td><td>客户端 → 服务器 Router Solicitation</td><td>发起探测</td></tr><tr><td>2</td><td>服务器 → 客户端 Router Advertisement</td><td>回带观察到的公网地址/端口</td></tr><tr><td>3</td><td>客户端构造 2001:: 地址</td><td>嵌入公网与混淆后的私网信息</td></tr><tr><td>4</td><td>周期性刷新</td><td>维持 NAT 映射与地址有效</td></tr></tbody></table></section>
+  <section class="section" id="encap">
+      <div class="section-head"><span class="section-num">05</span><h2>封装层次</h2><span class="section-en">Encapsulation Stack</span></div><div class="prose"><p>Teredo 在 UDP 之上承载 IPv6，形成多层叠加。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">应用</span><span class="snames">TCP / UDP over IPv6</span></div><div class="stack-layer"><span class="slabel">IPv6</span><span class="snames">IPv6 报文（2001:: 地址）</span></div><div class="stack-layer is-focus"><span class="slabel">Teredo</span><span class="snames">UDP 封装 · 端口 3544</span></div><div class="stack-layer"><span class="slabel">IPv4</span><span class="snames">外层 IPv4 + NAT 映射</span></div><div class="stack-layer"><span class="slabel">L2</span><span class="snames">Ethernet / 接入链路</span></div></div></section>
+  <section class="section" id="status">
+      <div class="section-head"><span class="section-num">06</span><h2>现状与替代</h2><span class="section-en">Current Status</span></div><div class="prose"><p>Teredo 已基本退出历史舞台。</p></div><div class="callout"><b>为什么停用了：</b>Teredo 依赖中继、对 NAT 类型敏感、地址编码复杂且存在安全顾虑。随着原生 IPv6 普及与双栈成为主流，加上 RFC 6081 等改进未广泛落地，微软等厂商已在新版系统中默认关闭 Teredo。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 目标协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=NAT"><span class="rdot"></span>NAT · 穿越对象</a><a class="rel-chip" style="--c:#a57322" href="../#p=6to4"><span class="rdot"></span>6to4 · 另一种过渡机制</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4380 · RFC 6081 · RFC 3056</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

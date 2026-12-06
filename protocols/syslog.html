@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Syslog · 系统日志协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 7 / Syslog</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Syslog Protocol · RFC 5424</div>
+      <h1>Syslog <span>系统日志协议</span></h1>
+      <p class="hero-tagline">把设备与主机的事件日志以标准化消息集中发送到日志服务器，是运维监控的基石。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 网络管理</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5424 / RFC 3164</dd></div><div class="fact-row"><dt>传统端口</dt><dd>UDP 514</dd></div><div class="fact-row"><dt>安全传输</dt><dd>TCP 6514 (TLS)</dd></div><div class="fact-row"><dt>结构</dt><dd>PRI + HEADER + SD + MSG</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>Syslog 提供一种统一的日志消息格式，让路由器、交换机、服务器等设备把事件文本发送到集中日志服务器。每条消息以优先级 PRI 开头，由设施（Facility）与严重级别（Severity）组合而成，接收方据此分类与告警。</p><p>早期 BSD Syslog（RFC 3164）格式宽松，只有时间戳、主机名与消息；RFC 5424 引入版本号、结构化数据（Structured Data）与更严格的时间格式，支持结构化的元数据与可靠的 TLS 传输。</p></div><div class="callout"><b>为什么从 SNMP 页拆出：</b>SNMP 是面向 MIB/OID 的结构化查询—响应协议，用于取状态与设阈值；Syslog 是设备主动推送的文本事件流，用于记录发生了什么。两者报文格式、交互模型与用途都不同，只是常被部署在同一套运维体系中互补使用。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>RFC 5424 日志消息</h2><span class="section-en">Syslog Message (RFC 5424)</span></div>
+    <div class="prose"><p>一条 RFC 5424 消息由 PRI、版本号、时间戳、主机名、应用名、进程 ID、消息 ID、结构化数据与消息正文组成。此处用视觉分块展示各组成部分（文本协议，无真实位宽）。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">SYSLOG RFC5424 · PRI / HEADER / STRUCTURED-DATA / MSG</div>
+          <div class="diagram-sub">优先级 · 头部 · 结构化数据 · 消息正文</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="pri" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="PRI">PRI</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="version" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="VERSION">VERSION</span><span class="fbits" title="数字">数字</span></div><div class="bit" data-field="timestamp" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="TIMESTAMP">TIMESTAMP</span><span class="fbits" title="ISO 8601">ISO 8601</span></div><div class="bit" data-field="hostname" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#25808e"><span class="fname" title="HOSTNAME">HOSTNAME</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="appname" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="APP-NAME">APP-NAME</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="procid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="PROCID">PROCID</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="MSGID">MSGID</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="structured" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#74569c"><span class="fname" title="STRUCTURED-DATA">STRUCTURED-DATA</span><span class="fbits" title="变长">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="msg" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#a57322"><span class="fname" title="MSG">MSG</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>优先级</span><span style="--c:#25808e"><i></i>头部字段</span><span style="--c:#74569c"><i></i>结构化数据</span><span style="--c:#a57322"><i></i>消息正文</span><span style="--c:#2f7d5b"><i></i>保留</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "pri",
+      "name": "PRI",
+      "zh": "优先级",
+      "bits": "变长",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "写在尖括号内，数值 = 设施号 × 8 + 严重级别，如 <34> 表示 facility 4（安全）、severity 2（严重）。",
+      "points": [
+        "Facility×8+Severity",
+        "分类与告警"
+      ]
+    },
+    {
+      "key": "version",
+      "name": "VERSION",
+      "zh": "版本号",
+      "bits": "数字",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "Syslog 协议版本，RFC 5424 固定为 1。",
+      "points": [
+        "1",
+        "固定为 1"
+      ]
+    },
+    {
+      "key": "timestamp",
+      "name": "TIMESTAMP",
+      "zh": "时间戳",
+      "bits": "ISO 8601",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "事件产生时间，RFC 5424 使用带时区与亚秒精度的 ISO 8601 格式，NIL 值可用 - 表示。",
+      "points": [
+        "ISO 8601",
+        "精确到亚秒"
+      ]
+    },
+    {
+      "key": "hostname",
+      "name": "HOSTNAME",
+      "zh": "主机名",
+      "bits": "变长",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "产生日志的主机标识，通常为域名或 IP，可用 - 表示未知。",
+      "points": [
+        "主机名 / IP",
+        "来源主机"
+      ]
+    },
+    {
+      "key": "appname",
+      "name": "APP-NAME",
+      "zh": "应用名",
+      "bits": "变长",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "产生日志的应用或进程名称，如 sshd、kernel。",
+      "points": [
+        "如 sshd",
+        "来源应用"
+      ]
+    },
+    {
+      "key": "procid",
+      "name": "PROCID",
+      "zh": "进程 ID",
+      "bits": "变长",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "进程标识符，帮助区分同一应用的多个实例。",
+      "points": [
+        "数字 / -",
+        "进程标识"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "MSGID",
+      "zh": "消息 ID",
+      "bits": "变长",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "标识消息类型的字符串，用于归类同类事件。",
+      "points": [
+        "如 TCPBD",
+        "事件类型"
+      ]
+    },
+    {
+      "key": "structured",
+      "name": "STRUCTURED-DATA",
+      "zh": "结构化数据",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#74569c",
+      "desc": "一组带 SD-ID 的键值对参数（如 [exampleSDID@0 iut=\"3\"]），为日志提供机器可解析的元数据；无数据用 - 表示。",
+      "points": [
+        "键值对参数",
+        "机器可解析"
+      ]
+    },
+    {
+      "key": "msg",
+      "name": "MSG",
+      "zh": "消息正文",
+      "bits": "变长",
+      "group": "数据",
+      "color": "#a57322",
+      "desc": "人类可读的日志文本，可带 BOM 指定 UTF-8 编码，是日志的具体内容。",
+      "points": [
+        "UTF-8 文本",
+        "日志内容"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="pri">
+      <div class="section-head"><span class="section-num">03</span><h2>优先级：设施与级别</h2><span class="section-en">Facility &amp; Severity</span></div><div class="prose"><p>PRI 数值编码了日志来源类别与紧急程度，接收端据此路由与告警。</p></div><table class="addr-table"><thead><tr><th>Severity</th><th>名称</th><th>含义</th><th>Facility 示例</th></tr></thead><tbody><tr><td>0</td><td>Emergency</td><td>系统不可用</td><td>0 kern / 4 security</td></tr><tr><td>1</td><td>Alert</td><td>需立即处理</td><td>2 mail / 3 daemon</td></tr><tr><td>2</td><td>Critical</td><td>严重状况</td><td>5 syslog / 16–23 local0-7</td></tr><tr><td>3–4</td><td>Error / Warning</td><td>错误 / 警告</td><td>—</td></tr><tr><td>5–7</td><td>Notice/Info/Debug</td><td>提示 / 信息 / 调试</td><td>—</td></tr></tbody></table></section>
+  <section class="section" id="versions">
+      <div class="section-head"><span class="section-num">04</span><h2>RFC 3164 与 RFC 5424</h2><span class="section-en">BSD vs RFC 5424</span></div><div class="prose"><p>现网中两种格式并存，新系统多支持 5424 并兼容旧的 3164。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>RFC 3164 (BSD)</th><th>RFC 5424</th></tr></thead><tbody><tr><td>格式</td><td>PRI + 时间戳 + 主机 + 消息</td><td>版本 + 严格 HEADER + SD + MSG</td></tr><tr><td>时间</td><td>Mmm dd hh:mm:ss</td><td>ISO 8601 带时区</td></tr><tr><td>结构化数据</td><td>无</td><td>支持 SD-ID 键值对</td></tr><tr><td>可靠性</td><td>UDP 514 为主</td><td>可经 TCP/TLS 6514</td></tr></tbody></table></section>
+  <section class="section" id="transport">
+      <div class="section-head"><span class="section-num">05</span><h2>传输与可靠性</h2><span class="section-en">Transport</span></div><div class="prose"><p>Syslog 本身不保证送达，可靠性取决于底层传输。</p></div><div class="callout"><b>UDP 简单但会丢日志：</b>传统 Syslog 走 UDP 514，开销小但无确认，拥塞时可能丢日志——而日志往往在故障时最宝贵。对可靠性有要求的场景应改用 RFC 6587 的 TCP 传输或 RFC 5425 的 TLS（端口 6514），获得有序、加密、可认证的日志流。</div><table class="addr-table"><thead><tr><th>传输</th><th>端口</th><th>特点</th></tr></thead><tbody><tr><td>UDP</td><td>514</td><td>无连接、开销小、可能丢失</td></tr><tr><td>TCP</td><td>601 / 6514</td><td>有序可靠，TLS 加密可选</td></tr><tr><td>本地</td><td>/dev/log</td><td>本机守护进程收集</td></tr></tbody></table></section>
+  <section class="section" id="arch">
+      <div class="section-head"><span class="section-num">06</span><h2>典型部署架构</h2><span class="section-en">Deployment</span></div><div class="prose"><p>设备把日志发给收集器，再进入存储、检索与告警管线。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">产生</span><span class="snames">路由器 / 交换机 / 服务器 / 应用</span></div><div class="stack-layer"><span class="slabel">传输</span><span class="snames">Syslog over UDP / TCP / TLS</span></div><div class="stack-layer"><span class="slabel">收集</span><span class="snames">rsyslog · syslog-ng · Fluent Bit</span></div><div class="stack-layer is-focus"><span class="slabel">处理</span><span class="snames">解析 · 过滤 · 富化</span></div><div class="stack-layer"><span class="slabel">存储分析</span><span class="snames">Elasticsearch · Loki · SIEM</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=SNMP"><span class="rdot"></span>SNMP · 结构化网络管理</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 传统承载</a><a class="rel-chip" style="--c:#74569c" href="../#p=TLS"><span class="rdot"></span>TLS · 安全日志传输</a><a class="rel-chip" style="--c:#a57322" href="../#p=NTP"><span class="rdot"></span>NTP · 统一时间基准</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5424 · RFC 3164 · RFC 6587 · RFC 5425</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROFIBUS · 过程现场总线 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">ICS / LAYER 2 / PROFIBUS</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">PROFIBUS · IEC 61158 / DIN 19245</div>
+      <h1>PROFIBUS <span>过程现场总线</span></h1>
+      <p class="hero-tagline">西门子主导的经典工业现场总线，用令牌+主从混合介质访问连接控制器与分布式 IO。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>工业控制 / 现场总线</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 1–2 层</dd></div><div class="fact-row"><dt>标准</dt><dd>IEC 61158 / DIN 19245</dd></div><div class="fact-row"><dt>介质</dt><dd>RS-485 双绞线 / 光纤</dd></div><div class="fact-row"><dt>速率</dt><dd>9.6 kbps – 12 Mbps</dd></div><div class="fact-row"><dt>类型</dt><dd>DP（分布式 IO）/ PA（过程自动化）</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>PROFIBUS 是德国西门子等公司推动的工业现场总线标准，广泛用于制造业自动化与过程控制。它基于 RS-485 物理层，用令牌传递与主从轮询混合的介质访问控制。</p><p>PROFIBUS 分两大家族：PROFIBUS DP 面向高速分布式 IO（控制器与从站间周期性交换过程数据），PROFIBUS PA 面向过程自动化（本安型、可给现场仪表供电）。</p></div><div class="callout"><b>为什么从 PROFINET 页拆出：</b>PROFIBUS 是基于 RS-485 的现场总线，用令牌+轮询；PROFINET 是基于工业以太网的协议，用标准以太网帧与 DCP/RT/IRT 通信。两者物理层、介质访问与帧格式完全不同，仅同属西门子工业网络家族。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>PROFIBUS DP 帧</h2><span class="section-en">PROFIBUS DP Telegram</span></div>
+    <div class="prose"><p>PROFIBUS 帧以起始符开始，含目的/源地址、功能码、数据长度与数据区，以 CRC 与结束符收尾。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">PROFIBUS FRAME · SD / DA / SA / FC / DATA / FCS</div>
+          <div class="diagram-sub">起始符 · 目的 · 源 · 功能码 · 数据 · 校验</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="sd" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="SD">SD</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="da" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="DA">DA</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="sa" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="SA">SA</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="fc" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#74569c"><span class="fname" title="FC">FC</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#a57322"><span class="fname" title="Length">Length</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#a57322"><span class="fname" title="Data">Data</span><span class="fbits" title="变长">变长</span></div><div class="bit" data-field="fcs" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#2f7d5b"><span class="fname" title="FCS">FCS</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ed" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#8396a9"><span class="fname" title="ED">ED</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>起始符</span><span style="--c:#25808e"><i></i>地址</span><span style="--c:#74569c"><i></i>功能码</span><span style="--c:#a57322"><i></i>数据</span><span style="--c:#2f7d5b"><i></i>校验</span><span style="--c:#8396a9"><i></i>结束符</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "sd",
+      "name": "SD",
+      "zh": "起始符",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "起始定界符，标识帧类型与格式（如 0x68 用于可变长数据帧）。",
+      "points": [
+        "0x68 等",
+        "帧定界"
+      ]
+    },
+    {
+      "key": "da",
+      "name": "DA",
+      "zh": "目的地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "目的站地址，指定接收从站；可为主站或广播地址。",
+      "points": [
+        "0–127",
+        "接收方"
+      ]
+    },
+    {
+      "key": "sa",
+      "name": "SA",
+      "zh": "源地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "源站地址，标识发送方。",
+      "points": [
+        "0–127",
+        "发送方"
+      ]
+    },
+    {
+      "key": "fc",
+      "name": "FC",
+      "zh": "功能码",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "功能码，区分令牌帧、主—从请求/响应、从站应答等，含FCB/FCS 位做帧计数。",
+      "points": [
+        "令牌 / 数据",
+        "帧类型"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "数据长度",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "数据区长度（字节数）。",
+      "points": [
+        "字节数",
+        "长度"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据区",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "承载过程数据或参数，最大 244 字节。",
+      "points": [
+        "≤244 B",
+        "业务数据"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "帧校验序列，对本帧计算的校验和，检测传输错误。",
+      "points": [
+        "8 bit",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "ed",
+      "name": "ED",
+      "zh": "结束符",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#8396a9",
+      "desc": "结束定界符（0x16），标识帧结束。",
+      "points": [
+        "0x16",
+        "帧结束"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="access">
+      <div class="section-head"><span class="section-num">03</span><h2>介质访问控制</h2><span class="section-en">Media Access</span></div><div class="prose"><p>PROFIBUS 用令牌 + 主从混合方式共享总线。</p></div><table class="addr-table"><thead><tr><th>机制</th><th>说明</th></tr></thead><tbody><tr><td>令牌传递</td><td>主站间按逻辑环传递令牌，持令牌者可发起通信</td></tr><tr><td>主从轮询</td><td>持令牌主站轮询其从站，从站只在被问时回答</td></tr><tr><td>确定性</td><td>令牌周期固定，保证实时响应时间可预测</td></tr></tbody></table></section>
+  <section class="section" id="types">
+      <div class="section-head"><span class="section-num">04</span><h2>DP 与 PA</h2><span class="section-en">DP vs PA</span></div><div class="prose"><p>两种类型面向不同工业场景。</p></div><div class="callout"><b>同为 PROFIBUS，介质不同：</b>DP 用 RS-485 双绞线，追求高速（可达 12 Mbps），适合车间级分布式 IO；PA 用 IEC 61158-2 本安物理层，速率固定 31.25 kbps，但可给现场仪表供电、适合防爆区域。两者通过耦合器互联。</div><table class="addr-table"><thead><tr><th>类型</th><th>物理层</th><th>速率</th><th>场景</th></tr></thead><tbody><tr><td>DP</td><td>RS-485 / 光纤</td><td>9.6k–12 Mbps</td><td>制造业分布式 IO</td></tr><tr><td>PA</td><td>IEC 61158-2</td><td>31.25 kbps</td><td>过程自动化、防爆区</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 PROFINET 对比</h2><span class="section-en">vs PROFINET</span></div><div class="prose"><p>PROFINET 是 PROFIBUS 在以太网上的继任者。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>PROFIBUS</th><th>PROFINET</th></tr></thead><tbody><tr><td>物理层</td><td>RS-485</td><td>工业以太网</td></tr><tr><td>速率</td><td>≤12 Mbps</td><td>100 Mbps+</td></tr><tr><td>介质访问</td><td>令牌 + 轮询</td><td>交换式以太网</td></tr><tr><td>实时</td><td>令牌周期</td><td>RT / IRT</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=PROFINET"><span class="rdot"></span>PROFINET · 以太网继任者</a><a class="rel-chip" style="--c:#25808e" href="../#p=RS-485"><span class="rdot"></span>RS-485 · 底层物理层</a><a class="rel-chip" style="--c:#74569c" href="../#p=EtherCAT"><span class="rdot"></span>EtherCAT · 另一种实时以太网</a><a class="rel-chip" style="--c:#a57322" href="../#p=IEC%20104"><span class="rdot"></span>IEC 104 · 电力规约</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：IEC 61158 · DIN 19245 · PROFIBUS Specification</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+{
+  "file": "amqp.html",
+  "abbr": "AMQP",
+  "titleCn": "高级消息队列协议",
+  "eyebrow": "Advanced Message Queuing Protocol · ISO/IEC 19464",
+  "crumb": "TCP/IP SUITE / LAYER 7 / AMQP",
+  "tagline": "消息中间件的\"通用语\"。用二进制帧和 Exchange 模型，让不同厂商的消息系统互通。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ISO/IEC 19464"
+    ],
+    [
+      "版本",
+      "AMQP 1.0 / 0-9-1"
+    ],
+    [
+      "承载",
+      "TCP 5672 / 5671(TLS)"
+    ],
+    [
+      "模型",
+      "Exchange + Queue"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "AMQP 是面向消息中间件的开放标准应用层协议。它定义了 Publisher（发布者）→ Exchange（交换机）→ Queue（队列）→ Consumer（消费者）的消息路由模型，让消息的生产与消费解耦，支撑异步、可靠的系统集成。",
+      "AMQP 1.0 用紧凑的二进制帧格式传输消息：帧头标识类型与通道，Body 由类型化字段（Type-Length-Value）组成。相比 MQTT 的轻量发布订阅，AMQP 提供更丰富的路由语义、事务与确认机制，适合企业级消息总线。"
+    ],
+    "callout": {
+      "title": "AMQP 0-9-1 与 1.0 不同",
+      "text": "RabbitMQ 主用的 AMQP 0-9-1 与 ISO 标准化的 AMQP 1.0 是两个不兼容的版本：前者用 Exchange/Queue 模型，后者用更抽象的 Link/Node 模型。Azure Service Bus 等用 1.0。"
+    }
+  },
+  "format": {
+    "title": "AMQP 1.0 帧格式",
+    "en": "AMQP 1.0 Frame",
+    "intro": [
+      "AMQP 1.0 帧由 8 字节帧头与扩展头/主体组成，Doff 指示扩展头长度。"
+    ],
+    "diagramTitle": "AMQP 1.0 FRAME",
+    "diagramSub": "TCP 5672 · 二进制帧",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "size",
+          "name": "Frame Size",
+          "bits": "4 B",
+          "span": 10,
+          "color": "#1f639e"
+        },
+        {
+          "key": "doff",
+          "name": "Doff",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#25808e"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "bits": "1 B",
+          "span": 3,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "channel",
+          "name": "Channel",
+          "bits": "2 B",
+          "span": 6,
+          "color": "#a57322"
+        },
+        {
+          "key": "body",
+          "name": "Frame Body",
+          "bits": "变长",
+          "span": 18,
+          "color": "#2f7d5b"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧总长度"
+      },
+      {
+        "color": "#25808e",
+        "label": "扩展头字偏移"
+      },
+      {
+        "color": "#74569c",
+        "label": "帧类型"
+      },
+      {
+        "color": "#a57322",
+        "label": "通道号"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "帧主体"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "size",
+      "name": "Frame Size",
+      "zh": "帧长度",
+      "bits": "4 B",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "整个帧的字节长度，含帧头本身。接收方据此切分帧边界。",
+      "points": [
+        "含头的总长度",
+        "帧定界依据"
+      ]
+    },
+    {
+      "key": "doff",
+      "name": "Doff",
+      "zh": "扩展头偏移",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "Data Offset，以 4 字节字为单位的帧头长度（含扩展头）。最小值 2（8 字节基本头）。",
+      "points": [
+        "以 4 字节字计",
+        "指示扩展头有无"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Type",
+      "zh": "帧类型",
+      "bits": "1 B",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "0=AMQP 帧（有 Channel）、1=SASL 帧（认证阶段）。",
+      "points": [
+        "0=AMQP · 1=SASL",
+        "认证与应用帧区分"
+      ]
+    },
+    {
+      "key": "channel",
+      "name": "Channel",
+      "zh": "通道",
+      "bits": "2 B",
+      "group": "帧头",
+      "color": "#a57322",
+      "desc": "帧所属的通道号。一个 AMQP 连接可复用多个通道，实现并发的多路会话。",
+      "points": [
+        "多路复用通道",
+        "连接内并发"
+      ]
+    },
+    {
+      "key": "body",
+      "name": "Frame Body",
+      "zh": "帧主体",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "由描述器（Descriptor）与类型化字段列表组成：Open/Begin/Attach/Transfer/Flow/Detach/End/Close 等 Performative。Transfer 帧承载实际消息。",
+      "points": [
+        "Performative + 消息",
+        "类型化 TLV 编码"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "model",
+      "num": "03",
+      "title": "消息路由模型",
+      "en": "Exchange & Queue",
+      "intro": [
+        "AMQP 的消息从 Producer 发到 Exchange，Exchange 按绑定规则（Binding）把消息路由到一个或多个 Queue，Consumer 从 Queue 取消息。Exchange 有 Direct（精确匹配）、Fanout（广播）、Topic（模式匹配）等类型。"
+      ],
+      "table": {
+        "head": [
+          "组件",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Producer",
+            "发布消息"
+          ],
+          [
+            "Exchange",
+            "按路由键分发"
+          ],
+          [
+            "Queue",
+            "缓存消息"
+          ],
+          [
+            "Consumer",
+            "消费消息"
+          ],
+          [
+            "Binding",
+            "定义 Exchange→Queue 规则"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "performative",
+      "num": "04",
+      "title": "Performative 交互",
+      "en": "Performatives",
+      "intro": [
+        "AMQP 1.0 用一组 Performative 建立通信：Open（建连接）→ Begin（建会话）→ Attach（建链路）→ Transfer（传消息）→ Flow（流控）→ Detach/End/Close（逐层关闭）。这种分层让连接、会话、链路各有独立生命周期。"
+      ],
+      "callout": {
+        "title": "流控基于信用（Credit）",
+        "text": "Consumer 通过 Flow 帧向 Producer 授予信用（credit），表示愿意接收多少条消息。Producer 只能在信用额度内发送，避免淹没慢消费者——这是 AMQP 背压机制的核心。"
+      }
+    },
+    {
+      "id": "reliability",
+      "num": "05",
+      "title": "可靠交付",
+      "en": "Reliability",
+      "intro": [
+        "AMQP 支持消息确认（ack）、持久化和事务。Transfer 帧可携带 delivery-tag 用于确认，Receiver 用 Delivery-state 告知接受/拒绝/释放。持久消息写入磁盘，即使 broker 重启也不丢失。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "作用"
+        ],
+        "rows": [
+          [
+            "Delivery-tag",
+            "标识消息用于确认"
+          ],
+          [
+            "持久化",
+            "消息落盘防丢失"
+          ],
+          [
+            "事务",
+            "批量发送原子提交"
+          ],
+          [
+            "Credit 流控",
+            "防止消费者过载"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "AMQP 用 TCP 承载，TLS 加密走 5671。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · AMQP",
+          "names": "AMQP 帧 ← 当前协议"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP 5672 / TLS 5671"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4/IPv6"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "MQTT",
+      "label": "MQTT · 轻量消息协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "HTTP",
+      "label": "HTTP · 请求响应模型",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "XMPP",
+      "label": "XMPP · 消息协议对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ISO/IEC 19464 · AMQP 1.0 Specification"
+}

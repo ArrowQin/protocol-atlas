@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCCP · 数据报拥塞控制协议 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP SUITE / LAYER 4 / DCCP</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Datagram Congestion Control Protocol · RFC 4340</div>
+      <h1>DCCP <span>数据报拥塞控制协议</span></h1>
+      <p class="hero-tagline">在 UDP 的报文语义上加上 TCP 式的拥塞控制，为实时应用提供「可靠建连、不可靠传输」的中间道路。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 4340</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP 风格数据报</dd></div><div class="fact-row"><dt>拥塞控制</dt><dd>TFRC / CCID</dd></div><div class="fact-row"><dt>连接</dt><dd>面向连接但不可靠</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>DCCP 填补了 TCP 与 UDP 之间的空白：它像 TCP 一样建立连接、做拥塞控制，但像 UDP 一样不保证可靠交付与顺序。这对实时媒体很理想——重传旧视频帧没有意义，但必须对新流量做拥塞控制以免压垮网络。</p><p>DCCP 的拥塞控制是可插拔的，通过 CCID（Congestion Control ID）选择算法。默认 CCID-2 使用 TFRC（TCP-Friendly Rate Control），速率波动比 TCP 平缓，更适合流媒体。</p></div><div class="callout"><b>为什么不用 UDP 自己实现：</b>UDP 没有拥塞控制，大量使用会不公平地挤占 TCP 流量。DCCP 把拥塞控制做进传输层，应用既保留数据报语义，又不会对网络造成破坏性负载。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>DCCP 通用头</h2><span class="section-en">DCCP Generic Header</span></div>
+    <div class="prose"><p>DCCP 所有包以 16 字节通用头开始。短头部用于数据包的快速路径，长头部另含序列号与 ACK 号。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">DCCP GENERIC HEADER · 16 OCTETS</div>
+          <div class="diagram-sub">Src Port · Dst Port · Data Offset · CCVal · CsCov · Checksum</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(64,1fr)"><div class="bit" data-field="sport" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Src Port">Src Port</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="dport" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Dst Port">Dst Port</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="dataoff" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Data Offset">Data Offset</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="ccval" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="CCVal">CCVal</span><span class="fbits" title="4 bit">4 bit</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(48,1fr)"><div class="bit" data-field="cscov" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="CsCov">CsCov</span><span class="fbits" title="4 bit">4 bit</span></div><div class="bit" data-field="cksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#2f7d5b"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="opts" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#8396a9"><span class="fname" title="Options">Options</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>端口</span><span style="--c:#25808e"><i></i>数据偏移</span><span style="--c:#74569c"><i></i>CCVal</span><span style="--c:#a57322"><i></i>校验和覆盖</span><span style="--c:#2f7d5b"><i></i>校验和</span><span style="--c:#8396a9"><i></i>选项与负载</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "sport",
+      "name": "Src Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "发送方端口号，与目的端口一起标识连接。",
+      "points": [
+        "16 bit",
+        "与 TCP/UDP 端口语义一致"
+      ]
+    },
+    {
+      "key": "dport",
+      "name": "Dst Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#1f639e",
+      "desc": "目的端口号，16 位，标识接收端上运行的应用服务。与源端口共同构成 DCCP 连接的四元组，用于区分同一主机上的不同会话。",
+      "points": [
+        "16 bit",
+        "标识服务"
+      ]
+    },
+    {
+      "key": "dataoff",
+      "name": "Data Offset",
+      "zh": "数据偏移",
+      "bits": "8 bit",
+      "group": "通用头",
+      "color": "#25808e",
+      "desc": "以 4 字节为单位的 DCCP 头长度（含通用头、附加头与选项）。接收端据此定位 Payload。",
+      "points": [
+        "单位：32 bit 字",
+        "决定 Payload 起点"
+      ]
+    },
+    {
+      "key": "ccval",
+      "name": "CCVal",
+      "zh": "拥塞控制值",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#74569c",
+      "desc": "向拥塞控制算法传递的提示信息，具体含义由 CCID 定义。",
+      "points": [
+        "4 bit · CCID 相关",
+        "辅助拥塞控制"
+      ]
+    },
+    {
+      "key": "cscov",
+      "name": "CsCov",
+      "zh": "校验和覆盖",
+      "bits": "4 bit",
+      "group": "通用头",
+      "color": "#a57322",
+      "desc": "指示校验和覆盖的范围：0=覆盖整个包，1–15=只覆盖前若干字节。部分覆盖用于提高性能。",
+      "points": [
+        "0 表示全包覆盖",
+        "可裁剪校验范围"
+      ]
+    },
+    {
+      "key": "cksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "通用头",
+      "color": "#2f7d5b",
+      "desc": "覆盖伪首部与 DCCP 包的校验和，算法与 UDP 相同（可选为 0 表示未计算）。",
+      "points": [
+        "16 bit · 可关闭",
+        "检测传输错误"
+      ]
+    },
+    {
+      "key": "opts",
+      "name": "Options",
+      "zh": "选项",
+      "bits": "变长",
+      "group": "通用头",
+      "color": "#8396a9",
+      "desc": "DCCP 选项区，用于协商特性（Feature Negotiation）、时间戳、ACK 等。选项以 TLV 格式编码。",
+      "points": [
+        "TLV 编码",
+        "承载连接控制信息"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="ccid">
+      <div class="section-head"><span class="section-num">03</span><h2>拥塞控制 ID</h2><span class="section-en">CCID</span></div><div class="prose"><p>DCCP 把拥塞控制算法抽象成 CCID，连接建立时双方协商使用哪种。</p></div><table class="addr-table"><thead><tr><th>CCID</th><th>算法</th><th>特点</th></tr></thead><tbody><tr><td>2</td><td>TFRC</td><td>TCP 友好速率控制，波动平缓</td></tr><tr><td>3</td><td>TCP-Reno</td><td>类似 TCP 的 AIMD 行为</td></tr><tr><td>4</td><td>TFRC-SP</td><td>小包场景优化（ VoIP 适用）</td></tr></tbody></table></section>
+  <section class="section" id="packet">
+      <div class="section-head"><span class="section-num">04</span><h2>包类型</h2><span class="section-en">Packet Types</span></div><div class="prose"><p>DCCP 用不同的包类型完成连接建立、数据传输与关闭。</p></div><div class="callout"><b>数据包不重传：</b>DCCP 的数据包丢了就是丢了，协议不会重传。它只在 ACK 中反馈收到的包号，让发送端知道丢包情况以调整速率——这正是实时应用需要的语义。</div><table class="addr-table"><thead><tr><th>类型</th><th>名称</th><th>作用</th></tr></thead><tbody><tr><td>REQUEST</td><td>连接请求</td><td>发起方协商 CCID 与特性</td></tr><tr><td>RESPONSE</td><td>连接响应</td><td>接收方确认参数</td></tr><tr><td>DATA</td><td>数据</td><td>承载上层数据报，不保证送达</td></tr><tr><td>ACK</td><td>确认</td><td>反馈收到的包号与丢包信息</td></tr><tr><td>CLOSE</td><td>关闭</td><td>正常终止连接</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 TCP/UDP 对比</h2><span class="section-en">TCP vs UDP vs DCCP</span></div><div class="prose"><p>DCCP 的定位是「有拥塞控制的数据报」，理解它与两端的差异有助于选型。</p></div><table class="addr-table"><thead><tr><th>特性</th><th>TCP</th><th>UDP</th><th>DCCP</th></tr></thead><tbody><tr><td>可靠交付</td><td>是</td><td>否</td><td>否</td></tr><tr><td>拥塞控制</td><td>是</td><td>否</td><td>是</td></tr><tr><td>连接建立</td><td>是</td><td>否</td><td>是</td></tr><tr><td>保序</td><td>是</td><td>否</td><td>否</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=TCP"><span class="rdot"></span>TCP · 可靠传输端</a><a class="rel-chip" style="--c:#25808e" href="../#p=UDP"><span class="rdot"></span>UDP · 数据报端</a><a class="rel-chip" style="--c:#74569c" href="../#p=SCTP"><span class="rdot"></span>SCTP · 另一中间方案</a><a class="rel-chip" style="--c:#a57322" href="../#p=RTP"><span class="rdot"></span>RTP · 典型应用场景</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 4340 · RFC 4342 (TFRC CCID)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

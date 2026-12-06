@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STUN · NAT 会话穿越工具 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">WEBRTC / ICE FAMILY / STUN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Session Traversal Utilities for NAT · RFC 5389</div>
+      <h1>STUN <span>NAT 会话穿越工具</span></h1>
+      <p class="hero-tagline">问一台公网服务器"我在 NAT 外面看起来是什么地址"，是打洞的第一步。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>WebRTC / ICE</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 7 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 5389</dd></div><div class="fact-row"><dt>承载</dt><dd>UDP/TCP 3478</dd></div><div class="fact-row"><dt>用途</dt><dd>发现 NAT 映射地址</dd></div><div class="fact-row"><dt>配合</dt><dd>ICE · TURN</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>STUN 是一个轻量客户端-服务器协议：客户端向公网 STUN 服务器发送请求，服务器把看到的客户端源 IP:端口（即 NAT 映射后的公网地址）放回响应里。客户端由此知道自己的"公网身份"，可用于 NAT 打洞。</p><p>STUN 本身不解决所有 NAT 问题——对称型 NAT 下打洞往往失败，此时需要 TURN 中继兜底。STUN 通常作为 ICE 框架的一部分使用，配合 TURN 与连通性检查选出最佳通信路径。</p></div><div class="callout"><b>STUN 是工具不是完整方案：</b>RFC 5389 强调 STUN 只是"NAT 穿越工具"，需配合 ICE 使用。它提供地址发现与连通性检查能力，但真正的路径选择、候选排序由 ICE 负责。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>STUN 报文格式</h2><span class="section-en">STUN Message Format</span></div>
+    <div class="prose"><p>STUN 报文由 20 字节头 + 若干 TLV 属性构成。头部含类型、长度、Magic Cookie 与事务 ID。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">STUN MESSAGE</div>
+          <div class="diagram-sub">UDP/TCP 3478 · Magic Cookie 0x2112A442</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row" style="grid-template-columns:repeat(22,1fr)"><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#1f639e"><span class="fname" title="类型">类型</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="len" role="button" tabindex="0" aria-pressed="false" style="--span:6;--c:#25808e"><span class="fname" title="长度">长度</span><span class="fbits" title="2 B">2 B</span></div><div class="bit" data-field="cookie" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#74569c"><span class="fname" title="Magic Cookie">Magic Cookie</span><span class="fbits" title="4 B">4 B</span></div></div>
+            <div class="bit-row" style="grid-template-columns:repeat(14,1fr)"><div class="bit" data-field="tid" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#a57322"><span class="fname" title="Transaction ID">Transaction ID</span><span class="fbits" title="12 B">12 B</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="attrs" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#2f7d5b"><span class="fname" title="属性 TLV">属性 TLV</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>消息类型</span><span style="--c:#25808e"><i></i>消息长度</span><span style="--c:#74569c"><i></i>固定魔数</span><span style="--c:#a57322"><i></i>事务标识</span><span style="--c:#2f7d5b"><i></i>属性列表</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "type",
+      "name": "Message Type",
+      "zh": "类型",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#1f639e",
+      "desc": "编码方法（高 12 位）与类别（低 4 位）。类别：0=请求、1=指示、2=成功响应、3=错误响应。Binding 请求为 0x0001，成功响应为 0x0101。",
+      "points": [
+        "Binding 0x0001/0x0101",
+        "请求/响应/指示四类"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "2 B",
+      "group": "报文头",
+      "color": "#25808e",
+      "desc": "属性部分的总字节长度，不含 20 字节头。",
+      "points": [
+        "属性总长度",
+        "不含头"
+      ]
+    },
+    {
+      "key": "cookie",
+      "name": "Magic Cookie",
+      "zh": "魔数",
+      "bits": "4 B",
+      "group": "报文头",
+      "color": "#74569c",
+      "desc": "固定 0x2112A442，用于区分 STUN 与其他协议，也用于 RTP 复用时的标识。",
+      "points": [
+        "固定 0x2112A442",
+        "协议识别"
+      ]
+    },
+    {
+      "key": "tid",
+      "name": "Transaction ID",
+      "zh": "事务 ID",
+      "bits": "12 B",
+      "group": "报文头",
+      "color": "#a57322",
+      "desc": "96 位随机事务标识，用于匹配请求与响应。响应中原样返回。",
+      "points": [
+        "96 位随机值",
+        "请求响应配对"
+      ]
+    },
+    {
+      "key": "attrs",
+      "name": "Attributes",
+      "zh": "属性",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "TLV 属性：0x0006 USERNAME、0x0008 MAPPED-ADDRESS（映射地址）、0x0020 XOR-MAPPED-ADDRESS、0x000C XOR-RELAYED-ADDRESS、0x0009 ERROR-CODE 等。",
+      "points": [
+        "XOR-MAPPED-ADDRESS 是核心",
+        "携带地址与认证信息"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="binding">
+      <div class="section-head"><span class="section-num">03</span><h2>Binding 请求流程</h2><span class="section-en">Binding Request</span></div><div class="prose"><p>客户端发 Binding 请求到 STUN 服务器，服务器从请求看到的源地址是 NAT 映射后的公网地址，把它放进 XOR-MAPPED-ADDRESS 属性返回。客户端据此得知自己的公网地址与端口（srflx 候选）。</p></div><table class="addr-table"><thead><tr><th>步骤</th><th>动作</th></tr></thead><tbody><tr><td>1</td><td>客户端发 Binding Request</td></tr><tr><td>2</td><td>NAT 转换源地址为公网地址</td></tr><tr><td>3</td><td>服务器看到公网地址</td></tr><tr><td>4</td><td>响应携带 XOR-MAPPED-ADDRESS</td></tr><tr><td>5</td><td>客户端得知 srflx 候选</td></tr></tbody></table></section>
+  <section class="section" id="nat">
+      <div class="section-head"><span class="section-num">04</span><h2>NAT 类型与打洞</h2><span class="section-en">NAT Types</span></div><div class="prose"><p>STUN 对锥形 NAT（Full Cone、Restricted Cone、Port Restricted）有效：映射地址稳定，两端可同时发包打洞。对称型 NAT（Symmetric）每次连接映射不同端口，STUN 无法预测，打洞成功率低，需 TURN 中继。</p></div><div class="callout"><b>XOR 编码避免被 NAT 改写：</b>MAPPED-ADDRESS 属性曾被某些 NAT 设备错误地"帮助"改写。改用 XOR-MAPPED-ADDRESS（地址与 Cookie 异或）后，NAT 无法识别并篡改，保证返回的地址是真实的。</div></section>
+  <section class="section" id="ice">
+      <div class="section-head"><span class="section-num">05</span><h2>在 ICE 中的角色</h2><span class="section-en">Role in ICE</span></div><div class="prose"><p>ICE 收集三类候选：主机候选（本机地址）、srflx 候选（STUN 发现的公网映射）、relay 候选（TURN 分配的中继地址）。STUN 还提供连通性检查机制：Binding 请求作为检查包验证候选对是否可达。</p></div><table class="addr-table"><thead><tr><th>候选类型</th><th>来源</th></tr></thead><tbody><tr><td>Host</td><td>本机接口地址</td></tr><tr><td>Srflx</td><td>STUN 服务器发现</td></tr><tr><td>Relay</td><td>TURN 服务器分配</td></tr><tr><td>Prflx</td><td>对等端反射地址</td></tr></tbody></table></section>
+  <section class="section" id="stack">
+      <div class="section-head"><span class="section-num">06</span><h2>协议栈中的位置</h2><span class="section-en">Encapsulation</span></div><div class="prose"><p>STUN 可用 UDP 或 TCP 承载。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer"><span class="slabel">L7 · STUN</span><span class="snames">STUN 报文 ← 当前协议</span></div><div class="stack-layer"><span class="slabel">L4 · 传输</span><span class="snames">UDP / TCP · 3478</span></div><div class="stack-layer"><span class="slabel">用途</span><span class="snames">ICE 候选发现与连通性检查</span></div></div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=WebRTC"><span class="rdot"></span>WebRTC · 使用 ICE/STUN</a><a class="rel-chip" style="--c:#25808e" href="../#p=TURN"><span class="rdot"></span>TURN · 中继兜底</a><a class="rel-chip" style="--c:#74569c" href="../#p=ICE"><span class="rdot"></span>ICE · 框架</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 5389 · RFC 5780 (NAT 类型发现)</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

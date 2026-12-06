@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UDP-Lite · 轻量用户数据报 — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">TCP/IP / LAYER 4 / UDP-Lite</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">Lightweight User Datagram Protocol · RFC 3828</div>
+      <h1>UDP-Lite <span>轻量用户数据报</span></h1>
+      <p class="hero-tagline">允许报文部分字节受校验和保护，让multimedia 流在轻微损坏时仍可交付而不是整包丢弃。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>TCP/IP · 传输层</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 4 层</dd></div><div class="fact-row"><dt>标准</dt><dd>RFC 3828</dd></div><div class="fact-row"><dt>IP 协议号</dt><dd>136</dd></div><div class="fact-row"><dt>核心差异</dt><dd>部分校验和覆盖</dd></div><div class="fact-row"><dt>适用</dt><dd>多媒体 / 无线</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>UDP-Lite 在 UDP 基础上做了一处关键修改：校验和覆盖长度可变。接收端只校验 Coverage Length 指定的字节，其余部分即使损坏也照样交付应用。这对能容忍少量比特错误的音视频流很有价值——与其丢弃整包，不如把轻微失真的媒体帧交给解码器。</p><p>它的头部与 UDP 完全相同（源/目的端口、长度、校验和），仅语义不同：UDP-Lite 的校验和字段为 0 表示不校验（UDP 中为关闭校验），Coverage Length 为 0 表示校验整个包。IP 协议号为 136，与 UDP 的 17 区分。</p></div><div class="callout"><b>为什么从 TCP 页拆出：</b>UDP-Lite 属于无连接数据报传输，位于 UDP 旁边，与面向连接、可靠、字节流的 TCP 毫无关系。它被挂在 TCP 页纯属位置错误；作为独立传输层协议，它有专门的 IP 协议号与部分校验语义。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>UDP-Lite 头部</h2><span class="section-en">UDP-Lite Header</span></div>
+    <div class="prose"><p>UDP-Lite 头部与 UDP 布局一致，但 Length 字段被重新解释为校验和覆盖长度。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">UDP-LITE HEADER · SRC PORT / DST PORT / COVERAGE LENGTH / CHECKSUM</div>
+          <div class="diagram-sub">源端口 · 目的端口 · 覆盖长度 · 校验和</div>
+          <div class="bit-grid">
+            <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">16</span><span style="left:50%">32</span><span style="left:75%">48</span><span class="major" style="left:100%">63</span></div>
+            <div class="bit-row"><div class="bit" data-field="sport" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#1f639e"><span class="fname" title="Source Port">Source Port</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="dport" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#25808e"><span class="fname" title="Destination Port">Destination Port</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="coverage" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#74569c"><span class="fname" title="Coverage Length">Coverage Length</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="checksum" role="button" tabindex="0" aria-pressed="false" style="--span:16;--c:#a57322"><span class="fname" title="Checksum">Checksum</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>源端口</span><span style="--c:#25808e"><i></i>目的端口</span><span style="--c:#74569c"><i></i>覆盖长度</span><span style="--c:#a57322"><i></i>校验和</span><span style="--c:#2f7d5b"><i></i>载荷</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "sport",
+      "name": "Source Port",
+      "zh": "源端口",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#1f639e",
+      "desc": "发送方端口号，用于标识源应用进程。",
+      "points": [
+        "16 bit",
+        "源应用"
+      ]
+    },
+    {
+      "key": "dport",
+      "name": "Destination Port",
+      "zh": "目的端口",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#25808e",
+      "desc": "接收方端口号，用于标识目标应用进程。",
+      "points": [
+        "16 bit",
+        "目标应用"
+      ]
+    },
+    {
+      "key": "coverage",
+      "name": "Coverage Length",
+      "zh": "覆盖长度",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#74569c",
+      "desc": "校验和覆盖的字节数，从头部开始计算；小于完整报文长度时，尾部可带错交付。",
+      "points": [
+        "字节数",
+        "部分校验"
+      ]
+    },
+    {
+      "key": "checksum",
+      "name": "Checksum",
+      "zh": "校验和",
+      "bits": "16 bit",
+      "group": "头部",
+      "color": "#a57322",
+      "desc": "覆盖范围内的因特网校验和；与 UDP 不同，值为 0 表示不校验，覆盖长度为 0 表示校验全部。",
+      "points": [
+        "0 = 不校验",
+        "差错检测"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="coverage">
+      <div class="section-head"><span class="section-num">03</span><h2>部分校验的语义</h2><span class="section-en">Partial Checksum</span></div><div class="prose"><p>Coverage Length 决定了哪些字节参与校验、哪些可带错交付。</p></div><table class="addr-table"><thead><tr><th>取值</th><th>含义</th><th>效果</th></tr></thead><tbody><tr><td>0</td><td>校验整个报文</td><td>等同 UDP 全包校验</td></tr><tr><td>8</td><td>只校验头部</td><td>载荷完全不校验</td></tr><tr><td>8..len</td><td>校验前 N 字节</td><td>尾部允许损坏</td></tr><tr><td>< 8 或非法</td><td>报文丢弃</td><td>协议错误</td></tr></tbody></table></section>
+  <section class="section" id="payload">
+      <div class="section-head"><span class="section-num">04</span><h2>为何适合多媒体</h2><span class="section-en">For Multimedia</span></div><div class="prose"><p>音视频流可容忍少量比特错误，胜过整包重传或丢弃。</p></div><div class="stack" style="margin-top:16px"><div class="stack-layer is-focus"><span class="slabel">应用层</span><span class="snames">RTP / 音视频解码器</span></div><div class="stack-layer"><span class="slabel">传输层</span><span class="snames">UDP-Lite · 部分校验</span></div><div class="stack-layer"><span class="slabel">网络层</span><span class="snames">IPv4 proto 136 / IPv6</span></div><div class="stack-layer"><span class="slabel">链路</span><span class="snames">无线 / 易错链路</span></div><div class="stack-layer"><span class="slabel">收益</span><span class="snames">减少丢包、降低延迟</span></div></div></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 UDP 的对比</h2><span class="section-en">vs UDP</span></div><div class="prose"><p>两者头部相同，差异在覆盖长度语义与 IP 协议号。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>UDP</th><th>UDP-Lite</th></tr></thead><tbody><tr><td>IP 协议号</td><td>17</td><td>136</td></tr><tr><td>校验覆盖</td><td>全包或关闭</td><td>可变长度</td></tr><tr><td>校验和为 0</td><td>表示未启用校验</td><td>表示不校验</td></tr><tr><td>适用</td><td>通用数据报</td><td>容错媒体流</td></tr></tbody></table></section>
+  <section class="section" id="deploy">
+      <div class="section-head"><span class="section-num">06</span><h2>部署现状</h2><span class="section-en">Deployment</span></div><div class="prose"><p>UDP-Lite 设计精巧但部署有限。</p></div><div class="callout"><b>为什么少见：</b>UDP-Lite 需要应用与操作系统同时支持，且上层协议栈改动较大；大多数多媒体应用用 UDP 加应用层的 FEC/重传即可。它主要出现在研究项目与特定无线多媒体场景中。</div></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">07</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=UDP"><span class="rdot"></span>UDP · 基础协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=TCP"><span class="rdot"></span>TCP · 另一种传输风格</a><a class="rel-chip" style="--c:#74569c" href="../#p=RTP"><span class="rdot"></span>RTP · 典型媒体承载</a><a class="rel-chip" style="--c:#a57322" href="../#p=IPv6"><span class="rdot"></span>IPv6 · 承载网络</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：RFC 3828 · RFC 768 · RFC 1071</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

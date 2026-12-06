@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MQTT-SN · 传感器网络版 MQTT — 协议全景图</title>
+  <link rel="stylesheet" href="../protocol.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    返回全景图
+  </a>
+  <span class="topbar-crumb">IoT / LAYER 5 / MQTT-SN</span>
+  <div class="topbar-right">
+    <a class="toc-link" href="#format">数据格式</a>
+    <a class="toc-link" href="#related">相关协议</a>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">MQTT for Sensor Networks · MQTT-SN</div>
+      <h1>MQTT-SN <span>传感器网络版 MQTT</span></h1>
+      <p class="hero-tagline">为无线传感器与休眠设备优化的 MQTT 变体，用 UDP、短主题 ID 与睡眠机制降低开销。</p>
+    </div>
+    <dl class="fact-card"><div class="fact-row"><dt>协议族</dt><dd>IoT / 消息</dd></div><div class="fact-row"><dt>OSI 层次</dt><dd>第 5 层</dd></div><div class="fact-row"><dt>标准</dt><dd>MQTT-SN 1.2</dd></div><div class="fact-row"><dt>传输</dt><dd>UDP /  Zigbee / 串口</dd></div><div class="fact-row"><dt>优化</dt><dd>主题 ID + 睡眠 + 网关</dd></div><div class="fact-row"><dt>目标</dt><dd>受限传感器节点</dd></div></dl>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="section-head"><span class="section-num">01</span><h2>协议概览</h2><span class="section-en">Overview</span></div>
+    <div class="prose"><p>MQTT-SN 是 MQTT 针对无线传感器网络（WSN）的适配版本。传感器节点通常带宽低、电量有限、需要长时间休眠，标准 MQTT 的 TCP 长连接与长主题名开销过大。</p><p>MQTT-SN 改用 UDP，用 2 字节的主题 ID 取代长主题字符串，引入网关做协议转换，并支持睡眠模式：客户端休眠时网关缓存消息，唤醒后再投递。它还增加了自动网关发现与主题名预注册机制。</p></div><div class="callout"><b>为什么从 MQTT 页拆出：</b>MQTT-SN 有独立报文格式（新增 ADVERTISE、SEARCHGW、REGACK、SLEEP 等报文类型）、独立传输层（UDP）与睡眠/网关机制，只与 MQTT 共享发布订阅思想。它是为不同网络环境设计的独立协议，不是 MQTT 的一个模式。</div></section>
+  <section class="section" id="format">
+    <div class="section-head"><span class="section-num">02</span><h2>MQTT-SN 报文</h2><span class="section-en">MQTT-SN Packet</span></div>
+    <div class="prose"><p>MQTT-SN 报文以长度与消息类型开头，后跟类型相关字段；PUBLISH 携带主题 ID 与数据。</p></div>
+    <div class="format-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      点击上方任一方块，右侧查看该字段的完整说明 · 支持 ← → 键切换
+    </div>
+    <div class="format-layout">
+      <div class="format-left">
+        <div class="diagram-wrap">
+          <div class="diagram-title">MQTT-SN PACKET · LENGTH / TYPE / TOPIC-ID / MSG-ID / DATA</div>
+          <div class="diagram-sub">长度 · 类型 · 主题号 · 消息号 · 数据</div>
+          <div class="bit-grid">
+            
+            <div class="bit-row"><div class="bit" data-field="length" role="button" tabindex="0" aria-pressed="false" style="--span:10;--c:#1f639e"><span class="fname" title="Length">Length</span><span class="fbits" title="8/16 bit">8/16 bit</span></div><div class="bit" data-field="type" role="button" tabindex="0" aria-pressed="false" style="--span:8;--c:#25808e"><span class="fname" title="Msg Type">Msg Type</span><span class="fbits" title="8 bit">8 bit</span></div><div class="bit" data-field="topicid" role="button" tabindex="0" aria-pressed="false" style="--span:14;--c:#74569c"><span class="fname" title="Topic ID">Topic ID</span><span class="fbits" title="16 bit">16 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="msgid" role="button" tabindex="0" aria-pressed="false" style="--span:12;--c:#a57322"><span class="fname" title="Msg ID">Msg ID</span><span class="fbits" title="16 bit">16 bit</span></div><div class="bit" data-field="data" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#2f7d5b"><span class="fname" title="Data">Data</span><span class="fbits" title="变长">变长</span></div></div>
+          </div>
+          <div class="diagram-legend"><span style="--c:#1f639e"><i></i>长度</span><span style="--c:#25808e"><i></i>类型</span><span style="--c:#74569c"><i></i>主题 ID</span><span style="--c:#a57322"><i></i>消息 ID</span><span style="--c:#2f7d5b"><i></i>数据</span><span style="--c:#8396a9"><i></i>保留</span></div>
+        </div>
+      </div>
+      <aside class="field-panel" id="fieldPanel" aria-live="polite">
+        <div class="fp-head"><span class="fp-eyebrow">FIELD INSPECTOR · 字段详解</span><span class="fp-index" id="fpIndex">—</span></div>
+        <div class="fp-progress"><i id="fpBar"></i></div>
+        <div class="fp-hero">
+          <div class="fp-name" id="fpName">—</div>
+          <div class="fp-zh" id="fpZh"></div>
+          <div class="fp-tags"><span class="fp-tag fp-tag-bits" id="fpBits">—</span><span class="fp-tag" id="fpGroup"></span></div>
+        </div>
+        <div class="fp-desc" id="fpDesc"></div>
+        <div class="fp-points" id="fpPoints"></div>
+        <div class="fp-nav">
+          <button type="button" class="fp-nav-btn" id="fpPrev" aria-label="上一个字段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>上一个</button>
+          <button type="button" class="fp-nav-btn" id="fpNext" aria-label="下一个字段">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <script type="application/json" id="fieldData">{
+  "fields": [
+    {
+      "key": "length",
+      "name": "Length",
+      "zh": "报文长度",
+      "bits": "8/16 bit",
+      "group": "包头",
+      "color": "#1f639e",
+      "desc": "报文总长度；单字节或双字节（长度>255 时以 0x01 开头扩展）。",
+      "points": [
+        "1 或 2 字节",
+        "分帧"
+      ]
+    },
+    {
+      "key": "type",
+      "name": "Msg Type",
+      "zh": "消息类型",
+      "bits": "8 bit",
+      "group": "包头",
+      "color": "#25808e",
+      "desc": "消息类型：ADVERTISE、SEARCHGW、CONNECT、REGISTER、PUBLISH、SUBSCRIBE、SLEEP、PINGREQ 等。",
+      "points": [
+        "PUBLISH / SLEEP",
+        "操作类型"
+      ]
+    },
+    {
+      "key": "topicid",
+      "name": "Topic ID",
+      "zh": "主题标识",
+      "bits": "16 bit",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "2 字节主题 ID，取代 MQTT 的长主题字符串；通过 REGISTER 预先向网关注册主题名与 ID 的映射。",
+      "points": [
+        "16 bit",
+        "压缩主题"
+      ]
+    },
+    {
+      "key": "msgid",
+      "name": "Msg ID",
+      "zh": "消息标识",
+      "bits": "16 bit",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "消息 ID，用于确认与重传（QoS>0 时）。",
+      "points": [
+        "16 bit",
+        "可靠传输"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#2f7d5b",
+      "desc": "实际载荷数据，即传感器读数或应用消息。",
+      "points": [
+        "变长",
+        "业务数据"
+      ]
+    }
+  ]
+}</script>
+  </section>
+  <section class="section" id="why">
+      <div class="section-head"><span class="section-num">03</span><h2>为传感器做的优化</h2><span class="section-en">Optimizations</span></div><div class="prose"><p>MQTT-SN 针对 WSN 的约束做了多项裁剪。</p></div><table class="addr-table"><thead><tr><th>优化</th><th>说明</th><th>收益</th></tr></thead><tbody><tr><td>UDP 传输</td><td>免去 TCP 连接开销</td><td>省电、省带宽</td></tr><tr><td>主题 ID</td><td>2 字节代替长字符串</td><td>报文更短</td></tr><tr><td>睡眠模式</td><td>休眠时网关缓存消息</td><td>电池寿命更长</td></tr><tr><td>网关转换</td><td>网关桥接到 MQTT  broker</td><td>兼容 MQTT 生态</td></tr></tbody></table></section>
+  <section class="section" id="sleep">
+      <div class="section-head"><span class="section-num">04</span><h2>睡眠与网关</h2><span class="section-en">Sleep &amp; Gateway</span></div><div class="prose"><p>睡眠机制是 MQTT-SN 省电的关键。</p></div><div class="callout"><b>客户端睡，网关记：</b>客户端进入睡眠前用 SLEEP 报文告知网关睡眠时长；期间发往该客户端的消息由网关缓存，等客户端唤醒后发送 PINGREQ 时再一并投递。这让传感器可以大部分时间断电休眠。</div><table class="addr-table"><thead><tr><th>报文</th><th>作用</th></tr></thead><tbody><tr><td>ADVERTISE</td><td>网关周期性广播自己的存在</td></tr><tr><td>SEARCHGW / GWINFO</td><td>客户端主动搜索网关</td></tr><tr><td>SLEEP</td><td>声明睡眠时长</td></tr><tr><td>PINGREQ</td><td>唤醒并检查缓存消息</td></tr></tbody></table></section>
+  <section class="section" id="compare">
+      <div class="section-head"><span class="section-num">05</span><h2>与 MQTT 对比</h2><span class="section-en">vs MQTT</span></div><div class="prose"><p>同思想，不同网络环境。</p></div><table class="addr-table"><thead><tr><th>维度</th><th>MQTT</th><th>MQTT-SN</th></tr></thead><tbody><tr><td>传输</td><td>TCP</td><td>UDP / WSN</td></tr><tr><td>主题</td><td>字符串</td><td>2 字节 Topic ID</td></tr><tr><td>省电</td><td>依赖 TCP 长连接</td><td>睡眠 + 网关缓存</td></tr><tr><td>适用</td><td>通用 IoT</td><td>无线传感器/电池设备</td></tr></tbody></table></section>
+
+  <section class="section" id="related">
+    <div class="section-head"><span class="section-num">06</span><h2>相关协议</h2><span class="section-en">Related Protocols</span></div>
+    <div class="rel-grid"><a class="rel-chip" style="--c:#1f639e" href="../#p=MQTT"><span class="rdot"></span>MQTT · 标准版消息协议</a><a class="rel-chip" style="--c:#25808e" href="../#p=CoAP"><span class="rdot"></span>CoAP · 另一种受限协议</a><a class="rel-chip" style="--c:#74569c" href="../#p=6LoWPAN"><span class="rdot"></span>6LoWPAN · 低速网络适配</a><a class="rel-chip" style="--c:#a57322" href="../#p=UDP"><span class="rdot"></span>UDP · 承载协议</a></div>
+  </section>
+
+  <footer class="page-foot">
+    <span>网络协议全景图 · 协议详解系列</span>
+    <span>参考：MQTT-SN v1.2 Specification · OASIS</span>
+  </footer>
+</main>
+
+<script src="../protocol.js"></script>
+</body>
+</html>

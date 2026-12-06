@@ -491,7 +491,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "EtherNet/IP 与 ControlNet 都基于 ODVA 的 CIP 应用层，只是承载方式不同——前者跑在以太网上，后者用同轴电缆的确定性令牌总线。"
+      "EtherNet/IP 与 ControlNet 属于 ODVA 的 CIP 家族，与 EtherCAT 的专用实时以太网机制不同，已拆分为详情页——点击下方协议名可跳转。"
     ],
     "head": [
       "协议",
@@ -503,13 +503,13 @@
       [
         "EtherNet/IP",
         "工业以太网协议",
-        "把 CIP 应用层封装在 TCP/UDP 之上，罗克韦尔生态的主流工业以太网。",
+        "CIP over TCP/UDP → <a href=\"ethernet-ip.html\">查看封装头</a>",
         "ODVA"
       ],
       [
         "ControlNet",
         "控制网",
-        "基于同轴电缆的确定性令牌总线，用于控制器与远程 IO 的高速通信。",
+        "确定性令牌总线 → <a href=\"controlnet.html\">查看帧格式</a>",
         "ODVA"
       ]
     ]

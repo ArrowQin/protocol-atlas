@@ -1,0 +1,376 @@
+{
+  "file": "nat-t.html",
+  "abbr": "NAT-T",
+  "titleCn": "NAT 穿越",
+  "eyebrow": "NAT Traversal for IPsec · RFC 3947 / 3948",
+  "crumb": "TCP/IP / LAYER 3 / NAT-T",
+  "tagline": "把 ESP 报文封装进 UDP，使 IPsec 流量能穿过 NAT 设备而不破坏完整性与端口映射。",
+  "facts": [
+    [
+      "协议族",
+      "TCP/IP · VPN"
+    ],
+    [
+      "OSI 层次",
+      "第 3 层"
+    ],
+    [
+      "标准",
+      "RFC 3947 / 3948"
+    ],
+    [
+      "封装",
+      "UDP 端口 4500"
+    ],
+    [
+      "检测",
+      "IKE Vendor ID"
+    ],
+    [
+      "对象",
+      "ESP over NAT"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IPsec 的 ESP（IP 协议号 50）没有端口概念，经过 NAT 时无法建立端口映射，且 NAT 改写 IP 地址会破坏 ESP 的完整性校验。NAT-T 通过Detection 发现路径上的 NAT，然后把 ESP 封装进 UDP（端口 4500），让 NAT 能正常做端口映射与转发。",
+      "NAT-T 分为两段：IKE 阶段用 UDP 4500 并在载荷前加 4 字节零值 Non-ESP Marker 以区分 IKE 与 ESP；数据阶段把 ESP 包放进 UDP 4500。为应对 NAT 改写地址，IKE 使用 NAT-D 载荷检测 NAT 并切换到 UDP 封装模式，同时用 UDP 校验和保持完整性。"
+    ],
+    "callout": {
+      "title": "为什么从 ESP 页拆出",
+      "text": "ESP 定义的是加密认证载荷本身的格式（SPI、序列号、密文、认证数据）；NAT-T 定义的是发现 NAT 的 IKE 扩展、UDP 4500 封装、Non-ESP Marker 与端口映射维护。它是一套叠加在 ESP 之上的穿越机制，有独立的 RFC 与报文封装。"
+    }
+  },
+  "format": {
+    "title": "NAT-T UDP 封装",
+    "en": "UDP-Encapsulated ESP",
+    "intro": [
+      "NAT-T 把 ESP 报文放进 UDP 4500；IKE 流量在同一端口用 Non-ESP Marker 区分。"
+    ],
+    "diagramTitle": "NAT-T · UDP(4500) + [NON-ESP MARKER] + ESP (SPI / SEQ / CIPHERTEXT / AUTH)",
+    "diagramSub": "UDP 头 · 标记 · SPI · 序列号 · 密文 · 认证",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "UDP 头"
+      },
+      {
+        "color": "#25808e",
+        "label": "标记"
+      },
+      {
+        "color": "#74569c",
+        "label": "SPI"
+      },
+      {
+        "color": "#a57322",
+        "label": "序列号"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "密文"
+      },
+      {
+        "color": "#8396a9",
+        "label": "认证"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "udp",
+          "name": "UDP Header",
+          "bits": "8 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "marker",
+          "name": "Non-ESP Marker",
+          "bits": "32 bit",
+          "span": 8,
+          "color": "#25808e"
+        },
+        {
+          "key": "spi",
+          "name": "SPI",
+          "bits": "32 bit",
+          "span": 8,
+          "color": "#74569c"
+        },
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "32 bit",
+          "span": 8,
+          "color": "#a57322"
+        }
+      ],
+      [
+        {
+          "key": "cipher",
+          "name": "Ciphertext",
+          "bits": "变长",
+          "span": 16,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "auth",
+          "name": "ICV",
+          "bits": "变长",
+          "span": 16,
+          "color": "#8396a9"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "udp",
+      "name": "UDP Header",
+      "zh": "UDP 头",
+      "bits": "8 bit",
+      "group": "封装",
+      "color": "#1f639e",
+      "desc": "源/目的端口均为 4500，让 NAT 建立并维护端口映射，承载封装后的 ESP。",
+      "points": [
+        "端口 4500",
+        "NAT 映射"
+      ]
+    },
+    {
+      "key": "marker",
+      "name": "Non-ESP Marker",
+      "zh": "非 ESP 标记",
+      "bits": "32 bit",
+      "group": "封装",
+      "color": "#25808e",
+      "desc": "IKE 消息在 UDP 4500 上发送时前置 4 字节全零，用来与 ESP 流量区分；ESP 报文无此标记。",
+      "points": [
+        "4 字节 0",
+        "流量区分"
+      ]
+    },
+    {
+      "key": "spi",
+      "name": "SPI",
+      "zh": "安全参数索引",
+      "bits": "32 bit",
+      "group": "ESP",
+      "color": "#74569c",
+      "desc": "Security Parameter Index，与对端地址一起唯一确定一个 SA（安全关联）。",
+      "points": [
+        "32 bit",
+        "SA 标识"
+      ]
+    },
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "32 bit",
+      "group": "ESP",
+      "color": "#a57322",
+      "desc": "递增序列号，用于抗重放攻击。",
+      "points": [
+        "递增",
+        "抗重放"
+      ]
+    },
+    {
+      "key": "cipher",
+      "name": "Ciphertext",
+      "zh": "密文",
+      "bits": "变长",
+      "group": "ESP",
+      "color": "#2f7d5b",
+      "desc": "加密后的载荷与 IV，承载被保护的数据。",
+      "points": [
+        "加密载荷",
+        "机密性"
+      ]
+    },
+    {
+      "key": "auth",
+      "name": "ICV",
+      "zh": "完整性校验值",
+      "bits": "变长",
+      "group": "ESP",
+      "color": "#8396a9",
+      "desc": "完整性校验值，覆盖 UDP 头之后的内容，弥补 NAT 改写地址带来的校验问题。",
+      "points": [
+        "HMAC",
+        "完整性"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "detect",
+      "num": "03",
+      "title": "NAT 检测与协商",
+      "en": "NAT Detection",
+      "intro": [
+        "IKE 在建立 SA 时判断路径上是否存在 NAT。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "机制",
+          "作用"
+        ],
+        "rows": [
+          [
+            "1",
+            "Vendor ID 载荷",
+            "双方声明支持 NAT-T"
+          ],
+          [
+            "2",
+            "NAT-D 载荷",
+            "交换地址/端口哈希，判断哪侧在 NAT 后"
+          ],
+          [
+            "3",
+            "切换端口",
+            "从 UDP 500 迁移到 UDP 4500"
+          ],
+          [
+            "4",
+            "UDP 封装 ESP",
+            "数据阶段用 UDP 承载 ESP"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "keepalive",
+      "num": "04",
+      "title": "NAT 映射维护",
+      "en": "Keepalive",
+      "intro": [
+        "NAT 映射有超时，NAT-T 用保活维持端口可用。"
+      ],
+      "table": {
+        "head": [
+          "机制",
+          "说明",
+          "目的"
+        ],
+        "rows": [
+          [
+            "NAT Keepalive",
+            "周期性发送小 UDP 包",
+            "刷新 NAT 映射"
+          ],
+          [
+            "默认间隔",
+            "约 20 秒",
+            "短于典型 NAT 超时"
+          ],
+          [
+            "DPD",
+            "死亡对等体检测",
+            "发现对端不可达"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "format",
+      "num": "05",
+      "title": "封装层次",
+      "en": "Encapsulation",
+      "intro": [
+        "NAT-T 在外层 UDP 中承载 ESP 或 IKE。"
+      ],
+      "stack": [
+        {
+          "label": "应用",
+          "names": "IP 流量"
+        },
+        {
+          "label": "ESP",
+          "names": "加密认证的 ESP 载荷"
+        },
+        {
+          "label": "NAT-T",
+          "names": "UDP 4500 + Non-ESP Marker",
+          "focus": true
+        },
+        {
+          "label": "IP",
+          "names": "外层 IPv4 / IPv6"
+        },
+        {
+          "label": "NAT",
+          "names": "端口映射与转发"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "num": "06",
+      "title": "与原生 ESP 对比",
+      "en": "vs ESP",
+      "intro": [
+        "NAT-T 是为穿越 NAT 而增加的封装层。"
+      ],
+      "table": {
+        "head": [
+          "维度",
+          "原生 ESP",
+          "NAT-T"
+        ],
+        "rows": [
+          [
+            "IP 协议号",
+            "50",
+            "UDP 17"
+          ],
+          [
+            "端口",
+            "无",
+            "4500"
+          ],
+          [
+            "NAT 穿越",
+            "不友好",
+            "支持"
+          ],
+          [
+            "开销",
+            "较小",
+            "额外 UDP 头"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "ESP",
+      "label": "ESP · 被封装的协议",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "IKEv2",
+      "label": "IKEv2 · 协商协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "NAT",
+      "label": "NAT · 穿越对象",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "RFC 3947 · RFC 3948 · RFC 4303"
+}

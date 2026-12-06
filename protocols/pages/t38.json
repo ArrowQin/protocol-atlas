@@ -1,0 +1,318 @@
+{
+  "file": "t38.html",
+  "abbr": "T.38",
+  "titleCn": "IP 传真协议",
+  "eyebrow": "T.38 Real-time Facsimile over IP · ITU-T",
+  "crumb": "VOIP / LAYER 7 / T.38",
+  "tagline": "把传统传真信号数字化后经 IP 实时传输，用冗余纠错对抗丢包，让传真穿过 VoIP 网络。",
+  "facts": [
+    [
+      "协议族",
+      "VoIP / 传真"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "ITU-T T.38"
+    ],
+    [
+      "传输",
+      "UDP + UDPTL"
+    ],
+    [
+      "载荷",
+      "IFP 传真数据包"
+    ],
+    [
+      "纠错",
+      "冗余 / FEC"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "T.38 是 ITU-T 定义的在 IP 网络上实时传输传真的方法。它把调制解调器的传真信号在网关处解调为数字数据（IFP，Internet Facsimile Protocol 包），经 IP 传输到对端网关再重新调制。",
+      "由于 UDP 会丢包，T.38 在 UDPTL 层引入冗余与前向纠错：每个 IFP 包可携带前面若干包的副本，接收端用冗余恢复丢失的数据，保证传真这种对丢包敏感的业务可靠传输。"
+    ],
+    "callout": {
+      "title": "为什么从 SIP 页拆出",
+      "text": "SIP 负责建立包括传真在内的多媒体会话，但 T.38 是传真数据本身的编码与传输协议（UDPTL + IFP + 冗余机制），属于会话建立之后的数据面，有自己的报文格式与纠错逻辑。"
+    }
+  },
+  "format": {
+    "title": "T.38 / UDPTL 数据包",
+    "en": "T.38 UDPTL Packet",
+    "intro": [
+      "UDPTL 载荷由主 IFP 包、冗余副本与可选纠错字段组成，用序列号与分块号组织。"
+    ],
+    "diagramTitle": "T.38 UDPTL · SEQ / PRIMARY IFP / REDUNDANCY / FEC",
+    "diagramSub": "序列号 · 主数据 · 冗余副本 · 前向纠错",
+    "maxBits": 32,
+    "hideRuler": true,
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "序列号"
+      },
+      {
+        "color": "#25808e",
+        "label": "主 IFP"
+      },
+      {
+        "color": "#74569c",
+        "label": "冗余"
+      },
+      {
+        "color": "#a57322",
+        "label": "FEC"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "保留"
+      },
+      {
+        "color": "#8396a9",
+        "label": "保留"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "key": "seq",
+          "name": "Sequence",
+          "bits": "16 bit",
+          "span": 8,
+          "color": "#1f639e"
+        },
+        {
+          "key": "primary",
+          "name": "Primary IFP",
+          "bits": "变长",
+          "span": 14,
+          "color": "#25808e"
+        },
+        {
+          "key": "redundancy",
+          "name": "Redundancy",
+          "bits": "变长",
+          "span": 10,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "fec",
+          "name": "FEC",
+          "bits": "变长",
+          "span": 14,
+          "color": "#a57322"
+        },
+        {
+          "key": "span",
+          "name": "Span / Count",
+          "bits": "8 bit",
+          "span": 18,
+          "color": "#1f639e"
+        }
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "key": "seq",
+      "name": "Sequence",
+      "zh": "序列号",
+      "bits": "16 bit",
+      "group": "UDPTL 头",
+      "color": "#1f639e",
+      "desc": "UDPTL 包序列号，接收端据此检测丢包与排序。",
+      "points": [
+        "16 bit",
+        "丢包检测"
+      ]
+    },
+    {
+      "key": "primary",
+      "name": "Primary IFP",
+      "zh": "主 IFP 包",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#25808e",
+      "desc": "当前的传真数据包，携带解调后的数字传真数据（如 HDLC 帧或比特流）。",
+      "points": [
+        "IFP 数据",
+        "当前传真数据"
+      ]
+    },
+    {
+      "key": "redundancy",
+      "name": "Redundancy",
+      "zh": "冗余副本",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#74569c",
+      "desc": "携带之前若干 IFP 包的副本，主包丢失时可用冗余恢复。",
+      "points": [
+        "历史包副本",
+        "抗丢包"
+      ]
+    },
+    {
+      "key": "fec",
+      "name": "FEC",
+      "zh": "前向纠错",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "可选的纠错字段，用异或等算法对一组包生成校验，增强恢复能力。",
+      "points": [
+        "纠错数据",
+        "增强恢复"
+      ]
+    },
+    {
+      "key": "span",
+      "name": "Span / Count",
+      "zh": "跨度 / 计数",
+      "bits": "8 bit",
+      "group": "UDPTL 头",
+      "color": "#1f639e",
+      "desc": "描述冗余包的跨度与数量，指导接收端如何解析 redundancy 区。",
+      "points": [
+        "8 bit",
+        "解析冗余"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "how",
+      "num": "03",
+      "title": "工作原理",
+      "en": "How It Works",
+      "intro": [
+        "T.38 在网关处把传真信号数字化，避开 VoIP 上直接传音频传真的问题。"
+      ],
+      "table": {
+        "head": [
+          "步骤",
+          "动作"
+        ],
+        "rows": [
+          [
+            "1",
+            "发送网关把传真调制信号解调为数字 IFP 数据"
+          ],
+          [
+            "2",
+            "封装为 UDPTL 包经 UDP 发送"
+          ],
+          [
+            "3",
+            "接收网关校验/纠错，还原 IFP 数据"
+          ],
+          [
+            "4",
+            "重新调制成传真信号送给对端传真机"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "redundancy",
+      "num": "04",
+      "title": "抗丢包机制",
+      "en": "Anti-loss",
+      "intro": [
+        "传真对丢包极敏感，T.38 用冗余与 FEC 换取可靠性。"
+      ],
+      "callout": {
+        "title": "为什么不用 TCP",
+        "text": "传真要求实时性，TCP 重传带来的延迟会破坏传真时序。T.38 选择 UDP + 冗余：宁可多发几份旧数据，也不等待重传。这体现了实时业务“以带宽换延迟”的典型取舍。"
+      },
+      "table": {
+        "head": [
+          "机制",
+          "做法",
+          "代价"
+        ],
+        "rows": [
+          [
+            "冗余副本",
+            "每包附带前 N 个包的副本",
+            "带宽增加"
+          ],
+          [
+            "FEC",
+            "对一组包做异或校验",
+            "计算与带宽开销"
+          ],
+          [
+            "序列号",
+            "检测丢包与排序",
+            "少量头部开销"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "modes",
+      "num": "05",
+      "title": "传输模式",
+      "en": "Modes",
+      "intro": [
+        "T.38 支持实时与存储转发两种模式。"
+      ],
+      "table": {
+        "head": [
+          "模式",
+          "特点",
+          "适用"
+        ],
+        "rows": [
+          [
+            "实时模式",
+            "低延迟，边收边传",
+            "网络条件好的实时传真"
+          ],
+          [
+            "存储转发",
+            "先完整接收再传输",
+            "网络不稳、非实时场景"
+          ],
+          [
+            "一句话传真",
+            "强制回落到 T.38",
+            "双方都支持 T.38 时"
+          ]
+        ]
+      }
+    }
+  ],
+  "relatedNum": "06",
+  "related": [
+    {
+      "abbr": "SIP",
+      "label": "SIP · 建立传真会话",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "H.323",
+      "label": "H.323 · 视频会议体系",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "RTP",
+      "label": "RTP · 媒体传输对比",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "UDP",
+      "label": "UDP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "ITU-T T.38 · RFC 4000"
+}

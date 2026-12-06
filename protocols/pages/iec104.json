@@ -1,0 +1,348 @@
+{
+  "file": "iec104.html",
+  "abbr": "IEC 104",
+  "titleCn": "IEC 60870-5-104 远动协议",
+  "eyebrow": "IEC 60870-5-104 · Telecontrol over TCP/IP",
+  "crumb": "ICS / IEC 61850 FAMILY / IEC 104",
+  "tagline": "电力调度中心的\"千里眼\"。把变电站的遥测遥信通过 TCP 网络送到调度端。",
+  "facts": [
+    [
+      "协议族",
+      "ICS / 电力"
+    ],
+    [
+      "OSI 层次",
+      "第 7 层"
+    ],
+    [
+      "标准",
+      "IEC 60870-5-104"
+    ],
+    [
+      "承载",
+      "TCP 端口 2404"
+    ],
+    [
+      "基础",
+      "IEC 60870-5-101"
+    ],
+    [
+      "应用",
+      "SCADA 远动通信"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "IEC 60870-5-104（简称 IEC 104）是电力自动化领域最常用的远动通信协议。它把 IEC 101 的 ASDU（应用服务数据单元）搬到 TCP/IP 上，用于调度中心与变电站之间传输遥测（测量值）、遥信（开关状态）、遥控命令与告警事件。",
+      "报文采用典型的\"启动字符 + 长度 + 控制域 + ASDU\"结构。APCI（应用协议控制信息）负责连接管理与序号确认，ASDU 承载实际数据。它用 TCP 保证可靠传输，取代了早期 101 的串口链路。"
+    ],
+    "callout": {
+      "title": "104 = 101 over TCP/IP",
+      "text": "IEC 104 的 ASDU 格式与 IEC 101 基本一致，主要差别是把链路层换成 TCP，并加了 APCI 控制域管理序列号与确认。这让远动通信能直接跑在电力专用数据网上。"
+    }
+  },
+  "format": {
+    "title": "IEC 104 APDU 格式",
+    "en": "IEC 60870-5-104 APDU",
+    "intro": [
+      "IEC 104 的 APDU 以 0x68 启动，长度字段后是四字节控制域（APCI）与可选的 ASDU。"
+    ],
+    "diagramTitle": "IEC 104 APDU",
+    "diagramSub": "TCP 2404 · 启动字符 0x68",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "start",
+          "name": "启动字符",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#1f639e"
+        },
+        {
+          "key": "len",
+          "name": "长度",
+          "bits": "8 bit",
+          "span": 4,
+          "color": "#25808e"
+        },
+        {
+          "key": "ctrl1",
+          "name": "控制域 1",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "ctrl2",
+          "name": "控制域 2",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "ctrl3",
+          "name": "控制域 3",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "ctrl4",
+          "name": "控制域 4",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#74569c"
+        },
+        {
+          "key": "asdu",
+          "name": "ASDU",
+          "bits": "变长",
+          "span": 16,
+          "color": "#a57322"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "启动字符"
+      },
+      {
+        "color": "#25808e",
+        "label": "APDU 长度"
+      },
+      {
+        "color": "#74569c",
+        "label": "四字节控制域"
+      },
+      {
+        "color": "#a57322",
+        "label": "应用服务数据单元"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "start",
+      "name": "启动字符",
+      "zh": "启动字符",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#1f639e",
+      "desc": "固定为 0x68，标识一个 APDU 的开始。接收方靠它做帧同步。",
+      "points": [
+        "固定 0x68",
+        "帧同步标志"
+      ]
+    },
+    {
+      "key": "len",
+      "name": "Length",
+      "zh": "长度",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#25808e",
+      "desc": "APDU 中控制域与 ASDU 的总字节长度，不含启动字符与长度字段本身。最大 253。",
+      "points": [
+        "控制域 + ASDU 长度",
+        "最大 253 字节"
+      ]
+    },
+    {
+      "key": "ctrl1",
+      "name": "Control 1",
+      "zh": "控制域 1",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "四字节控制域的第一字节。I 格式（编号信息传输）中高两位为 00，低 7 位是发送序号低 7 位；S/U 格式有不同编码。",
+      "points": [
+        "I 格式含发送序号",
+        "区分 I/S/U 三种格式"
+      ]
+    },
+    {
+      "key": "ctrl2",
+      "name": "Control 2",
+      "zh": "控制域 2",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第二字节。I 格式中是发送序号高 7 位（最低位为 0）。",
+      "points": [
+        "发送序号高 7 位",
+        "与 ctrl1 组成序号"
+      ]
+    },
+    {
+      "key": "ctrl3",
+      "name": "Control 3",
+      "zh": "控制域 3",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第三字节。I 格式中是接收序号低 7 位。",
+      "points": [
+        "接收序号低 7 位",
+        "确认对端数据"
+      ]
+    },
+    {
+      "key": "ctrl4",
+      "name": "Control 4",
+      "zh": "控制域 4",
+      "bits": "8 bit",
+      "group": "APCI",
+      "color": "#74569c",
+      "desc": "控制域第四字节。I 格式中是接收序号高 7 位（最低位为 0）。",
+      "points": [
+        "接收序号高 7 位",
+        "捎带确认机制"
+      ]
+    },
+    {
+      "key": "asdu",
+      "name": "ASDU",
+      "zh": "应用服务数据单元",
+      "bits": "变长",
+      "group": "应用数据",
+      "color": "#a57322",
+      "desc": "承载实际远动数据：类型标识（如 1=单点遥信、9=归一化遥测）、可变结构限定词、传送原因、公共地址、信息对象地址与值。",
+      "points": [
+        "类型标识 + 数据对象",
+        "遥信/遥测/遥控都在这里"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "format",
+      "num": "03",
+      "title": "三种 APDU 格式",
+      "en": "APDU Formats",
+      "intro": [
+        "IEC 104 定义三种 APDU：I 格式（编号的信息传输，携带 ASDU 与收发序号）、S 格式（编号的确认，只确认不传数据）、U 格式（未编号的控制，用于启动/停止/测试连接）。"
+      ],
+      "table": {
+        "head": [
+          "格式",
+          "用途",
+          "携带 ASDU"
+        ],
+        "rows": [
+          [
+            "I 格式",
+            "数据传输 + 捎带确认",
+            "是"
+          ],
+          [
+            "S 格式",
+            "单独确认",
+            "否"
+          ],
+          [
+            "U 格式",
+            "连接控制（STARTDT/STOPDT/TESTFR）",
+            "否"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "asdu",
+      "num": "04",
+      "title": "ASDU 与信息类型",
+      "en": "ASDU Types",
+      "intro": [
+        "ASDU 的类型标识决定数据类型：1=单点信息（遥信）、3=双点信息、9=归一化测量值、13=带时标测量值、45=单点命令（遥控）、58=带时标单点事件。传送原因（COT）说明是周期、突发还是命令确认。"
+      ],
+      "callout": {
+        "title": "时标支撑事件顺序记录",
+        "text": "带时标的 ASDU（如类型 13、58）携带毫秒级时间戳，让调度端能还原事件发生的精确顺序（SOE），这对事故分析至关重要。"
+      }
+    },
+    {
+      "id": "cyber",
+      "num": "05",
+      "title": "安全考量",
+      "en": "Security",
+      "intro": [
+        "IEC 104 设计时未考虑网络安全：无认证、无加密、源地址可伪造。现代电力监控系统通常把它放在物理隔离的专用网络，或通过安全网关/IPsec 隧道承载，并配合白名单与访问控制。"
+      ],
+      "table": {
+        "head": [
+          "风险",
+          "缓解措施"
+        ],
+        "rows": [
+          [
+            "无认证",
+            "网络隔离 + 白名单"
+          ],
+          [
+            "明文传输",
+            "IPsec / 专用通道"
+          ],
+          [
+            "序号可预测",
+            "监控异常报文"
+          ],
+          [
+            "未授权遥控",
+            "遥控需二次确认"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "IEC 104 用 TCP 承载。"
+      ],
+      "stack": [
+        {
+          "label": "L7 · IEC 104",
+          "names": "APDU ← 当前协议 · ASDU"
+        },
+        {
+          "label": "L4 · 传输",
+          "names": "TCP · 端口 2404"
+        },
+        {
+          "label": "L3 · 网络",
+          "names": "IPv4 · 电力数据网"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "IEC 61850",
+      "label": "IEC 61850 · 变电站通信",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "DNP3",
+      "label": "DNP3 · 另一远动协议",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "S7comm",
+      "label": "S7comm · 工业控制",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "TCP",
+      "label": "TCP · 承载协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IEC 60870-5-104 · UCA IUG"
+}

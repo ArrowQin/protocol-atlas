@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,8 +47,8 @@
           <div class="diagram-sub">可叠加 · 栈顶先被处理 · TTL 防止环路</div>
           <div class="bit-grid">
             <div class="ruler"><span class="major" style="left:0%">0</span><span style="left:25%">8</span><span style="left:50%">16</span><span style="left:75%">24</span><span class="major" style="left:100%">31</span></div>
-            <div class="bit-row"><div class="bit" data-field="label" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#1f639e"><span class="fname" title="Label">Label</span><span class="fbits">20 bit</span></div><div class="bit" data-field="tc" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="TC / EXP">TC / EXP</span><span class="fbits">3 bit</span></div><div class="bit" data-field="s" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="S">S</span><span class="fbits">1 bit</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#a57322"><span class="fname" title="TTL">TTL</span><span class="fbits">8 bit</span></div></div>
-            <div class="bit-row"><div class="bit" data-field="inner" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="内层标签 / IP 分组">内层标签 / IP 分组</span><span class="fbits">变长</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="label" role="button" tabindex="0" aria-pressed="false" style="--span:20;--c:#1f639e"><span class="fname" title="Label">Label</span><span class="fbits" title="20 bit">20 bit</span></div><div class="bit" data-field="tc" role="button" tabindex="0" aria-pressed="false" style="--span:3;--c:#25808e"><span class="fname" title="TC / EXP">TC</span><span class="fbits" title="3 bit">3 bit</span></div><div class="bit bit-tiny" data-field="s" role="button" tabindex="0" aria-pressed="false" style="--span:2;--c:#74569c"><span class="fname" title="S">S</span><span class="fbits" title="1 bit">1 bit</span></div><div class="bit" data-field="ttl" role="button" tabindex="0" aria-pressed="false" style="--span:7;--c:#a57322"><span class="fname" title="TTL">TTL</span><span class="fbits" title="8 bit">8 bit</span></div></div>
+            <div class="bit-row"><div class="bit" data-field="inner" role="button" tabindex="0" aria-pressed="false" style="--span:32;--c:#8396a9"><span class="fname" title="内层标签 / IP 分组">内层标签 / IP 分组</span><span class="fbits" title="变长">变长</span></div></div>
           </div>
           <div class="diagram-legend"><span style="--c:#1f639e"><i></i>标签值</span><span style="--c:#25808e"><i></i>流量类别</span><span style="--c:#74569c"><i></i>栈底标志</span><span style="--c:#a57322"><i></i>生存时间</span><span style="--c:#8396a9"><i></i>被封装的载荷</span></div>
         </div>

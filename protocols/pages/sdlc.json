@@ -1,0 +1,324 @@
+{
+  "file": "sdlc.html",
+  "abbr": "SDLC",
+  "titleCn": "同步数据链路控制",
+  "eyebrow": "Synchronous Data Link Control · IBM",
+  "crumb": "IBM / SNA FAMILY / SDLC",
+  "tagline": "IBM 为 SNA 设计的面向比特数据链路协议，HDLC 的前身。",
+  "facts": [
+    [
+      "协议族",
+      "IBM / SNA"
+    ],
+    [
+      "OSI 层次",
+      "第 2 层"
+    ],
+    [
+      "厂商",
+      "IBM"
+    ],
+    [
+      "基础",
+      "HDLC 的前身"
+    ],
+    [
+      "承载",
+      "同步串行链路"
+    ],
+    [
+      "用途",
+      "SNA 链路层"
+    ]
+  ],
+  "overview": {
+    "paras": [
+      "SDLC 是 IBM 在 1970 年代为 SNA 网络设计的面向比特同步数据链路协议。它用固定的 01111110 标志字节界定帧边界，用比特填充（零位插入）保证数据透明传输，用 CRC 做差错检测。",
+      "SDLC 是 HDLC 的直接前身——HDLC 在 SDLC 基础上发展而来，两者帧结构几乎一致。SDLC 支持多种网络拓扑（点对点、多点、环型），并定义了主站（Primary）与从站（Secondary）的主从轮询机制。"
+    ],
+    "callout": {
+      "title": "SDLC 与 HDLC 的关系",
+      "text": "HDLC 源自 SDLC：IBM 把 SDLC 提交给 ISO，ISO 稍作修改后标准化为 HDLC。两者帧格式（标志、地址、控制、数据、FCS）基本相同，主要差别在地址字段解释与某些控制字段定义。"
+    }
+  },
+  "format": {
+    "title": "SDLC 帧格式",
+    "en": "SDLC Frame Format",
+    "intro": [
+      "SDLC 帧以 01111110 标志开始和结束，中间是地址、控制、数据与 FCS。"
+    ],
+    "diagramTitle": "SDLC FRAME",
+    "diagramSub": "面向比特 · 标志 0x7E · CRC-16",
+    "maxBits": 32,
+    "rows": [
+      [
+        {
+          "key": "flag1",
+          "name": "Flag",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#1f639e"
+        },
+        {
+          "key": "addr",
+          "name": "Address",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#25808e"
+        },
+        {
+          "key": "ctrl",
+          "name": "Control",
+          "bits": "8 bit",
+          "span": 6,
+          "color": "#74569c"
+        }
+      ],
+      [
+        {
+          "key": "data",
+          "name": "Data",
+          "bits": "变长",
+          "span": 15,
+          "color": "#a57322"
+        },
+        {
+          "key": "fcs",
+          "name": "FCS",
+          "bits": "16 bit",
+          "span": 6,
+          "color": "#2f7d5b"
+        },
+        {
+          "key": "flag2",
+          "name": "Flag",
+          "bits": "8 bit",
+          "span": 5,
+          "color": "#1f639e"
+        }
+      ]
+    ],
+    "legend": [
+      {
+        "color": "#1f639e",
+        "label": "帧标志"
+      },
+      {
+        "color": "#25808e",
+        "label": "站地址"
+      },
+      {
+        "color": "#74569c",
+        "label": "控制字段"
+      },
+      {
+        "color": "#a57322",
+        "label": "数据"
+      },
+      {
+        "color": "#2f7d5b",
+        "label": "帧校验"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "key": "flag1",
+      "name": "Flag",
+      "zh": "标志",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#1f639e",
+      "desc": "固定 0x7E（01111110），标识帧的开始。发送方在数据中遇到连续 5 个 1 就插入一个 0（零位填充），避免数据里出现标志序列。",
+      "points": [
+        "固定 0x7E",
+        "比特填充保证透明"
+      ]
+    },
+    {
+      "key": "addr",
+      "name": "Address",
+      "zh": "地址",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#25808e",
+      "desc": "从站地址。点对点链路中可省略或填 0，多点链路中标识目标从站。",
+      "points": [
+        "标识从站",
+        "主从轮询"
+      ]
+    },
+    {
+      "key": "ctrl",
+      "name": "Control",
+      "zh": "控制",
+      "bits": "8 bit",
+      "group": "帧头",
+      "color": "#74569c",
+      "desc": "定义帧类型与序号：I 帧（信息帧，带 Ns/Nr 序号）、S 帧（监控帧，RR/RNR/REJ）、U 帧（无编号帧，如 SNRM/DISC）。",
+      "points": [
+        "I/S/U 三类帧",
+        "滑动窗口与连接管理"
+      ]
+    },
+    {
+      "key": "data",
+      "name": "Data",
+      "zh": "数据",
+      "bits": "变长",
+      "group": "载荷",
+      "color": "#a57322",
+      "desc": "上层数据（SNA 的路径信息单元 PIU）。长度可变，受最大帧长限制。",
+      "points": [
+        "承载 PIU",
+        "透明传输"
+      ]
+    },
+    {
+      "key": "fcs",
+      "name": "FCS",
+      "zh": "帧校验序列",
+      "bits": "16 bit",
+      "group": "帧尾",
+      "color": "#2f7d5b",
+      "desc": "CRC-16 校验，检测传输错误。接收方校验失败则丢弃帧。",
+      "points": [
+        "CRC-16",
+        "差错检测"
+      ]
+    },
+    {
+      "key": "flag2",
+      "name": "Flag",
+      "zh": "标志",
+      "bits": "8 bit",
+      "group": "帧尾",
+      "color": "#1f639e",
+      "desc": "结束标志 0x7E。连续两帧可共用一个标志（前一帧的结束即后一帧的开始）。",
+      "points": [
+        "固定 0x7E",
+        "帧定界"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "bitstuff",
+      "num": "03",
+      "title": "比特填充与透明性",
+      "en": "Bit Stuffing",
+      "intro": [
+        "为保证数据中不会出现 0x7E 标志，发送方在每连续 5 个 1 后自动插入一个 0；接收方遇到 5 个 1 后的 0 就删除它。这种\"零位插入/删除\"让任意比特模式的数据都能透明传输。"
+      ],
+      "table": {
+        "head": [
+          "场景",
+          "处理"
+        ],
+        "rows": [
+          [
+            "数据出现 5 个连续 1",
+            "发送方插入一个 0"
+          ],
+          [
+            "接收方见 111110",
+            "删除后面的 0"
+          ],
+          [
+            "标志 01111110",
+            "不加填充，作为帧边界"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "frames",
+      "num": "04",
+      "title": "三类帧与控制",
+      "en": "Frame Types",
+      "intro": [
+        "I 帧承载数据并捎带确认（Ns 发送序号、Nr 接收序号）；S 帧做流量控制与差错恢复（RR 就绪、RNR 未就绪、REJ 拒绝）；U 帧用于链路建立与断开（SNRM 置正常响应模式、DISC 断开）。"
+      ],
+      "callout": {
+        "title": "滑动窗口提升效率",
+        "text": "I 帧的 Ns/Nr 序号实现滑动窗口：发送方可连续发多个帧无需逐个等待确认，接收方用 Nr 捎带确认。窗口大小（通常 7 或 127）决定了链路利用率。"
+      }
+    },
+    {
+      "id": "topology",
+      "num": "05",
+      "title": "网络拓扑",
+      "en": "Topologies",
+      "intro": [
+        "SDLC 支持点对点（专用链路）、多点（一个主站轮询多个从站）、环型（令牌式）等拓扑。主站负责轮询从站（Poll）、从站响应（Final），通过地址字段选择通信对象。"
+      ],
+      "table": {
+        "head": [
+          "拓扑",
+          "特点"
+        ],
+        "rows": [
+          [
+            "点对点",
+            "两站专用链路"
+          ],
+          [
+            "多点",
+            "主站轮询多个从站"
+          ],
+          [
+            "环型",
+            "令牌传递，无主站冲突"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "num": "06",
+      "title": "协议栈中的位置",
+      "en": "Encapsulation",
+      "intro": [
+        "SDLC 是 SNA 的数据链路层。"
+      ],
+      "stack": [
+        {
+          "label": "L2 · SDLC",
+          "names": "SDLC 帧 ← 当前协议"
+        },
+        {
+          "label": "上层",
+          "names": "SNA · PIU 路径信息单元"
+        },
+        {
+          "label": "L1 · 物理",
+          "names": "同步串行链路 · RS-232/RS-422"
+        }
+      ]
+    }
+  ],
+  "relatedNum": "07",
+  "related": [
+    {
+      "abbr": "SNA",
+      "label": "SNA · 上层架构",
+      "color": "#1f639e"
+    },
+    {
+      "abbr": "Token Ring",
+      "label": "Token Ring · 另一 IBM 链路技术",
+      "color": "#25808e"
+    },
+    {
+      "abbr": "HDLC",
+      "label": "HDLC · 后继协议",
+      "color": "#74569c"
+    },
+    {
+      "abbr": "PPP",
+      "label": "PPP · 另一数据链路协议",
+      "color": "#a57322"
+    }
+  ],
+  "reference": "IBM SDLC · ISO 4335 (HDLC 基础)"
+}

@@ -413,7 +413,7 @@
     "title": "同族协议与变体",
     "en": "Family & Variants",
     "intro": [
-      "以下协议与 RDP 同属 Microsoft 远程访问生态，或部分场景可由 RDP 网关承载。"
+      "DirectAccess 是 IPv6 + IPsec 的网络层远程接入框架，与 RDP 的远程桌面显示协议不是一类，已拆分为详情页——点击下方协议名可跳转。"
     ],
     "head": [
       "协议",
@@ -424,9 +424,9 @@
     "rows": [
       [
         "DirectAccess",
-        "直接访问",
-        "基于 IPsec 的无缝内网接入，让域内主机自动连回公司网络，常与远程桌面配合使用。",
-        "MS-DA"
+        "无缝远程接入",
+        "开机自动建立 IPsec 隧道 → <a href=\"directaccess.html\">查看封装</a>",
+        "Microsoft"
       ]
     ]
   },
