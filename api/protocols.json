@@ -672,7 +672,7 @@
         "EAP",
         "RADIUS",
         "Wi-Fi",
-        "AES"
+        "IPsec"
       ],
       "aliases": []
     },
@@ -688,7 +688,7 @@
         "HTTP",
         "Kerberos",
         "LDAP",
-        "JWT"
+        "JSON"
       ],
       "aliases": []
     },
@@ -768,7 +768,7 @@
         "Zigbee",
         "CoAP",
         "MQTT",
-        "AES"
+        "IPsec"
       ],
       "aliases": []
     },
@@ -1179,10 +1179,9 @@
       "layer": 3,
       "related": [
         "IP",
-        "SPX",
+        "TCP",
         "Ethernet",
         "RIP",
-        "XNS",
         "NetBIOS"
       ],
       "aliases": []
@@ -1524,7 +1523,6 @@
         "IPv6",
         "MLD",
         "ICMP",
-        "NDP",
         "DHCP"
       ],
       "aliases": [
@@ -1634,7 +1632,6 @@
       "family": "ics",
       "layer": 7,
       "related": [
-        "S7comm Plus",
         "PROFINET",
         "EtherCAT",
         "IEC 61850",
@@ -1666,7 +1663,7 @@
       "family": "ics",
       "layer": 2,
       "related": [
-        "Fieldbus",
+        "PROFIBUS",
         "Foundation Fieldbus",
         "PROFINET",
         "CAN"
@@ -1683,7 +1680,7 @@
       "layer": 2,
       "related": [
         "HART",
-        "Fieldbus",
+        "PROFIBUS",
         "PROFINET",
         "EtherCAT"
       ],
@@ -1718,7 +1715,7 @@
       "layer": 7,
       "related": [
         "RADIUS",
-        "Diameter",
+        "802.1X",
         "Kerberos",
         "LDAP",
         "TCP"
